@@ -293,6 +293,12 @@ function docBody(id) {
   for (const n of G.countries[ci].a) { const q = G.answers[n].id; if (REC[q]) cards[q] = REC[q]; }
   return {cards};
 }
+function allProgress() {
+  const all = {profile: S, log: LOG};
+  G.countries.forEach((c, i) => { const b = docBody("c" + i); if (Object.keys(b.cards).length) all["c" + i] = b;
+    const nb = docBody("n" + i); if (Object.keys(nb.notes).length) all["n" + i] = nb; });
+  return all;
+}
 function markDirty(...ids) { ids.forEach(i => STORE.dirty.add(i)); clearTimeout(STORE.timer); STORE.timer = setTimeout(flush, 1200); }
 async function flush() {
   if (STORE.busy || !STORE.dirty.size || STORE.mode === "off") return;
@@ -311,10 +317,7 @@ async function flush() {
         }
       }
     } else {
-      const all = {profile: S, log: LOG};
-      G.countries.forEach((c, i) => { const b = docBody("c" + i); if (Object.keys(b.cards).length) all["c" + i] = b;
-        const nb = docBody("n" + i); if (Object.keys(nb.notes).length) all["n" + i] = nb; });
-      try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch {}
+      try { localStorage.setItem(LS_KEY, JSON.stringify(allProgress())); } catch {}
     }
   } finally { STORE.busy = false; if (STORE.dirty.size) STORE.timer = setTimeout(flush, 2000); }
 }
@@ -995,14 +998,16 @@ function renderStats() {
   <div class="card"><div class="kick">Where your XP comes from</div>
     ${[["Regions", xp.regions], ["Conquests", xp.conquest], ["Medals", xp.medals], ["Awards", xp.ach], ["Quests", xp.quests], ["World Tour", xp.tour]].map(([k, v]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mut">${k}</span><b>${fmt(v)}</b></div>`).join("")}
     <div class="mut tiny" style="margin-top:10px">Regions: 2 scouting, 10 claimed, 25 fortified. Conquest bonus scales with size and tier.</div></div>`
-  + (STORE.mode === "local" ? `<div class="card"><div class="kick">Your progress file</div>
-    <div class="mut tiny">Progress lives in this browser. Back it up to move to another device or browser, then restore it there.</div>
-    <div class="btns"><button class="btn sec" data-do="backup">Back up progress</button><button class="btn sec" data-do="restore">Restore from file</button></div></div>` : "");
+  + `<div class="card"><div class="kick">Your progress file</div>
+    <div class="mut tiny">${STORE.mode === "local" ? "Progress lives in this browser. Back it up to move to another device or browser, then restore it there." : "Download your progress to move it to another copy of the game."}</div>
+    <div class="btns"><button class="btn sec" data-do="backup">Back up progress</button>${STORE.mode === "local" ? `<button class="btn sec" data-do="restore">Restore from file</button>` : ""}</div></div>`;
 }
 async function backupProgress() {
   await flush();
-  const data = localStorage.getItem(LS_KEY) || "{}", u = URL.createObjectURL(new Blob([data], {type: "application/json"})), l = document.createElement("a");
-  l.href = u; l.download = `terra-progress-${dayKey()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  const data = JSON.stringify(allProgress()), name = `terra-progress-${dayKey()}.json`;
+  try { const d = await window.claude?.use?.("downloads"); if (d) { await d.save({filename: name, data}); return; } } catch (e) { if (e?.code && e.code !== "unavailable") return; }
+  const u = URL.createObjectURL(new Blob([data], {type: "application/json"})), l = document.createElement("a");
+  l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 function restoreProgress() {
   const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json";
