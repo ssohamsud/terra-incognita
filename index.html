@@ -592,6 +592,24 @@ const REG_XP = [0, 2, 10, 25, 5];
 const tierMul = t => 1 + 0.25 * t;
 const medalXP = (m, t) => [0, 25, 50, 100][m] * tierMul(t);
 const conquestXP = c => 50 + 5 * c.a.length * tierMul(c.tier);
+/* ---- "Around a station" (tube): a study group of the stations nearest one you pick; focus = "A" */
+let AROUND = null;
+const grp = f => f === "A" ? AROUND : G.countries[f];
+function setAround(n, k) {
+  const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const d = m => { const q = G.answers[m].b; return Math.hypot((q[0] + q[2]) / 2 - cx, (q[1] + q[3]) / 2 - cy); };
+  const a = G.answers.map((_, m) => m).sort((x, y) => d(x) - d(y)).slice(0, k);
+  const bs = a.map(m => G.answers[m].b), x0 = Math.min(...bs.map(q => q[0])), y0 = Math.min(...bs.map(q => q[1])), x1 = Math.max(...bs.map(q => q[2])), y1 = Math.max(...bs.map(q => q[3]));
+  let w = Math.max((x1 - x0) * 1.2, 110), h = Math.max((y1 - y0) * 1.2, 82); if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
+  AROUND = {name: `Around ${G.answers[n].n}`, col: "#e8c15a", v: true, a, tier: 0, at: n, k, view: [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h]};
+  S.settings.around = [G.answers[n].id, k];
+}
+function findStation(v) {
+  const t = norm(v || ""); if (!t) return null;
+  let n = G.answers.findIndex(a => norm(a.n) === t);
+  if (n < 0) n = G.answers.findIndex(a => matches(a, v));
+  return n < 0 ? null : n;
+}
 function countryStats(c) {
   const k = [0, 0, 0, 0, 0];
   for (const n of c.a) k[st[n]]++;
@@ -651,7 +669,7 @@ function newQueue(focus) {
   const cs = focus != null ? [focus] : campaignOrder();
   const out = [];
   for (const ci of cs) {
-    const ns = G.countries[ci].a.filter(n => !REC[G.answers[n].id] && !out.includes(n)).sort((x, y) => G.answers[y].p - G.answers[x].p);
+    const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !out.includes(n)).sort((x, y) => G.answers[y].p - G.answers[x].p);
     out.push(...ns);
     if (out.length > 600) break;
   }
@@ -660,7 +678,7 @@ function newQueue(focus) {
 function counts(focus) {
   const now = Date.now(), endDay = dayStart(1);
   let lrn = 0, due = 0;
-  const pool = focus != null ? G.countries[focus].a : null;
+  const pool = focus != null ? grp(focus).a : null;
   const check = n => { const r = REC[G.answers[n].id]; if (!r) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) lrn++; } else if (r[0] < endDay) due++; };
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
   const left = Math.max(0, S.settings.goal + (S.extra[dayKey()] || 0) - today()[1]);
@@ -669,7 +687,7 @@ function counts(focus) {
 }
 function nextCard(focus, reviewsOnly = false) {
   const now = Date.now(), endDay = dayStart(1);
-  const pool = focus != null ? G.countries[focus].a : G.answers.map((_, n) => n);
+  const pool = focus != null ? grp(focus).a : G.answers.map((_, n) => n);
   let lrnNow = null, rev = null, lrnSoon = null;
   for (const n of pool) {
     const r = REC[G.answers[n].id]; if (!r) continue;
@@ -902,9 +920,10 @@ function renderStudyHome() {
   const focus = S.settings.focus ?? null, c = counts(focus);
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
-  const label = focus != null ? G.countries[focus].name : G.conts[K].name;
+  const label = focus != null ? grp(focus).name : G.conts[K].name;
   const opts = [`<option value="">${T.Cont}: ${esc(G.conts[K].name)}</option>`].concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
-    .map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} (${G.tiers[cc.tier]})</option>`)).join("");
+    .map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} (${G.tiers[cc.tier]})</option>`))
+    .concat(AROUND ? [`<option value="A" ${focus === "A" ? "selected" : ""}>${esc(AROUND.name)} (${AROUND.a.length})</option>`] : []).join("");
   const goalDone = c.newLeft === 0 && c.newAvail > 0;
   const contDone = focus == null && c.newAvail === 0;
   const others = G.conts.map((_, k) => k).filter(k => k !== K && !contStats(k).done);
@@ -928,7 +947,24 @@ function renderStudyHome() {
   $("#go").onclick = () => startStudy(focus);
   $("#revgo").onclick = () => startStudy(null, true);
   $("#contpick").onchange = e => ACT.setCont(e.target.value);
-  $("#focus").onchange = e => { S.settings.focus = e.target.value === "" ? null : +e.target.value; markDirty("profile"); render(); };
+  $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "A" ? "A" : +v; markDirty("profile"); render(); if (v === "A" && AROUND) flyTo(AROUND.view); };
+  if (TUBE) {
+    const ks = [10, 20, 30, 50], k0 = AROUND?.k || 20;
+    $("#go").closest(".card").insertAdjacentHTML("afterend", `<div class="card"><div class="kick">Learn around a station</div>
+      <div class="mut tiny" style="margin-top:4px">Pick any station and study the ones nearest it on the map.</div>
+      <input class="type" id="aroundIn" list="stlist" placeholder="Pick a station" autocomplete="off" spellcheck="false" style="margin-top:10px;font-size:15px" value="${AROUND ? esc(G.answers[AROUND.at].n) : ""}">
+      <datalist id="stlist">${G.answers.map(a => a.n).filter((x, i, arr) => arr.indexOf(x) === i).sort().map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+      <div class="setting"><span class="mut">Stations</span><select id="aroundK">${ks.map(k => `<option ${k === k0 ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+      <div class="err mut tiny" id="aroundErr" style="color:var(--bad)"></div>
+      <div class="btns"><button class="btn sec" id="aroundGo">${S.settings.focus === "A" ? "Update" : "Learn around it"}</button></div></div>`);
+    const go = () => {
+      const n = findStation($("#aroundIn").value);
+      if (n == null) { $("#aroundErr").textContent = "No station by that name."; return; }
+      setAround(n, +$("#aroundK").value); S.settings.focus = "A"; markDirty("profile"); render(); flyTo(AROUND.view);
+    };
+    $("#aroundGo").onclick = go;
+    $("#aroundIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); go(); } };
+  }
 }
 function more(k) { const d = dayKey(); S.extra[d] = (S.extra[d] || 0) + k; markDirty("profile"); render(); }
 
@@ -949,7 +985,7 @@ function nextStudy() {
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
   study.n = n; study.shown = false; study.typed = null; study.cnote = false;
   if (TUBE) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
-  (study.focus != null && G.countries[study.focus].a.includes(n) ? G.countries[study.focus] : c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
+  (study.focus != null && grp(study.focus).a.includes(n) ? grp(study.focus) : c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
   EL[n].forEach(e => e.classList.add("ask"));
   ring(n, view); flyTo(view, 500);
   render();
@@ -964,11 +1000,11 @@ function renderStudy() {
     return;
   }
   const a = G.answers[s.n], c = G.countries[a.c], r = REC[a.id], cn = counts(s.focus);
-  const cc = s.focus != null && G.countries[s.focus].a.includes(s.n) ? G.countries[s.focus] : c;
+  const cc = s.focus != null && grp(s.focus).a.includes(s.n) ? grp(s.focus) : c;
   const isNew = !r;
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new</span></div><div><b class="c-lrn">${s.reviewsOnly ? 0 : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
-    <div class="card qcard"><div class="kick" style="color:${colOf(cc)}">${TUBE ? "" : esc(c.name)}${TUBE ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)} line` : ""}${isNew ? " · new" : ""}</div>
+    <div class="card qcard"><div class="kick" style="color:${colOf(cc)}">${TUBE ? "" : esc(c.name)}${TUBE ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${cc.v ? "" : " line"}` : ""}${isNew ? " · new" : ""}</div>
       <div class="qt" style="font-size:16px;margin-top:6px">Name this ${esc(a.t.toLowerCase())}</div>`;
   if (!s.shown) {
     h += `<input class="type" id="ans" placeholder="Type the name, or leave blank" autocomplete="off" spellcheck="false" style="margin-top:14px">
@@ -1414,6 +1450,8 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
     if (/^n\d+$/.test(id)) for (const [q, t] of Object.entries(d.notes || {})) { NOTES[q] = t; const n = q[0] === "C" ? null : qIndex(q); if (n != null && "n" + G.answers[n].c !== id) tidy.add(id), tidy.add("n" + G.answers[n].c); }
   }
   st = G.answers.map(a => stateOf(REC[a.id]));
+  if (TUBE && S.settings.around) { const n = qIndex(S.settings.around[0]); if (n != null) setAround(n, S.settings.around[1]); }
+  if (S.settings.focus === "A" && !AROUND) S.settings.focus = null;
   if (STORE.seedIds) markDirty(...STORE.seedIds); else if (STORE.mode === "supa") pushLeaderboard();
   if (tidy.size) markDirty(...tidy);
   await loadMap();
