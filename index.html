@@ -44,7 +44,22 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0}
 #map.drag{cursor:grabbing}
 #world{width:100%;height:100%;display:block}
 #world .sea{fill:var(--sea)}
-#world path{vector-effect:non-scaling-stroke;stroke-width:.5px;transition:fill .3s}
+#world .o,#world .r,#world .m{vector-effect:non-scaling-stroke;stroke-width:.5px;transition:fill .3s}
+#world.tube .sea{fill:#f6f4ef}
+#world.tube .r{stroke:none;fill-opacity:.55}
+#world.tube .r.s0{fill:#c9d0da;fill-opacity:.7}
+#world.tube text.lbl{display:none}
+#world.tube text.lbl.on{display:inline}
+#world.tube.play .r{fill:#dfe3ea;stroke:none;fill-opacity:.9}
+#world.tube.play .tgt{fill:#c9d0da}
+#world.tube.play .cty{fill:#9fb0c4}
+#world.tube.play .ask{fill:var(--hi) !important;fill-opacity:1}
+#world.tube.play .ok{fill:var(--good);fill-opacity:.5}
+#world.tube.play .miss{fill:var(--bad);fill-opacity:.45}
+#world.tube .sel{stroke:#233488;stroke-width:1px}
+#world.tube .hov{stroke:#233488 !important}
+.gsw{display:inline-flex;gap:4px;margin-top:6px}.gsw button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
+.gsw button.on{border-color:var(--accent);color:var(--ink);cursor:default}
 #world .o{fill:var(--other);stroke:#222d3b;pointer-events:none}
 #world .r{stroke:var(--edge)}
 #world .m{fill-opacity:.45;stroke-width:1px}
@@ -141,6 +156,15 @@ aside{border-left:1px solid var(--line);background:var(--panel);display:flex;fle
 .ahead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
 input.type{width:100%;background:#0b1118;border:1px solid var(--dim);border-radius:10px;padding:12px 14px;font-size:18px;color:var(--ink);outline:none}
 input.type:focus{border-color:var(--accent)}
+.auth input.type{font-size:16px;margin-top:10px}
+.auth .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.lb{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.lb th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:6px 4px;border-bottom:1px solid var(--line)}
+.lb td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.lb td.n{text-align:right;font-variant-numeric:tabular-nums}.lb th.n{text-align:right}
+.lb tr.me td{color:var(--accent);font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.seg button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:13px}
+.seg button.on{border-color:var(--accent);color:var(--ink)}
 textarea.note{width:100%;min-height:64px;resize:vertical;background:#0b1118;border:1px solid var(--dim);border-radius:10px;padding:10px 12px;font:14px/1.45 inherit;font-family:inherit;color:var(--ink);outline:none;margin-top:12px}
 textarea.note:focus{border-color:var(--accent)}
 .notehd{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:12px;color:var(--mut)}
@@ -201,12 +225,13 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 
 <div id="app">
   <header>
-    <div class="brand">Terra Incognita<small>World subdivisions campaign</small></div>
+    <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
+      <div class="gsw" id="gsw"><button data-do="game" data-arg="world">World</button><button data-do="game" data-arg="tube">Tube</button></div></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
     <div class="hstats">
-      <div class="hstat"><b id="hKnown">0</b><span>of 4,299 known</span></div>
+      <div class="hstat"><b id="hKnown">0</b><span id="hKnownOf">of 4,299 known</span></div>
       <div class="hstat"><b id="hStreak">0</b><span>day streak</span></div>
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
@@ -228,7 +253,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
     <aside>
       <div class="tabs" id="tabs">
         <button data-t="study" class="on">Study</button><button data-t="campaign">Campaign</button><button data-t="quests">Quests</button>
-        <button data-t="awards">Awards</button><button data-t="stats">Stats</button><button data-t="notes">Notes</button>
+        <button data-t="awards">Awards</button><button data-t="stats">Stats</button><button data-t="notes">Notes</button><button data-t="ranks">Ranks</button>
       </div>
       <div class="pane" id="pane" tabindex="-1"><div class="mut">Loading the map and your progress...</div></div>
     </aside>
@@ -251,7 +276,7 @@ const fmt = n => Math.round(n).toLocaleString("en-GB");
 const TIERC = i => `var(--t${i})`;
 const STATE_NAMES = ["Unexplored", "Scouting", "Claimed", "Fortified", "Contested"];
 const MED = ["None", "Bronze", "Silver", "Gold"];
-const WORLD = [0, 30, 830, 560];
+let WORLD = [0, 30, 830, 560];
 
 /* ================================================================== time (day starts 04:00, like Anki) */
 const ROLL = 4 * 3600e3;
@@ -261,8 +286,111 @@ function addDays(d, n) { const t = new Date(d + "T12:00:00"); t.setDate(t.getDat
 
 /* ================================================================== storage: per-viewer db docs, localStorage fallback */
 const STORE = {db: null, uid: null, mode: "local", dirty: new Set(), busy: false, timer: null};
-const LS_KEY = "terra-incognita-v1";
+const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return q === "tube" ? "tube" : "world"; return localStorage.getItem("terra-game") === "tube" ? "tube" : "world"; } catch { return "world"; } })();
+const TUBE = GAME === "tube", PFX = TUBE ? "t_" : "";   // tube docs are stored as t_profile, t_log, t_c3 ...
+const T = TUBE
+  ? {brand: "Tube Incognita", sub: "London tube stations", cont: "region", Cont: "Region", ctry: "area", ctries: "areas", Ctry: "Area", item: "station", items: "stations", tour: "Tube Tour"}
+  : {brand: "Terra Incognita", sub: "World subdivisions campaign", cont: "continent", Cont: "Continent", ctry: "country", ctries: "countries", Ctry: "Country", item: "region", items: "regions", tour: "World Tour"};
+function setGame(g) {
+  if (g === GAME) return;
+  flush();
+  let ok = false; try { localStorage.setItem("terra-game", g); ok = localStorage.getItem("terra-game") === g; } catch {}
+  const u = new URL(location.href); if (ok) u.searchParams.delete("game"); else u.searchParams.set("game", g);
+  setTimeout(() => location.replace(u.toString()), 300);
+}
+function pickGame(entries) {   // keep only this game's docs, under their plain names
+  const o = {};
+  for (const [k, v] of entries) if (TUBE ? k.startsWith("t_") : !k.startsWith("t_")) o[TUBE ? k.slice(2) : k] = v;
+  return o;
+}
+const LS_KEY = "terra-incognita-v1" + (TUBE ? "-tube" : "");
+/* ---- accounts + cloud saves on the GitHub copy (Supabase; each account can only read/write its own rows) */
+const SUPA = {url: "https://lcribzfqesdhyonaynjh.supabase.co", key: "sb_publishable_wUdi0M3loXOubqnID-Eo-w_FmoUWihC"};
+const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+const nameToEmail = u => `${u.toLowerCase()}@sohamsud.com`;   // never emailed: "Confirm email" is off in Supabase;
+function loadScript(src) { return new Promise((ok, no) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
+function authScreen(sb) {
+  return new Promise(done => {
+    $("#mbox").innerHTML = `<form class="auth" id="authf" autocomplete="on"><div class="kick">Terra Incognita</div>
+      <h3 style="font-family:var(--serif);font-size:26px;margin:6px 0 2px">Sign in</h3>
+      <div class="mut tiny">Your progress saves to your account, on any device.</div>
+      <input class="type" id="au" name="username" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <input class="type" id="ap" name="password" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" required>
+      <div class="err" id="aerr"></div>
+      <div class="btns" style="justify-content:center"><button class="btn" type="submit">Sign in</button><button class="btn sec" type="button" id="aup">Create account</button></div>
+      <div class="btns" style="justify-content:center"><button class="btn sec" type="button" id="alocal" style="font-size:13px">Play without an account</button></div></form>`;
+    $("#modal").hidden = false;
+    const err = t => $("#aerr").textContent = t;
+    const go = async signup => {
+      const u = $("#au").value.trim(), pw = $("#ap").value;
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) return err("Usernames are 3-20 letters, numbers or _.");
+      if (pw.length < 6) return err("Passwords need at least 6 characters.");
+      err(signup ? "Creating your account..." : "Signing in...");
+      const r = signup ? await sb.auth.signUp({email: nameToEmail(u), password: pw, options: {data: {username: u}}})
+                       : await sb.auth.signInWithPassword({email: nameToEmail(u), password: pw});
+      if (r.error) {
+        const m = r.error.message || "";
+        return err(/already registered|already exists/i.test(m) ? "That username is taken." : /invalid login/i.test(m) ? "Wrong username or password." : m);
+      }
+      if (!r.data.session) return err("Account made, but sign-in is waiting for email confirmation. Turn off 'Confirm email' in Supabase.");
+      $("#modal").hidden = true; done(r.data.session);
+    };
+    $("#authf").onsubmit = e => { e.preventDefault(); go(false); };
+    $("#aup").onclick = () => go(true);
+    $("#alocal").onclick = () => { $("#modal").hidden = true; done(null); };
+    $("#au").focus();
+  });
+}
+async function loadSupa() {
+  try { await loadScript(SUPA_JS); } catch { return null; }
+  const sb = window.supabase.createClient(SUPA.url, SUPA.key);
+  let {data: {session}} = await sb.auth.getSession();
+  if (!session) session = await authScreen(sb);
+  if (!session) return null;
+  STORE.sb = sb; STORE.uid = session.user.id; STORE.mode = "supa";
+  STORE.username = session.user.user_metadata?.username || session.user.email.split("@")[0];
+  const {data, error} = await sb.from("progress").select("doc_id,data");
+  if (error) { banner("Couldn't load your saved progress, so this visit won't be saved. Reload to try again."); STORE.mode = "off"; return {}; }
+  const out = pickGame(data.map(r => [r.doc_id, r.data]));
+  if (!Object.keys(out).length) {   // first sign-in: bring along anything saved in this browser
+    try { const local = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); if (Object.keys(local).length) { STORE.seedIds = Object.keys(local); return local; } } catch {}
+  }
+  return out;
+}
+async function signOut() { await flush(); await STORE.sb?.auth.signOut(); location.reload(); }
+async function pushLeaderboard() {
+  const xp = xpBreakdown().total, known = st.filter(s => s === 2 || s === 3).length, mastered = st.filter(s => s === 3).length;
+  const row = TUBE ? {user_id: STORE.uid, username: STORE.username, tube_xp: Math.round(xp), tube_known: known, tube_mastered: mastered, updated_at: new Date().toISOString()}
+                   : {user_id: STORE.uid, username: STORE.username, xp: Math.round(xp), level: levelOf(xp), known, mastered, streak: streak().cur, updated_at: new Date().toISOString()};
+  try { await STORE.sb.from("leaderboard").upsert(row); } catch {}
+}
+let LB = null, lbSort = TUBE ? "tube_xp" : "xp";
+async function loadRanks() {
+  if (STORE.mode !== "supa") return;
+  const {data, error} = await STORE.sb.from("leaderboard").select(TUBE ? "user_id,username,tube_xp,tube_known,tube_mastered" : "user_id,username,xp,level,known,mastered,streak").order(lbSort, {ascending: false}).limit(100);
+  LB = error ? {error: error.message} : data;
+  if (tab === "ranks" && !play && !study) renderRanks();
+}
+function renderRanks() {
+  if (STORE.mode !== "supa") {
+    $("#pane").innerHTML = `<div class="card"><div class="kick">Leaderboard</div><div class="mut" style="margin-top:6px">The leaderboard is on the shared version of the game, where you sign in with a username.</div>
+      <div class="btns"><a class="btn" href="https://ssohamsud.github.io/terra-incognita/" target="_blank" rel="noopener">Open the shared version</a></div></div>`;
+    return;
+  }
+  const cols = TUBE ? [["tube_xp", "XP"], ["tube_known", "Stations"], ["tube_mastered", "Fortified"]] : [["xp", "XP"], ["known", "Regions"], ["mastered", "Fortified"], ["streak", "Streak"]];
+  let h = `<div class="card"><div class="row" style="justify-content:space-between"><div class="kick">${T.brand} leaderboard</div><span class="mut tiny">You: <b>${esc(STORE.username)}</b> · <a href="#" data-do="signOut" style="color:var(--mut)">Sign out</a></span></div>
+    <div class="seg">${cols.map(([k, l]) => `<button data-do="lbSort" data-arg="${k}" class="${k === lbSort ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  if (!LB) h += `<div class="mut" style="margin-top:12px">Loading...</div>`;
+  else if (LB.error && TUBE && /tube_/.test(LB.error)) h += `<div class="mut" style="margin-top:12px">The tube leaderboard needs a database update first.</div>`;
+  else if (LB.error) h += `<div class="mut" style="margin-top:12px">Couldn't load the leaderboard: ${esc(LB.error)}</div>`;
+  else h += `<table class="lb"><tr><th>#</th><th>Player</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join("")}</tr>
+    ${LB.map((r, i) => `<tr class="${r.user_id === STORE.uid ? "me" : ""}"><td>${i + 1}</td><td>${esc(r.username)}${TUBE ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([k]) => `<td class="n">${fmt(r[k] || 0)}</td>`).join("")}</tr>`).join("")}</table>
+    ${LB.length ? "" : `<div class="mut" style="margin-top:10px">No one yet. Study a card to get on the board.</div>`}`;
+  $("#pane").innerHTML = h + `</div>`;
+}
+
 async function loadStore() {
+  if (!window.claude?.use) { const d = await loadSupa(); if (d) return d; }
   let db = null, user = null;
   try { if (window.claude?.use) { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } } catch {}
   let uid = null;
@@ -273,8 +401,7 @@ async function loadStore() {
     try {
       const snap = await db.collection(`data/users/${uid}`).get();
       clearTimeout(slow); banner(null);
-      const out = {};
-      snap.docs.forEach(d => out[d.id] = JSON.parse(JSON.stringify(d.data())));   // snapshots are frozen: copy before editing
+      const out = pickGame(snap.docs.map(d => [d.id, JSON.parse(JSON.stringify(d.data()))]));   // snapshots are frozen: copy before editing
       return out;
     } catch (e) {
       clearTimeout(slow);
@@ -305,12 +432,17 @@ async function flush() {
   STORE.busy = true;
   const ids = [...STORE.dirty]; STORE.dirty.clear();
   try {
-    if (STORE.mode === "db") {
+    if (STORE.mode === "supa") {
+      const now = new Date().toISOString(), rows = ids.map(id => ({user_id: STORE.uid, doc_id: PFX + id, data: JSON.parse(JSON.stringify(docBody(id))), updated_at: now}));
+      const {error} = await STORE.sb.from("progress").upsert(rows);
+      if (error) { ids.forEach(i => STORE.dirty.add(i)); banner("Couldn't save just now. It will try again with your next answer."); }
+      else { banner(null); pushLeaderboard(); }
+    } else if (STORE.mode === "db") {
       for (const id of ids) {
         const body = JSON.parse(JSON.stringify(docBody(id)));
-        try { await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(body); }
+        try { await STORE.db.doc(`data/users/${STORE.uid}/${PFX + id}`).set(body); }
         catch (e) {
-          if (e?.code === "unavailable") { await new Promise(r => setTimeout(r, 800 + Math.random() * 1200)); try { await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(body); continue; } catch {} }
+          if (e?.code === "unavailable") { await new Promise(r => setTimeout(r, 800 + Math.random() * 1200)); try { await STORE.db.doc(`data/users/${STORE.uid}/${PFX + id}`).set(body); continue; } catch {} }
           STORE.dirty.add(id);
           if (e?.code === "invalid_argument") { STORE.mode = "off"; banner("You can view this page but not save to it. Ask for Contributor access to keep progress."); }
           else banner("Couldn't save just now. It will try again with your next answer.");
@@ -363,7 +495,7 @@ function toastMsg(t) { try { toast("Notes", t, ""); } catch {} }
 function renderNotes() {
   const q = noteQ.trim().toLowerCase(), total = Object.keys(NOTES).length;
   let h = `<div class="mut tiny">Write a fun fact or memory hook on any card after you see the answer. Everything you write is saved with your progress and collected here.</div>
-    <input class="type" id="nq" placeholder="Search notes, regions or countries" autocomplete="off" spellcheck="false" style="margin-top:12px;font-size:15px" value="${esc(noteQ)}">
+    <input class="type" id="nq" placeholder="Search notes, ${T.items} or ${T.ctries}" autocomplete="off" spellcheck="false" style="margin-top:12px;font-size:15px" value="${esc(noteQ)}">
     <div class="btns"><button class="btn sec" data-do="dlNotes" ${total ? "" : "disabled style='opacity:.5'"}>Download as Markdown</button></div>`;
   if (!total) { $("#pane").innerHTML = h + `<div class="mut" style="margin-top:14px">No notes yet.</div>`; wireNq(); return; }
   let shown = 0;
@@ -495,7 +627,7 @@ function streak() {
 }
 
 /* ================================================================== study queue */
-const curCont = () => S.settings.cont ?? 3;   // Soham starts with Europe
+const curCont = () => S.settings.cont ?? (TUBE ? 0 : 3);   // Soham starts with Europe
 const contCountries = k => G.countries.map((c, i) => [i, c]).filter(([, c]) => c.cont === k).map(([i]) => i);
 function contStats(k) {
   const K = [0, 0, 0, 0, 0]; let tot = 0;
@@ -557,7 +689,7 @@ function ctx() {
   const cs = G.countries.map(c => [c, countryStats(c)]);
   const conq = cs.filter(([, s]) => s.done);
   const golds = k => Object.values(S.medals).filter(m => m[k]?.medal === 3).length;
-  return {known, mastered, conq: conq.length, giant: conq.some(([c]) => c.a.length >= 60),
+  return {known, mastered, conq: conq.length, giant: conq.some(([c]) => c.a.length >= (TUBE ? 30 : 60)),
     tierDone: G.tiers.map((_, t) => cs.filter(([c]) => c.tier === t).every(([, s]) => s.done)),
     streak: streak().best, maxDay: Math.max(0, ...Object.values(LOG.days).map(d => d[2])),
     gr: Object.entries(S.medals).filter(([k, m]) => k[0] !== "@" && m.r?.medal === 3).length, gl: golds("l"), tour: (S.tour.best || 0) / G.answers.length,
@@ -566,36 +698,46 @@ function ctx() {
 const ACH = [];
 const A = (id, name, desc, xp, test, glyph, col) => ACH.push({id, name, desc, xp, test, glyph, col});
 const kfmt = n => n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + "k" : n;
-[[1, "First Footprint", 20], [100, "Centurion", 100], [250, "Surveyor's Mark", 150], [500, "Five Hundred", 250], [1000, "Thousand Lands", 500],
- [2150, "Halfway House", 800], [3000, "Three Thousand", 1000], [4299, "Terra Cognita", 5000]].forEach(([n, nm, xp]) =>
-  A("k" + n, nm, `Claim ${fmt(n)} region${n > 1 ? "s" : ""}`, xp, c => c.known >= n, kfmt(n), "#2fa37c"));
-[[250, "Deep Roots", 200], [1000, "Bedrock", 600], [4299, "Immovable", 3000]].forEach(([n, nm, xp]) =>
-  A("m" + n, nm, `Fortify ${fmt(n)} regions (21-day interval)`, xp, c => c.mastered >= n, kfmt(n), "#e8c15a"));
-[[1, "Flag Planted", 50], [10, "Ten Flags", 150], [50, "Fifty Flags", 500], [100, "Hundred Flags", 1000], [212, "Every Flag", 4000]].forEach(([n, nm, xp]) =>
-  A("c" + n, nm, `Conquer ${n} countr${n > 1 ? "ies" : "y"}`, xp, c => c.conq >= n, n, "#4f9de8"));
-["Warm-up Done", "Easy Street", "Middle Ground", "Hard Yards", "Very Hard Indeed", "Into the Unknown"].forEach((nm, t) =>
-  A("t" + t, nm, `Conquer every ${["Trivial", "Easy", "Medium", "Hard", "Very Hard", "Extreme"][t]} country`, [300, 500, 800, 1200, 1600, 2500][t], c => c.tierDone[t], "T" + (t + 1), `var(--t${t})`));
-[[3, "Three in a Row", 50], [7, "Week Warrior", 150], [14, "Fortnight", 300], [30, "Month of Maps", 700], [100, "Hundred Days", 2500]].forEach(([n, nm, xp]) =>
-  A("s" + n, nm, `${n}-day study streak`, xp, c => c.streak >= n, n + "d", "#f0913a"));
-const CABBR = ["NA", "SA", "OC", "EU", "AS", "AF"], CNAMES = ["North America", "South America", "Oceania", "Europe", "Asia", "Africa"];
-CNAMES.forEach((nm, k) => A("n" + k, nm + " Conquered", `Claim every region in ${nm}`, [800, 600, 600, 2500, 2000, 2200][k], c => c.contDone[k], CABBR[k], "#4f9de8"));
-CNAMES.forEach((nm, k) => A("q" + k, nm + " Gold", `100% on the ${nm} Recall`, [1000, 800, 800, 3000, 2500, 2500][k], c => c.contGold[k], CABBR[k], "#e8c15a"));
-A("d100", "Big Day", "Claim 100 regions in one day", 300, c => c.maxDay >= 100, "100", "#b36bf2");
-A("d250", "Monster Day", "Claim 250 regions in one day", 800, c => c.maxDay >= 250, "250", "#b36bf2");
-A("giant", "Giant Slayer", "Conquer a country with 60+ subdivisions", 400, c => c.giant, "60+", "#e8594f");
-[[1, "Gold Rush", 60], [10, "Gilded", 300], [50, "Golden Age", 1200]].forEach(([n, nm, xp]) =>
-  A("gr" + n, nm, `${n} Recall gold medal${n > 1 ? "s" : ""}`, xp, c => c.gr >= n, "R" + n, "#e8c15a"));
-[[1, "Sharp Eye", 60], [10, "Eagle Eye", 300], [50, "Satellite", 1200]].forEach(([n, nm, xp]) =>
-  A("gl" + n, nm, `${n} Locate gold medal${n > 1 ? "s" : ""}`, xp, c => c.gl >= n, "L" + n, "#c7d0d9"));
-[[.1, "Tourist", 200], [.25, "Traveller", 500], [.5, "Globetrotter", 1500], [1, "World Beater", 6000]].forEach(([f, nm, xp]) =>
-  A("w" + f, nm, `Score ${f * 100}% on the 90-minute World Tour`, xp, c => c.tour >= f, Math.round(f * 100) + "%", "#3fcf8e"));
+function buildAch() {
+  ACH.length = 0;
+  const W = !TUBE, N = G.answers.length, NC = G.countries.length, min = Math.round(G.seconds / 60);
+  (W ? [[1, "First Footprint", 20], [100, "Centurion", 100], [250, "Surveyor's Mark", 150], [500, "Five Hundred", 250], [1000, "Thousand Lands", 500],
+        [2150, "Halfway House", 800], [3000, "Three Thousand", 1000], [4299, "Terra Cognita", 5000]]
+     : [[1, "Mind the Gap", 20], [25, "Oyster Card", 100], [50, "Day Return", 150], [100, "Season Ticket", 250], [200, "Two Hundred", 500],
+        [254, "Halfway Down the Line", 800], [400, "Four Hundred", 1000], [N, "Tube Cognita", 3000]]).forEach(([n, nm, xp]) =>
+    A("k" + n, nm, `Claim ${fmt(n)} ${n > 1 ? T.items : T.item}`, xp, c => c.known >= n, kfmt(n), "#2fa37c"));
+  (W ? [[250, "Deep Roots", 200], [1000, "Bedrock", 600], [4299, "Immovable", 3000]] : [[50, "Deep Roots", 200], [250, "Bedrock", 600], [N, "Immovable", 2000]]).forEach(([n, nm, xp]) =>
+    A("m" + n, nm, `Fortify ${fmt(n)} ${T.items} (21-day interval)`, xp, c => c.mastered >= n, kfmt(n), "#e8c15a"));
+  (W ? [[1, "Flag Planted", 50], [10, "Ten Flags", 150], [50, "Fifty Flags", 500], [100, "Hundred Flags", 1000], [212, "Every Flag", 4000]]
+     : [[1, "Flag Planted", 50], [3, "Three Flags", 150], [6, "Six Flags", 400], [12, "Twelve Flags", 800], [NC, "Every Flag", 2500]]).forEach(([n, nm, xp]) =>
+    A("c" + n, nm, `Conquer ${n} ${n > 1 ? T.ctries : T.ctry}`, xp, c => c.conq >= n, n, "#4f9de8"));
+  ["Warm-up Done", "Easy Street", "Middle Ground", "Hard Yards", "Very Hard Indeed", "Into the Unknown"].forEach((nm, t) =>
+    A("t" + t, nm, `Conquer every ${["Trivial", "Easy", "Medium", "Hard", "Very Hard", "Extreme"][t]} ${T.ctry}`, (W ? [300, 500, 800, 1200, 1600, 2500] : [200, 300, 500, 700, 900, 1200])[t], c => c.tierDone[t], "T" + (t + 1), `var(--t${t})`));
+  [[3, "Three in a Row", 50], [7, "Week Warrior", 150], [14, "Fortnight", 300], [30, "Month of Maps", 700], [100, "Hundred Days", 2500]].forEach(([n, nm, xp]) =>
+    A("s" + n, nm, `${n}-day study streak`, xp, c => c.streak >= n, n + "d", "#f0913a"));
+  G.conts.forEach((ct, k) => {
+    const ab = W ? ["NA", "SA", "OC", "EU", "AS", "AF"][k] : ct.name.slice(0, 2).toUpperCase();
+    A("n" + k, ct.name + " Conquered", `Claim every ${T.item} in ${ct.name}`, W ? [800, 600, 600, 2500, 2000, 2200][k] : 600, c => c.contDone[k], ab, "#4f9de8");
+    A("q" + k, ct.name + " Gold", `100% on the ${ct.name} Recall`, W ? [1000, 800, 800, 3000, 2500, 2500][k] : 800, c => c.contGold[k], ab, "#e8c15a");
+  });
+  const [d1, d2] = W ? [100, 250] : [50, 100];
+  A("d" + d1, "Big Day", `Claim ${d1} ${T.items} in one day`, 300, c => c.maxDay >= d1, d1, "#b36bf2");
+  A("d" + d2, "Monster Day", `Claim ${d2} ${T.items} in one day`, 800, c => c.maxDay >= d2, d2, "#b36bf2");
+  A("giant", "Giant Slayer", W ? "Conquer a country with 60+ subdivisions" : "Conquer an area with 30+ stations", 400, c => c.giant, W ? "60+" : "30+", "#e8594f");
+  [[1, "Gold Rush", 60], [10, "Gilded", 300], [50, "Golden Age", 1200]].filter(([n]) => n <= NC).forEach(([n, nm, xp]) =>
+    A("gr" + n, nm, `${n} Recall gold medal${n > 1 ? "s" : ""}`, xp, c => c.gr >= n, "R" + n, "#e8c15a"));
+  [[1, "Sharp Eye", 60], [10, "Eagle Eye", 300], [50, "Satellite", 1200]].filter(([n]) => n <= NC).forEach(([n, nm, xp]) =>
+    A("gl" + n, nm, `${n} Locate gold medal${n > 1 ? "s" : ""}`, xp, c => c.gl >= n, "L" + n, "#c7d0d9"));
+  [[.1, "Tourist", 200], [.25, "Traveller", 500], [.5, "Globetrotter", 1500], [1, W ? "World Beater" : "Tube Master", W ? 6000 : 3000]].forEach(([f, nm, xp]) =>
+    A("w" + f, nm, `Score ${f * 100}% on the ${min}-minute ${T.tour}`, xp, c => c.tour >= f, Math.round(f * 100) + "%", "#3fcf8e"));
+}
 
 function checkEvents() {
   const day = dayKey();
   let changed = false;
   for (const c of G.countries) {
     const done = countryStats(c).done;
-    if (done && !S.conq[c.name]) { S.conq[c.name] = day; changed = true; celebrate("Country conquered", c.name, `+${fmt(conquestXP(c))} XP`); }
+    if (done && !S.conq[c.name]) { S.conq[c.name] = day; changed = true; celebrate(`${T.Ctry} conquered`, c.name, `+${fmt(conquestXP(c))} XP`); }
     if (!done && S.conq[c.name]) { delete S.conq[c.name]; changed = true; }
   }
   const q = S.quests[day] ||= {};
@@ -610,8 +752,9 @@ function checkEvents() {
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch("world.svg")).text();
-  svg = $("#world");
+  $("#map").innerHTML = await (await fetch(TUBE ? "tube.svg" : "world.svg")).text();
+  svg = $("#world"); svg.classList.toggle("tube", TUBE);
+  LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   ring.id = "ring"; ring.setAttribute("r", 0); svg.appendChild(ring);
@@ -689,7 +832,9 @@ function tipFor(n) {
   const s = st[n];
   return s ? `<b>${esc(a.n)}</b><span>${esc(a.t)} · ${esc(c.name)} · ${STATE_NAMES[s]}</span>` : `<b>Unexplored ${esc(a.t.toLowerCase())}</b><span>${esc(c.name)}</span>`;
 }
-function paintOne(n) { EL[n].forEach(p => p.setAttribute("class", `${p.classList.contains("m") ? "m" : "r"} s${st[n]}`)); }
+let LBL = [];
+const lbl = (n, on) => LBL[n]?.classList.toggle("on", !!on);
+function paintOne(n) { EL[n].forEach(p => p.setAttribute("class", `${p.classList.contains("m") ? "m" : "r"} s${st[n]}`)); if (TUBE) lbl(n, st[n] === 2 || st[n] === 3); }
 function paint() {
   st.forEach((_, n) => paintOne(n));
   if (sel !== null) G.countries[sel].a.forEach(n => EL[n].forEach(p => p.classList.add("sel")));
@@ -727,7 +872,7 @@ function render() {
   $("#hStreak").textContent = streak().cur; $("#hToday").textContent = today()[1]; $("#hDue").textContent = c.due + c.lrn;
   if (study) return renderStudy();
   if (play) return renderPlay();
-  ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes})[tab]();
+  ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes, ranks: renderRanks})[tab]();
 }
 function setTabs() { document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.disabled = !!(play || study); }); }
 function segBar(k, total) {
@@ -741,24 +886,24 @@ function renderStudyHome() {
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
   const label = focus != null ? G.countries[focus].name : G.conts[K].name;
-  const opts = [`<option value="">Continent: ${esc(G.conts[K].name)}</option>`].concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
+  const opts = [`<option value="">${T.Cont}: ${esc(G.conts[K].name)}</option>`].concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
     .map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} (${G.tiers[cc.tier]})</option>`)).join("");
   const goalDone = c.newLeft === 0 && c.newAvail > 0;
   const contDone = focus == null && c.newAvail === 0;
   const others = G.conts.map((_, k) => k).filter(k => k !== K && !contStats(k).done);
   const nextK = others[0] ?? -1;   // easiest unfinished continent next
-  $("#pane").innerHTML = `<div class="card"><div class="kick">Current continent · ${K + 1} of 6</div><h3>${esc(G.conts[K].name)}</h3>
-    <div class="mut tiny">${fmt(ks.known)} of ${fmt(ks.total)} regions claimed · ${contCountries(K).filter(i => countryStats(G.countries[i]).done).length} of ${contCountries(K).length} countries conquered</div>
+  $("#pane").innerHTML = `<div class="card"><div class="kick">Current ${T.cont} · ${K + 1} of ${G.conts.length}</div><h3>${esc(G.conts[K].name)}</h3>
+    <div class="mut tiny">${fmt(ks.known)} of ${fmt(ks.total)} ${T.items} claimed · ${contCountries(K).filter(i => countryStats(G.countries[i]).done).length} of ${contCountries(K).length} ${T.ctries} conquered</div>
     <div style="margin-top:10px">${segBar(ks.k, ks.total)}</div>
-    ${contDone && nextK >= 0 ? `<div class="mut" style="margin-top:10px">You've started every region in ${esc(G.conts[K].name)}. Keep up the reviews, try the continent Recall, then move on.</div><div class="btns"><button class="btn" data-do="setCont" data-arg="${nextK}">Move on to ${esc(G.conts[nextK].name)}</button><button class="btn sec" data-do="startRecallCont" data-arg="${K}">${esc(G.conts[K].name)} Recall</button></div>` : ""}
-    <div class="setting"><label class="mut" for="contpick">Continent</label><select id="contpick">${G.conts.map((k, i) => `<option value="${i}" ${i === K ? "selected" : ""}>${i + 1}. ${esc(k.name)} (${fmt(contStats(i).known)}/${fmt(contStats(i).total)})</option>`).join("")}</select></div></div>
+    ${contDone && nextK >= 0 ? `<div class="mut" style="margin-top:10px">You've started every ${T.item} in ${esc(G.conts[K].name)}. Keep up the reviews, try the ${T.cont} Recall, then move on.</div><div class="btns"><button class="btn" data-do="setCont" data-arg="${nextK}">Move on to ${esc(G.conts[nextK].name)}</button><button class="btn sec" data-do="startRecallCont" data-arg="${K}">${esc(G.conts[K].name)} Recall</button></div>` : ""}
+    <div class="setting"><label class="mut" for="contpick">${T.Cont}</label><select id="contpick">${G.conts.map((k, i) => `<option value="${i}" ${i === K ? "selected" : ""}>${i + 1}. ${esc(k.name)} (${fmt(contStats(i).known)}/${fmt(contStats(i).total)})</option>`).join("")}</select></div></div>
   <div class="card"><div class="kick">Today's study</div><h3>${esc(label)}</h3>
     <div class="counts" style="margin-top:12px"><div><b class="c-new">${c.newLeft}</b><span>new</span></div><div><b class="c-lrn">${c.lrn}</b><span>learning</span></div><div><b class="c-due">${c.due}</b><span>review</span></div></div>
     <div class="btns"><button class="btn wide" id="go" ${c.newLeft + c.lrn + c.due ? "" : "disabled style='opacity:.5'"}>${c.newLeft + c.lrn + c.due ? "Start studying" : "All done for now"}</button></div>
     ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
-    <div class="mut tiny" style="margin-top:10px">A map highlights one region. Type its name or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
+    <div class="mut tiny" style="margin-top:10px">A map highlights one ${T.item}. Type its name or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} subdivision${cc.a.length > 1 ? "s" : ""} · ${s.known} claimed</div>
     <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
@@ -786,6 +931,7 @@ function nextStudy() {
   if (n == null) { ring(null); study.n = null; render(); return; }
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
   study.n = n; study.shown = false; study.typed = null; study.cnote = false;
+  if (TUBE) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
   c.a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
   EL[n].forEach(e => e.classList.add("ask"));
   ring(n, view); flyTo(view, 500);
@@ -831,6 +977,7 @@ function renderStudy() {
 function reveal(raw) {
   const s = study; if (!s || s.shown) return;
   s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
+  if (TUBE) lbl(s.n, true);
   render();
 }
 function grade(g) {
@@ -867,17 +1014,17 @@ document.addEventListener("keydown", e => {
 /* ---------------- campaign */
 function renderCampaign() {
   if (sel !== null) return renderCountry();
-  let h = `<div class="mut tiny" style="margin-bottom:10px">Dots show each country's difficulty, from <span style="color:var(--t0)">Trivial</span> to <span style="color:var(--t5)">Extreme</span>.</div>`;
+  let h = `<div class="mut tiny" style="margin-bottom:10px">Dots show each ${T.ctry}'s difficulty, from <span style="color:var(--t0)">Trivial</span> to <span style="color:var(--t5)">Extreme</span>.</div>`;
   G.conts.forEach((ct, ti) => {
     const cs = G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, c]) => c.cont === ti);
     const ks = contStats(ti), K = ks.k, tot = ks.total;
     const done = cs.filter(([, , s]) => s.done).length, open = openTiers.has(ti), m = S.medals["@" + ct.name]?.r;
     h += `<div class="tier"><div class="th" data-do="toggleTier" data-arg="${ti}"><span class="dot" style="background:${ti === curCont() ? "var(--accent)" : "var(--dim)"}"></span>
-      <span class="nm">${ti + 1} · ${esc(ct.name)}</span><span class="ct">${done}/${cs.length} countries · ${fmt(K[2] + K[3])}/${fmt(tot)}</span>${segBar(K, tot)}</div>`;
+      <span class="nm">${ti + 1} · ${esc(ct.name)}</span><span class="ct">${done}/${cs.length} ${T.ctries} · ${fmt(K[2] + K[3])}/${fmt(tot)}</span>${segBar(K, tot)}</div>`;
     if (open) {
       h += `<div style="padding:0 14px 10px">${medalRow(ct.name + " Recall", `Type all ${fmt(tot)} against the clock${m?.time ? ` · fastest ${fmtTime(m.time)}` : ""}`, m, ti, "startRecallCont")}
-        <div class="btns" style="margin-top:8px">${ti === curCont() ? `<span class="mut tiny">This is your current continent.</span>` : `<button class="btn sec" data-do="setCont" data-arg="${ti}">Make this my current continent</button>`}
-        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">Find the JetPunk quiz</a></div></div>`;
+        <div class="btns" style="margin-top:8px">${ti === curCont() ? `<span class="mut tiny">This is your current ${T.cont}.</span>` : `<button class="btn sec" data-do="setCont" data-arg="${ti}">Make this my current ${T.cont}</button>`}
+        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${TUBE ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
       cs.sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
       h += `<div class="clist">` + cs.map(([i, c, s]) => {
         const m = S.medals[c.name] || {};
@@ -944,9 +1091,9 @@ function renderQuests() {
   <div class="card"><div class="kick">Pace</div><div class="big" style="margin-top:4px">${last7.toFixed(1)}<span class="mut" style="font-size:15px"> claimed a day</span></div>
     <div class="mut" style="margin-top:6px">${eta ? `At this pace you'll have all ${fmt(G.answers.length)} claimed by <b style="color:var(--ink)">${eta}</b>.` : "Claim a few regions to see when you'll finish."}</div>
     <div class="mut tiny" style="margin-top:6px">${fmt(G.answers.length - known)} to go. At ${S.settings.goal} new a day that's about ${Math.ceil((G.answers.length - known) / S.settings.goal)} days.</div></div>
-  <div class="card"><div class="kick">World Tour</div><h3>The real thing</h3><div class="mut tiny">All ${fmt(G.answers.length)} answers in ${G.seconds / 60} minutes, with the JetPunk quiz's spelling rules.</div>
+  <div class="card"><div class="kick">${T.tour}</div><h3>The real thing</h3><div class="mut tiny">All ${fmt(G.answers.length)} answers in ${G.seconds / 60} minutes, with the JetPunk quiz's spelling rules.</div>
     <div class="row" style="margin-top:10px;gap:18px;flex-wrap:wrap"><div><div class="big">${S.tour.best ? fmt(S.tour.best) : "-"}</div><div class="mut tiny">best${S.tour.best ? ` · ${(100 * S.tour.best / G.answers.length).toFixed(1)}%` : ""}</div></div>
-    <div class="spacer"></div><button class="btn" data-do="askTour">Start World Tour</button></div></div>`;
+    <div class="spacer"></div><button class="btn" data-do="askTour">Start ${T.tour}</button></div></div>`;
   $("#goal").onchange = e => { S.settings.goal = Math.max(5, Math.min(500, +e.target.value || 40)); markDirty("profile"); render(); };
 }
 
@@ -957,7 +1104,7 @@ function badge(a) {
 }
 function renderAwards() {
   const got = ACH.filter(a => S.ach[a.id]).length;
-  const G2 = {k: "Claiming", m: "Fortifying", n: "Continents", q: "Continent golds", c: "Conquest", t: "Tiers", s: "Streaks", d: "Big days", gr: "Recall golds", gl: "Locate golds", w: "World Tour", giant: "Special"};
+  const G2 = {k: "Claiming", m: "Fortifying", n: T.Cont + "s", q: T.Cont + " golds", c: "Conquest", t: "Tiers", s: "Streaks", d: "Big days", gr: "Recall golds", gl: "Locate golds", w: T.tour, giant: "Special"};
   const groupOf = id => id === "giant" ? "giant" : id.startsWith("gr") || id.startsWith("gl") ? id.slice(0, 2) : id[0];
   let h = `<div class="card"><div class="kick">Awards</div><div class="big">${got}<span class="mut" style="font-size:15px"> / ${ACH.length}</span></div></div>`;
   for (const [g, nm] of Object.entries(G2)) {
@@ -996,11 +1143,12 @@ function renderStats() {
       <text x="0" y="${H + 12}" fill="var(--mut)" font-size="10">${pts[0][0].slice(5)}</text><text x="${W}" y="${H + 12}" fill="var(--mut)" font-size="10" text-anchor="end">${fmt(cum)} claimed</text></svg>` : `<div class="mut" style="margin-top:6px">Your line starts after your first claimed region.</div>`}</div>
   <div class="card"><div class="kick">By continent</div>${tiers.map(([t, ti, K, tot]) => `<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><span>${ti + 1}. ${esc(t)}</span><span class="mut tiny">${fmt(K[2] + K[3])} / ${fmt(tot)}</span></div>${segBar(K, tot)}</div>`).join("")}</div>
   <div class="card"><div class="kick">Where your XP comes from</div>
-    ${[["Regions", xp.regions], ["Conquests", xp.conquest], ["Medals", xp.medals], ["Awards", xp.ach], ["Quests", xp.quests], ["World Tour", xp.tour]].map(([k, v]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mut">${k}</span><b>${fmt(v)}</b></div>`).join("")}
+    ${[[TUBE ? "Stations" : "Regions", xp.regions], ["Conquests", xp.conquest], ["Medals", xp.medals], ["Awards", xp.ach], ["Quests", xp.quests], [T.tour, xp.tour]].map(([k, v]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mut">${k}</span><b>${fmt(v)}</b></div>`).join("")}
     <div class="mut tiny" style="margin-top:10px">Regions: 2 scouting, 10 claimed, 25 fortified. Conquest bonus scales with size and tier.</div></div>`
   + `<div class="card"><div class="kick">Your progress file</div>
     <div class="mut tiny">${STORE.mode === "local" ? "Progress lives in this browser. Back it up to move to another device or browser, then restore it there." : "Download your progress to move it to another copy of the game."}</div>
-    <div class="btns"><button class="btn sec" data-do="backup">Back up progress</button>${STORE.mode === "local" ? `<button class="btn sec" data-do="restore">Restore from file</button>` : ""}</div></div>`;
+    ${STORE.mode === "supa" ? `<div class="mut tiny" style="margin-top:6px">Signed in as <b>${esc(STORE.username)}</b>, saved to your account. <a href="#" data-do="signOut" style="color:var(--mut)">Sign out</a></div>` : ""}
+    <div class="btns"><button class="btn sec" data-do="backup">Back up progress</button>${STORE.mode === "local" || STORE.mode === "supa" ? `<button class="btn sec" data-do="restore">Restore from file</button>` : ""}</div></div>`;
 }
 async function backupProgress() {
   await flush();
@@ -1013,7 +1161,16 @@ function restoreProgress() {
   const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json";
   f.onchange = async () => {
     try { const t = await f.files[0].text(), d = JSON.parse(t); if (!d.profile && !d.log) throw 0;
-      localStorage.setItem(LS_KEY, t); location.reload(); }
+      clearTimeout(STORE.timer); STORE.dirty.clear();   // nothing older may overwrite the restored copy
+      if (STORE.mode === "supa") {
+        STORE.mode = "off";
+        const now = new Date().toISOString(), rows = Object.entries(d).map(([id, data]) => ({user_id: STORE.uid, doc_id: PFX + id, data, updated_at: now}));
+        const old = Object.keys(pickGame(((await STORE.sb.from("progress").select("doc_id")).data || []).map(x => [x.doc_id, 1])));
+        const gone = old.filter(k => !(k in d)).map(k => PFX + k);
+        if (gone.length) await STORE.sb.from("progress").delete().in("doc_id", gone);
+        const {error} = await STORE.sb.from("progress").upsert(rows); if (error) throw error;
+      } else localStorage.setItem(LS_KEY, t);
+      location.reload(); }
     catch { banner("That file isn't a Terra Incognita progress backup."); }
   };
   f.click();
@@ -1024,6 +1181,7 @@ function enterPlay(p) {
   play = p; svg.classList.add("play"); $("#legend").hidden = true; $("#tip").hidden = true;
   st.forEach((_, n) => EL[n].forEach(e => e.setAttribute("class", e.classList.contains("m") ? "m" : "r")));
   p.pool.forEach(n => EL[n].forEach(e => e.classList.add("tgt")));
+  if (TUBE) LBL.forEach(l => l?.classList.remove("on"));
   setTabs();
   play.t0 = performance.now(); play.timer = setInterval(tick, 200);
   render();
@@ -1048,7 +1206,7 @@ function startRecallCont(k) {
   enterPlay({mode: "recall", ci: null, ck: k, pool, found: new Set(), secs: 0, last: ""});
 }
 function askTour() {
-  $("#mbox").innerHTML = `<div class="kick">World Tour</div><h3 style="font-family:var(--serif);font-size:24px;margin:6px 0">${fmt(G.answers.length)} answers, ${G.seconds / 60} minutes</h3>
+  $("#mbox").innerHTML = `<div class="kick">${T.tour}</div><h3 style="font-family:var(--serif);font-size:24px;margin:6px 0">${fmt(G.answers.length)} answers, ${G.seconds / 60} minutes</h3>
     <div class="mut">The same test as the JetPunk quiz. The timer can't be paused.</div>
     <div class="btns" style="justify-content:center"><button class="btn" data-do="goTour">Start</button><button class="btn sec" data-do="closeTour">Not now</button></div>`;
   $("#modal").hidden = false;
@@ -1065,7 +1223,7 @@ function startLocate(i) {
 }
 function renderPlay() {
   const p = play, c = p.ci !== null ? G.countries[p.ci] : null, tot = p.pool.size;
-  const title = p.mode === "tour" ? "World Tour" : p.ck != null ? `${esc(G.conts[p.ck].name)} · Recall` : `${esc(c.name)} · ${p.mode === "recall" ? "Recall" : "Locate"}`;
+  const title = p.mode === "tour" ? T.tour : p.ck != null ? `${esc(G.conts[p.ck].name)} · Recall` : `${esc(c.name)} · ${p.mode === "recall" ? "Recall" : "Locate"}`;
   if (p.mode === "locate") {
     $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
       <div class="timer" id="ptimer">0:00</div><div style="text-align:right"><div class="big">${p.first}<span class="mut" style="font-size:15px"> / ${p.k}</span></div><div class="mut tiny">first-try hits</div></div></div>
@@ -1078,7 +1236,7 @@ function renderPlay() {
   $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
-    <input class="type" id="ptype" placeholder="Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}" autocomplete="off" spellcheck="false" style="margin-top:14px">
+    <input class="type" id="ptype" placeholder="${TUBE ? "Type a station name" : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
     <div class="last" id="plast">${esc(p.last)}</div>
     <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
     <div class="card"><div class="kick">Found</div><div class="found" id="pfound">${names.slice(-300).map(a => `<span class="chip">${esc(a.n)}</span>`).join("")}</div></div>`;
@@ -1096,7 +1254,7 @@ function typed(inp) {
   const hits = [];
   for (const n of p.pool) if (!p.found.has(n) && matches(G.answers[n], v)) hits.push(n);
   if (!hits.length) return;
-  hits.forEach(n => { p.found.add(n); EL[n].forEach(e => e.classList.add("ok")); });
+  hits.forEach(n => { p.found.add(n); EL[n].forEach(e => e.classList.add("ok")); if (TUBE) lbl(n, true); });
   p.last = "+ " + hits.map(n => G.answers[n].n + (p.ci == null ? ` (${G.countries[G.answers[n].c].name})` : "")).join(", ");
   inp.value = "";
   $("#pscore").innerHTML = `${fmt(p.found.size)}<span class="mut" style="font-size:15px"> / ${fmt(p.pool.size)}</span>`;
@@ -1139,7 +1297,7 @@ function finish() {
   const secs = Math.round((performance.now() - p.t0) / 1000);
   const tot = p.pool.size, score = p.mode === "locate" ? p.first : p.found.size, pct = 100 * score / tot;
   const missed = [...p.pool].filter(n => !p.found.has(n));
-  missed.forEach(n => EL[n].forEach(e => e.classList.add("miss")));
+  missed.forEach(n => { EL[n].forEach(e => e.classList.add("miss")); if (TUBE) lbl(n, true); });
   const medal = pct >= 100 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
   let improved = false, gained = 0;
   if (p.mode === "tour") {
@@ -1160,7 +1318,7 @@ function finish() {
   if (medal === 3 && p.mode !== "tour") confetti();
   p.missHtml = missed.slice(0, 400).map(n => `<span class="chip miss" data-hl="${n}">${esc(G.answers[n].n)}${p.ci == null ? " · " + esc(G.countries[G.answers[n].c].name) : ""}</span>`).join("");
   p.missCount = missed.length;
-  $("#mbox").innerHTML = `<div class="kick">${p.mode === "tour" ? "World Tour" : p.ck != null ? esc(G.conts[p.ck].name) + " · Recall" : esc(G.countries[p.ci].name) + " · " + (p.mode === "recall" ? "Recall" : "Locate")}</div>
+  $("#mbox").innerHTML = `<div class="kick">${p.mode === "tour" ? T.tour : p.ck != null ? esc(G.conts[p.ck].name) + " · Recall" : esc(G.countries[p.ci].name) + " · " + (p.mode === "recall" ? "Recall" : "Locate")}</div>
     <div class="medal-big m${p.mode === "tour" ? 0 : medal}">${Math.round(pct)}%</div>
     <h3 style="font-family:var(--serif);margin:0 0 4px;font-size:24px">${p.mode === "tour" ? `${fmt(score)} of ${fmt(tot)}` : medal ? MED[medal] + " medal" : "No medal yet"}</h3>
     ${p.mode === "recall" ? `<div class="big" style="margin:2px 0 6px">${fmtTime(secs)}</div>` : ""}
@@ -1204,7 +1362,7 @@ const ACT = {
   studyCountry: i => { S.settings.focus = +i; markDirty("profile"); startStudy(+i); },
   startRecallCont: k => startRecallCont(+k),
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
-  dlNotes: () => downloadNotes(), backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
+  game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderRanks(); loadRanks(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
   closeTour: () => { $("#modal").hidden = true; }, goTour: () => { $("#modal").hidden = true; startTour(); },
 };
@@ -1221,17 +1379,20 @@ document.addEventListener("mouseover", e => {
 });
 
 /* ================================================================== boot */
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); if (tab === "ranks") loadRanks(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible") render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch("game.json").then(r => r.json()), loadStore()]);
-  G = g; compile();
+  const [g, docs] = await Promise.all([fetch(TUBE ? "tube.json" : "game.json").then(r => r.json()), loadStore()]);
+  G = g; compile(); if (G.world) WORLD = G.world; buildAch();
+  $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandName").textContent = T.brand; $("#brandSub").textContent = T.sub; document.title = T.brand;
+  document.querySelectorAll("#gsw button").forEach(b => b.classList.toggle("on", b.dataset.arg === GAME));
   S = docs.profile || {};
   S.medals ||= {}; S.ach ||= {}; S.quests ||= {}; S.runs ||= []; S.tour ||= {}; S.conq ||= {}; S.extra ||= {};
   S.settings ||= {}; S.settings.goal ||= 40; if (S.settings.focus === undefined) S.settings.focus = null; S.level ||= 1;
   LOG = docs.log || {}; LOG.days ||= {}; LOG.known ||= {};
   for (const [id, d] of Object.entries(docs)) { if (/^c\d+$/.test(id)) Object.assign(REC, d.cards || {}); if (/^n\d+$/.test(id)) Object.assign(NOTES, d.notes || {}); }
   st = G.answers.map(a => stateOf(REC[a.id]));
+  if (STORE.seedIds) markDirty(...STORE.seedIds); else if (STORE.mode === "supa") pushLeaderboard();
   await loadMap();
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();

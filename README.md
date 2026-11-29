@@ -1,4 +1,7 @@
 # Terra Incognita
 
-A map game for learning all 4,299 first-level subdivisions of the world, with built-in spaced repetition.
-Progress is saved in your browser; use Stats > Back up progress to move it between devices.
+Map games with built-in spaced repetition:
+- **World**: all 4,299 first-level subdivisions of the world.
+- **Tube**: all 507 stations on the London tube map.
+
+Sign in with a username to save progress to your account and appear on the leaderboard.
