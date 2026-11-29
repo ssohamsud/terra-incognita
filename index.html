@@ -167,6 +167,8 @@ input.type:focus{border-color:var(--accent)}
 .lb th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:6px 4px;border-bottom:1px solid var(--line)}
 .lb td{padding:8px 4px;border-bottom:1px solid var(--line)}
 .lb td.n{text-align:right;font-variant-numeric:tabular-nums}.lb th.n{text-align:right}
+.lb tr.pk{cursor:pointer}.lb tr.pk:hover td{background:rgba(127,127,127,.08)}.lb u{text-decoration:none;border-bottom:1px dotted var(--mut)}
+#peekTag{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#111;font-weight:700;font-size:12px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none}
 .lb tr.me td{color:var(--accent);font-weight:700}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.seg button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:13px}
 .seg button.on{border-color:var(--accent);color:var(--ink)}
@@ -246,6 +248,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
     <section id="mapwrap">
       <div id="map"></div>
       <div id="banner" hidden></div>
+      <div id="peekTag" hidden></div>
       <div id="prompt" hidden></div>
       <div id="tip" hidden></div>
       <div class="legend" id="legend">
@@ -368,7 +371,53 @@ async function pushLeaderboard() {
   const xp = xpBreakdown().total, known = st.filter(s => s === 2 || s === 3).length, mastered = st.filter(s => s === 3).length;
   const row = TUBE ? {user_id: STORE.uid, username: STORE.username, tube_xp: Math.round(xp), tube_known: known, tube_mastered: mastered, updated_at: new Date().toISOString()}
                    : {user_id: STORE.uid, username: STORE.username, xp: Math.round(xp), level: levelOf(xp), known, mastered, streak: streak().cur, updated_at: new Date().toISOString()};
-  try { await STORE.sb.from("leaderboard").upsert(row); } catch {}
+  row[TUBE ? "tube_map" : "world_map"] = st.join("");
+  try {
+    let {error} = await STORE.sb.from("leaderboard").upsert(row);
+    if (error && /_map/.test(error.message)) { delete row.tube_map; delete row.world_map; await STORE.sb.from("leaderboard").upsert(row); }
+  } catch {}
+}
+/* ---------------- other players' maps (Ranks -> click a name) */
+let PEEK = null;
+const vs = () => PEEK?.s || st;
+async function peek(uid) {
+  const r = (LB || []).find(x => x.user_id === uid); if (!r) return;
+  PEEK = {uid, row: r, s: null, loading: true}; renderRanks();
+  const col = TUBE ? "tube_map" : "world_map";
+  const {data, error} = await STORE.sb.from("leaderboard").select(col).eq("user_id", uid).maybeSingle();
+  if (PEEK?.uid !== uid) return;
+  const m = !error && data?.[col];
+  PEEK.loading = false;
+  if (m && m.length === G.answers.length) PEEK.s = [...m].map(Number);
+  else PEEK.none = error && /_map/.test(error.message) ? "db" : "sync";
+  if (PEEK.s) { paint(); flyTo(WORLD); }
+  if (tab === "ranks") renderRanks();
+}
+function unpeek() { if (!PEEK) return; const had = !!PEEK.s; PEEK = null; if (had) paint(); }
+function renderPeek() {
+  const P = PEEK, r = P.row, me = r.user_id === STORE.uid;
+  let h = `<button class="btn sec" data-do="unpeek" style="margin-bottom:12px">&larr; Leaderboard</button>
+    <div class="card"><div class="kick">${me ? "Your map" : "Player"}</div><div style="font-size:20px;font-weight:800;margin-top:2px">${esc(r.username)}</div>
+    <div class="mut tiny">${TUBE ? `${fmt(r.tube_xp || 0)} XP` : `Level ${r.level || 1} · ${fmt(r.xp || 0)} XP · ${r.streak || 0} day streak`}</div>`;
+  if (P.loading) return $("#pane").innerHTML = h + `<div class="mut" style="margin-top:12px">Loading their map...</div></div>`;
+  if (!P.s) return $("#pane").innerHTML = h + `<div class="mut" style="margin-top:12px">${P.none === "db" ? "Player maps need a database update first." : `${esc(r.username)}'s map shows up after their next study session on the updated site.`}</div></div>`;
+  const s = P.s, cnt = k => s.filter(x => x === k).length;
+  const per = G.countries.map((c, i) => { const k = [0, 0, 0, 0, 0]; c.a.forEach(n => k[s[n]]++); return {i, c, k, known: k[2] + k[3], total: c.a.length}; });
+  const done = per.filter(x => x.known === x.total), going = per.filter(x => x.known && x.known < x.total).sort((a, b) => b.known / b.total - a.known / a.total);
+  h += `<div class="row" style="gap:18px;margin-top:12px">
+      <div><b style="font-size:18px">${fmt(cnt(2) + cnt(3))}</b><div class="mut tiny">${T.items} known</div></div>
+      <div><b style="font-size:18px">${fmt(cnt(3))}</b><div class="mut tiny">fortified</div></div>
+      <div><b style="font-size:18px">${done.length}</b><div class="mut tiny">${T.ctries} conquered</div></div></div></div>`;
+  h += `<div class="card"><div class="kick">By ${T.cont}</div>` + G.conts.map((ct, ti) => {
+    const set = new Set(); G.countries.forEach(c => { if (c.cont === ti) c.a.forEach(n => set.add(n)); });
+    const k = [0, 0, 0, 0, 0]; set.forEach(n => k[s[n]]++);
+    return `<div style="margin-top:8px"><div class="row" style="justify-content:space-between"><span>${esc(ct.name)}</span><span class="mut tiny">${fmt(k[2] + k[3])}/${fmt(set.size)}</span></div>${segBar(k, set.size)}</div>`;
+  }).join("") + `</div>`;
+  const rowOf = x => `<div class="crow ${x.known === x.total ? "done" : ""}" data-do="peekFly" data-arg="${x.i}" data-hc="${x.i}">
+      <span class="nm"><span class="dot" style="width:8px;height:8px;margin-right:7px;background:${colOf(x.c)}"></span>${esc(x.c.name)}</span>${segBar(x.k, x.total)}<span class="n">${x.known}/${x.total}</span></div>`;
+  h += `<div class="card"><div class="kick">Conquered (${done.length})</div>${done.length ? `<div class="clist">${done.sort((a, b) => a.c.name.localeCompare(b.c.name)).map(rowOf).join("")}</div>` : `<div class="mut" style="margin-top:6px">No ${T.ctries} fully conquered yet.</div>`}</div>`;
+  if (going.length) h += `<div class="card"><div class="kick">In progress (${going.length})</div><div class="clist">${going.slice(0, 40).map(rowOf).join("")}</div></div>`;
+  $("#pane").innerHTML = h;
 }
 let LB = null, lbSort = TUBE ? "tube_xp" : "xp";
 async function loadRanks() {
@@ -378,6 +427,7 @@ async function loadRanks() {
   if (tab === "ranks" && !play && !study) renderRanks();
 }
 function renderRanks() {
+  if (PEEK && STORE.mode === "supa") return renderPeek();
   if (STORE.mode !== "supa") {
     $("#pane").innerHTML = `<div class="card"><div class="kick">Leaderboard</div><div class="mut" style="margin-top:6px">The leaderboard is on the shared version of the game, where you sign in with a username.</div>
       <div class="btns"><a class="btn" href="https://ssohamsud.github.io/terra-incognita/" target="_blank" rel="noopener">Open the shared version</a></div></div>`;
@@ -390,8 +440,8 @@ function renderRanks() {
   else if (LB.error && TUBE && /tube_/.test(LB.error)) h += `<div class="mut" style="margin-top:12px">The tube leaderboard needs a database update first.</div>`;
   else if (LB.error) h += `<div class="mut" style="margin-top:12px">Couldn't load the leaderboard: ${esc(LB.error)}</div>`;
   else h += `<table class="lb"><tr><th>#</th><th>Player</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join("")}</tr>
-    ${LB.map((r, i) => `<tr class="${r.user_id === STORE.uid ? "me" : ""}"><td>${i + 1}</td><td>${esc(r.username)}${TUBE ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([k]) => `<td class="n">${fmt(r[k] || 0)}</td>`).join("")}</tr>`).join("")}</table>
-    ${LB.length ? "" : `<div class="mut" style="margin-top:10px">No one yet. Study a card to get on the board.</div>`}`;
+    ${LB.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="peek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><u>${esc(r.username)}</u>${TUBE ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([k]) => `<td class="n">${fmt(r[k] || 0)}</td>`).join("")}</tr>`).join("")}</table>
+    ${LB.length ? `<div class="mut tiny" style="margin-top:8px">Click a player to see their map.</div>` : `<div class="mut" style="margin-top:10px">No one yet. Study a card to get on the board.</div>`}`;
   $("#pane").innerHTML = h + `</div>`;
 }
 
@@ -857,13 +907,14 @@ function tipFor(n) {
     if (!play.pool.has(n)) return `<b>${esc(c.name)}</b>`;
     return play.found.has(n) || play.over ? `<b>${esc(a.n)}</b><span>${esc(a.t)}</span>` : `<b>?</b><span>${esc(a.t)}</span>`;
   }
-  const s = st[n];
+  const s = vs()[n];
   return s ? `<b>${esc(a.n)}</b><span>${esc(a.t)} · ${esc(c.name)} · ${STATE_NAMES[s]}</span>` : `<b>Unexplored ${esc(a.t.toLowerCase())}</b><span>${esc(c.name)}</span>`;
 }
 let LBL = [];
 const lbl = (n, on) => LBL[n]?.classList.toggle("on", !!on);
-function paintOne(n) { EL[n].forEach(p => p.setAttribute("class", `${p.classList.contains("m") ? "m" : "r"} s${st[n]}`)); if (TUBE) lbl(n, st[n] === 2 || st[n] === 3); }
+function paintOne(n) { const v = vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${p.classList.contains("m") ? "m" : "r"} s${v}`)); if (TUBE) lbl(n, v === 2 || v === 3); }
 function paint() {
+  const t = $("#peekTag"); if (t) { t.hidden = !PEEK?.s; if (PEEK?.s) t.textContent = `Viewing ${PEEK.row.username}'s map`; }
   st.forEach((_, n) => paintOne(n));
   if (sel !== null) G.countries[sel].a.forEach(n => EL[n].forEach(p => p.classList.add("sel")));
 }
@@ -1418,6 +1469,7 @@ const ACT = {
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
   game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderRanks(); loadRanks(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
+  peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); renderRanks(); }, peekFly: i => flyTo(G.countries[+i].view),
   closeTour: () => { $("#modal").hidden = true; }, goTour: () => { $("#modal").hidden = true; startTour(); },
 };
 document.addEventListener("click", e => {
@@ -1433,7 +1485,7 @@ document.addEventListener("mouseover", e => {
 });
 
 /* ================================================================== boot */
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); if (tab === "ranks") loadRanks(); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "ranks") unpeek(); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); if (tab === "ranks") loadRanks(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible") render(); }, 60000);
 (async () => {
   const [g, docs] = await Promise.all([fetch(TUBE ? "tube.json" : "game.json").then(r => r.json()), loadStore()]);
