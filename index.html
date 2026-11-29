@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Terra Incognita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one-screen war-room. Map fills the left, a command panel on the right; on phones the map sits on top and the panel scrolls below. */
+:root{
+  color-scheme:dark;
+  --bg:#0c1219; --panel:#121b25; --panel2:#18232f; --line:#243243; --ink:#e8edf2; --mut:#8798aa; --dim:#5b6b7c;
+  --sea:#0f1a25; --other:#1a2330; --edge:#0c1219;
+  --fog:#2a3646; --learn:#c9773a; --known:#2fa37c; --mast:#e8c15a; --cont:#d9534f;
+  --gold:#e8c15a; --silver:#c7d0d9; --bronze:#c9874f; --accent:#e8c15a; --good:#3fcf8e; --bad:#ef5b5b; --tgt:#3a4a5e; --hi:#ff4d5e;
+  --t0:#3fcf8e; --t1:#8fd14f; --t2:#e8c15a; --t3:#f0913a; --t4:#e8594f; --t5:#b36bf2;
+  --serif:Fraunces,Georgia,serif; --sans:Inter,-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{overflow-x:hidden}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;align-items:center;gap:20px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.brand small{display:block;font:500 10.5px var(--sans);letter-spacing:.18em;color:var(--mut);text-transform:uppercase;margin-top:-2px}
+.lvl{display:flex;align-items:center;gap:12px;flex:1;min-width:220px;max-width:420px}
+.lvl .badge{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 16px var(--sans);background:conic-gradient(var(--accent) var(--p,0%),var(--line) 0);position:relative}
+.lvl .badge::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--panel)}
+.lvl .badge span{position:relative}
+.rk{font-weight:600}
+.bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.lvl .bar{margin-top:5px}
+.xp{font-size:11.5px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
+.hstats{display:flex;gap:20px}
+.hstat{display:flex;flex-direction:column;white-space:nowrap}
+.hstat b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.hstat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.spacer{flex:1}
+main{display:grid;grid-template-columns:1fr 420px;min-height:0}
+#mapwrap{position:relative;overflow:hidden;background:var(--sea);min-height:0}
+#map{position:absolute;inset:0;cursor:grab;touch-action:none}
+#map.drag{cursor:grabbing}
+#world{width:100%;height:100%;display:block}
+#world .sea{fill:var(--sea)}
+#world path{vector-effect:non-scaling-stroke;stroke-width:.5px;transition:fill .3s}
+#world .o{fill:var(--other);stroke:#222d3b;pointer-events:none}
+#world .r{stroke:var(--edge)}
+#world .m{fill-opacity:.45;stroke-width:1px}
+#world .s0{fill:var(--fog)} #world .m.s0{stroke:#4a5a6e}
+#world .s1{fill:var(--learn)} #world .m.s1{stroke:var(--learn)}
+#world .s2{fill:var(--known)} #world .m.s2{stroke:var(--known)}
+#world .s3{fill:var(--mast)} #world .m.s3{stroke:var(--mast)}
+#world .s4{fill:var(--cont)} #world .m.s4{stroke:var(--cont)}
+#world .sel{stroke:#fff;stroke-width:.9px}
+#world .hov{stroke:#fff !important;stroke-width:1.6px !important}
+#world.play .r,#world.play .m{fill:#1d2733;stroke:var(--edge)}
+#world.play .tgt{fill:var(--tgt);stroke:#0c1219}
+#world.play .m.tgt{stroke:#7f93a8}
+#world.play .cty{fill:#3b4b5f;stroke:#0c1219}
+#world.play .m.cty{stroke:#7f93a8}
+#world.play .ask{fill:var(--hi) !important;stroke:#fff}
+#world.play .m.ask{fill-opacity:.55}
+#world.play .ok{fill:var(--good)} #world.play .m.ok{stroke:var(--good)}
+#world.play .miss{fill:var(--bad)} #world.play .m.miss{stroke:var(--bad)}
+#world.play .bad{fill:#ff8a8a !important}
+#world.play .reveal{animation:pulse .5s ease-in-out infinite alternate}
+#world #ring{fill:none;stroke:var(--hi);stroke-width:2.4px;vector-effect:non-scaling-stroke;pointer-events:none}
+@keyframes pulse{from{fill:var(--bad)}to{fill:#fff}}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;background:rgba(12,18,25,.85);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--mut);max-width:calc(100% - 70px)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zoomctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoomctl button{width:34px;height:34px;border-radius:8px;background:rgba(18,27,37,.92);border:1px solid var(--line);font-size:17px}
+#tip{position:absolute;pointer-events:none;background:#0a0f15;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;z-index:5;white-space:nowrap}
+#tip b{display:block;font-size:13.5px}
+#tip span{color:var(--mut)}
+#banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#3a2a12;border:1px solid #6b4d1d;color:#f3d9a8;padding:7px 14px;border-radius:8px;font-size:12.5px;z-index:4;max-width:90%;text-align:center}
+#prompt{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(10,15,21,.94);border:1px solid var(--line);border-radius:12px;padding:10px 22px;text-align:center;z-index:4;min-width:240px;max-width:92%}
+#prompt .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+#prompt .n{font-family:var(--serif);font-size:24px;font-weight:700}
+#prompt .t{color:var(--mut);font-size:12.5px}
+#prompt .strikes{margin-top:4px;letter-spacing:4px;color:var(--bad)}
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:none;padding:13px 0;color:var(--mut);font-weight:600;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs button:disabled{opacity:.4;cursor:default}
+.pane{flex:1;overflow:auto;padding:16px 18px 28px}
+.pane:focus{outline:none}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 2px;font-family:var(--serif);font-size:19px;text-wrap:balance}
+.kick{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.row{display:flex;align-items:center;gap:10px}
+.btn{background:var(--accent);color:#1b1407;border:none;border-radius:8px;padding:8px 14px;font-weight:700}
+.btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.wide{width:100%;padding:12px;font-size:15px}
+.btn:hover{filter:brightness(1.08)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tier{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--panel2)}
+.tier>.th{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:11px 14px;cursor:pointer}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.tier .nm{font-weight:700}
+.tier .ct{color:var(--mut);font-size:12px;text-align:right}
+.tier>.th>.bar{grid-column:1/4}
+.clist{border-top:1px solid var(--line)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 80px 54px 34px;gap:10px;align-items:center;padding:7px 14px;cursor:pointer;font-size:13px}
+.crow:hover{background:#1d2a38}
+.crow .n{color:var(--mut);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.crow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow.done .nm{color:var(--good)}
+.meds{display:flex;gap:3px;justify-content:flex-end}
+.med{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.med.m1{background:var(--bronze)}.med.m2{background:var(--silver)}.med.m3{background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mut)}
+.chip.s1{color:#f2b98b;border-color:#6b4527}.chip.s2{color:#8fe3c3;border-color:#245c49}.chip.s3{color:#f3dc97;border-color:#6d5a26}.chip.s4{color:#f39a98;border-color:#6a2c2b}
+.big{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}
+.tiny{font-size:11.5px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.grid3 div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.grid3 b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.grid3 span{font-size:11px;color:var(--mut)}
+.mtrack{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px}
+.ring{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:11.5px;border:3px solid var(--line);color:var(--mut)}
+.ring.m1{border-color:var(--bronze);color:var(--bronze)}.ring.m2{border-color:var(--silver);color:var(--silver)}.ring.m3{border-color:var(--gold);color:var(--gold)}
+.quest{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.quest:last-of-type{border-bottom:none}
+.quest .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-size:13px;font-weight:800}
+.quest.done .ck{background:var(--good);border-color:var(--good);color:#06281a}
+.quest .bar{grid-column:2/3}
+.xpv{color:var(--accent);font-weight:700;font-size:12px}
+.ach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.a{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 8px 10px;text-align:center;font-size:12px}
+.a svg{width:46px;height:52px;display:block;margin:0 auto 6px}
+.a b{display:block;font-size:12.5px;margin-bottom:2px}
+.a .d{color:var(--mut);font-size:11px;line-height:1.3}
+.a.lock{opacity:.42}
+.a.lock svg{filter:grayscale(1)}
+.ahead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+input.type{width:100%;background:#0b1118;border:1px solid var(--dim);border-radius:10px;padding:12px 14px;font-size:18px;color:var(--ink);outline:none}
+input.type:focus{border-color:var(--accent)}
+textarea.note{width:100%;min-height:64px;resize:vertical;background:#0b1118;border:1px solid var(--dim);border-radius:10px;padding:10px 12px;font:14px/1.45 inherit;font-family:inherit;color:var(--ink);outline:none;margin-top:12px}
+textarea.note:focus{border-color:var(--accent)}
+.notehd{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:12px;color:var(--mut)}
+.nitem{padding:10px 0;border-top:1px solid var(--line)}
+.nitem textarea.note{margin-top:6px;min-height:44px}
+input.type.shake{animation:shake .3s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.timer{font-family:var(--serif);font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.found{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;max-height:46vh;overflow:auto}
+.found .chip{color:#8fe3c3;border-color:#245c49}
+.found .chip.miss{color:#f39a98;border-color:#6a2c2b}
+.last{min-height:22px;color:var(--good);font-weight:600;margin-top:6px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.counts div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.counts b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.counts span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.c-new{color:#7db8ff}.c-lrn{color:var(--learn)}.c-due{color:var(--good)}
+.qcard{text-align:center;padding:18px 14px}
+.qcard .qn{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15;text-wrap:balance}
+.qcard .qt{color:var(--mut);margin-top:4px}
+.verdict{margin-top:10px;font-weight:700}
+.verdict.ok{color:var(--good)}.verdict.no{color:var(--bad)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.rate button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 4px;font-weight:700}
+.rate button small{display:block;font-weight:500;font-size:11px;color:var(--mut);margin-top:2px}
+.rate .r1{color:#ff8a8a}.rate .r2{color:#f3b46b}.rate .r3{color:var(--good)}.rate .r4{color:#7db8ff}
+.rate button.sug{border-color:currentColor}
+kbd{font:600 11px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--mut)}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;max-width:100%}
+#toasts{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;z-index:50;max-width:calc(100vw - 32px)}
+.toast{background:#0a0f15;border:1px solid var(--accent);border-radius:12px;padding:12px 16px;min-width:240px;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:tin .35s ease-out}
+.toast .kick{color:var(--accent)}
+.toast b{display:block;font-family:var(--serif);font-size:18px}
+@keyframes tin{from{transform:translateY(16px);opacity:0}}
+#modal{position:fixed;inset:0;background:rgba(5,8,12,.72);display:grid;place-items:center;z-index:40;padding:16px}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(520px,100%);text-align:center;max-height:90vh;overflow:auto}
+.medal-big{width:110px;height:110px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;font:800 34px var(--serif);border:6px solid var(--line);color:var(--mut);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.medal-big.m1{border-color:var(--bronze);color:var(--bronze)}.medal-big.m2{border-color:var(--silver);color:var(--silver)}.medal-big.m3{border-color:var(--gold);color:var(--gold);box-shadow:0 0 40px rgba(232,193,90,.35)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.setting input{width:70px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+@media (max-width:900px){
+  #app{height:auto;min-height:100%}
+  main{grid-template-columns:1fr;grid-template-rows:52vh auto}
+  aside{border-left:none;border-top:1px solid var(--line)}
+  .pane{overflow:visible}
+  header{gap:12px;padding:10px 16px}
+  .lvl{max-width:none;flex:1 1 100%;min-width:0}
+  .hstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+  .hstat b{font-size:16px}
+  .hstat span{font-size:9.5px;letter-spacing:.04em;white-space:normal;line-height:1.2}
+  .legend{display:none !important}
+}
+</style>
+
+<div id="app">
+  <header>
+    <div class="brand">Terra Incognita<small>World subdivisions campaign</small></div>
+    <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
+      <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
+      <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
+    <div class="hstats">
+      <div class="hstat"><b id="hKnown">0</b><span>of 4,299 known</span></div>
+      <div class="hstat"><b id="hStreak">0</b><span>day streak</span></div>
+      <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
+      <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
+    </div>
+  </header>
+  <main>
+    <section id="mapwrap">
+      <div id="map"></div>
+      <div id="banner" hidden></div>
+      <div id="prompt" hidden></div>
+      <div id="tip" hidden></div>
+      <div class="legend" id="legend">
+        <span><i style="background:var(--fog)"></i>Unexplored</span><span><i style="background:var(--learn)"></i>Scouting</span>
+        <span><i style="background:var(--known)"></i>Claimed</span><span><i style="background:var(--mast)"></i>Fortified</span>
+        <span><i style="background:var(--cont)"></i>Contested</span>
+      </div>
+      <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Whole world">&#8962;</button></div>
+    </section>
+    <aside>
+      <div class="tabs" id="tabs">
+        <button data-t="study" class="on">Study</button><button data-t="campaign">Campaign</button><button data-t="quests">Quests</button>
+        <button data-t="awards">Awards</button><button data-t="stats">Stats</button><button data-t="notes">Notes</button>
+      </div>
+      <div class="pane" id="pane" tabindex="-1"><div class="mut">Loading the map and your progress...</div></div>
+    </aside>
+  </main>
+</div>
+<div id="toasts"></div>
+<div id="modal" hidden><div class="box" id="mbox"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+"use strict";
+/* ================================================================== globals */
+let G, S, LOG, REC = {}, NOTES = {};   // NOTES: quiz id (region) or "C<countryIdx>" -> text
+let noteQ = "";          // game data, profile state, activity log, card records by quiz id
+let st = [], EL = [], svg, VB = {x: 0, y: 0, w: 830, h: 650};
+let tab = "study", sel = null, play = null, study = null, openTiers = new Set();
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = n => Math.round(n).toLocaleString("en-GB");
+const TIERC = i => `var(--t${i})`;
+const STATE_NAMES = ["Unexplored", "Scouting", "Claimed", "Fortified", "Contested"];
+const MED = ["None", "Bronze", "Silver", "Gold"];
+const WORLD = [0, 30, 830, 560];
+
+/* ================================================================== time (day starts 04:00, like Anki) */
+const ROLL = 4 * 3600e3;
+const dayKey = (t = Date.now()) => { const d = new Date(t - ROLL); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const dayStart = (offset = 0) => { const d = new Date(Date.now() - ROLL); d.setHours(4, 0, 0, 0); d.setDate(d.getDate() + offset); return d.getTime(); };
+function addDays(d, n) { const t = new Date(d + "T12:00:00"); t.setDate(t.getDate() + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; }
+
+/* ================================================================== storage: per-viewer db docs, localStorage fallback */
+const STORE = {db: null, uid: null, mode: "local", dirty: new Set(), busy: false, timer: null};
+const LS_KEY = "terra-incognita-v1";
+async function loadStore() {
+  let db = null, user = null;
+  try { if (window.claude?.use) { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } } catch {}
+  let uid = null;
+  try { uid = user ? await user.id() : null; } catch {}
+  if (db && uid) {
+    STORE.db = db; STORE.uid = uid; STORE.mode = "db";
+    const slow = setTimeout(() => banner("Still connecting to your saved progress..."), 10000);
+    try {
+      const snap = await db.collection(`data/users/${uid}`).get();
+      clearTimeout(slow); banner(null);
+      const out = {};
+      snap.docs.forEach(d => out[d.id] = JSON.parse(JSON.stringify(d.data())));   // snapshots are frozen: copy before editing
+      return out;
+    } catch (e) {
+      clearTimeout(slow);
+      banner("Couldn't load your saved progress, so this visit won't be saved. Reload to try again.");
+      STORE.mode = "off"; return {};
+    }
+  }
+  if (window.claude?.use) banner("Progress is saved in this browser only. Open the page signed in to claude.ai to keep it across devices.");
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch { return {}; }
+}
+function docBody(id) {
+  if (id === "profile") return S;
+  if (id === "log") return LOG;
+  if (id[0] === "n") return {notes: notesOf(+id.slice(1))};
+  const ci = +id.slice(1), cards = {};
+  for (const n of G.countries[ci].a) { const q = G.answers[n].id; if (REC[q]) cards[q] = REC[q]; }
+  return {cards};
+}
+function markDirty(...ids) { ids.forEach(i => STORE.dirty.add(i)); clearTimeout(STORE.timer); STORE.timer = setTimeout(flush, 1200); }
+async function flush() {
+  if (STORE.busy || !STORE.dirty.size || STORE.mode === "off") return;
+  STORE.busy = true;
+  const ids = [...STORE.dirty]; STORE.dirty.clear();
+  try {
+    if (STORE.mode === "db") {
+      for (const id of ids) {
+        const body = JSON.parse(JSON.stringify(docBody(id)));
+        try { await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(body); }
+        catch (e) {
+          if (e?.code === "unavailable") { await new Promise(r => setTimeout(r, 800 + Math.random() * 1200)); try { await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(body); continue; } catch {} }
+          STORE.dirty.add(id);
+          if (e?.code === "invalid_argument") { STORE.mode = "off"; banner("You can view this page but not save to it. Ask for Contributor access to keep progress."); }
+          else banner("Couldn't save just now. It will try again with your next answer.");
+        }
+      }
+    } else {
+      const all = {profile: S, log: LOG};
+      G.countries.forEach((c, i) => { const b = docBody("c" + i); if (Object.keys(b.cards).length) all["c" + i] = b;
+        const nb = docBody("n" + i); if (Object.keys(nb.notes).length) all["n" + i] = nb; });
+      try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch {}
+    }
+  } finally { STORE.busy = false; if (STORE.dirty.size) STORE.timer = setTimeout(flush, 2000); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+function banner(t) { const b = $("#banner"); b.hidden = !t; if (t) b.textContent = t; }
+
+/* ================================================================== notes (one doc per country: n<idx>) */
+function notesOf(ci) {
+  const out = {}, c = G.countries[ci];
+  if (NOTES["C" + ci]) out["C" + ci] = NOTES["C" + ci];
+  for (const n of c.a) { const q = G.answers[n].id; if (NOTES[q]) out[q] = NOTES[q]; }
+  return out;
+}
+const QIDX = {}; function qIndex(q) { if (!Object.keys(QIDX).length) G.answers.forEach((a, n) => QIDX[a.id] = n); return QIDX[q]; }
+function setNote(key, ci, text) {
+  text = text.replace(/\s+$/, "");
+  if (text) NOTES[key] = text; else delete NOTES[key];
+  markDirty("n" + ci);
+}
+function noteBox(key, ci, ph) { return `<textarea class="note" data-note="${esc(key)}" data-ci="${ci}" placeholder="${esc(ph)}">${esc(NOTES[key] || "")}</textarea>`; }
+document.addEventListener("input", e => { const t = e.target; if (t.matches?.("textarea[data-note]")) setNote(t.dataset.note, +t.dataset.ci, t.value); });
+function notesMarkdown() {
+  let md = "# Terra Incognita notes\n";
+  G.conts.forEach((ct, k) => {
+    const cs = G.countries.map((c, i) => [c, i]).filter(([c, i]) => c.cont === k && Object.keys(notesOf(i)).length);
+    if (!cs.length) return;
+    md += `\n## ${ct.name}\n`;
+    for (const [c, i] of cs) {
+      md += `\n### ${c.name}\n`;
+      if (NOTES["C" + i]) md += `\n${NOTES["C" + i]}\n`;
+      for (const n of c.a) { const a = G.answers[n]; if (NOTES[a.id]) md += `\n- **${a.n}** (${a.t}): ${NOTES[a.id].replace(/\n/g, "\n  ")}\n`; }
+    }
+  });
+  return md;
+}
+async function downloadNotes() {
+  const md = notesMarkdown(), name = `terra-notes-${dayKey()}.md`;
+  try { const d = await window.claude?.use?.("downloads"); if (d) { await d.save({filename: name, data: md}); return; } } catch (e) { if (e?.code && e.code !== "unavailable") return; }
+  try { const u = URL.createObjectURL(new Blob([md], {type: "text/markdown"})), l = document.createElement("a"); l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  catch { try { await navigator.clipboard.writeText(md); toastMsg("Notes copied to clipboard"); } catch {} }
+}
+function toastMsg(t) { try { toast("Notes", t, ""); } catch {} }
+function renderNotes() {
+  const q = noteQ.trim().toLowerCase(), total = Object.keys(NOTES).length;
+  let h = `<div class="mut tiny">Write a fun fact or memory hook on any card after you see the answer. Everything you write is saved with your progress and collected here.</div>
+    <input class="type" id="nq" placeholder="Search notes, regions or countries" autocomplete="off" spellcheck="false" style="margin-top:12px;font-size:15px" value="${esc(noteQ)}">
+    <div class="btns"><button class="btn sec" data-do="dlNotes" ${total ? "" : "disabled style='opacity:.5'"}>Download as Markdown</button></div>`;
+  if (!total) { $("#pane").innerHTML = h + `<div class="mut" style="margin-top:14px">No notes yet.</div>`; wireNq(); return; }
+  let shown = 0;
+  G.conts.forEach((ct, k) => {
+    let block = "";
+    G.countries.forEach((c, i) => {
+      if (c.cont !== k) return;
+      const keys = Object.keys(notesOf(i)); if (!keys.length) return;
+      const items = keys.map(key => {
+        const n = key[0] === "C" ? null : qIndex(key), a = n == null ? null : G.answers[n];
+        const label = a ? `${a.n} · ${a.t}` : "Whole country";
+        if (q && !(label + " " + c.name + " " + NOTES[key]).toLowerCase().includes(q)) return "";
+        shown++;
+        return `<div class="nitem"><div class="row" style="justify-content:space-between"><b ${a ? `data-hl="${n}" data-do="noteFly" data-arg="${n}" style="cursor:pointer"` : ""}>${esc(label)}</b></div>${noteBox(key, i, "")}</div>`;
+      }).join("");
+      if (items) block += `<div class="kick" style="margin-top:16px;color:${TIERC(c.tier)}">${esc(c.name)}</div>${items}`;
+    });
+    if (block) h += `<div class="qn" style="margin-top:20px;font-size:17px">${esc(ct.name)}</div>${block}`;
+  });
+  if (!shown) h += `<div class="mut" style="margin-top:14px">No notes match.</div>`;
+  $("#pane").innerHTML = h; wireNq();
+}
+function wireNq() {
+  const i = $("#nq"); if (!i) return;
+  i.oninput = () => { noteQ = i.value; const pos = i.selectionStart; renderNotes(); const j = $("#nq"); j.focus(); j.setSelectionRange(pos, pos); };
+}
+
+/* ================================================================== spaced repetition (Anki-style) */
+// record: [dueMs, ivlDays, ease(permille), reps, lapses, step(-1 = review)]
+// steps in SECONDS: Again brings a card back after 20 s, then Good -> 10 min -> graduates (Soham, 27 Nov)
+const LEARN = [20, 600], RELEARN = [20, 600];
+const SEC = 1e3, MIN = 60e3, NEW_EASE = 2500;
+function stateOf(r) {
+  if (!r) return 0;
+  if (r[5] >= 0) return r[4] > 0 ? 4 : 1;
+  return r[1] >= 21 ? 3 : 2;
+}
+function schedule(r, g, now = Date.now()) {
+  r = r ? [...r] : [0, 0, NEW_EASE, 0, 0, 0];
+  let [d, ivl, e, reps, lapses, s] = r;
+  reps++;
+  if (s >= 0) {                                   // learning or relearning
+    const steps = lapses > 0 ? RELEARN : LEARN;
+    if (g === 1) { s = 0; d = now + steps[0] * SEC; }
+    else if (g === 2) { d = now + Math.round(steps[Math.min(s, steps.length - 1)] * 1.5) * SEC; }
+    else if (g === 3 && s + 1 < steps.length) { s++; d = now + steps[s] * SEC; }
+    else { const base = lapses > 0 ? Math.max(1, ivl) : (g === 4 ? 4 : 1); ivl = g === 4 && lapses > 0 ? base + 1 : base; s = -1; d = dayStart(ivl); }
+  } else {                                        // review
+    if (g === 1) { lapses++; e = Math.max(1300, e - 200); ivl = Math.max(1, Math.round(ivl * 0.3)); s = 0; d = now + RELEARN[0] * SEC; }
+    else {
+      if (g === 2) { ivl = Math.max(ivl + 1, Math.round(ivl * 1.2)); e = Math.max(1300, e - 150); }
+      if (g === 3) ivl = Math.max(ivl + 1, Math.round(ivl * e / 1000));
+      if (g === 4) { ivl = Math.max(ivl + 2, Math.round(ivl * e / 1000 * 1.3)); e += 150; }
+      d = dayStart(ivl);
+    }
+  }
+  return [d, ivl, e, reps, lapses, s];
+}
+function ivlLabel(r, g) {
+  const n = schedule(r, g), ms = n[0] - Date.now();
+  if (n[5] >= 0) return ms < 60e3 ? `${Math.max(1, Math.round(ms / SEC))}s` : ms < 3600e3 ? `${Math.round(ms / MIN)}m` : `${Math.round(ms / 3600e3)}h`;
+  return n[1] >= 365 ? `${(n[1] / 365).toFixed(1)}y` : n[1] >= 30 ? `${(n[1] / 30).toFixed(1)}mo` : `${n[1]}d`;
+}
+
+/* ================================================================== answer matching (JetPunk rules) */
+const SP = {"Đ": "D", "Ø": "O", "Ł": "L", "Æ": "AE", "Œ": "OE", "Þ": "TH", "Ð": "D", "İ": "I", "Ħ": "H"};
+const norm = s => s.toUpperCase().replace(/[\s\-'’‘`.,()\/]/g, "");
+const strip = s => [...s].map(c => SP[c] || c).join("").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Z0-9]/g, "");
+function compile() {
+  for (const a of G.answers) {
+    a.tests = a.ti.map(([m, v]) => { if (m === "r") { try { const r = new RegExp(v); return s => r.test(s); } catch { return () => false; } } return m === "c" ? s => s.includes(v) : s => s === v; });
+    a.full = [norm(a.n), strip(norm(a.n))];
+  }
+}
+function matches(a, raw) {
+  const v1 = norm(raw), v2 = strip(v1);
+  if (!v1) return false;
+  return a.full.includes(v1) || a.full.includes(v2) || a.tests.some(t => t(v1) || t(v2));
+}
+
+/* ================================================================== XP, levels, ranks */
+const RANKS = [[1, "Stowaway"], [5, "Deckhand"], [10, "Scout"], [15, "Pathfinder"], [20, "Surveyor"], [30, "Cartographer"],
+  [40, "Navigator"], [55, "Explorer"], [70, "Geographer"], [90, "Atlas"], [110, "Terra Cognita"]];
+const xpFor = L => Math.round(80 * Math.pow(L - 1, 1.7));
+const REG_XP = [0, 2, 10, 25, 5];
+const tierMul = t => 1 + 0.25 * t;
+const medalXP = (m, t) => [0, 25, 50, 100][m] * tierMul(t);
+const conquestXP = c => 50 + 5 * c.a.length * tierMul(c.tier);
+function countryStats(c) {
+  const k = [0, 0, 0, 0, 0];
+  for (const n of c.a) k[st[n]]++;
+  const known = k[2] + k[3];
+  return {k, known, total: c.a.length, done: known === c.a.length, frac: known / c.a.length};
+}
+function xpBreakdown() {
+  let regions = 0, conquest = 0, medals = 0;
+  st.forEach(s => regions += REG_XP[s]);
+  for (const c of G.countries) {
+    if (countryStats(c).done) conquest += conquestXP(c);
+    const m = S.medals[c.name] || {};
+    medals += medalXP(m.r?.medal || 0, c.tier) + medalXP(m.l?.medal || 0, c.tier);
+  }
+  G.conts.forEach(k => { medals += medalXP(S.medals["@" + k.name]?.r?.medal || 0, 6); });
+  const ach = Object.keys(S.ach).reduce((t, id) => t + (ACH.find(a => a.id === id)?.xp || 0), 0);
+  const quests = Object.values(S.quests).reduce((t, q) => t + Object.keys(q).reduce((u, k) => u + (QUESTS.find(x => x.id === k)?.xp || 0), 0), 0);
+  const tour = (S.tour.best || 0) * 2;
+  return {regions, conquest, medals, ach, quests, tour, total: regions + conquest + medals + ach + quests + tour};
+}
+function levelOf(xp) { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; }
+const rankOf = L => RANKS.filter(r => r[0] <= L).pop()[1];
+
+/* ================================================================== activity, streaks */
+const today = () => LOG.days[dayKey()] || [0, 0, 0];
+function logReview(q, wasNew, nowKnown) {
+  const d = dayKey(), row = LOG.days[d] ||= [0, 0, 0];
+  row[0]++;
+  if (wasNew) row[1]++;
+  if (nowKnown && !LOG.known[q]) { LOG.known[q] = d; row[2]++; }
+}
+function streak() {
+  const has = d => (LOG.days[d]?.[0] || 0) > 0, T = dayKey();
+  let d = T, n = 0;
+  if (!has(d)) d = addDays(d, -1);
+  while (has(d)) { n++; d = addDays(d, -1); }
+  let best = 0, run = 0;
+  const keys = Object.keys(LOG.days).sort();
+  if (keys.length) for (let x = keys[0]; x <= T; x = addDays(x, 1)) { run = has(x) ? run + 1 : 0; best = Math.max(best, run); }
+  return {cur: n, best: Math.max(best, n)};
+}
+
+/* ================================================================== study queue */
+const curCont = () => S.settings.cont ?? 3;   // Soham starts with Europe
+const contCountries = k => G.countries.map((c, i) => [i, c]).filter(([, c]) => c.cont === k).map(([i]) => i);
+function contStats(k) {
+  const K = [0, 0, 0, 0, 0]; let tot = 0;
+  for (const i of contCountries(k)) { const s = countryStats(G.countries[i]); s.k.forEach((v, j) => K[j] += v); tot += s.total; }
+  return {k: K, known: K[2] + K[3], total: tot, done: K[2] + K[3] === tot, seen: tot - K[0]};
+}
+function campaignOrder() {
+  return G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, c, s]) => c.cont === curCont() && !s.done)
+    .sort((a, b) => a[1].tier - b[1].tier || b[2].frac - a[2].frac || a[1].a.length - b[1].a.length).map(x => x[0]);
+}
+function newQueue(focus) {
+  const cs = focus != null ? [focus] : campaignOrder();
+  const out = [];
+  for (const ci of cs) {
+    const ns = G.countries[ci].a.filter(n => !REC[G.answers[n].id]).sort((x, y) => G.answers[y].p - G.answers[x].p);
+    out.push(...ns);
+    if (out.length > 600) break;
+  }
+  return out;
+}
+function counts(focus) {
+  const now = Date.now(), endDay = dayStart(1);
+  let lrn = 0, due = 0;
+  const pool = focus != null ? G.countries[focus].a : null;
+  const check = n => { const r = REC[G.answers[n].id]; if (!r) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) lrn++; } else if (r[0] < endDay) due++; };
+  pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
+  const left = Math.max(0, S.settings.goal + (S.extra[dayKey()] || 0) - today()[1]);
+  const newAvail = newQueue(focus).length;
+  return {lrn, due, newLeft: Math.min(left, newAvail), newAvail};
+}
+function nextCard(focus, reviewsOnly = false) {
+  const now = Date.now(), endDay = dayStart(1);
+  const pool = focus != null ? G.countries[focus].a : G.answers.map((_, n) => n);
+  let lrnNow = null, rev = null, lrnSoon = null;
+  for (const n of pool) {
+    const r = REC[G.answers[n].id]; if (!r) continue;
+    if (r[5] >= 0) {
+      if (r[0] <= now) { const b = lrnNow != null && REC[G.answers[lrnNow].id]; if (!b || r[5] < b[5] || (r[5] === b[5] && r[0] < b[0])) lrnNow = n; }
+      else if (r[0] <= now + 20 * MIN && (!lrnSoon || r[0] < REC[G.answers[lrnSoon].id][0])) lrnSoon = n;
+    } else if (r[0] < endDay && (!rev || r[0] < REC[G.answers[rev].id][0])) rev = n;
+  }
+  if (reviewsOnly) return rev;   // reviews only: no learning cards, no new cards
+  if (lrnNow != null) return lrnNow;
+  if (rev != null) return rev;
+  const c = counts(focus);
+  if (c.newLeft > 0) { const q = newQueue(focus); if (q.length) return q[0]; }
+  return lrnSoon;
+}
+
+/* ================================================================== quests + awards */
+const QUESTS = [
+  {id: "new", xp: 50, name: () => `Learn ${S.settings.goal} new regions`, prog: () => [today()[1], S.settings.goal]},
+  {id: "due", xp: 30, name: () => "Clear every due review", prog: () => { const c = counts(null); return [c.due === 0 && c.lrn === 0 && today()[0] > 0 ? 1 : 0, 1]; },
+   sub: () => { const c = counts(null); return c.due + c.lrn ? `${c.due + c.lrn} still due` : (today()[0] ? "All clear" : "Do at least one review"); }},
+  {id: "medal", xp: 40, name: () => "Win or improve a medal", prog: () => [S.runs.some(r => r.day === dayKey() && r.improved) ? 1 : 0, 1]},
+];
+function ctx() {
+  const known = st.filter(s => s === 2 || s === 3).length, mastered = st.filter(s => s === 3).length;
+  const cs = G.countries.map(c => [c, countryStats(c)]);
+  const conq = cs.filter(([, s]) => s.done);
+  const golds = k => Object.values(S.medals).filter(m => m[k]?.medal === 3).length;
+  return {known, mastered, conq: conq.length, giant: conq.some(([c]) => c.a.length >= 60),
+    tierDone: G.tiers.map((_, t) => cs.filter(([c]) => c.tier === t).every(([, s]) => s.done)),
+    streak: streak().best, maxDay: Math.max(0, ...Object.values(LOG.days).map(d => d[2])),
+    gr: Object.entries(S.medals).filter(([k, m]) => k[0] !== "@" && m.r?.medal === 3).length, gl: golds("l"), tour: (S.tour.best || 0) / G.answers.length,
+    contDone: G.conts.map((_, k) => contStats(k).done), contGold: G.conts.map(k => S.medals["@" + k.name]?.r?.medal === 3)};
+}
+const ACH = [];
+const A = (id, name, desc, xp, test, glyph, col) => ACH.push({id, name, desc, xp, test, glyph, col});
+const kfmt = n => n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + "k" : n;
+[[1, "First Footprint", 20], [100, "Centurion", 100], [250, "Surveyor's Mark", 150], [500, "Five Hundred", 250], [1000, "Thousand Lands", 500],
+ [2150, "Halfway House", 800], [3000, "Three Thousand", 1000], [4299, "Terra Cognita", 5000]].forEach(([n, nm, xp]) =>
+  A("k" + n, nm, `Claim ${fmt(n)} region${n > 1 ? "s" : ""}`, xp, c => c.known >= n, kfmt(n), "#2fa37c"));
+[[250, "Deep Roots", 200], [1000, "Bedrock", 600], [4299, "Immovable", 3000]].forEach(([n, nm, xp]) =>
+  A("m" + n, nm, `Fortify ${fmt(n)} regions (21-day interval)`, xp, c => c.mastered >= n, kfmt(n), "#e8c15a"));
+[[1, "Flag Planted", 50], [10, "Ten Flags", 150], [50, "Fifty Flags", 500], [100, "Hundred Flags", 1000], [212, "Every Flag", 4000]].forEach(([n, nm, xp]) =>
+  A("c" + n, nm, `Conquer ${n} countr${n > 1 ? "ies" : "y"}`, xp, c => c.conq >= n, n, "#4f9de8"));
+["Warm-up Done", "Easy Street", "Middle Ground", "Hard Yards", "Very Hard Indeed", "Into the Unknown"].forEach((nm, t) =>
+  A("t" + t, nm, `Conquer every ${["Trivial", "Easy", "Medium", "Hard", "Very Hard", "Extreme"][t]} country`, [300, 500, 800, 1200, 1600, 2500][t], c => c.tierDone[t], "T" + (t + 1), `var(--t${t})`));
+[[3, "Three in a Row", 50], [7, "Week Warrior", 150], [14, "Fortnight", 300], [30, "Month of Maps", 700], [100, "Hundred Days", 2500]].forEach(([n, nm, xp]) =>
+  A("s" + n, nm, `${n}-day study streak`, xp, c => c.streak >= n, n + "d", "#f0913a"));
+const CABBR = ["NA", "SA", "OC", "EU", "AS", "AF"], CNAMES = ["North America", "South America", "Oceania", "Europe", "Asia", "Africa"];
+CNAMES.forEach((nm, k) => A("n" + k, nm + " Conquered", `Claim every region in ${nm}`, [800, 600, 600, 2500, 2000, 2200][k], c => c.contDone[k], CABBR[k], "#4f9de8"));
+CNAMES.forEach((nm, k) => A("q" + k, nm + " Gold", `100% on the ${nm} Recall`, [1000, 800, 800, 3000, 2500, 2500][k], c => c.contGold[k], CABBR[k], "#e8c15a"));
+A("d100", "Big Day", "Claim 100 regions in one day", 300, c => c.maxDay >= 100, "100", "#b36bf2");
+A("d250", "Monster Day", "Claim 250 regions in one day", 800, c => c.maxDay >= 250, "250", "#b36bf2");
+A("giant", "Giant Slayer", "Conquer a country with 60+ subdivisions", 400, c => c.giant, "60+", "#e8594f");
+[[1, "Gold Rush", 60], [10, "Gilded", 300], [50, "Golden Age", 1200]].forEach(([n, nm, xp]) =>
+  A("gr" + n, nm, `${n} Recall gold medal${n > 1 ? "s" : ""}`, xp, c => c.gr >= n, "R" + n, "#e8c15a"));
+[[1, "Sharp Eye", 60], [10, "Eagle Eye", 300], [50, "Satellite", 1200]].forEach(([n, nm, xp]) =>
+  A("gl" + n, nm, `${n} Locate gold medal${n > 1 ? "s" : ""}`, xp, c => c.gl >= n, "L" + n, "#c7d0d9"));
+[[.1, "Tourist", 200], [.25, "Traveller", 500], [.5, "Globetrotter", 1500], [1, "World Beater", 6000]].forEach(([f, nm, xp]) =>
+  A("w" + f, nm, `Score ${f * 100}% on the 90-minute World Tour`, xp, c => c.tour >= f, Math.round(f * 100) + "%", "#3fcf8e"));
+
+function checkEvents() {
+  const day = dayKey();
+  let changed = false;
+  for (const c of G.countries) {
+    const done = countryStats(c).done;
+    if (done && !S.conq[c.name]) { S.conq[c.name] = day; changed = true; celebrate("Country conquered", c.name, `+${fmt(conquestXP(c))} XP`); }
+    if (!done && S.conq[c.name]) { delete S.conq[c.name]; changed = true; }
+  }
+  const q = S.quests[day] ||= {};
+  for (const x of QUESTS) { const [v, t] = x.prog(); if (v >= t && !q[x.id]) { q[x.id] = 1; changed = true; toast("Quest complete", x.name(), `+${x.xp} XP`); } }
+  const c = ctx();
+  for (const a of ACH) if (!S.ach[a.id] && a.test(c)) { S.ach[a.id] = day; changed = true; celebrate("Award unlocked", a.name, `${a.desc} · +${fmt(a.xp)} XP`); }
+  const L = levelOf(xpBreakdown().total);
+  if (L > S.level) { celebrate(`Level ${L}`, rankOf(L), "Level up"); }
+  if (L !== S.level) { S.level = L; changed = true; }
+  if (changed) markDirty("profile");
+}
+
+/* ================================================================== map */
+async function loadMap() {
+  $("#map").innerHTML = await (await fetch("world.svg")).text();
+  svg = $("#world");
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  ring.id = "ring"; ring.setAttribute("r", 0); svg.appendChild(ring);
+  EL = G.answers.map(() => []);
+  svg.querySelectorAll("[data-a]").forEach(p => { const n = +p.dataset.a; p._n = n; EL[n].push(p); });
+  setVB({x: WORLD[0], y: WORLD[1], w: WORLD[2], h: WORLD[3]});
+  wireMap();
+}
+function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); }
+let anim;
+function flyTo(v, ms = 600) {
+  cancelAnimationFrame(anim);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) ms = 1;
+  const a = {...VB}, t0 = performance.now(), e = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const step = now => { const t = Math.min(1, (now - t0) / ms), k = e(t);
+    setVB({x: a.x + (v[0] - a.x) * k, y: a.y + (v[1] - a.y) * k, w: a.w + (v[2] - a.w) * k, h: a.h + (v[3] - a.h) * k});
+    if (t < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+function svgPt(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function zoomAt(k, pt) {
+  const w = Math.min(1400, Math.max(4, VB.w * k)), r = w / VB.w;
+  pt ||= {x: VB.x + VB.w / 2, y: VB.y + VB.h / 2};
+  setVB({x: pt.x - (pt.x - VB.x) * r, y: pt.y - (pt.y - VB.y) * r, w, h: VB.h * r});
+}
+function wireMap() {
+  const m = $("#map"), tip = $("#tip");
+  const pts = new Map(); let drag = null, moved = false, hov = null, pinch = null;
+  m.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(anim); zoomAt(Math.pow(1.0018, e.deltaY), svgPt(e)); }, {passive: false});
+  m.addEventListener("pointerdown", e => {
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size === 1) { drag = {x: e.clientX, y: e.clientY, vb: {...VB}}; moved = false; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), vb: {...VB}}; moved = true; }
+  });
+  window.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      setVB(pinch.vb); zoomAt(pinch.d / Math.max(10, d), svgPt({clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2}));
+      return;
+    }
+    if (drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 5) { moved = true; m.classList.add("drag"); }
+      if (moved) { const ctm = svg.getScreenCTM(); cancelAnimationFrame(anim); setVB({...drag.vb, x: drag.vb.x - dx / ctm.a, y: drag.vb.y - dy / ctm.d}); }
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { drag = null; m.classList.remove("drag"); } };
+  window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  m.addEventListener("click", e => { if (moved) return; const n = e.target._n; if (n === undefined) return; onRegionClick(n); });
+  m.addEventListener("mousemove", e => {
+    const n = e.target._n;
+    if (hov !== null && hov !== n) EL[hov].forEach(p => p.classList.remove("hov"));
+    hov = n === undefined ? null : n;
+    const html = n === undefined ? null : tipFor(n);
+    if (hov !== null && html) EL[hov].forEach(p => p.classList.add("hov"));
+    if (!html) { tip.hidden = true; return; }
+    const r = $("#mapwrap").getBoundingClientRect();
+    tip.innerHTML = html; tip.hidden = false;
+    tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 8)) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px";
+  });
+  m.addEventListener("mouseleave", () => { tip.hidden = true; });
+  $("#zin").onclick = () => zoomAt(1 / 1.5); $("#zout").onclick = () => zoomAt(1.5);
+  $("#zhome").onclick = () => flyTo(WORLD);
+}
+function tipFor(n) {
+  const a = G.answers[n], c = G.countries[a.c];
+  if (study) return study.shown || st[n] ? (n === study.n && !study.shown ? null : `<b>${esc(a.n)}</b><span>${esc(a.t)}</span>`) : `<b>${esc(c.name)}</b>`;
+  if (play) {
+    if (play.mode === "locate") return null;
+    if (!play.pool.has(n)) return `<b>${esc(c.name)}</b>`;
+    return play.found.has(n) || play.over ? `<b>${esc(a.n)}</b><span>${esc(a.t)}</span>` : `<b>?</b><span>${esc(a.t)}</span>`;
+  }
+  const s = st[n];
+  return s ? `<b>${esc(a.n)}</b><span>${esc(a.t)} · ${esc(c.name)} · ${STATE_NAMES[s]}</span>` : `<b>Unexplored ${esc(a.t.toLowerCase())}</b><span>${esc(c.name)}</span>`;
+}
+function paintOne(n) { EL[n].forEach(p => p.setAttribute("class", `${p.classList.contains("m") ? "m" : "r"} s${st[n]}`)); }
+function paint() {
+  st.forEach((_, n) => paintOne(n));
+  if (sel !== null) G.countries[sel].a.forEach(n => EL[n].forEach(p => p.classList.add("sel")));
+}
+function onRegionClick(n) {
+  if (study) return;
+  if (play) return playClick(n);
+  selectCountry(G.answers[n].c);
+}
+function windowFor(n) {
+  const a = G.answers[n], c = G.countries[a.c], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, k = c.core;
+  if (cx >= k[0] - 1 && cx <= k[2] + 1 && cy >= k[1] - 1 && cy <= k[3] + 1) return c.view;
+  let w = Math.max(b[2] - b[0], 30), h = Math.max(b[3] - b[1], 22.5);
+  w *= 4; h *= 4;
+  if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
+  return [cx - w / 2, cy - h / 2, w, h];
+}
+function ring(n, view) {
+  const r = $("#ring");
+  if (n == null) { r.setAttribute("r", 0); return; }
+  const b = G.answers[n].b;
+  if (Math.max(b[2] - b[0], b[3] - b[1]) < 0.025 * view[2]) {
+    r.setAttribute("cx", (b[0] + b[2]) / 2); r.setAttribute("cy", (b[1] + b[3]) / 2); r.setAttribute("r", 0.035 * view[2]);
+  } else r.setAttribute("r", 0);
+}
+
+/* ================================================================== header + panes */
+function render() {
+  const xp = xpBreakdown(), L = levelOf(xp.total), lo = xpFor(L), hi = xpFor(L + 1), f = (xp.total - lo) / (hi - lo);
+  $("#lvlNum").textContent = L; $("#lvlBadge").style.setProperty("--p", (f * 100).toFixed(1) + "%");
+  $("#rank").textContent = rankOf(L); $("#xpTotal").textContent = fmt(xp.total) + " XP";
+  $("#xpBar").style.width = (f * 100).toFixed(1) + "%"; $("#xpNext").textContent = `${fmt(hi - xp.total)} XP to level ${L + 1}`;
+  $("#hKnown").textContent = fmt(st.filter(s => s === 2 || s === 3).length);
+  const c = counts(null);
+  $("#hStreak").textContent = streak().cur; $("#hToday").textContent = today()[1]; $("#hDue").textContent = c.due + c.lrn;
+  if (study) return renderStudy();
+  if (play) return renderPlay();
+  ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes})[tab]();
+}
+function setTabs() { document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.disabled = !!(play || study); }); }
+function segBar(k, total) {
+  const w = x => (100 * x / total).toFixed(2) + "%";
+  return `<div class="bar"><i style="width:${w(k[3])};background:var(--mast)"></i><i style="width:${w(k[2])};background:var(--known)"></i><i style="width:${w(k[1] + k[4])};background:var(--learn)"></i></div>`;
+}
+
+/* ---------------- study home */
+function renderStudyHome() {
+  const focus = S.settings.focus ?? null, c = counts(focus);
+  const order = campaignOrder(), nxt = order[0];
+  const K = curCont(), ks = contStats(K);
+  const label = focus != null ? G.countries[focus].name : G.conts[K].name;
+  const opts = [`<option value="">Continent: ${esc(G.conts[K].name)}</option>`].concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
+    .map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} (${G.tiers[cc.tier]})</option>`)).join("");
+  const goalDone = c.newLeft === 0 && c.newAvail > 0;
+  const contDone = focus == null && c.newAvail === 0;
+  const others = G.conts.map((_, k) => k).filter(k => k !== K && !contStats(k).done);
+  const nextK = others[0] ?? -1;   // easiest unfinished continent next
+  $("#pane").innerHTML = `<div class="card"><div class="kick">Current continent · ${K + 1} of 6</div><h3>${esc(G.conts[K].name)}</h3>
+    <div class="mut tiny">${fmt(ks.known)} of ${fmt(ks.total)} regions claimed · ${contCountries(K).filter(i => countryStats(G.countries[i]).done).length} of ${contCountries(K).length} countries conquered</div>
+    <div style="margin-top:10px">${segBar(ks.k, ks.total)}</div>
+    ${contDone && nextK >= 0 ? `<div class="mut" style="margin-top:10px">You've started every region in ${esc(G.conts[K].name)}. Keep up the reviews, try the continent Recall, then move on.</div><div class="btns"><button class="btn" data-do="setCont" data-arg="${nextK}">Move on to ${esc(G.conts[nextK].name)}</button><button class="btn sec" data-do="startRecallCont" data-arg="${K}">${esc(G.conts[K].name)} Recall</button></div>` : ""}
+    <div class="setting"><label class="mut" for="contpick">Continent</label><select id="contpick">${G.conts.map((k, i) => `<option value="${i}" ${i === K ? "selected" : ""}>${i + 1}. ${esc(k.name)} (${fmt(contStats(i).known)}/${fmt(contStats(i).total)})</option>`).join("")}</select></div></div>
+  <div class="card"><div class="kick">Today's study</div><h3>${esc(label)}</h3>
+    <div class="counts" style="margin-top:12px"><div><b class="c-new">${c.newLeft}</b><span>new</span></div><div><b class="c-lrn">${c.lrn}</b><span>learning</span></div><div><b class="c-due">${c.due}</b><span>review</span></div></div>
+    <div class="btns"><button class="btn wide" id="go" ${c.newLeft + c.lrn + c.due ? "" : "disabled style='opacity:.5'"}>${c.newLeft + c.lrn + c.due ? "Start studying" : "All done for now"}</button></div>
+    ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
+    ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
+    <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
+    <div class="mut tiny" style="margin-top:10px">A map highlights one region. Type its name or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
+  ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
+    <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} subdivision${cc.a.length > 1 ? "s" : ""} · ${s.known} claimed</div>
+    <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
+    <div class="btns"><button class="btn sec" data-do="selectCountry" data-arg="${nxt}">View</button><button class="btn sec" data-do="startRecall" data-arg="${nxt}">Recall</button><button class="btn sec" data-do="startLocate" data-arg="${nxt}">Locate</button></div></div>`; })() : ""}`;
+  $("#go").onclick = () => startStudy(focus);
+  $("#revgo").onclick = () => startStudy(null, true);
+  $("#contpick").onchange = e => ACT.setCont(e.target.value);
+  $("#focus").onchange = e => { S.settings.focus = e.target.value === "" ? null : +e.target.value; markDirty("profile"); render(); };
+}
+function more(k) { const d = dayKey(); S.extra[d] = (S.extra[d] || 0) + k; markDirty("profile"); render(); }
+
+/* ---------------- study session */
+function startStudy(focus, reviewsOnly = false) {
+  sel = null; study = {focus, reviewsOnly, done: 0, n: null, shown: false, typed: null};
+  svg.classList.add("play"); $("#legend").hidden = true; setTabs();
+  nextStudy();
+}
+function endStudy() {
+  study = null; ring(null); svg.classList.remove("play"); $("#legend").hidden = false; $("#prompt").hidden = true;
+  setTabs(); paint(); flyTo(WORLD); flush(); render();
+}
+function nextStudy() {
+  const n = nextCard(study.focus, study.reviewsOnly);
+  st.forEach((_, i) => EL[i].forEach(e => e.setAttribute("class", e.classList.contains("m") ? "m" : "r")));
+  if (n == null) { ring(null); study.n = null; render(); return; }
+  const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
+  study.n = n; study.shown = false; study.typed = null; study.cnote = false;
+  c.a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
+  EL[n].forEach(e => e.classList.add("ask"));
+  ring(n, view); flyTo(view, 500);
+  render();
+}
+function renderStudy() {
+  const s = study;
+  if (s.n == null) {
+    const c = counts(s.focus);
+    $("#pane").innerHTML = `<div class="card qcard"><div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
+      <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : "Nothing else is due right now."}</div>
+      <div class="btns" style="justify-content:center">${c.newAvail && !c.newLeft && !s.reviewsOnly ? `<button class="btn" data-do="moreNext">10 more new</button>` : ""}<button class="btn sec" data-do="endStudy">Back to the map</button></div></div>`;
+    return;
+  }
+  const a = G.answers[s.n], c = G.countries[a.c], r = REC[a.id], cn = counts(s.focus);
+  const isNew = !r;
+  let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
+      <div><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new</span></div><div><b class="c-lrn">${s.reviewsOnly ? 0 : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
+    <div class="card qcard"><div class="kick" style="color:${TIERC(c.tier)}">${esc(c.name)}${isNew ? " · new" : ""}</div>
+      <div class="qt" style="font-size:16px;margin-top:6px">Name this ${esc(a.t.toLowerCase())}</div>`;
+  if (!s.shown) {
+    h += `<input class="type" id="ans" placeholder="Type the name, or leave blank" autocomplete="off" spellcheck="false" style="margin-top:14px">
+      <div class="btns" style="justify-content:center"><button class="btn" id="show">Show answer</button><button class="btn sec" data-do="endStudy">End session</button></div></div>`;
+  } else {
+    const ok = s.typed === null ? null : s.typed;
+    const sug = ok === true ? 3 : ok === false ? 1 : 0;
+    h += `<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)} · ${a.p}% of JetPunk players get this</div>
+      ${ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
+      <div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>
+      <div class="notehd"><span>Your note on ${esc(a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
+      ${noteBox(a.id, a.c, "Fun fact, memory hook, anything... (saved automatically)")}
+      ${NOTES["C" + a.c] || s.cnote ? `<div class="notehd"><span>Note on ${esc(c.name)}</span></div>${noteBox("C" + a.c, a.c, "About the whole country")}` : ""}
+      <div class="btns" style="justify-content:center"><button class="btn sec" data-do="endStudy">End session</button></div></div>`;
+  }
+  $("#pane").innerHTML = h;
+  if (s.shown) $("#pane").focus({preventScroll: true});   // the answer box just vanished: keep keyboard focus inside the page
+  if (!s.shown) {
+    const inp = $("#ans"); if (!matchMedia("(pointer: coarse)").matches) inp.focus({preventScroll: true});
+    inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) reveal(inp.value); } };
+    $("#show").onclick = () => reveal(inp.value);
+  }
+}
+function reveal(raw) {
+  const s = study; if (!s || s.shown) return;
+  s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
+  render();
+}
+function grade(g) {
+  const s = study; if (!s || !s.shown) return;
+  const n = s.n, a = G.answers[n], wasNew = !REC[a.id];
+  const nr = schedule(REC[a.id], g);
+  REC[a.id] = nr; st[n] = stateOf(nr);
+  logReview(a.id, wasNew, nr[5] < 0);
+  s.done++;
+  markDirty("c" + a.c, "log");
+  checkEvents();
+  nextStudy();
+}
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  const inField = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
+  if ((e.key === "Enter" || e.key === " ") && document.activeElement?.tagName === "BUTTON") return;   // the button's own click handles it
+  if (document.activeElement?.tagName === "TEXTAREA") { if (e.key === "Escape") document.activeElement.blur(); return; }   // typing a note
+  if (study && study.n != null) {
+    if (study.shown) {
+      if (e.repeat) { e.preventDefault(); return; }
+      if (/^[1-4]$/.test(e.key)) { e.preventDefault(); grade(+e.key); return; }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); grade(study.typed === false ? 1 : 3); return; }
+    } else if (!inField) {
+      const inp = $("#ans");
+      if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) reveal(inp?.value || ""); return; }
+      if (inp && e.key.length === 1) inp.focus({preventScroll: true});   // start typing anywhere
+    }
+  }
+  if (play && !play.over && play.mode !== "locate" && !inField && e.key.length === 1) $("#ptype")?.focus({preventScroll: true});
+  if (e.key === "Escape" && play && !play.over) finish();
+});
+
+/* ---------------- campaign */
+function renderCampaign() {
+  if (sel !== null) return renderCountry();
+  let h = `<div class="mut tiny" style="margin-bottom:10px">Dots show each country's difficulty, from <span style="color:var(--t0)">Trivial</span> to <span style="color:var(--t5)">Extreme</span>.</div>`;
+  G.conts.forEach((ct, ti) => {
+    const cs = G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, c]) => c.cont === ti);
+    const ks = contStats(ti), K = ks.k, tot = ks.total;
+    const done = cs.filter(([, , s]) => s.done).length, open = openTiers.has(ti), m = S.medals["@" + ct.name]?.r;
+    h += `<div class="tier"><div class="th" data-do="toggleTier" data-arg="${ti}"><span class="dot" style="background:${ti === curCont() ? "var(--accent)" : "var(--dim)"}"></span>
+      <span class="nm">${ti + 1} · ${esc(ct.name)}</span><span class="ct">${done}/${cs.length} countries · ${fmt(K[2] + K[3])}/${fmt(tot)}</span>${segBar(K, tot)}</div>`;
+    if (open) {
+      h += `<div style="padding:0 14px 10px">${medalRow(ct.name + " Recall", `Type all ${fmt(tot)} against the clock${m?.time ? ` · fastest ${fmtTime(m.time)}` : ""}`, m, ti, "startRecallCont")}
+        <div class="btns" style="margin-top:8px">${ti === curCont() ? `<span class="mut tiny">This is your current continent.</span>` : `<button class="btn sec" data-do="setCont" data-arg="${ti}">Make this my current continent</button>`}
+        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">Find the JetPunk quiz</a></div></div>`;
+      cs.sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
+      h += `<div class="clist">` + cs.map(([i, c, s]) => {
+        const m = S.medals[c.name] || {};
+        return `<div class="crow ${s.done ? "done" : ""}" data-do="selectCountry" data-arg="${i}" data-hc="${i}">
+          <span class="nm"><span class="dot" style="width:8px;height:8px;margin-right:7px;background:${TIERC(c.tier)}"></span>${esc(c.name)}</span>${segBar(s.k, s.total)}<span class="n">${s.known}/${s.total}</span>
+          <span class="meds"><i class="med m${m.r?.medal || 0}" title="Recall"></i><i class="med m${m.l?.medal || 0}" title="Locate"></i></span></div>`;
+      }).join("") + `</div>`;
+    }
+    h += `</div>`;
+  });
+  $("#pane").innerHTML = h;
+}
+function toggleTier(t) { openTiers.has(t) ? openTiers.delete(t) : openTiers.add(t); render(); }
+function hoverCountry(i, on) { G.countries[i].a.forEach(n => EL[n].forEach(p => p.classList.toggle("hov", !!on))); }
+function selectCountry(i) {
+  if (sel !== null) G.countries[sel].a.forEach(n => EL[n].forEach(p => p.classList.remove("sel", "hov")));
+  sel = i; tab = "campaign"; setTabs();
+  G.countries[i].a.forEach(n => EL[n].forEach(p => p.classList.add("sel")));
+  flyTo(G.countries[i].view); render();
+}
+function back() { if (sel !== null) G.countries[sel].a.forEach(n => EL[n].forEach(p => p.classList.remove("sel"))); sel = null; flyTo(WORLD); render(); }
+const recallSecs = c => Math.max(45, Math.round(c.a.length * 5));
+const contSecs = k => Math.ceil(contStats(k).total * 2.5 / 60) * 60;
+const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function medalRow(label, desc, rec, i, fn) {
+  const m = rec?.medal || 0;
+  return `<div class="mtrack"><div class="ring m${m}">${rec ? Math.round(rec.best) + "%" : "-"}</div>
+    <div style="flex:1;min-width:0"><b>${label}</b><div class="mut tiny">${desc}${rec ? ` · best ${MED[m]}` : ""}</div></div>
+    <button class="btn ${m === 3 ? "sec" : ""}" data-do="${fn}" data-arg="${i}">Play</button></div>`;
+}
+function renderCountry() {
+  const c = G.countries[sel], s = countryStats(c), m = S.medals[c.name] || {};
+  const ord = [...c.a].sort((x, y) => G.answers[x].n.localeCompare(G.answers[y].n));
+  $("#pane").innerHTML = `<button class="btn sec" data-do="back" style="margin-bottom:12px">&larr; All countries</button>
+  <div class="card"><div class="kick" style="color:${TIERC(c.tier)}">${c.tier + 1} · ${G.tiers[c.tier]}</div>
+    <h3 style="font-size:26px">${esc(c.name)}</h3><div class="mut tiny">JetPunk players get ${c.pct}% of these on average${s.done ? " · <b style='color:var(--good)'>Conquered</b>" : ""}</div>
+    <div class="grid3"><div><b>${s.known}/${s.total}</b><span>claimed</span></div><div><b>${s.k[3]}</b><span>fortified</span></div><div><b>${s.k[1] + s.k[4]}</b><span>scouting</span></div></div>
+    <div style="margin-top:12px">${segBar(s.k, s.total)}</div>
+    <div class="btns"><button class="btn" data-do="studyCountry" data-arg="${sel}">Study ${esc(c.name)}</button><button class="btn sec" data-do="overseas" data-arg="${sel}">Show overseas parts</button></div></div>
+  <div class="kick" style="margin:4px 0 2px">Medals · bronze 50%, silver 80%, gold 100%</div>
+  ${medalRow("Recall", `Type all ${s.total} against the clock${m.r?.time ? ` · fastest ${fmtTime(m.r.time)}` : ""}`, m.r, sel, "startRecall")}
+  ${medalRow("Locate", "Click each one on the map", m.l, sel, "startLocate")}
+  <div class="card" style="margin-top:14px"><div class="kick">Regions</div><div class="chips">
+    ${ord.map(n => st[n] ? `<span class="chip s${st[n]}" data-hl="${n}">${esc(G.answers[n].n)}</span>`
+      : `<span class="chip" data-hl="${n}">? ${esc(G.answers[n].t.toLowerCase())}</span>`).join("")}</div></div>`;
+}
+function hl(n, on) { EL[n].forEach(p => p.classList.toggle("hov", !!on)); }
+
+/* ---------------- quests */
+function renderQuests() {
+  const s = streak(), q = S.quests[dayKey()] || {};
+  const known = st.filter(x => x === 2 || x === 3).length;
+  const last7 = [...Array(7)].reduce((t, _, i) => t + (LOG.days[addDays(dayKey(), -i)]?.[2] || 0), 0) / 7;
+  const eta = last7 > 0 ? new Date(Date.now() + (G.answers.length - known) / last7 * 864e5).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : null;
+  $("#pane").innerHTML = `<div class="card"><div class="kick">Today's quests</div>
+    ${QUESTS.map(x => { const [v, t] = x.prog(), d = !!q[x.id] || v >= t;
+      return `<div class="quest ${d ? "done" : ""}"><div class="ck">${d ? "&#10003;" : ""}</div><div><b>${x.name()}</b><div class="mut tiny">${x.sub ? x.sub() : `${Math.min(v, t)} / ${t}`}</div></div><span class="xpv">+${x.xp} XP</span>
+      <div class="bar"><i style="width:${Math.min(100, 100 * v / t)}%;background:var(--good)"></i></div></div>`; }).join("")}
+    <div class="setting"><label class="mut" for="goal">Daily new-region goal</label><input id="goal" type="number" min="5" max="500" step="5" value="${S.settings.goal}"></div></div>
+  <div class="card"><div class="kick">Streak</div><div class="row" style="gap:28px;margin-top:6px">
+    <div><div class="big">${s.cur}</div><div class="mut tiny">current, days</div></div><div><div class="big">${s.best}</div><div class="mut tiny">best</div></div>
+    <div><div class="big">${today()[0]}</div><div class="mut tiny">reviews today</div></div></div>
+    <div class="mut tiny" style="margin-top:8px">A day counts when you answer at least one card. The day starts at 04:00.</div></div>
+  <div class="card"><div class="kick">Pace</div><div class="big" style="margin-top:4px">${last7.toFixed(1)}<span class="mut" style="font-size:15px"> claimed a day</span></div>
+    <div class="mut" style="margin-top:6px">${eta ? `At this pace you'll have all ${fmt(G.answers.length)} claimed by <b style="color:var(--ink)">${eta}</b>.` : "Claim a few regions to see when you'll finish."}</div>
+    <div class="mut tiny" style="margin-top:6px">${fmt(G.answers.length - known)} to go. At ${S.settings.goal} new a day that's about ${Math.ceil((G.answers.length - known) / S.settings.goal)} days.</div></div>
+  <div class="card"><div class="kick">World Tour</div><h3>The real thing</h3><div class="mut tiny">All ${fmt(G.answers.length)} answers in ${G.seconds / 60} minutes, with the JetPunk quiz's spelling rules.</div>
+    <div class="row" style="margin-top:10px;gap:18px;flex-wrap:wrap"><div><div class="big">${S.tour.best ? fmt(S.tour.best) : "-"}</div><div class="mut tiny">best${S.tour.best ? ` · ${(100 * S.tour.best / G.answers.length).toFixed(1)}%` : ""}</div></div>
+    <div class="spacer"></div><button class="btn" data-do="askTour">Start World Tour</button></div></div>`;
+  $("#goal").onchange = e => { S.settings.goal = Math.max(5, Math.min(500, +e.target.value || 40)); markDirty("profile"); render(); };
+}
+
+/* ---------------- awards */
+function badge(a) {
+  return `<svg viewBox="0 0 46 52"><path d="M23 2 44 14v24L23 50 2 38V14Z" fill="${a.col}" fill-opacity=".16" stroke="${a.col}" stroke-width="2"/>
+    <text x="23" y="31" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="${String(a.glyph).length > 3 ? 10 : 13}" fill="${a.col}">${esc(a.glyph)}</text></svg>`;
+}
+function renderAwards() {
+  const got = ACH.filter(a => S.ach[a.id]).length;
+  const G2 = {k: "Claiming", m: "Fortifying", n: "Continents", q: "Continent golds", c: "Conquest", t: "Tiers", s: "Streaks", d: "Big days", gr: "Recall golds", gl: "Locate golds", w: "World Tour", giant: "Special"};
+  const groupOf = id => id === "giant" ? "giant" : id.startsWith("gr") || id.startsWith("gl") ? id.slice(0, 2) : id[0];
+  let h = `<div class="card"><div class="kick">Awards</div><div class="big">${got}<span class="mut" style="font-size:15px"> / ${ACH.length}</span></div></div>`;
+  for (const [g, nm] of Object.entries(G2)) {
+    const list = ACH.filter(a => groupOf(a.id) === g);
+    h += `<div class="ahead"><span class="kick">${nm}</span><span class="mut tiny">${list.filter(a => S.ach[a.id]).length}/${list.length}</span></div><div class="ach">` +
+      list.map(a => `<div class="a ${S.ach[a.id] ? "" : "lock"}">${badge(a)}<b>${esc(a.name)}</b><div class="d">${esc(a.desc)}</div>
+        <div class="d" style="margin-top:3px;color:${S.ach[a.id] ? "var(--accent)" : "var(--dim)"}">${S.ach[a.id] ? "Unlocked " + S.ach[a.id].slice(5) : "+" + fmt(a.xp) + " XP"}</div></div>`).join("") + `</div>`;
+  }
+  $("#pane").innerHTML = h;
+}
+
+/* ---------------- stats */
+function renderStats() {
+  const cols = 20, cell = 15, gap = 3, end = dayKey(), endDow = (new Date(end + "T12:00:00").getDay() + 6) % 7;
+  const start = addDays(end, -(cols * 7 - 1) + (6 - endDow));
+  const max = Math.max(1, ...Object.values(LOG.days).map(d => d[0]));
+  let cells = "";
+  for (let i = 0; i < cols * 7; i++) {
+    const d = addDays(start, i); if (d > end) break;
+    const row = LOG.days[d], v = row?.[0] || 0, met = (row?.[1] || 0) >= S.settings.goal;
+    const op = v ? 0.25 + 0.75 * Math.sqrt(v / max) : 1;
+    cells += `<rect x="${Math.floor(i / 7) * (cell + gap)}" y="${(i % 7) * (cell + gap)}" width="${cell}" height="${cell}" rx="2" fill="${v ? "var(--known)" : "var(--line)"}" fill-opacity="${op.toFixed(2)}" ${met ? 'stroke="var(--accent)" stroke-width="1.5"' : ""}><title>${d}: ${v} answers, ${row?.[1] || 0} new, ${row?.[2] || 0} claimed</title></rect>`;
+  }
+  const byDay = {}; Object.values(LOG.known).forEach(d => byDay[d] = (byDay[d] || 0) + 1);
+  const ds = Object.keys(byDay).sort(); let cum = 0; const pts = [];
+  if (ds.length) for (let d = addDays(ds[0], -1); d <= end; d = addDays(d, 1)) { cum += byDay[d] || 0; pts.push([d, cum]); }
+  const W = 360, H = 130, ymax = Math.max(10, cum);
+  const line = pts.map(([, v], i) => `${(i / Math.max(1, pts.length - 1) * W).toFixed(1)},${(H - v / ymax * H).toFixed(1)}`).join(" ");
+  const tiers = G.conts.map((k, ki) => { const s = contStats(ki); return [k.name, ki, s.k, s.total]; });
+  const xp = xpBreakdown();
+  $("#pane").innerHTML = `<div class="card"><div class="kick">Activity · last 20 weeks</div>
+    <svg viewBox="0 0 ${cols * (cell + gap)} ${7 * (cell + gap)}" style="width:100%;margin-top:10px">${cells}</svg>
+    <div class="mut tiny">Gold outline = daily new-region goal met.</div></div>
+  <div class="card"><div class="kick">Regions claimed</div>
+    ${pts.length > 1 ? `<svg viewBox="-4 -6 ${W + 8} ${H + 16}" style="width:100%;margin-top:10px"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/><polyline points="${line}" fill="none" stroke="var(--known)" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="0" y="${H + 12}" fill="var(--mut)" font-size="10">${pts[0][0].slice(5)}</text><text x="${W}" y="${H + 12}" fill="var(--mut)" font-size="10" text-anchor="end">${fmt(cum)} claimed</text></svg>` : `<div class="mut" style="margin-top:6px">Your line starts after your first claimed region.</div>`}</div>
+  <div class="card"><div class="kick">By continent</div>${tiers.map(([t, ti, K, tot]) => `<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><span>${ti + 1}. ${esc(t)}</span><span class="mut tiny">${fmt(K[2] + K[3])} / ${fmt(tot)}</span></div>${segBar(K, tot)}</div>`).join("")}</div>
+  <div class="card"><div class="kick">Where your XP comes from</div>
+    ${[["Regions", xp.regions], ["Conquests", xp.conquest], ["Medals", xp.medals], ["Awards", xp.ach], ["Quests", xp.quests], ["World Tour", xp.tour]].map(([k, v]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mut">${k}</span><b>${fmt(v)}</b></div>`).join("")}
+    <div class="mut tiny" style="margin-top:10px">Regions: 2 scouting, 10 claimed, 25 fortified. Conquest bonus scales with size and tier.</div></div>`
+  + (STORE.mode === "local" ? `<div class="card"><div class="kick">Your progress file</div>
+    <div class="mut tiny">Progress lives in this browser. Back it up to move to another device or browser, then restore it there.</div>
+    <div class="btns"><button class="btn sec" data-do="backup">Back up progress</button><button class="btn sec" data-do="restore">Restore from file</button></div></div>` : "");
+}
+async function backupProgress() {
+  await flush();
+  const data = localStorage.getItem(LS_KEY) || "{}", u = URL.createObjectURL(new Blob([data], {type: "application/json"})), l = document.createElement("a");
+  l.href = u; l.download = `terra-progress-${dayKey()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function restoreProgress() {
+  const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json";
+  f.onchange = async () => {
+    try { const t = await f.files[0].text(), d = JSON.parse(t); if (!d.profile && !d.log) throw 0;
+      localStorage.setItem(LS_KEY, t); location.reload(); }
+    catch { banner("That file isn't a Terra Incognita progress backup."); }
+  };
+  f.click();
+}
+
+/* ================================================================== play modes: Recall, Locate, World Tour */
+function enterPlay(p) {
+  play = p; svg.classList.add("play"); $("#legend").hidden = true; $("#tip").hidden = true;
+  st.forEach((_, n) => EL[n].forEach(e => e.setAttribute("class", e.classList.contains("m") ? "m" : "r")));
+  p.pool.forEach(n => EL[n].forEach(e => e.classList.add("tgt")));
+  setTabs();
+  play.t0 = performance.now(); play.timer = setInterval(tick, 200);
+  render();
+}
+function exitPlay() {
+  clearInterval(play?.timer); play = null; svg.classList.remove("play"); $("#legend").hidden = false; $("#prompt").hidden = true; $("#modal").hidden = true;
+  setTabs(); paint(); render();
+}
+function tick() {
+  if (!play || play.over) return;
+  const el = (performance.now() - play.t0) / 1000, t = $("#ptimer");
+  if (play.secs) { const left = Math.max(0, play.secs - el); if (t) { t.textContent = fmtTime(left); t.classList.toggle("low", left < 15); } if (left <= 0) finish(); }
+  else if (t) t.textContent = fmtTime(el);
+}
+function startRecall(i) {
+  const c = G.countries[i]; sel = i; flyTo(c.view);
+  enterPlay({mode: "recall", ci: i, pool: new Set(c.a), found: new Set(), secs: 0, last: ""});
+}
+function startRecallCont(k) {
+  sel = null; flyTo(G.conts[k].view);
+  const pool = new Set(contCountries(k).flatMap(i => G.countries[i].a));
+  enterPlay({mode: "recall", ci: null, ck: k, pool, found: new Set(), secs: 0, last: ""});
+}
+function askTour() {
+  $("#mbox").innerHTML = `<div class="kick">World Tour</div><h3 style="font-family:var(--serif);font-size:24px;margin:6px 0">${fmt(G.answers.length)} answers, ${G.seconds / 60} minutes</h3>
+    <div class="mut">The same test as the JetPunk quiz. The timer can't be paused.</div>
+    <div class="btns" style="justify-content:center"><button class="btn" data-do="goTour">Start</button><button class="btn sec" data-do="closeTour">Not now</button></div>`;
+  $("#modal").hidden = false;
+}
+function startTour() {
+  sel = null; flyTo(WORLD);
+  enterPlay({mode: "tour", ci: null, pool: new Set(G.answers.map((_, n) => n)), found: new Set(), secs: G.seconds, last: ""});
+}
+function startLocate(i) {
+  const c = G.countries[i]; sel = i; flyTo(c.view);
+  const order = [...c.a].sort(() => Math.random() - .5);
+  enterPlay({mode: "locate", ci: i, pool: new Set(c.a), found: new Set(), order, k: 0, strikes: 0, first: 0, missed: new Set(), wait: false});
+  showPrompt();
+}
+function renderPlay() {
+  const p = play, c = p.ci !== null ? G.countries[p.ci] : null, tot = p.pool.size;
+  const title = p.mode === "tour" ? "World Tour" : p.ck != null ? `${esc(G.conts[p.ck].name)} · Recall` : `${esc(c.name)} · ${p.mode === "recall" ? "Recall" : "Locate"}`;
+  if (p.mode === "locate") {
+    $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
+      <div class="timer" id="ptimer">0:00</div><div style="text-align:right"><div class="big">${p.first}<span class="mut" style="font-size:15px"> / ${p.k}</span></div><div class="mut tiny">first-try hits</div></div></div>
+      <div class="bar" style="margin-top:12px"><i style="width:${100 * p.k / tot}%;background:var(--good)"></i></div>
+      <div class="mut tiny" style="margin-top:8px">${p.k} of ${tot} done. Three wrong clicks and the answer is shown.</div>
+      <div class="btns"><button class="btn sec" data-do="finish">End</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>`;
+    return;
+  }
+  const names = [...p.found].map(n => G.answers[n]).sort((a, b) => a.n.localeCompare(b.n));
+  $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
+    <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
+    <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
+    <input class="type" id="ptype" placeholder="Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}" autocomplete="off" spellcheck="false" style="margin-top:14px">
+    <div class="last" id="plast">${esc(p.last)}</div>
+    <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
+    <div class="card"><div class="kick">Found</div><div class="found" id="pfound">${names.slice(-300).map(a => `<span class="chip">${esc(a.n)}</span>`).join("")}</div></div>`;
+  const inp = $("#ptype"); inp.focus({preventScroll: true}); inp.oninput = () => typed(inp);
+  inp.onkeydown = e => {   // Enter on a wrong guess: shake and clear, like a miss
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!inp.value.trim()) return;
+    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.value = "";
+  };
+  tick();
+}
+function typed(inp) {
+  const p = play, v = inp.value; if (!v.trim() || p.over) return;
+  const hits = [];
+  for (const n of p.pool) if (!p.found.has(n) && matches(G.answers[n], v)) hits.push(n);
+  if (!hits.length) return;
+  hits.forEach(n => { p.found.add(n); EL[n].forEach(e => e.classList.add("ok")); });
+  p.last = "+ " + hits.map(n => G.answers[n].n + (p.ci == null ? ` (${G.countries[G.answers[n].c].name})` : "")).join(", ");
+  inp.value = "";
+  $("#pscore").innerHTML = `${fmt(p.found.size)}<span class="mut" style="font-size:15px"> / ${fmt(p.pool.size)}</span>`;
+  $("#pbar").style.width = (100 * p.found.size / p.pool.size) + "%";
+  $("#plast").textContent = p.last;
+  $("#pfound").insertAdjacentHTML("beforeend", hits.map(n => `<span class="chip">${esc(G.answers[n].n)}</span>`).join(""));
+  if (p.found.size === p.pool.size) finish();
+}
+function showPrompt(extra) {
+  const p = play, a = G.answers[p.order[p.k]];
+  $("#prompt").hidden = false;
+  $("#prompt").innerHTML = `<div class="k">Find</div><div class="n">${esc(a.n)}</div><div class="t">${esc(a.t)}</div><div class="strikes">${"&#10005;".repeat(p.strikes)}</div>${extra ? `<div class="t" style="margin-top:4px">${extra}</div>` : ""}`;
+}
+function playClick(n) {
+  const p = play;
+  if (p.mode !== "locate" || p.over || p.wait || !p.pool.has(n)) return;
+  const target = p.order[p.k];
+  if (n === target) {
+    if (p.strikes === 0) { p.first++; p.found.add(target); } else p.missed.add(target);
+    EL[target].forEach(e => e.classList.add(p.strikes ? "miss" : "ok"));
+    return nextLocate();
+  }
+  p.strikes++;
+  EL[n].forEach(e => e.classList.add("bad")); setTimeout(() => EL[n].forEach(e => e.classList.remove("bad")), 500);
+  showPrompt(`That was ${esc(G.answers[n].n)}`);
+  if (p.strikes >= 3) {
+    p.wait = true; p.missed.add(target);
+    EL[target].forEach(e => e.classList.add("reveal"));
+    setTimeout(() => { EL[target].forEach(e => { e.classList.remove("reveal"); e.classList.add("miss"); }); p.wait = false; nextLocate(); }, 1400);
+  }
+}
+function nextLocate() {
+  const p = play; p.k++; p.strikes = 0;
+  if (p.k >= p.order.length) return finish();
+  showPrompt(); renderPlay();
+}
+function finish() {
+  const p = play; if (!p || p.over) return;
+  p.over = true; clearInterval(p.timer); $("#prompt").hidden = true;
+  const secs = Math.round((performance.now() - p.t0) / 1000);
+  const tot = p.pool.size, score = p.mode === "locate" ? p.first : p.found.size, pct = 100 * score / tot;
+  const missed = [...p.pool].filter(n => !p.found.has(n));
+  missed.forEach(n => EL[n].forEach(e => e.classList.add("miss")));
+  const medal = pct >= 100 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
+  let improved = false, gained = 0;
+  if (p.mode === "tour") {
+    improved = score > (S.tour.best || 0);
+    if (improved) { gained = (score - (S.tour.best || 0)) * 2; S.tour = {best: score, at: dayKey()}; }
+  } else {
+    const c = p.ck != null ? {name: "@" + G.conts[p.ck].name, tier: 6} : G.countries[p.ci], key = p.mode === "recall" ? "r" : "l";
+    const rec = (S.medals[c.name] ||= {})[key];
+    const fast = key === "r" && pct >= 100 && (!rec?.time || secs < rec.time);   // stopwatch: fastest full clear
+    p.newTime = fast; p.prevTime = rec?.time;
+    improved = !rec || pct > rec.best || fast;
+    if (improved) { gained = medalXP(Math.max(medal, rec?.medal || 0), c.tier) - medalXP(rec?.medal || 0, c.tier);
+      S.medals[c.name][key] = {best: Math.max(pct, rec?.best || 0), medal: Math.max(medal, rec?.medal || 0), at: dayKey(), ...(key === "r" ? {time: fast ? secs : rec?.time} : {})}; }
+  }
+  S.runs.push({day: dayKey(), mode: p.mode, c: p.ck != null ? "@" + G.conts[p.ck].name : p.ci !== null ? G.countries[p.ci].name : null, pct: +pct.toFixed(1), improved: improved && (p.mode === "tour" || gained > 0)});
+  S.runs = S.runs.slice(-200);
+  markDirty("profile"); checkEvents();
+  if (medal === 3 && p.mode !== "tour") confetti();
+  p.missHtml = missed.slice(0, 400).map(n => `<span class="chip miss" data-hl="${n}">${esc(G.answers[n].n)}${p.ci == null ? " · " + esc(G.countries[G.answers[n].c].name) : ""}</span>`).join("");
+  p.missCount = missed.length;
+  $("#mbox").innerHTML = `<div class="kick">${p.mode === "tour" ? "World Tour" : p.ck != null ? esc(G.conts[p.ck].name) + " · Recall" : esc(G.countries[p.ci].name) + " · " + (p.mode === "recall" ? "Recall" : "Locate")}</div>
+    <div class="medal-big m${p.mode === "tour" ? 0 : medal}">${Math.round(pct)}%</div>
+    <h3 style="font-family:var(--serif);margin:0 0 4px;font-size:24px">${p.mode === "tour" ? `${fmt(score)} of ${fmt(tot)}` : medal ? MED[medal] + " medal" : "No medal yet"}</h3>
+    ${p.mode === "recall" ? `<div class="big" style="margin:2px 0 6px">${fmtTime(secs)}</div>` : ""}
+    <div class="mut">${p.newTime ? `Fastest full clear${p.prevTime ? ` (was ${fmtTime(p.prevTime)})` : ""} · ` : ""}${improved ? `New personal best${gained > 0 ? ` · +${fmt(gained)} XP` : ""}` : "Not a personal best this time"}${p.mode !== "tour" && medal < 3 ? ` · ${medal < 1 ? "50% for bronze" : medal < 2 ? "80% for silver" : "100% for gold"}` : ""}</div>
+    <div class="btns" style="justify-content:center"><button class="btn" data-do="closeModal" data-arg="1">Try again</button><button class="btn sec" data-do="closeModal" data-arg="0">Review the map</button><button class="btn sec" data-do="closeModal" data-arg="2">Done</button></div>`;
+  $("#modal").hidden = false;
+}
+function closeModal(k) {
+  $("#modal").hidden = true;
+  const p = play;
+  if (k === 1) { const m = p.mode, i = p.ci, ck = p.ck; exitPlay(); return ck != null ? startRecallCont(ck) : m === "recall" ? startRecall(i) : m === "locate" ? startLocate(i) : startTour(); }
+  if (k === 2) return exitPlay();
+  $("#pane").innerHTML = `<div class="card"><div class="kick">Missed · ${p.missCount}</div><div class="found">${p.missHtml || "<span class='mut'>Nothing missed. Perfect run.</span>"}</div>
+    <div class="btns"><button class="btn" data-do="closeModal" data-arg="1">Try again</button><button class="btn sec" data-do="exitPlay">Done</button></div></div>`;
+}
+
+/* ================================================================== feedback */
+function toast(k, b, d) {
+  const t = document.createElement("div"); t.className = "toast";
+  t.innerHTML = `<div class="kick">${esc(k)}</div><b>${esc(b)}</b><div class="mut tiny">${esc(d || "")}</div>`;
+  $("#toasts").appendChild(t); setTimeout(() => { t.style.transition = "opacity .4s"; t.style.opacity = 0; setTimeout(() => t.remove(), 400); }, 4500);
+}
+function celebrate(k, b, d) { toast(k, b, d); confetti(); }
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("#fx"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#e8c15a", "#3fcf8e", "#4f9de8", "#f0913a", "#b36bf2", "#ffffff"];
+  const ps = [...Array(140)].map(() => ({x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 3, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6, life: 1}));
+  const step = () => { x.clearRect(0, 0, cv.width, cv.height); let alive = 0;
+    for (const p of ps) { p.vy += .38; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += .2; p.life -= .009; if (p.life <= 0) continue; alive++;
+      x.save(); x.globalAlpha = Math.max(0, p.life); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }
+    if (alive) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height); };
+  step();
+}
+
+/* ================================================================== event delegation (no inline handlers: the host's CSP blocks them) */
+const ACT = {
+  grade: g => grade(+g), endStudy, exitPlay, finish, back, askTour, closeModal: k => closeModal(+k), more: k => more(+k),
+  moreNext: () => { more(10); nextStudy(); }, selectCountry: i => selectCountry(+i), startLocate: i => startLocate(+i),
+  startRecall: i => startRecall(+i), toggleTier: t => toggleTier(+t), overseas: i => flyTo(G.countries[+i].full),
+  studyCountry: i => { S.settings.focus = +i; markDirty("profile"); startStudy(+i); },
+  startRecallCont: k => startRecallCont(+k),
+  setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
+  dlNotes: () => downloadNotes(), backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
+  noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
+  closeTour: () => { $("#modal").hidden = true; }, goTour: () => { $("#modal").hidden = true; startTour(); },
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-do]"); if (!b) return;
+  const f = ACT[b.dataset.do]; if (f) { e.preventDefault(); f(b.dataset.arg); }
+});
+let hovEl = null;
+document.addEventListener("mouseover", e => {
+  const h = e.target.closest("[data-hl],[data-hc]");
+  if (h === hovEl) return;
+  const set = (el, on) => { if (!el) return; if (el.dataset.hl != null) hl(+el.dataset.hl, on); else hoverCountry(+el.dataset.hc, on); };
+  set(hovEl, 0); hovEl = h; set(h, 1);
+});
+
+/* ================================================================== boot */
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); });
+setInterval(() => { if (!play && !study && document.visibilityState === "visible") render(); }, 60000);
+(async () => {
+  const [g, docs] = await Promise.all([fetch("game.json").then(r => r.json()), loadStore()]);
+  G = g; compile();
+  S = docs.profile || {};
+  S.medals ||= {}; S.ach ||= {}; S.quests ||= {}; S.runs ||= []; S.tour ||= {}; S.conq ||= {}; S.extra ||= {};
+  S.settings ||= {}; S.settings.goal ||= 40; if (S.settings.focus === undefined) S.settings.focus = null; S.level ||= 1;
+  LOG = docs.log || {}; LOG.days ||= {}; LOG.known ||= {};
+  for (const [id, d] of Object.entries(docs)) { if (/^c\d+$/.test(id)) Object.assign(REC, d.cards || {}); if (/^n\d+$/.test(id)) Object.assign(NOTES, d.notes || {}); }
+  st = G.answers.map(a => stateOf(REC[a.id]));
+  await loadMap();
+  paint(); render(); flyTo(G.conts[curCont()].view, 900);
+})();
+</script>
+
+</body></html>
