@@ -48,7 +48,8 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0}
 #world.tube .sea{fill:#f6f4ef}
 #world.tube .r{stroke:none;fill-opacity:.55}
 #world.tube .r.s0{fill:#c9d0da;fill-opacity:.7}
-#world.tube text.lbl{display:none}
+#world.tube .lbl{display:none}
+#world.tube .lbl.on{display:inline}
 #world.tube text.lbl.on{display:inline}
 #world.tube.play .r{fill:#dfe3ea;stroke:none;fill-opacity:.9}
 #world.tube.play .tgt{fill:#c9d0da}
@@ -62,6 +63,14 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0}
 #world.tube.play .miss{fill:var(--bad);fill-opacity:.45}
 #world.tube .sel{stroke:#233488;stroke-width:1px}
 #world.tube .hov{stroke:#233488 !important}
+#world.elem .sea{fill:#f3f1ec}
+#world.elem .r{stroke:#b9c0ca;stroke-width:.25;fill-opacity:.6}
+#world.elem .r.s0{fill:#e4e8ee;fill-opacity:1}
+#world.elem.play .r{fill:#eceff3;fill-opacity:1;stroke:#c9d0da}
+#world.elem.play .cty{fill:#c9d4e2}
+#world.elem.play .tgt{fill:#d5dce6}
+#world.elem.play .ok{fill:var(--good);fill-opacity:.55}
+#world.elem.play .miss{fill:var(--bad);fill-opacity:.5}
 .lchip{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:7px;vertical-align:middle}
 .gsw{display:inline-flex;gap:4px;margin-top:6px}.gsw button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
 .gsw button.on{border-color:var(--accent);color:var(--ink);cursor:default}
@@ -233,7 +242,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="app">
   <header>
     <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
-      <div class="gsw" id="gsw"><button data-do="game" data-arg="world">World</button><button data-do="game" data-arg="tube">Tube</button></div></div>
+      <div class="gsw" id="gsw"><button data-do="game" data-arg="world">World</button><button data-do="game" data-arg="tube">Tube</button><button data-do="game" data-arg="elem">Elements</button></div></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -295,9 +304,14 @@ function addDays(d, n) { const t = new Date(d + "T12:00:00"); t.setDate(t.getDat
 
 /* ================================================================== storage: per-viewer db docs, localStorage fallback */
 const STORE = {db: null, uid: null, mode: "local", dirty: new Set(), busy: false, timer: null};
-const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return q === "tube" ? "tube" : "world"; return localStorage.getItem("terra-game") === "tube" ? "tube" : "world"; } catch { return "world"; } })();
-const TUBE = GAME === "tube", PFX = TUBE ? "t_" : "";   // tube docs are stored as t_profile, t_log, t_c3 ...
-const T = TUBE
+const GAMES = ["world", "tube", "elem"];
+const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) ? l : "world"; } catch { return "world"; } })();
+const TUBE = GAME === "tube", ELEM = GAME === "elem", LBLD = TUBE || ELEM;   // LBLD: labelled maps (names appear once known)
+const PFX = {world: "", tube: "t_", elem: "e_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
+const LBK = {world: "", tube: "tube_", elem: "elem_"}[GAME];   // leaderboard column prefix
+const T = ELEM
+  ? {brand: "Elementa Incognita", sub: "The periodic table", cont: "section", Cont: "Section", ctry: "row", ctries: "rows", Ctry: "Row", item: "element", items: "elements", tour: "Full Table"}
+  : TUBE
   ? {brand: "Tube Incognita", sub: "London tube stations", cont: "network", Cont: "Network", ctry: "line", ctries: "lines", Ctry: "Line", item: "station", items: "stations", tour: "Tube Tour"}
   : {brand: "Terra Incognita", sub: "World subdivisions campaign", cont: "continent", Cont: "Continent", ctry: "country", ctries: "countries", Ctry: "Country", item: "region", items: "regions", tour: "World Tour"};
 function setGame(g) {
@@ -309,10 +323,10 @@ function setGame(g) {
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {};
-  for (const [k, v] of entries) if (TUBE ? k.startsWith("t_") : !k.startsWith("t_")) o[TUBE ? k.slice(2) : k] = v;
+  for (const [k, v] of entries) { const g = /^[te]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
-const LS_KEY = "terra-incognita-v1" + (TUBE ? "-tube" : "");
+const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem"}[GAME];
 /* ---- accounts + cloud saves on the GitHub copy (Supabase; each account can only read/write its own rows) */
 const SUPA = {url: "https://lcribzfqesdhyonaynjh.supabase.co", key: "sb_publishable_wUdi0M3loXOubqnID-Eo-w_FmoUWihC"};
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
@@ -369,12 +383,12 @@ async function loadSupa() {
 async function signOut() { await flush(); await STORE.sb?.auth.signOut(); location.reload(); }
 async function pushLeaderboard() {
   const xp = xpBreakdown().total, known = st.filter(s => s === 2 || s === 3).length, mastered = st.filter(s => s === 3).length;
-  const row = TUBE ? {user_id: STORE.uid, username: STORE.username, tube_xp: Math.round(xp), tube_known: known, tube_mastered: mastered, updated_at: new Date().toISOString()}
+  const row = LBK ? {user_id: STORE.uid, username: STORE.username, [LBK + "xp"]: Math.round(xp), [LBK + "known"]: known, [LBK + "mastered"]: mastered, updated_at: new Date().toISOString()}
                    : {user_id: STORE.uid, username: STORE.username, xp: Math.round(xp), level: levelOf(xp), known, mastered, streak: streak().cur, updated_at: new Date().toISOString()};
-  row[TUBE ? "tube_map" : "world_map"] = st.join("");
+  row[(LBK || "world_") + "map"] = st.join("");
   try {
     let {error} = await STORE.sb.from("leaderboard").upsert(row);
-    if (error && /_map/.test(error.message)) { delete row.tube_map; delete row.world_map; await STORE.sb.from("leaderboard").upsert(row); }
+    if (error && /_map/.test(error.message)) { delete row[(LBK || "world_") + "map"]; await STORE.sb.from("leaderboard").upsert(row); }
   } catch {}
 }
 /* ---------------- other players' maps (Ranks -> click a name) */
@@ -383,7 +397,7 @@ const vs = () => PEEK?.s || st;
 async function peek(uid) {
   const r = (LB || []).find(x => x.user_id === uid); if (!r) return;
   PEEK = {uid, row: r, s: null, loading: true}; renderRanks();
-  const col = TUBE ? "tube_map" : "world_map";
+  const col = (LBK || "world_") + "map";
   const {data, error} = await STORE.sb.from("leaderboard").select(col).eq("user_id", uid).maybeSingle();
   if (PEEK?.uid !== uid) return;
   const m = !error && data?.[col];
@@ -398,7 +412,7 @@ function renderPeek() {
   const P = PEEK, r = P.row, me = r.user_id === STORE.uid;
   let h = `<button class="btn sec" data-do="unpeek" style="margin-bottom:12px">&larr; Leaderboard</button>
     <div class="card"><div class="kick">${me ? "Your map" : "Player"}</div><div style="font-size:20px;font-weight:800;margin-top:2px">${esc(r.username)}</div>
-    <div class="mut tiny">${TUBE ? `${fmt(r.tube_xp || 0)} XP` : `Level ${r.level || 1} · ${fmt(r.xp || 0)} XP · ${r.streak || 0} day streak`}</div>`;
+    <div class="mut tiny">${LBK ? `${fmt(r[LBK + "xp"] || 0)} XP` : `Level ${r.level || 1} · ${fmt(r.xp || 0)} XP · ${r.streak || 0} day streak`}</div>`;
   if (P.loading) return $("#pane").innerHTML = h + `<div class="mut" style="margin-top:12px">Loading their map...</div></div>`;
   if (!P.s) return $("#pane").innerHTML = h + `<div class="mut" style="margin-top:12px">${P.none === "db" ? "Player maps need a database update first." : `${esc(r.username)}'s map shows up after their next study session on the updated site.`}</div></div>`;
   const s = P.s, cnt = k => s.filter(x => x === k).length;
@@ -419,10 +433,10 @@ function renderPeek() {
   if (going.length) h += `<div class="card"><div class="kick">In progress (${going.length})</div><div class="clist">${going.slice(0, 40).map(rowOf).join("")}</div></div>`;
   $("#pane").innerHTML = h;
 }
-let LB = null, lbSort = TUBE ? "tube_xp" : "xp";
+let LB = null, lbSort = LBK + "xp";
 async function loadRanks() {
   if (STORE.mode !== "supa") return;
-  const {data, error} = await STORE.sb.from("leaderboard").select(TUBE ? "user_id,username,tube_xp,tube_known,tube_mastered" : "user_id,username,xp,level,known,mastered,streak").order(lbSort, {ascending: false}).limit(100);
+  const {data, error} = await STORE.sb.from("leaderboard").select(LBK ? `user_id,username,${LBK}xp,${LBK}known,${LBK}mastered` : "user_id,username,xp,level,known,mastered,streak").order(lbSort, {ascending: false}).limit(100);
   LB = error ? {error: error.message} : data;
   if (tab === "ranks" && !play && !study) renderRanks();
 }
@@ -433,14 +447,14 @@ function renderRanks() {
       <div class="btns"><a class="btn" href="https://ssohamsud.github.io/terra-incognita/" target="_blank" rel="noopener">Open the shared version</a></div></div>`;
     return;
   }
-  const cols = TUBE ? [["tube_xp", "XP"], ["tube_known", "Stations"], ["tube_mastered", "Fortified"]] : [["xp", "XP"], ["known", "Regions"], ["mastered", "Fortified"], ["streak", "Streak"]];
+  const cols = LBK ? [[LBK + "xp", "XP"], [LBK + "known", T.items[0].toUpperCase() + T.items.slice(1)], [LBK + "mastered", "Fortified"]] : [["xp", "XP"], ["known", "Regions"], ["mastered", "Fortified"], ["streak", "Streak"]];
   let h = `<div class="card"><div class="row" style="justify-content:space-between"><div class="kick">${T.brand} leaderboard</div><span class="mut tiny">You: <b>${esc(STORE.username)}</b> · <a href="#" data-do="signOut" style="color:var(--mut)">Sign out</a></span></div>
     <div class="seg">${cols.map(([k, l]) => `<button data-do="lbSort" data-arg="${k}" class="${k === lbSort ? "on" : ""}">${l}</button>`).join("")}</div>`;
   if (!LB) h += `<div class="mut" style="margin-top:12px">Loading...</div>`;
-  else if (LB.error && TUBE && /tube_/.test(LB.error)) h += `<div class="mut" style="margin-top:12px">The tube leaderboard needs a database update first.</div>`;
+  else if (LB.error && LBK && LB.error.includes(LBK)) h += `<div class="mut" style="margin-top:12px">The ${T.brand} leaderboard needs a database update first.</div>`;
   else if (LB.error) h += `<div class="mut" style="margin-top:12px">Couldn't load the leaderboard: ${esc(LB.error)}</div>`;
   else h += `<table class="lb"><tr><th>#</th><th>Player</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join("")}</tr>
-    ${LB.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="peek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><u>${esc(r.username)}</u>${TUBE ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([k]) => `<td class="n">${fmt(r[k] || 0)}</td>`).join("")}</tr>`).join("")}</table>
+    ${LB.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="peek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><u>${esc(r.username)}</u>${LBK ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([k]) => `<td class="n">${fmt(r[k] || 0)}</td>`).join("")}</tr>`).join("")}</table>
     ${LB.length ? `<div class="mut tiny" style="margin-top:8px">Click a player to see their map.</div>` : `<div class="mut" style="margin-top:10px">No one yet. Study a card to get on the board.</div>`}`;
   $("#pane").innerHTML = h + `</div>`;
 }
@@ -703,7 +717,7 @@ function streak() {
 }
 
 /* ================================================================== study queue */
-const curCont = () => Math.min(S.settings.cont ?? (TUBE ? 0 : 3), G.conts.length - 1);   // Soham starts with Europe
+const curCont = () => Math.min(S.settings.cont ?? (LBLD ? 0 : 3), G.conts.length - 1);   // Soham starts with Europe
 const contCountries = k => G.countries.map((c, i) => [i, c]).filter(([, c]) => c.cont === k).map(([i]) => i);
 function contStats(k) {
   const K = [0, 0, 0, 0, 0], seen = new Set();
@@ -766,7 +780,7 @@ function ctx() {
   const cs = G.countries.map(c => [c, countryStats(c)]);
   const conq = cs.filter(([, s]) => s.done);
   const golds = k => Object.values(S.medals).filter(m => m[k]?.medal === 3).length;
-  return {known, mastered, conq: conq.length, giant: conq.some(([c]) => c.a.length >= (TUBE ? 30 : 60)),
+  return {known, mastered, conq: conq.length, giant: conq.some(([c]) => c.a.length >= (ELEM ? 18 : TUBE ? 30 : 60)),
     tierDone: G.tiers.map((_, t) => cs.filter(([c]) => c.tier === t).every(([, s]) => s.done)),
     streak: streak().best, maxDay: Math.max(0, ...Object.values(LOG.days).map(d => d[2])),
     gr: Object.entries(S.medals).filter(([k, m]) => k[0] !== "@" && m.r?.medal === 3).length, gl: golds("l"), tour: (S.tour.best || 0) / G.answers.length,
@@ -777,15 +791,18 @@ const A = (id, name, desc, xp, test, glyph, col) => ACH.push({id, name, desc, xp
 const kfmt = n => n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + "k" : n;
 function buildAch() {
   ACH.length = 0;
-  const W = !TUBE, N = G.answers.length, NC = G.countries.length, min = Math.round(G.seconds / 60);
+  const W = GAME === "world", N = G.answers.length, NC = G.countries.length, min = Math.round(G.seconds / 60);
   (W ? [[1, "First Footprint", 20], [100, "Centurion", 100], [250, "Surveyor's Mark", 150], [500, "Five Hundred", 250], [1000, "Thousand Lands", 500],
         [2150, "Halfway House", 800], [3000, "Three Thousand", 1000], [4299, "Terra Cognita", 5000]]
+     : ELEM ? [[1, "First Reaction", 20], [10, "Neon Lights", 100], [18, "Argon Arrives", 150], [36, "Krypton Club", 250], [59, "Half-Life", 500],
+        [86, "Radon Ready", 800], [100, "Fermium Hundred", 1000], [N, "Elementa Cognita", 2000]]
      : [[1, "Mind the Gap", 20], [25, "Oyster Card", 100], [50, "Day Return", 150], [100, "Season Ticket", 250], [200, "Two Hundred", 500],
         [254, "Halfway Down the Line", 800], [400, "Four Hundred", 1000], [N, "Tube Cognita", 3000]]).forEach(([n, nm, xp]) =>
     A("k" + n, nm, `Claim ${fmt(n)} ${n > 1 ? T.items : T.item}`, xp, c => c.known >= n, kfmt(n), "#2fa37c"));
-  (W ? [[250, "Deep Roots", 200], [1000, "Bedrock", 600], [4299, "Immovable", 3000]] : [[50, "Deep Roots", 200], [250, "Bedrock", 600], [N, "Immovable", 2000]]).forEach(([n, nm, xp]) =>
+  (W ? [[250, "Deep Roots", 200], [1000, "Bedrock", 600], [4299, "Immovable", 3000]] : ELEM ? [[20, "Deep Roots", 200], [60, "Bedrock", 600], [N, "Immovable", 1500]] : [[50, "Deep Roots", 200], [250, "Bedrock", 600], [N, "Immovable", 2000]]).forEach(([n, nm, xp]) =>
     A("m" + n, nm, `Fortify ${fmt(n)} ${T.items} (21-day interval)`, xp, c => c.mastered >= n, kfmt(n), "#e8c15a"));
   (W ? [[1, "Flag Planted", 50], [10, "Ten Flags", 150], [50, "Fifty Flags", 500], [100, "Hundred Flags", 1000], [212, "Every Flag", 4000]]
+     : ELEM ? [[1, "Flag Planted", 50], [3, "Three Rows", 150], [6, "Six Rows", 400], [NC, "Every Row", 1500]]
      : [[1, "Flag Planted", 50], [3, "Three Flags", 150], [6, "Six Flags", 400], [12, "Twelve Flags", 800], [NC, "Every Flag", 2500]]).forEach(([n, nm, xp]) =>
     A("c" + n, nm, `Conquer ${n} ${n > 1 ? T.ctries : T.ctry}`, xp, c => c.conq >= n, n, "#4f9de8"));
   ["Warm-up Done", "Easy Street", "Middle Ground", "Hard Yards", "Very Hard Indeed", "Into the Unknown"].forEach((nm, t) =>
@@ -797,15 +814,15 @@ function buildAch() {
     A("n" + k, ct.name + " Conquered", `Claim every ${T.item} in ${ct.name}`, W ? [800, 600, 600, 2500, 2000, 2200][k] : 600, c => c.contDone[k], ab, "#4f9de8");
     A("q" + k, ct.name + " Gold", `100% on the ${ct.name} Recall`, W ? [1000, 800, 800, 3000, 2500, 2500][k] : 800, c => c.contGold[k], ab, "#e8c15a");
   });
-  const [d1, d2] = W ? [100, 250] : [50, 100];
+  const [d1, d2] = W ? [100, 250] : ELEM ? [20, 50] : [50, 100];
   A("d" + d1, "Big Day", `Claim ${d1} ${T.items} in one day`, 300, c => c.maxDay >= d1, d1, "#b36bf2");
   A("d" + d2, "Monster Day", `Claim ${d2} ${T.items} in one day`, 800, c => c.maxDay >= d2, d2, "#b36bf2");
-  A("giant", "Giant Slayer", W ? "Conquer a country with 60+ subdivisions" : "Conquer a line with 30+ stations", 400, c => c.giant, W ? "60+" : "30+", "#e8594f");
+  A("giant", "Giant Slayer", W ? "Conquer a country with 60+ subdivisions" : ELEM ? "Conquer a full 18-element row" : "Conquer a line with 30+ stations", 400, c => c.giant, W ? "60+" : ELEM ? "18" : "30+", "#e8594f");
   [[1, "Gold Rush", 60], [10, "Gilded", 300], [50, "Golden Age", 1200]].filter(([n]) => n <= NC).forEach(([n, nm, xp]) =>
     A("gr" + n, nm, `${n} Recall gold medal${n > 1 ? "s" : ""}`, xp, c => c.gr >= n, "R" + n, "#e8c15a"));
   [[1, "Sharp Eye", 60], [10, "Eagle Eye", 300], [50, "Satellite", 1200]].filter(([n]) => n <= NC).forEach(([n, nm, xp]) =>
     A("gl" + n, nm, `${n} Locate gold medal${n > 1 ? "s" : ""}`, xp, c => c.gl >= n, "L" + n, "#c7d0d9"));
-  [[.1, "Tourist", 200], [.25, "Traveller", 500], [.5, "Globetrotter", 1500], [1, W ? "World Beater" : "Tube Master", W ? 6000 : 3000]].forEach(([f, nm, xp]) =>
+  [[.1, "Tourist", 200], [.25, "Traveller", 500], [.5, "Globetrotter", 1500], [1, W ? "World Beater" : ELEM ? "Table Master" : "Tube Master", W ? 6000 : ELEM ? 2000 : 3000]].forEach(([f, nm, xp]) =>
     A("w" + f, nm, `Score ${f * 100}% on the ${min}-minute ${T.tour}`, xp, c => c.tour >= f, Math.round(f * 100) + "%", "#3fcf8e"));
 }
 
@@ -829,8 +846,8 @@ function checkEvents() {
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch(TUBE ? "tube.svg" : "world.svg")).text();
-  svg = $("#world"); svg.classList.toggle("tube", TUBE);
+  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: "tube.svg", elem: "elements.svg"}[GAME])).text();
+  svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM);
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -912,7 +929,7 @@ function tipFor(n) {
 }
 let LBL = [];
 const lbl = (n, on) => LBL[n]?.classList.toggle("on", !!on);
-function paintOne(n) { const v = vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${p.classList.contains("m") ? "m" : "r"} s${v}`)); if (TUBE) lbl(n, v === 2 || v === 3); }
+function paintOne(n) { const v = vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${p.classList.contains("m") ? "m" : "r"} s${v}`)); if (LBLD) lbl(n, v === 2 || v === 3); }
 function paint() {
   const t = $("#peekTag"); if (t) { t.hidden = !PEEK?.s; if (PEEK?.s) t.textContent = `Viewing ${PEEK.row.username}'s map`; }
   st.forEach((_, n) => paintOne(n));
@@ -924,6 +941,7 @@ function onRegionClick(n) {
   selectCountry(G.answers[n].c);
 }
 function windowFor(n) {
+  if (ELEM) return WORLD;
   if (TUBE) { const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return [cx - 120, cy - 90, 240, 180]; }
   const a = G.answers[n], c = G.countries[a.c], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, k = c.core;
   if (cx >= k[0] - 1 && cx <= k[2] + 1 && cy >= k[1] - 1 && cy <= k[3] + 1) return c.view;
@@ -992,7 +1010,7 @@ function renderStudyHome() {
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
     <div class="mut tiny" style="margin-top:10px">A map highlights one ${T.item}. Type its name or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
-    <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} subdivision${cc.a.length > 1 ? "s" : ""} · ${s.known} claimed</div>
+    <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
     <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
     <div class="btns"><button class="btn sec" data-do="selectCountry" data-arg="${nxt}">View</button><button class="btn sec" data-do="startRecall" data-arg="${nxt}">Recall</button><button class="btn sec" data-do="startLocate" data-arg="${nxt}">Locate</button></div></div>`; })() : ""}`;
   $("#go").onclick = () => startStudy(focus);
@@ -1035,7 +1053,7 @@ function nextStudy() {
   if (n == null) { ring(null); study.n = null; render(); return; }
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
   study.n = n; study.shown = false; study.typed = null; study.cnote = false;
-  if (TUBE) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
+  if (LBLD) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
   (study.focus != null && grp(study.focus).a.includes(n) ? grp(study.focus) : c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
   EL[n].forEach(e => e.classList.add("ask"));
   ring(n, view); flyTo(view, 500);
@@ -1055,7 +1073,7 @@ function renderStudy() {
   const isNew = !r;
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new</span></div><div><b class="c-lrn">${s.reviewsOnly ? 0 : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
-    <div class="card qcard"><div class="kick" style="color:${colOf(cc)}">${TUBE ? "" : esc(c.name)}${TUBE ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${cc.v ? "" : " line"}` : ""}${isNew ? " · new" : ""}</div>
+    <div class="card qcard"><div class="kick" style="color:${colOf(cc)}">${LBLD ? "" : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
       <div class="qt" style="font-size:16px;margin-top:6px">Name this ${esc(a.t.toLowerCase())}</div>`;
   if (!s.shown) {
     h += `<input class="type" id="ans" placeholder="Type the name, or leave blank" autocomplete="off" spellcheck="false" style="margin-top:14px">
@@ -1082,7 +1100,7 @@ function renderStudy() {
 function reveal(raw) {
   const s = study; if (!s || s.shown) return;
   s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
-  if (TUBE) lbl(s.n, true);
+  if (LBLD) lbl(s.n, true);
   render();
 }
 function grade(g) {
@@ -1129,7 +1147,7 @@ function renderCampaign() {
     if (open) {
       h += `<div style="padding:0 14px 10px">${medalRow(ct.name + " Recall", `Type all ${fmt(tot)} against the clock${m?.time ? ` · fastest ${fmtTime(m.time)}` : ""}`, m, ti, "startRecallCont")}
         <div class="btns" style="margin-top:8px">${ti === curCont() ? `<span class="mut tiny">This is your current ${T.cont}.</span>` : `<button class="btn sec" data-do="setCont" data-arg="${ti}">Make this my current ${T.cont}</button>`}
-        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${TUBE ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
+        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${ELEM ? "https://www.jetpunk.com/quizzes/name-the-elements" : TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${LBLD ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
       cs.sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
       h += `<div class="clist">` + cs.map(([i, c, s]) => {
         const m = S.medals[c.name] || {};
@@ -1163,16 +1181,16 @@ function medalRow(label, desc, rec, i, fn) {
 function renderCountry() {
   const c = G.countries[sel], s = countryStats(c), m = S.medals[c.name] || {};
   const ord = [...c.a].sort((x, y) => G.answers[x].n.localeCompare(G.answers[y].n));
-  $("#pane").innerHTML = `<button class="btn sec" data-do="back" style="margin-bottom:12px">&larr; All countries</button>
+  $("#pane").innerHTML = `<button class="btn sec" data-do="back" style="margin-bottom:12px">&larr; All ${T.ctries}</button>
   <div class="card"><div class="kick" style="color:${TIERC(c.tier)}">${c.tier + 1} · ${G.tiers[c.tier]}</div>
     <h3 style="font-size:26px">${esc(c.name)}</h3><div class="mut tiny">JetPunk players get ${c.pct}% of these on average${s.done ? " · <b style='color:var(--good)'>Conquered</b>" : ""}</div>
     <div class="grid3"><div><b>${s.known}/${s.total}</b><span>claimed</span></div><div><b>${s.k[3]}</b><span>fortified</span></div><div><b>${s.k[1] + s.k[4]}</b><span>scouting</span></div></div>
     <div style="margin-top:12px">${segBar(s.k, s.total)}</div>
-    <div class="btns"><button class="btn" data-do="studyCountry" data-arg="${sel}">Study ${esc(c.name)}</button><button class="btn sec" data-do="overseas" data-arg="${sel}">Show overseas parts</button></div></div>
+    <div class="btns"><button class="btn" data-do="studyCountry" data-arg="${sel}">Study ${esc(c.name)}</button>${LBLD ? "" : `<button class="btn sec" data-do="overseas" data-arg="${sel}">Show overseas parts</button>`}</div></div>
   <div class="kick" style="margin:4px 0 2px">Medals · bronze 50%, silver 80%, gold 100%</div>
   ${medalRow("Recall", `Type all ${s.total} against the clock${m.r?.time ? ` · fastest ${fmtTime(m.r.time)}` : ""}`, m.r, sel, "startRecall")}
   ${medalRow("Locate", "Click each one on the map", m.l, sel, "startLocate")}
-  <div class="card" style="margin-top:14px"><div class="kick">Regions</div><div class="chips">
+  <div class="card" style="margin-top:14px"><div class="kick">${T.items[0].toUpperCase() + T.items.slice(1)}</div><div class="chips">
     ${ord.map(n => st[n] ? `<span class="chip s${st[n]}" data-hl="${n}">${esc(G.answers[n].n)}</span>`
       : `<span class="chip" data-hl="${n}">? ${esc(G.answers[n].t.toLowerCase())}</span>`).join("")}</div></div>`;
 }
@@ -1243,12 +1261,12 @@ function renderStats() {
   $("#pane").innerHTML = `<div class="card"><div class="kick">Activity · last 20 weeks</div>
     <svg viewBox="0 0 ${cols * (cell + gap)} ${7 * (cell + gap)}" style="width:100%;margin-top:10px">${cells}</svg>
     <div class="mut tiny">Gold outline = daily new-region goal met.</div></div>
-  <div class="card"><div class="kick">Regions claimed</div>
+  <div class="card"><div class="kick">${T.items[0].toUpperCase() + T.items.slice(1)} claimed</div>
     ${pts.length > 1 ? `<svg viewBox="-4 -6 ${W + 8} ${H + 16}" style="width:100%;margin-top:10px"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/><polyline points="${line}" fill="none" stroke="var(--known)" stroke-width="2.5" stroke-linejoin="round"/>
       <text x="0" y="${H + 12}" fill="var(--mut)" font-size="10">${pts[0][0].slice(5)}</text><text x="${W}" y="${H + 12}" fill="var(--mut)" font-size="10" text-anchor="end">${fmt(cum)} claimed</text></svg>` : `<div class="mut" style="margin-top:6px">Your line starts after your first claimed region.</div>`}</div>
   <div class="card"><div class="kick">By continent</div>${tiers.map(([t, ti, K, tot]) => `<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><span>${ti + 1}. ${esc(t)}</span><span class="mut tiny">${fmt(K[2] + K[3])} / ${fmt(tot)}</span></div>${segBar(K, tot)}</div>`).join("")}</div>
   <div class="card"><div class="kick">Where your XP comes from</div>
-    ${[[TUBE ? "Stations" : "Regions", xp.regions], ["Conquests", xp.conquest], ["Medals", xp.medals], ["Awards", xp.ach], ["Quests", xp.quests], [T.tour, xp.tour]].map(([k, v]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mut">${k}</span><b>${fmt(v)}</b></div>`).join("")}
+    ${[[T.items[0].toUpperCase() + T.items.slice(1), xp.regions], ["Conquests", xp.conquest], ["Medals", xp.medals], ["Awards", xp.ach], ["Quests", xp.quests], [T.tour, xp.tour]].map(([k, v]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mut">${k}</span><b>${fmt(v)}</b></div>`).join("")}
     <div class="mut tiny" style="margin-top:10px">Regions: 2 scouting, 10 claimed, 25 fortified. Conquest bonus scales with size and tier.</div></div>`
   + `<div class="card"><div class="kick">Your progress file</div>
     <div class="mut tiny">${STORE.mode === "local" ? "Progress lives in this browser. Back it up to move to another device or browser, then restore it there." : "Download your progress to move it to another copy of the game."}</div>
@@ -1286,7 +1304,7 @@ function enterPlay(p) {
   play = p; svg.classList.add("play"); $("#legend").hidden = true; $("#tip").hidden = true;
   st.forEach((_, n) => EL[n].forEach(e => e.setAttribute("class", e.classList.contains("m") ? "m" : "r")));
   p.pool.forEach(n => EL[n].forEach(e => e.classList.add("tgt")));
-  if (TUBE) LBL.forEach(l => l?.classList.remove("on"));
+  if (LBLD) LBL.forEach(l => l?.classList.remove("on"));
   setTabs();
   play.t0 = performance.now(); play.timer = setInterval(tick, 200);
   render();
@@ -1341,7 +1359,7 @@ function renderPlay() {
   $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
-    <input class="type" id="ptype" placeholder="${TUBE ? "Type a station name" : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
+    <input class="type" id="ptype" placeholder="${LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
     <div class="last" id="plast">${esc(p.last)}</div>
     <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
     <div class="card"><div class="kick">Found</div><div class="found" id="pfound">${names.slice(-300).map(a => `<span class="chip">${esc(a.n)}</span>`).join("")}</div></div>`;
@@ -1359,7 +1377,7 @@ function typed(inp) {
   const hits = [];
   for (const n of p.pool) if (!p.found.has(n) && matches(G.answers[n], v)) hits.push(n);
   if (!hits.length) return;
-  hits.forEach(n => { p.found.add(n); EL[n].forEach(e => e.classList.add("ok")); if (TUBE) lbl(n, true); });
+  hits.forEach(n => { p.found.add(n); EL[n].forEach(e => e.classList.add("ok")); if (LBLD) lbl(n, true); });
   p.last = "+ " + hits.map(n => G.answers[n].n + (p.ci == null ? ` (${G.countries[G.answers[n].c].name})` : "")).join(", ");
   inp.value = "";
   $("#pscore").innerHTML = `${fmt(p.found.size)}<span class="mut" style="font-size:15px"> / ${fmt(p.pool.size)}</span>`;
@@ -1402,7 +1420,7 @@ function finish() {
   const secs = Math.round((performance.now() - p.t0) / 1000);
   const tot = p.pool.size, score = p.mode === "locate" ? p.first : p.found.size, pct = 100 * score / tot;
   const missed = [...p.pool].filter(n => !p.found.has(n));
-  missed.forEach(n => { EL[n].forEach(e => e.classList.add("miss")); if (TUBE) lbl(n, true); });
+  missed.forEach(n => { EL[n].forEach(e => e.classList.add("miss")); if (LBLD) lbl(n, true); });
   const medal = pct >= 100 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
   let improved = false, gained = 0;
   if (p.mode === "tour") {
@@ -1488,7 +1506,7 @@ document.addEventListener("mouseover", e => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "ranks") unpeek(); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); if (tab === "ranks") loadRanks(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible") render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch(TUBE ? "tube.json" : "game.json").then(r => r.json()), loadStore()]);
+  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json"}[GAME]).then(r => r.json()), loadStore()]);
   G = g; compile(); if (G.world) WORLD = G.world; buildAch();
   $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandName").textContent = T.brand; $("#brandSub").textContent = T.sub; document.title = T.brand;
   document.querySelectorAll("#gsw button").forEach(b => b.classList.toggle("on", b.dataset.arg === GAME));
