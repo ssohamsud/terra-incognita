@@ -42,6 +42,10 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 .topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}.topnav .modesel{margin-top:0}
 .tnav{background:var(--panel);border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:5px 13px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:600;line-height:1.2;letter-spacing:0;cursor:pointer}
 .fin.type,.lbin .type{font-size:14px;padding:9px 11px}
+.tnav.live{color:var(--ink);border-color:var(--accent);font-variant-numeric:tabular-nums}.tnav.live.brk{border-color:var(--good)}
+.pmgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}.pmf{display:flex;flex-direction:column}.pmf span{font-size:11px;color:var(--mut);margin-top:8px}.pmf .fin{margin-top:4px}
+.pmchk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;cursor:pointer}
+.pmrun .tclock{font-size:56px}.pmrun.brk{border-color:var(--good)}
 .tnav:hover{color:var(--ink);border-color:var(--mut)}.tnav.on{color:var(--ink);border-color:var(--accent);background:rgba(232,193,90,.08)}
 #lbview{position:absolute;inset:0;z-index:40;background:var(--bg,#0b1118);overflow-y:auto}
 .lbin{max-width:1200px;margin:0 auto;padding:26px 24px 60px}
@@ -304,7 +308,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="app">
   <header>
     <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
-      <div class="topnav"><label class="modesel"><span>Mode</span><select id="modeSel"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label><button class="tnav" id="navLb" data-do="openLB">Leaderboard</button><button class="tnav" id="navFl" data-do="openFl">Flights</button><button class="tnav" id="navTh" data-do="openTheme">Theme</button></div></div>
+      <div class="topnav"><label class="modesel"><span>Mode</span><select id="modeSel"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label><button class="tnav" id="navPm" data-do="openPm">Focus</button><button class="tnav" id="navLb" data-do="openLB">Leaderboard</button><button class="tnav" id="navFl" data-do="openFl">Flights</button><button class="tnav" id="navTh" data-do="openTheme">Theme</button></div></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -833,7 +837,7 @@ const rankOf = L => RANKS.filter(r => r[0] <= L).pop()[1];
 const today = () => LOG.days[dayKey()] || [0, 0, 0];
 function logReview(q, wasNew, nowKnown) {
   const d = dayKey(), row = LOG.days[d] ||= [0, 0, 0];
-  row[0]++; noteStudyTime(); pushFocus();
+  row[0]++; noteStudyTime(); pushFocus(); pomoCard();
   if (wasNew) row[1]++;
   if (nowKnown && !LOG.known[q]) { LOG.known[q] = d; row[2]++; }
 }
@@ -1111,9 +1115,9 @@ function render() {
   $("#hStreak").textContent = streak().cur; $("#hToday").textContent = today()[1]; $("#hDue").textContent = c.due + c.lrn;
   if (study) return renderStudy();
   if (play) return renderPlay();
-  ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes, ranks: renderRanks, flights: renderFlights})[tab]();
+  ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes, ranks: renderRanks, flights: renderFlights, pomo: renderPomo})[tab]();
 }
-function setTabs() { if (tab !== "flights") fmode(false); $("#navFl")?.classList.toggle("on", tab === "flights"); document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.disabled = !!(play || study); }); }
+function setTabs() { if (tab !== "flights") fmode(false); $("#navFl")?.classList.toggle("on", tab === "flights"); $("#navPm")?.classList.toggle("on", tab === "pomo"); document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.disabled = !!(play || study); }); }
 function segBar(k, total) {
   const w = x => (100 * x / total).toFixed(2) + "%";
   return `<div class="bar"><i style="width:${w(k[3])};background:var(--mast)"></i><i style="width:${w(k[2])};background:var(--known)"></i><i style="width:${w(k[1] + k[4])};background:var(--learn)"></i></div>`;
@@ -1831,24 +1835,24 @@ function startTrip(from, to, cat) {
   try { localStorage.setItem(TRIP_LS, JSON.stringify(FTRIP)); } catch {}
   drawFlights(); flyToBox(gcPts(FTRIP.a, FTRIP.b, 16).map(p => proj(...p)), 60); render();
 }
-function tripLeft() { return FTRIP ? FTRIP.t0 + FTRIP.min * 60e3 - Date.now() : 0; }
+function tripLeft() { if (FTRIP?.pomo) return FTRIP.min * 60e3 - pomoFocusMs(); return FTRIP ? FTRIP.t0 + FTRIP.min * 60e3 - Date.now() : 0; }
 function tripTick() {
   if (!FTRIP || !FDATA) return;
   const f = Math.min(1, 1 - tripLeft() / (FTRIP.min * 60e3)), pts = gcPts(FTRIP.a, FTRIP.b, 96), p = pts[Math.round(f * (pts.length - 1))];
   const pl = $("#plane"); if (pl) { const [x, y] = proj(...p); pl.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`); }
   const c = $("#tripclock"); if (c) { const s = Math.max(0, Math.ceil(tripLeft() / 1000)); c.textContent = `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ":" : ""}${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
   const b = $("#tripbar"); if (b) b.style.width = (f * 100).toFixed(1) + "%";
-  if (tripLeft() <= 0 && !FTRIP.landed) { FTRIP.landed = true; if (tab === "flights") render(); }
+  if (!FTRIP.pomo && tripLeft() <= 0 && !FTRIP.landed) { FTRIP.landed = true; if (tab === "flights") render(); }
 }
 setInterval(tripTick, 1000);
 async function landTrip(keep) {
   if (!FTRIP) return;
   const t = FTRIP; FTRIP = null; try { localStorage.removeItem(TRIP_LS); } catch {}
-  const flown = Math.min(Date.now() - t.t0, t.min * 60e3);
+  const flown = t.pomo ? Math.min(pomoFocusMs(), t.min * 60e3) : Math.min(Date.now() - t.t0, t.min * 60e3);
   if (keep && flown > 60e3) {
     const d = FLIGHTS || {v: 1, src: "Terra Incognita", ap: {}, fl: [], cancelled: 0};
     for (const a of [t.from, t.to]) d.ap[a[0]] ||= [a[1], a[3] || a[2], a[4], a[5]];
-    d.fl.push([t.from[0], t.to[0], Math.round(t.t0 / 1000), Math.round((t.t0 + flown) / 1000), t.cat, 1]);
+    d.fl.push([t.from[0], t.to[0], Math.round(t.t0 / 1000), Math.round((t.t0 + flown) / 1000), t.cat, 1].concat(t.pomo ? ["p"] : []));
     await saveFlights(d); toastF(`Landed in ${t.to[3] || t.to[2]}. ${Math.round(flown / 60e3)} minutes of focus logged.`);
   } else if (FLIGHTS) { FLIGHTS.cancelled = (FLIGHTS.cancelled || 0) + 1; await saveFlights(FLIGHTS); }
   drawFlights(); render();
@@ -1936,6 +1940,14 @@ function importCard(small) {
     <div class="btns"><button class="btn${small ? " sec" : ""}" data-do="fimport">Choose file</button>${FLIGHTS ? `<button class="btn sec" data-do="fdown">Download my log</button><button class="btn sec" data-do="fremove">Remove</button>` : ""}</div></div>`;
 }
 function bookCard() {
+  if (FTRIP?.pomo) {
+    const t = FTRIP;
+    return `<div class="card bpass"><div class="row" style="justify-content:space-between"><div class="kick">Boarding pass · Focus session</div><span class="mut tiny">${fmt(t.km)} km</span></div>
+      <div class="row bp"><div><b>${esc(t.from[1])}</b><span>${esc(t.from[3] || t.from[2])}</span></div><div class="bpl"><i></i></div><div style="text-align:right"><b>${esc(t.to[1])}</b><span>${esc(t.to[3] || t.to[2])}</span></div></div>
+      <div class="bar" style="margin-top:14px"><i id="tripbar" style="width:0;background:var(--accent)"></i></div><div id="tripclock" class="tclock">--:--</div>
+      <div class="mut tiny" style="text-align:center">Focus time left. The plane waits on the ground during breaks.</div>
+      <div class="btns" style="justify-content:center"><button class="btn sec" data-do="openPm">Open the focus timer</button></div></div>`;
+  }
   if (FTRIP) {
     const t = FTRIP, done = tripLeft() <= 0;
     return `<div class="card bpass"><div class="row" style="justify-content:space-between"><div class="kick">Boarding pass · ${esc(t.cat)}</div><span class="mut tiny">${fmt(t.km)} km</span></div>
@@ -1978,6 +1990,188 @@ function wireBook() {
   };
 }
 
+/* ================================================================== focus timer (Pomodoro) with an optional attached flight */
+// POMO = {cfg, phases: [{k: "focus"|"short"|"long", min}], i, ps (phase start ms), paused (ms left when paused) | null,
+//         t0, note, log: [{k, s, e, note, cards}], cards (cards revised in the current phase), done}
+const POMO_LS = "terra-pomo", POMO_CFG_LS = "terra-pomo-cfg";
+const POMO_DEF = {focus: 25, short: 5, long: 15, every: 4, rounds: 4, cat: "Focus", flight: false};
+let POMO = (() => { try { return JSON.parse(localStorage.getItem(POMO_LS) || "null"); } catch { return null; } })();
+let POMO_CFG = (() => { try { return {...POMO_DEF, ...JSON.parse(localStorage.getItem(POMO_CFG_LS) || "{}")}; } catch { return {...POMO_DEF}; } })();
+let POMO_PICK = null;   // destination picked in the setup card
+const savePomo = () => { try { POMO ? localStorage.setItem(POMO_LS, JSON.stringify(POMO)) : localStorage.removeItem(POMO_LS); } catch {} };
+function pomoPhases(c) {
+  const out = [];
+  for (let r = 1; r <= c.rounds; r++) {
+    out.push({k: "focus", min: c.focus, r});
+    if (r < c.rounds) out.push(r % c.every === 0 ? {k: "long", min: c.long} : {k: "short", min: c.short});
+  }
+  return out;
+}
+const pomoFocusTotal = c => c.focus * c.rounds;
+const pomoPhase = () => POMO && !POMO.done ? POMO.phases[POMO.i] : null;
+function pomoLeft() {
+  const p = pomoPhase(); if (!p) return 0;
+  return POMO.paused != null ? POMO.paused : POMO.ps + p.min * 60e3 - Date.now();
+}
+function pomoFocusMs() {   // focus time done so far (drives the attached flight)
+  if (!POMO) return 0;
+  let ms = POMO.log.filter(l => l.k === "focus").reduce((t, l) => t + (l.e - l.s), 0);
+  const p = pomoPhase(); if (p?.k === "focus") ms += p.min * 60e3 - pomoLeft();
+  return Math.max(0, ms);
+}
+const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") : Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const PHASE_NAME = {focus: "Focus", short: "Short break", long: "Long break"};
+
+function chime(k) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), notes = k === "focus" ? [523, 659, 784] : [784, 659, 523];
+    notes.forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = "sine";
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.18); g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + i * 0.18 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.18 + 0.5); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + i * 0.18); o.stop(ctx.currentTime + i * 0.18 + 0.55); });
+  } catch {}
+}
+function notify(t) { try { if (window.Notification?.permission === "granted" && document.visibilityState !== "visible") new Notification(t); } catch {} }
+
+async function startPomo() {
+  const c = {...POMO_CFG};
+  for (const [k, lo, hi] of [["focus", 1, 180], ["short", 1, 60], ["long", 1, 90], ["every", 1, 12], ["rounds", 1, 16]]) {
+    const v = Math.round(+$("#pm_" + k).value); if (!(v >= lo && v <= hi)) { $("#pmErr").textContent = `${k === "every" ? "Long break every" : k[0].toUpperCase() + k.slice(1)}: ${lo} to ${hi}.`; return; } c[k] = v;
+  }
+  c.cat = $("#pm_cat").value; c.flight = $("#pm_flight").checked;
+  POMO_CFG = c; try { localStorage.setItem(POMO_CFG_LS, JSON.stringify(c)); } catch {}
+  let trip = null;
+  if (c.flight) {
+    await loadAirports();
+    const from = findAirport($("#pmFrom").value), to = POMO_PICK || findAirport($("#pmTo").value);
+    if (!from || !to || from === to) { $("#pmErr").textContent = "Pick where you fly from and a destination, or untick the flight."; return; }
+    trip = {from, to, cat: c.cat, t0: Date.now(), min: pomoFocusTotal(c), km: gcKm([from[4], from[5]], [to[4], to[5]]), a: [from[4], from[5]], b: [to[4], to[5]], pomo: true};
+  }
+  if (FTRIP && !FTRIP.pomo && !confirm("You're already on a flight. Cancel it and start this session?")) return;
+  try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch {}
+  POMO = {cfg: c, phases: pomoPhases(c), i: 0, ps: Date.now(), paused: null, t0: Date.now(), note: "", log: [], cards: 0, done: false};
+  savePomo(); chime("focus");
+  if (trip) { FTRIP = trip; try { localStorage.setItem(TRIP_LS, JSON.stringify(FTRIP)); } catch {} if (FDATA) drawFlights(); }
+  render();
+}
+function endPhase(now = Date.now()) {
+  const p = pomoPhase(); if (!p) return;
+  const s = POMO.ps, e = Math.min(now, s + p.min * 60e3);
+  const entry = {k: p.k, s, e, note: p.k === "focus" ? (POMO.note || "").trim() : "", cards: POMO.cards || 0};
+  POMO.log.push(entry);
+  if (p.k === "focus" && e - s >= 60e3) {   // a finished focus block counts as study on Today's focus
+    focusToday().ext.push({min: Math.round((e - s) / 60e3), what: entry.note || `${POMO.cfg.cat} (Pomodoro)`, at: e, pomo: s}); saveFocusLocal(); pushFocus();
+  }
+  POMO.note = ""; POMO.cards = 0;
+}
+function nextPhase(skip) {
+  if (!POMO || POMO.done) return;
+  endPhase(); POMO.i++; POMO.paused = null;
+  if (POMO.i >= POMO.phases.length) return finishPomo(true);
+  POMO.ps = Date.now(); savePomo();
+  const p = pomoPhase(); if (!skip) { chime(p.k); notify(p.k === "focus" ? "Break over. Back to focus." : `${PHASE_NAME[p.k]}: ${p.min} min.`); }
+  if (tab === "pomo" && !study && !play) render();
+}
+async function finishPomo(completed) {
+  if (!POMO) return;
+  if (!completed && !POMO.done) endPhase();
+  POMO.done = true; POMO.endedAt = Date.now(); savePomo();
+  if (FTRIP?.pomo) await landTrip(pomoFocusMs() >= 60e3);
+  chime("short"); notify("Focus session complete.");
+  if (!study && !play) { if (tab !== "pomo") { tab = "pomo"; setTabs(); } render(); }
+}
+function pomoTick() {
+  const p = pomoPhase(), btn = $("#navPm");
+  if (btn) { btn.textContent = p ? `${p.k === "focus" ? "Focus" : "Break"} ${clock(pomoLeft())}${POMO.paused != null ? " (paused)" : ""}` : "Focus"; btn.classList.toggle("live", !!p); btn.classList.toggle("brk", !!p && p.k !== "focus"); }
+  if (p) { document.title = `${clock(pomoLeft())} ${p.k === "focus" ? "Focus" : "Break"} · ${T.brand}`; pomoTick.titled = true; }
+  else if (pomoTick.titled) { document.title = T.brand; pomoTick.titled = false; }
+  if (p && POMO.paused == null && pomoLeft() <= 0) nextPhase(false);
+  const fb = $("#pmFlBar"); if (fb && FTRIP?.pomo) fb.style.width = (100 * pomoFocusMs() / (FTRIP.min * 60e3)).toFixed(1) + "%";
+  const c = $("#pmClock"); if (c && p) { c.textContent = clock(pomoLeft()); const b = $("#pmBar"); if (b) b.style.width = (100 * (1 - pomoLeft() / (p.min * 60e3))).toFixed(1) + "%"; }
+}
+setInterval(pomoTick, 1000);
+function pomoCard() { if (pomoPhase() && POMO.paused == null) { POMO.cards = (POMO.cards || 0) + 1; savePomo(); } }
+
+function renderPomo() {
+  const p = pomoPhase();
+  let h = "";
+  if (!POMO || (POMO.done && !POMO.log.length)) h = pomoSetup();
+  else if (POMO.done) h = pomoSummary() + pomoSetup();
+  else {
+    const focusN = POMO.phases.filter(x => x.k === "focus").length, r = p.r || POMO.phases.slice(0, POMO.i).filter(x => x.k === "focus").length;
+    h = `<div class="card pmrun ${p.k === "focus" ? "" : "brk"}"><div class="row" style="justify-content:space-between"><div class="kick">${PHASE_NAME[p.k]}${p.k === "focus" ? ` · ${r} of ${focusN}` : ""}</div>
+        <span class="mut tiny">${esc(POMO.cfg.cat)}${FTRIP?.pomo ? ` · ${esc(FTRIP.from[1])} &rarr; ${esc(FTRIP.to[1])}` : ""}</span></div>
+      <div id="pmClock" class="tclock">${clock(pomoLeft())}</div>
+      <div class="bar"><i id="pmBar" style="width:0;background:${p.k === "focus" ? "var(--accent)" : "var(--good)"}"></i></div>
+      <div class="btns" style="justify-content:center;margin-top:14px"><button class="btn sec" data-do="pmPause">${POMO.paused != null ? "Resume" : "Pause"}</button>
+        <button class="btn sec" data-do="pmSkip">${p.k === "focus" ? "Finish block now" : "Skip break"}</button><button class="btn sec" data-do="pmEnd">End session</button></div></div>`;
+    if (p.k === "focus") h += `<div class="card"><div class="kick">What are you working on?</div>
+        <textarea class="note" id="pmNote" rows="3" placeholder="e.g. QM Ch 5 harmonic oscillator, problem 3" maxlength="200">${esc(POMO.note || "")}</textarea>
+        <div class="mut tiny">Saved with this block and shown on Today's focus.</div></div>`;
+    else h += `<div class="card"><div class="kick">Break</div><div class="mut" style="margin-top:6px">Stay here and revise: cards you do now are logged against this break.</div>
+        <div class="fgrid" style="margin-top:10px;grid-template-columns:1fr 1fr"><div><b>${POMO.cards || 0}</b><span>cards this break</span></div><div><b>${clock(pomoLeft())}</b><span>left</span></div></div>
+        <div class="btns"><button class="btn" data-do="pmStudy">Revise now</button></div></div>`;
+    if (FTRIP?.pomo) h += `<div class="card"><div class="kick">Your flight</div><div class="mut tiny" style="margin-top:4px">The plane flies while you focus and waits on the ground during breaks.</div>
+        <div class="bar" style="margin-top:10px"><i id="pmFlBar" style="width:${(100 * pomoFocusMs() / (FTRIP.min * 60e3)).toFixed(1)}%;background:var(--accent)"></i></div>
+        <div class="btns"><button class="btn sec" data-do="openFl">Watch it on the map</button></div></div>`;
+    h += pomoTimeline();
+  }
+  $("#pane").innerHTML = h;
+  if ($("#pmNote")) $("#pmNote").oninput = e => { POMO.note = e.target.value; savePomo(); };
+  if ($("#pm_focus")) wirePomoSetup();
+  pomoTick();
+}
+function pomoTimeline() {
+  if (!POMO?.log.length) return "";
+  return `<div class="card"><div class="kick">This session</div><div class="flist">${POMO.log.map((l, i) => `<div class="frow" style="cursor:default">
+      <b style="color:${l.k === "focus" ? "var(--accent)" : "var(--good)"}">${l.k === "focus" ? "Focus" : "Break"}</b>
+      <span class="mut">${l.k === "focus" ? esc(l.note || "No note") : `${l.cards} card${l.cards === 1 ? "" : "s"} revised`}${l.k === "focus" && l.cards ? ` · ${l.cards} cards` : ""}</span>
+      <span class="n">${Math.round((l.e - l.s) / 60e3)} min</span></div>`).join("")}</div></div>`;
+}
+function pomoSummary() {
+  const f = POMO.log.filter(l => l.k === "focus"), b = POMO.log.filter(l => l.k !== "focus");
+  const fm = Math.round(f.reduce((t, l) => t + l.e - l.s, 0) / 60e3), bc = b.reduce((t, l) => t + l.cards, 0);
+  return `<div class="card"><div class="kick">Session complete</div><div class="fgrid" style="margin-top:10px">
+      <div><b>${fm}</b><span>focus min</span></div><div><b>${f.length}</b><span>blocks</span></div><div><b>${bc}</b><span>break cards</span></div></div>
+      <div class="btns"><button class="btn sec" data-do="pmClear">Clear</button></div></div>` + pomoTimeline();
+}
+function pomoSetup() {
+  const c = POMO_CFG, num = (k, l, v) => `<label class="pmf"><span>${l}</span><input class="type fin" id="pm_${k}" type="number" min="1" value="${v}"></label>`;
+  return `<div class="card"><div class="kick">Focus timer</div><h3 style="margin:4px 0 0">Pomodoro</h3>
+    <div class="seg" style="margin-top:10px">${[[25, 5, 15, 4, 4], [50, 10, 20, 2, 3], [90, 15, 30, 2, 2]].map(([f, s, l, e, r]) => `<button data-do="pmPreset" data-arg="${f},${s},${l},${e},${r}">${f} / ${s}</button>`).join("")}</div>
+    <div class="pmgrid">${num("focus", "Focus (min)", c.focus)}${num("short", "Short break", c.short)}${num("long", "Long break", c.long)}${num("every", "Long break every", c.every)}${num("rounds", "Focus blocks", c.rounds)}
+      <label class="pmf"><span>Category</span><select class="fin" id="pm_cat">${catOptions()}</select></label></div>
+    <div class="mut tiny" id="pmTotal" style="margin-top:8px"></div>
+    <label class="pmchk"><input type="checkbox" id="pm_flight" ${c.flight ? "checked" : ""}> Attach a flight (flies while you focus)</label>
+    <div id="pmFl" ${c.flight ? "" : "hidden"}><input class="type fin" id="pmFrom" list="aplist" placeholder="From" autocomplete="off">
+      <div id="pmSug" class="flist" style="margin-top:8px"></div><input class="type fin" id="pmTo" list="aplist" placeholder="Or type a destination" autocomplete="off"><datalist id="aplist"></datalist></div>
+    <div class="err mut tiny" id="pmErr" style="color:var(--bad)"></div>
+    <div class="btns"><button class="btn wide" data-do="pmStart">Start focusing</button></div></div>`;
+}
+function wirePomoSetup() {
+  $("#pm_cat").value = POMO_CFG.cat;
+  const total = () => {
+    const f = +$("#pm_focus").value || 0, r = +$("#pm_rounds").value || 0, s = +$("#pm_short").value || 0, l = +$("#pm_long").value || 0, e = Math.max(1, +$("#pm_every").value || 1);
+    let br = 0; for (let i = 1; i < r; i++) br += i % e === 0 ? l : s;
+    $("#pmTotal").textContent = `${f * r} min of focus + ${br} min of breaks = ${fmtDur((f * r + br) * 60)}.`;
+    return f * r;
+  };
+  const sug = async () => {
+    if (!$("#pm_flight").checked) return;
+    await loadAirports(); if (!FDATA) await loadFlightData();
+    if (!$("#pmFrom").value) { const h = homeAirport(); if (h) $("#pmFrom").value = apLabel(h); }
+    const from = findAirport($("#pmFrom").value); if (!from) return;
+    const s = suggest(from, total()); POMO_PICK = null;
+    $("#pmSug").innerHTML = s.map(([a, m], i) => `<div class="frow pick" data-i="${i}"><b>${esc(a[1])}</b><span class="mut">${esc(a[3] || a[2])}, ${esc(ctryName(a[6]))}</span><span class="n">${fmtDur(m * 60)}</span></div>`).join("")
+      || `<div class="mut tiny">No airports that far from here. Type a destination instead.</div>`;
+    $("#pmSug").querySelectorAll(".pick").forEach(el => el.onclick = () => { POMO_PICK = s[+el.dataset.i][0]; $("#pmTo").value = apLabel(POMO_PICK); $("#pmSug").querySelectorAll(".pick").forEach(x => x.classList.toggle("on", x === el)); });
+    fillAirportList();
+  };
+  ["focus", "short", "long", "every", "rounds"].forEach(k => $("#pm_" + k).oninput = () => { total(); clearTimeout(wirePomoSetup.t); wirePomoSetup.t = setTimeout(sug, 400); });
+  $("#pm_flight").onchange = e => { $("#pmFl").hidden = !e.target.checked; sug(); };
+  $("#pmFrom").onchange = sug; $("#pmTo").oninput = () => { POMO_PICK = null; };
+  total(); sug();
+}
+
 /* ================================================================== focus leaderboard (today's study, all modes) */
 // Supabase table focus_day (user_id, day, username, world, tube, elem, cur, ext_min, flight_min, web_min, ext jsonb): public read, own write.
 const FOCUS_LS = "terra-focus";
@@ -1991,7 +2185,7 @@ function noteStudyTime() {   // called on every graded card: time since the last
 }
 function flightMinToday() {
   const d = dayKey(); let s = 0;
-  (FLIGHTS?.fl || []).forEach(f => { if (dayKey(f[3] * 1000) === d) s += f[3] - f[2]; });
+  (FLIGHTS?.fl || []).forEach(f => { if (f[6] !== "p" && dayKey(f[3] * 1000) === d) s += f[3] - f[2]; });
   return Math.round(s / 60);
 }
 let focusTimer = null;
@@ -2055,6 +2249,11 @@ const ACT = {
   startRecallCont: k => startRecallCont(+k),
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
   game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderLB(); loadRanks(); }, lbMode: m => { LBMODE = m; lbSort = LBKOF(m) + "xp"; LB = null; renderLB(); loadRanks(); },
+  openPm: () => { if (play || study) return; closeLB(); unpeek(); tab = "pomo"; setTabs(); render(); },
+  pmStart: () => startPomo(), pmSkip: () => nextPhase(true), pmEnd: () => { if (confirm("End this focus session now? Finished blocks stay logged.")) finishPomo(false); },
+  pmPause: () => { const p = pomoPhase(); if (!p) return; if (POMO.paused != null) { POMO.ps = Date.now() - (p.min * 60e3 - POMO.paused); POMO.paused = null; } else POMO.paused = pomoLeft(); savePomo(); render(); },
+  pmClear: () => { POMO = null; savePomo(); render(); }, pmStudy: () => { tab = "study"; setTabs(); render(); },
+  pmPreset: v => { const [f, s2, l, e, r] = v.split(",").map(Number); Object.assign(POMO_CFG, {focus: f, short: s2, long: l, every: e, rounds: r}); render(); },
   openTheme: () => openTheme(), closeTheme: () => closeTheme(), setTheme: n => setTheme(n),
   openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
@@ -2080,7 +2279,7 @@ document.addEventListener("mouseover", e => {
 
 /* ================================================================== boot */
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
-setInterval(() => { if (!play && !study && document.visibilityState === "visible") render(); }, 60000);
+setInterval(() => { if (!play && !study && document.visibilityState === "visible" && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000);
 (async () => {
   const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json"}[GAME]).then(r => r.json()), loadStore()]);
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
