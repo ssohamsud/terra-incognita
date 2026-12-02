@@ -38,7 +38,18 @@ header{display:flex;align-items:center;gap:20px;padding:10px 20px;border-bottom:
 .hstat b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .hstat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .spacer{flex:1}
-main{display:grid;grid-template-columns:1fr 420px;min-height:0}
+main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative}
+.topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}.topnav .modesel{margin-top:0}
+.tnav{background:var(--panel);border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:5px 13px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:600;line-height:1.2;letter-spacing:0;cursor:pointer}
+.fin.type,.lbin .type{font-size:14px;padding:9px 11px}
+.tnav:hover{color:var(--ink);border-color:var(--mut)}.tnav.on{color:var(--ink);border-color:var(--accent);background:rgba(232,193,90,.08)}
+#lbview{position:absolute;inset:0;z-index:40;background:var(--bg,#0b1118);overflow-y:auto}
+.lbin{max-width:1200px;margin:0 auto;padding:26px 24px 60px}
+.lbhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.lbhead h2{font-family:var(--serif);font-size:34px;margin:0}
+.lbcols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.lbcols{grid-template-columns:1fr}.lbin{padding:18px 14px 40px}}
+.lbx{background:none;border:1px solid var(--dim);color:var(--ink);border-radius:999px;width:36px;height:36px;font-size:18px;cursor:pointer}
 #mapwrap{position:relative;overflow:hidden;background:var(--sea);min-height:0}
 #map{position:absolute;inset:0;cursor:grab;touch-action:none}
 #map.drag{cursor:grabbing}
@@ -287,7 +298,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="app">
   <header>
     <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
-      <label class="modesel"><span>Mode</span><select id="modeSel"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label></div>
+      <div class="topnav"><label class="modesel"><span>Mode</span><select id="modeSel"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label><button class="tnav" id="navLb" data-do="openLB">Leaderboard</button><button class="tnav" id="navFl" data-do="openFl">Flights</button></div></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -312,10 +323,11 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
       </div>
       <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Whole world">&#8962;</button></div>
     </section>
+    <div id="lbview" hidden><div class="lbin" id="lbin"></div></div>
     <aside>
       <div class="tabs" id="tabs">
         <button data-t="study" class="on">Study</button><button data-t="campaign">Campaign</button><button data-t="quests">Quests</button>
-        <button data-t="awards">Awards</button><button data-t="stats">Stats</button><button data-t="notes">Notes</button><button data-t="ranks">Ranks</button><button data-t="flights">Flights</button>
+        <button data-t="awards">Awards</button><button data-t="stats">Stats</button><button data-t="notes">Notes</button>
       </div>
       <div class="pane" id="pane" tabindex="-1"><div class="mut">Loading the map and your progress...</div></div>
     </aside>
@@ -443,6 +455,7 @@ let PEEK = null;
 const vs = () => PEEK?.s || st;
 async function peek(uid) {
   const r = (LB || []).find(x => x.user_id === uid); if (!r) return;
+  closeLB(); tab = "ranks"; setTabs();
   PEEK = {uid, row: r, s: null, loading: true}; renderRanks();
   const col = (LBK || "world_") + "map";
   const {data, error} = await STORE.sb.from("leaderboard").select(col).eq("user_id", uid).maybeSingle();
@@ -480,38 +493,51 @@ function renderPeek() {
   if (going.length) h += `<div class="card"><div class="kick">In progress (${going.length})</div><div class="clist">${going.slice(0, 40).map(rowOf).join("")}</div></div>`;
   $("#pane").innerHTML = h;
 }
-let LB = null, lbSort = LBK + "xp";
+let LB = null, LBMODE = GAME, lbSort = LBK + "xp", LBOPEN = false;
+const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_"})[m];
+const ITEMSOF = {world: "Regions", tube: "Stations", elem: "Elements", cur: "Currencies"};
 async function loadRanks() {
   if (STORE.mode !== "supa") return;
-  const {data, error} = await STORE.sb.from("leaderboard").select(LBK ? `user_id,username,${LBK}xp,${LBK}known,${LBK}mastered` : "user_id,username,xp,level,known,mastered,streak").order(lbSort, {ascending: false}).limit(100);
+  const k = LBKOF(LBMODE), m = LBMODE;
+  const {data, error} = await STORE.sb.from("leaderboard").select(k ? `user_id,username,${k}xp,${k}known,${k}mastered` : "user_id,username,xp,level,known,mastered,streak").order(lbSort, {ascending: false}).limit(100);
+  if (m !== LBMODE) return;
   LB = error ? {error: error.message} : data;
-  if (tab === "ranks" && !play && !study) renderRanks();
+  if (LBOPEN) renderLB();
 }
-function renderRanks() {
-  if (STORE.mode === "supa" && !PEEK) {
-    const seg = `<div class="seg" style="margin:0 0 12px">${[["focus", "Today's focus"], ["mode", T.brand.split(" ")[0] + " leaderboard"]].map(([k, l]) => `<button data-do="rankv" data-arg="${k}" class="${RANKV === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    if (RANKV === "focus") { $("#pane").innerHTML = seg + renderFocusBoard(); return; }
-    renderRanksMode(); $("#pane").insertAdjacentHTML("afterbegin", seg); return;
-  }
-  renderRanksMode();
+function openLB() {
+  if (play || study) return;
+  LBOPEN = true; $("#lbview").hidden = false; $("#navLb").classList.add("on");
+  LB = null; FB = null; renderLB(); loadRanks(); loadFocusBoard();
 }
-function renderRanksMode() {
-  if (PEEK && STORE.mode === "supa") return renderPeek();
+function closeLB() { LBOPEN = false; FPEEK = null; $("#lbview").hidden = true; $("#navLb").classList.remove("on"); }
+function renderLB() {
+  let h = `<div class="lbhead"><div><div class="kick">${new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"})}</div><h2>Leaderboard</h2>
+      ${STORE.mode === "supa" ? `<div class="mut tiny" style="margin-top:4px">You: <b>${esc(STORE.username)}</b> · <a href="#" data-do="signOut" style="color:var(--mut)">Sign out</a></div>` : ""}</div>
+    <button class="lbx" data-do="closeLB" aria-label="Close">&times;</button></div>`;
   if (STORE.mode !== "supa") {
-    $("#pane").innerHTML = `<div class="card"><div class="kick">Leaderboard</div><div class="mut" style="margin-top:6px">The leaderboard is on the shared version of the game, where you sign in with a username.</div>
+    $("#lbin").innerHTML = h + `<div class="card"><div class="mut">The leaderboard is on the shared version of the game, where you sign in with a username.</div>
       <div class="btns"><a class="btn" href="https://ssohamsud.github.io/terra-incognita/" target="_blank" rel="noopener">Open the shared version</a></div></div>`;
     return;
   }
-  const cols = LBK ? [[LBK + "xp", "XP"], [LBK + "known", T.items[0].toUpperCase() + T.items.slice(1)], [LBK + "mastered", "Fortified"]] : [["xp", "XP"], ["known", "Regions"], ["mastered", "Fortified"], ["streak", "Streak"]];
-  let h = `<div class="card"><div class="row" style="justify-content:space-between"><div class="kick">${T.brand} leaderboard</div><span class="mut tiny">You: <b>${esc(STORE.username)}</b> · <a href="#" data-do="signOut" style="color:var(--mut)">Sign out</a></span></div>
-    <div class="seg">${cols.map(([k, l]) => `<button data-do="lbSort" data-arg="${k}" class="${k === lbSort ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  $("#lbin").innerHTML = h + `<div class="lbcols"><div>${renderFocusBoard()}</div><div>${ranksModeHTML()}</div></div>`;
+}
+function renderRanks() {   // the side pane only shows a player's map now (opened from the leaderboard)
+  if (PEEK && STORE.mode === "supa") return renderPeek();
+  tab = "study"; setTabs(); renderStudyHome();
+}
+function ranksModeHTML() {
+  const k = LBKOF(LBMODE), here = LBMODE === GAME;
+  const cols = k ? [[k + "xp", "XP"], [k + "known", ITEMSOF[LBMODE]], [k + "mastered", "Fortified"]] : [["xp", "XP"], ["known", "Regions"], ["mastered", "Fortified"], ["streak", "Streak"]];
+  let h = `<div class="card"><div class="kick">All-time</div>
+    <div class="seg">${MODES.map(([m, l]) => `<button data-do="lbMode" data-arg="${m}" class="${m === LBMODE ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="seg" style="margin-top:6px">${cols.map(([c, l]) => `<button data-do="lbSort" data-arg="${c}" class="${c === lbSort ? "on" : ""}">${l}</button>`).join("")}</div>`;
   if (!LB) h += `<div class="mut" style="margin-top:12px">Loading...</div>`;
-  else if (LB.error && LBK && LB.error.includes(LBK)) h += `<div class="mut" style="margin-top:12px">The ${T.brand} leaderboard needs a database update first.</div>`;
+  else if (LB.error && k && LB.error.includes(k)) h += `<div class="mut" style="margin-top:12px">This leaderboard needs a database update first.</div>`;
   else if (LB.error) h += `<div class="mut" style="margin-top:12px">Couldn't load the leaderboard: ${esc(LB.error)}</div>`;
   else h += `<table class="lb"><tr><th>#</th><th>Player</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join("")}</tr>
-    ${LB.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="peek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><u>${esc(r.username)}</u>${LBK ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([k]) => `<td class="n">${fmt(r[k] || 0)}</td>`).join("")}</tr>`).join("")}</table>
-    ${LB.length ? `<div class="mut tiny" style="margin-top:8px">Click a player to see their map.</div>` : `<div class="mut" style="margin-top:10px">No one yet. Study a card to get on the board.</div>`}`;
-  $("#pane").innerHTML = h + `</div>`;
+    ${LB.map((r, i) => `<tr class="${here ? "pk " : ""}${r.user_id === STORE.uid ? "me" : ""}" ${here ? `data-do="peek" data-arg="${esc(r.user_id)}"` : ""}><td>${i + 1}</td><td>${here ? `<u>${esc(r.username)}</u>` : esc(r.username)}${k ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([c]) => `<td class="n">${fmt(r[c] || 0)}</td>`).join("")}</tr>`).join("")}</table>
+    ${LB.length ? `<div class="mut tiny" style="margin-top:8px">${here ? "Click a player to see their map." : "Switch Mode to " + esc(MODES.find(x => x[0] === LBMODE)[1]) + " to see their maps."}</div>` : `<div class="mut" style="margin-top:10px">No one yet. Study a card to get on the board.</div>`}`;
+  return h + `</div>`;
 }
 
 async function loadStore() {
@@ -1036,7 +1062,7 @@ function render() {
   if (play) return renderPlay();
   ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes, ranks: renderRanks, flights: renderFlights})[tab]();
 }
-function setTabs() { if (tab !== "flights") fmode(false); document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.disabled = !!(play || study); }); }
+function setTabs() { if (tab !== "flights") fmode(false); $("#navFl")?.classList.toggle("on", tab === "flights"); document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.disabled = !!(play || study); }); }
 function segBar(k, total) {
   const w = x => (100 * x / total).toFixed(2) + "%";
   return `<div class="bar"><i style="width:${w(k[3])};background:var(--mast)"></i><i style="width:${w(k[2])};background:var(--known)"></i><i style="width:${w(k[1] + k[4])};background:var(--learn)"></i></div>`;
@@ -1189,6 +1215,7 @@ document.addEventListener("keydown", e => {
     }
   }
   if (play && !play.over && play.mode !== "locate" && !inField && e.key.length === 1) $("#ptype")?.focus({preventScroll: true});
+  if (e.key === "Escape" && LBOPEN) return closeLB();
   if (e.key === "Escape" && play && !play.over) finish();
 });
 
@@ -1852,6 +1879,7 @@ function importCard(small) {
     ${small ? "" : `<div class="mut" style="margin-top:6px">See every flight you've taken in the Focus Flight app on this map.</div>`}
     <ol class="mut tiny steps"><li>In Focus Flight, open Settings, then Diagnostics.</li><li>Tap <b>Backup Database</b> and save the file.</li><li>Pick that file here (.sqlite, or the .zip from Export All Diagnostic Data).</li></ol>
     <div class="mut tiny">The file is read in your browser. Only your flights (airports, times, category) are kept.</div>
+    <div class="mut tiny" style="margin-top:6px">No backup option in your app? Use Claude Code on a Mac: <a href="focus-flight-to-terra.md" download="focus-flight-to-terra.md" style="color:var(--accent)">download the instructions and prompt</a>.</div>
     <div class="err mut tiny" id="fimsg" style="color:var(--bad)"></div>
     <div class="btns"><button class="btn${small ? " sec" : ""}" data-do="fimport">Choose file</button>${FLIGHTS ? `<button class="btn sec" data-do="fdown">Download my log</button><button class="btn sec" data-do="fremove">Remove</button>` : ""}</div></div>`;
 }
@@ -1929,40 +1957,41 @@ function addExternal() {
   const min = Math.round(+$("#exMin").value), what = $("#exWhat").value.trim().slice(0, 80);
   if (!(min > 0 && min <= 900)) return $("#exErr").textContent = "Minutes between 1 and 900.";
   focusToday().ext.push({min, what: what || "Study", at: Date.now()}); saveFocusLocal(); pushFocus();
-  RANKV = "focus"; FB = null; renderRanks(); setTimeout(loadFocusBoard, 1800);
+  FB = null; renderLB(); setTimeout(loadFocusBoard, 1800);
 }
-function removeExternal(i) { const f = focusToday(); f.ext.splice(+i, 1); saveFocusLocal(); pushFocus(); FB = null; renderRanks(); setTimeout(loadFocusBoard, 1800); }
-let FB = null, RANKV = "focus", FPEEK = null;
+function removeExternal(i) { const f = focusToday(); f.ext.splice(+i, 1); saveFocusLocal(); pushFocus(); FB = null; renderLB(); setTimeout(loadFocusBoard, 1800); }
+let FB = null, FPEEK = null;
 async function loadFocusBoard() {
   if (STORE.mode !== "supa") return;
   const {data, error} = await STORE.sb.from("focus_day").select("*").eq("day", dayKey()).limit(200);
   FB = error ? {error: error.message} : data;
-  if (tab === "ranks" && !play && !study) renderRanks();
+  if (LBOPEN) renderLB();
 }
 const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"]];
 const focusTotal = r => (r.ext_min || 0) + (r.flight_min || 0) + (r.web_min || 0);
 function renderFocusBoard() {
   const f = focusToday();
-  let h = `<div class="card"><div class="kick">Log study outside the site</div>
+  const extCard = `<div class="card"><div class="kick">Log study outside the site</div>
     <div class="row" style="gap:8px;margin-top:8px"><input class="type fin" id="exWhat" placeholder="What did you do? (e.g. QM problem sheet)" maxlength="80" style="flex:1;margin:0"><input class="type fin" id="exMin" type="number" min="1" max="900" placeholder="Min" style="width:80px;margin:0"></div>
     <div class="err mut tiny" id="exErr" style="color:var(--bad)"></div><div class="btns"><button class="btn sec" data-do="addExt">Add</button></div>
     ${f.ext.length ? `<div class="flist">${f.ext.map((e, i) => `<div class="frow"><b>${esc(e.what)}</b><span class="n">${e.min} min <a href="#" data-do="rmExt" data-arg="${i}" style="color:var(--mut)">remove</a></span></div>`).join("")}</div>` : ""}</div>`;
-  if (!FB) return h + `<div class="mut">Loading today's board...</div>`;
-  if (FB.error) return h + `<div class="card"><div class="mut">${/focus_day/.test(FB.error) ? "The focus board needs a database update first." : "Couldn't load today's board: " + esc(FB.error)}</div></div>`;
+  let h = "";
+  if (!FB) return `<div class="card"><div class="kick">Today's focus</div><div class="mut" style="margin-top:8px">Loading today's board...</div></div>` + extCard;
+  if (FB.error) return extCard + `<div class="card"><div class="mut">${/focus_day/.test(FB.error) ? "The focus board needs a database update first." : "Couldn't load today's board: " + esc(FB.error)}</div></div>`;
   const rows = [...FB].sort((a, b) => focusTotal(b) - focusTotal(a) || MODES.reduce((t, [k]) => t + (b[k] || 0) - (a[k] || 0), 0));
   if (FPEEK) {
     const r = rows.find(x => x.user_id === FPEEK); if (!r) { FPEEK = null; return renderFocusBoard(); }
-    return `<button class="btn sec" data-do="fpeek" data-arg="" style="margin-bottom:12px">&larr; Today's board</button>
+    return `<button class="btn sec" data-do="fpeek" data-arg="" style="margin-bottom:12px">&larr; Today's focus</button>
       <div class="card"><div class="kick">Today</div><div style="font-size:20px;font-weight:800;margin-top:2px">${esc(r.username)}</div>
       <div class="fgrid" style="margin-top:12px"><div><b>${fmt(focusTotal(r))}</b><span>focus min</span></div><div><b>${r.flight_min || 0}</b><span>flight min</span></div><div><b>${r.web_min || 0}</b><span>on site min</span></div></div></div>
       <div class="card"><div class="kick">Cards revised</div>${MODES.map(([k, l]) => `<div class="frow"><b>${l}</b><span class="n">${r[k] || 0}</span></div>`).join("")}</div>
       <div class="card"><div class="kick">Outside study (${r.ext_min || 0} min)</div>${(r.ext || []).map(e => `<div class="frow"><b>${esc(e.what || "Study")}</b><span class="n">${+e.min || 0} min</span></div>`).join("") || `<div class="mut tiny" style="margin-top:6px">Nothing logged.</div>`}</div>`;
   }
-  h += `<div class="card"><div class="row" style="justify-content:space-between"><div class="kick">Today's focus · ${new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "short"})}</div></div>
-    <div style="overflow-x:auto"><table class="lb"><tr><th>#</th><th>Player</th><th class="n">Focus</th>${MODES.map(([, l]) => `<th class="n">${l.slice(0, 4)}</th>`).join("")}</tr>
-    ${rows.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="fpeek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><u>${esc(r.username)}</u></td><td class="n">${fmt(focusTotal(r))}m</td>${MODES.map(([k]) => `<td class="n">${r[k] || 0}</td>`).join("")}</tr>`).join("")}</table></div>
+  h += `<div class="card"><div class="kick">Today's focus</div>
+    <div style="overflow-x:auto"><table class="lb"><tr><th>#</th><th>Player</th><th class="n">Focus</th><th class="n">Outside</th><th class="n">Flights</th>${MODES.map(([, l]) => `<th class="n">${l}</th>`).join("")}</tr>
+    ${rows.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="fpeek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><u>${esc(r.username)}</u></td><td class="n"><b>${fmt(focusTotal(r))}m</b></td><td class="n">${r.ext_min || 0}m</td><td class="n">${r.flight_min || 0}m</td>${MODES.map(([k]) => `<td class="n">${r[k] || 0}</td>`).join("")}</tr>`).join("")}</table></div>
     ${rows.length ? `<div class="mut tiny" style="margin-top:8px">Focus = outside study + flights + time revising here. Mode columns = cards revised today. Click a player to see their day.</div>` : `<div class="mut" style="margin-top:10px">Nobody yet today. Revise a card or log some study.</div>`}</div>`;
-  return h;
+  return h + extCard;
 }
 
 /* ================================================================== event delegation (no inline handlers: the host's CSP blocks them) */
@@ -1973,12 +2002,13 @@ const ACT = {
   studyCountry: i => { S.settings.focus = +i; markDirty("profile"); startStudy(+i); },
   startRecallCont: k => startRecallCont(+k),
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
-  game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderRanks(); loadRanks(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
+  game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderLB(); loadRanks(); }, lbMode: m => { LBMODE = m; lbSort = LBKOF(m) + "xp"; LB = null; renderLB(); loadRanks(); },
+  openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
-  peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); renderRanks(); }, peekFly: i => flyTo(G.countries[+i].view),
+  peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); tab = "study"; setTabs(); render(); openLB(); }, peekFly: i => flyTo(G.countries[+i].view),
   fpane: k => { FPANE = k; render(); }, ffly: i => focusFlight(+i), fimport: () => importFlights(), fdown: () => downloadFlights(), fremove: () => removeFlights(),
   land: k => landTrip(k === "1"), pastFlight: () => logPastFlight(), addExt: () => addExternal(), rmExt: i => removeExternal(i),
-  rankv: k => { RANKV = k; renderRanks(); if (k === "focus") loadFocusBoard(); else loadRanks(); }, fpeek: u => { FPEEK = u || null; renderRanks(); },
+  fpeek: u => { FPEEK = u || null; renderLB(); },
   closeTour: () => { $("#modal").hidden = true; }, goTour: () => { $("#modal").hidden = true; startTour(); },
 };
 document.addEventListener("click", e => {
@@ -1996,7 +2026,7 @@ document.addEventListener("mouseover", e => {
 });
 
 /* ================================================================== boot */
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); if (tab === "ranks") { loadRanks(); loadFocusBoard(); } });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible") render(); }, 60000);
 (async () => {
   const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json"}[GAME]).then(r => r.json()), loadStore()]);
