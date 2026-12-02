@@ -83,19 +83,25 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 #world.elem.play .ok{fill:var(--good);fill-opacity:.55}
 #world.elem.play .miss{fill:var(--bad);fill-opacity:.5}
 .lchip{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:7px;vertical-align:middle}
-#mapwrap.fl{background:#0d1620}
+#mapwrap.fl{background:var(--sea)}
+#thm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow-y:auto}
+.thbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(860px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px;max-height:60vh;overflow-y:auto;padding:2px}
+.thc{border-radius:10px;padding:10px 11px;cursor:pointer;border:2px solid transparent;text-align:left;font:600 12.5px var(--sans);display:flex;flex-direction:column;gap:7px}
+.thc:hover{transform:translateY(-1px)}.thc.on{border-color:var(--accent)}
+.thc .sw{display:flex;gap:5px}.thc .sw i{width:12px;height:12px;border-radius:50%;display:block}
 #fworld{width:100%;height:100%;display:block}
-#fworld .sea{fill:#0d1620}
-#fworld .fc,#fworld .fo{fill:#1f2a37;stroke:#2d3a4a;stroke-width:.5px;vector-effect:non-scaling-stroke;transition:fill .3s}
-#fworld .fw{fill:rgba(125,184,255,.06);stroke:#2d3a4a;stroke-width:.6px;vector-effect:non-scaling-stroke}
-#fworld .fc.v{fill:#24496b}#fworld .fw.v{fill:rgba(79,157,232,.22);stroke:#3b6f9e}
-#fworld .hov{fill:#3b78b0 !important}
-#froutes .rt{fill:none;stroke:#e8c15a;stroke-opacity:.42;stroke-width:1.1px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#fworld .sea{fill:var(--sea)}
+#fworld .fc,#fworld .fo{fill:var(--fog);stroke:var(--line);stroke-width:.5px;vector-effect:non-scaling-stroke;transition:fill .3s}
+#fworld .fw{fill:transparent;stroke:var(--line);stroke-width:.6px;vector-effect:non-scaling-stroke}
+#fworld .fc.v{fill:var(--visit,#24496b)}#fworld .fw.v{fill:var(--visit,#24496b);fill-opacity:.4;stroke:var(--mut)}
+#fworld .hov{fill:var(--mut) !important}
+#froutes .rt{fill:none;stroke:var(--accent);stroke-opacity:.42;stroke-width:1.1px;vector-effect:non-scaling-stroke;stroke-linecap:round}
 #froutes .rt.web{stroke:#7db8ff;stroke-opacity:.6}
 #froutes .rt.hov,#froutes .rt.hl{stroke:#fff;stroke-opacity:1;stroke-width:2.2px}
 #froutes .rt.trip{stroke:#fff;stroke-opacity:.85;stroke-dasharray:4 4;stroke-width:1.6px}
 #plane path{stroke:#fff;stroke-width:11px;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #e8c15a)}
-#fports .ap{stroke:#f4f1e8;stroke-width:4.5px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#fports .ap{stroke:var(--ink);stroke-width:4.5px;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .mcard{position:relative;overflow:hidden;border-radius:16px;padding:18px 18px 16px;color:#fff;aspect-ratio:1.586;display:flex;flex-direction:column;justify-content:space-between;
   background:radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .mcard .mk{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;font-weight:600}
@@ -126,7 +132,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .modesel select{appearance:none;-webkit-appearance:none;background:transparent;border:none;color:var(--ink);font:600 12.5px var(--sans,inherit);padding:4px 26px 4px 9px;cursor:pointer;
   background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 .modesel select:focus{outline:none}.modesel:focus-within{border-color:var(--accent)}
-.modesel option{background:#121a24;color:#e8edf3}
+.modesel option{background:var(--panel);color:var(--ink)}
 .gsw{display:inline-flex;gap:4px;margin-top:6px}.gsw button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
 .gsw button.on{border-color:var(--accent);color:var(--ink);cursor:default}
 #world .o{fill:var(--other);stroke:#222d3b;pointer-events:none}
@@ -177,7 +183,7 @@ aside{border-left:1px solid var(--line);background:var(--panel);display:flex;fle
 .card h3{margin:0 0 2px;font-family:var(--serif);font-size:19px;text-wrap:balance}
 .kick{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
 .row{display:flex;align-items:center;gap:10px}
-.btn{background:var(--accent);color:#1b1407;border:none;border-radius:8px;padding:8px 14px;font-weight:700}
+.btn{background:var(--accent);color:var(--onaccent,#1b1407);border:none;border-radius:8px;padding:8px 14px;font-weight:700}
 .btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600}
 .btn.wide{width:100%;padding:12px;font-size:15px}
 .btn:hover{filter:brightness(1.08)}
@@ -298,7 +304,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="app">
   <header>
     <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
-      <div class="topnav"><label class="modesel"><span>Mode</span><select id="modeSel"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label><button class="tnav" id="navLb" data-do="openLB">Leaderboard</button><button class="tnav" id="navFl" data-do="openFl">Flights</button></div></div>
+      <div class="topnav"><label class="modesel"><span>Mode</span><select id="modeSel"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label><button class="tnav" id="navLb" data-do="openLB">Leaderboard</button><button class="tnav" id="navFl" data-do="openFl">Flights</button><button class="tnav" id="navTh" data-do="openTheme">Theme</button></div></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -323,6 +329,10 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
       </div>
       <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Whole world">&#8962;</button></div>
     </section>
+    <div id="thm" hidden><div class="thbox"><div class="lbhead" style="margin-bottom:10px"><div><div class="kick">Colour scheme</div><h2 style="font-size:26px">Themes</h2></div>
+      <button class="lbx" data-do="closeTheme" aria-label="Close">&times;</button></div>
+      <input class="type fin" id="thq" placeholder="Search 187 themes (serika dark, nord, botanical...)" autocomplete="off" spellcheck="false">
+      <div class="thgrid" id="thgrid"></div><div class="mut tiny" style="margin-top:12px">Colour schemes from <a href="https://monkeytype.com" target="_blank" rel="noopener" style="color:var(--accent)">Monkeytype</a> (open source, GPL-3.0).</div></div></div>
     <div id="lbview" hidden><div class="lbin" id="lbin"></div></div>
     <aside>
       <div class="tabs" id="tabs">
@@ -361,6 +371,47 @@ function addDays(d, n) { const t = new Date(d + "T12:00:00"); t.setDate(t.getDat
 
 /* ================================================================== storage: per-viewer db docs, localStorage fallback */
 const STORE = {db: null, uid: null, mode: "local", dirty: new Set(), busy: false, timer: null};
+/* ---- colour themes (Monkeytype's schemes, themes.json: [name, bg, main, sub, subAlt, text, error, caret]) */
+const TH_LS = "terra-theme";
+let THEMES = null;
+function mixHex(a, b, t) {
+  const p = h => { h = h.replace("#", ""); if (h.length <= 4) h = [...h.slice(0, 3)].map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const x = p(a), y = p(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+function lum(h) { h = h.replace("#", ""); if (h.length <= 4) h = [...h.slice(0, 3)].map(c => c + c).join(""); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return .2126 * r + .7152 * g + .0722 * b; }
+function themeVars(t) {
+  const [, bg, main, sub, subAlt, text, error, caret] = t;
+  return {"--bg": bg, "--panel": mixHex(bg, subAlt, .55), "--panel2": subAlt, "--line": mixHex(subAlt, sub, .28), "--ink": text, "--mut": sub,
+    "--dim": mixHex(sub, bg, .45), "--sea": mixHex(bg, lum(bg) > .5 ? "#ffffff" : "#000000", .22), "--other": mixHex(bg, subAlt, .6), "--edge": bg, "--fog": mixHex(subAlt, sub, .42), "--onaccent": lum(main) > .55 ? "#111111" : "#ffffff",
+    "--accent": main, "--bad": error, "--tgt": mixHex(subAlt, sub, .4), "--hi": caret, "--visit": mixHex(subAlt, main, .38)};
+}
+function applyTheme(vars) {
+  const r = document.documentElement.style;
+  ["--onaccent", "--bg", "--panel", "--panel2", "--line", "--ink", "--mut", "--dim", "--sea", "--other", "--edge", "--fog", "--accent", "--bad", "--tgt", "--hi", "--visit"].forEach(k => r.removeProperty(k));
+  if (vars) Object.entries(vars).forEach(([k, v]) => r.setProperty(k, v));
+}
+try { const saved = JSON.parse(localStorage.getItem(TH_LS) || "null"); if (saved?.vars) applyTheme(saved.vars); } catch {}
+const curTheme = () => { try { return JSON.parse(localStorage.getItem(TH_LS) || "null")?.name || ""; } catch { return ""; } };
+async function openTheme() {
+  $("#thm").hidden = false; $("#navTh").classList.add("on");
+  if (!THEMES) { $("#thgrid").innerHTML = `<div class="mut">Loading themes...</div>`; THEMES = await (await fetch("themes.json")).json(); }
+  drawThemes(); $("#thq").value = ""; $("#thq").oninput = drawThemes; setTimeout(() => $("#thq").focus(), 30);
+}
+function closeTheme() { $("#thm").hidden = true; $("#navTh").classList.remove("on"); }
+function drawThemes() {
+  const q = $("#thq").value.trim().toLowerCase(), cur = curTheme();
+  const def = ["default", "#0c1219", "#e8c15a", "#8798aa", "#18232f", "#e8edf2", "#ef5b5b", "#ff4d5e"];
+  const list = [def].concat(THEMES).filter(t => !q || t[0].includes(q));
+  $("#thgrid").innerHTML = list.map(t => `<button class="thc ${(t[0] === "default" ? !cur : t[0] === cur) ? "on" : ""}" data-do="setTheme" data-arg="${esc(t[0])}" style="background:${t[1]};color:${t[5]}">
+      <span>${esc(t[0] === "default" ? "Terra (default)" : t[0])}</span><span class="sw"><i style="background:${t[2]}"></i><i style="background:${t[3]}"></i><i style="background:${t[4]};box-shadow:0 0 0 1px ${t[3]}"></i><i style="background:${t[5]}"></i></span></button>`).join("")
+    || `<div class="mut">No theme called that.</div>`;
+}
+function setTheme(name) {
+  if (name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); }
+  else { const t = THEMES.find(x => x[0] === name); if (!t) return; const vars = themeVars(t); applyTheme(vars); try { localStorage.setItem(TH_LS, JSON.stringify({name, vars})); } catch {} }
+  drawThemes();
+}
 const GAMES = ["world", "tube", "elem", "cur"];
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) ? l : "world"; } catch { return "world"; } })();
 const TUBE = GAME === "tube", ELEM = GAME === "elem", CUR = GAME === "cur", LBLD = TUBE || ELEM;   // LBLD: labelled maps (names appear once known)
@@ -1215,6 +1266,7 @@ document.addEventListener("keydown", e => {
     }
   }
   if (play && !play.over && play.mode !== "locate" && !inField && e.key.length === 1) $("#ptype")?.focus({preventScroll: true});
+  if (e.key === "Escape" && !$("#thm").hidden) return closeTheme();
   if (e.key === "Escape" && LBOPEN) return closeLB();
   if (e.key === "Escape" && play && !play.over) finish();
 });
@@ -2003,6 +2055,7 @@ const ACT = {
   startRecallCont: k => startRecallCont(+k),
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
   game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderLB(); loadRanks(); }, lbMode: m => { LBMODE = m; lbSort = LBKOF(m) + "xp"; LB = null; renderLB(); loadRanks(); },
+  openTheme: () => openTheme(), closeTheme: () => closeTheme(), setTheme: n => setTheme(n),
   openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
   peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); tab = "study"; setTabs(); render(); openLB(); }, peekFly: i => flyTo(G.countries[+i].view),
