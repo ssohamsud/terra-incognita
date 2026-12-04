@@ -2155,6 +2155,14 @@ async function chAccept(id) {
   }
 }
 async function chDecline(id) { $("#chpop").hidden = true; if (await chUpdate(id, {status: "declined"})) chPoll(); }
+async function chUndo(id) {   // drop your last leg: back to where it left from (keeps the flight in the focus log)
+  const {data: r} = await STORE.sb.from("challenges").select("*").eq("id", id).maybeSingle();
+  if (!r || r.status !== "active") return;
+  const col = chCol(r), p = r[col]; const l = p?.path?.at(-1); if (!l || p.done) return;
+  if (!confirm(`Undo ${apByCode(l[0])?.[1] || l[0]} to ${apByCode(l[1])?.[1] || l[1]}? You'll be back at ${apByCode(l[0])?.[1] || l[0]}.`)) return;
+  p.path.pop(); p.pos = l[0]; p.min = Math.max(0, (p.min || 0) - (l[2] || 0));
+  if (await chUpdate(id, {[col]: p})) { toastF(`Back at ${apByCode(l[0])?.[3] || l[0]}.`); chPoll(); }
+}
 async function chGiveUp(id) {
   const r = Array.isArray(CHL) && CHL.find(x => x.id === id); if (!r) return;
   const pending = r.status === "pending";
@@ -2250,7 +2258,8 @@ function chDetailHTML(r) {
       `<span class="chip ${mv.has(u) ? "s2" : ""}" ${sp.kind === "c" ? `data-fc="${esc(u)}"` : ""}>${esc(unitName(u, sp.kind))}${ov.has(u) ? ` <span style="color:#ff7a90">&bull;</span>` : ""}</span>`).join("")}</div>
     <div class="mut tiny" style="margin-top:8px">Green = you've landed there${chSolo(r) ? "" : `. Pink dot = ${esc(chOppName(r))} has`}.</div></div>`;
   if (me.path.length) h += `<div class="card"><div class="kick">Your legs (${me.path.length})</div><div class="flist">${[...me.path].reverse().map(l => { const a = apByCode(l[0]), b = apByCode(l[1]);
-      return `<div class="frow" style="cursor:default"><b>${esc(a?.[1] || l[0])} &rarr; ${esc(b?.[1] || l[1])}</b><span class="mut">${esc(l[4] ? unitName(l[4], sp.kind) : "layover")}</span><span class="n">${fmtDur(l[2] * 60)}</span></div>`; }).join("")}</div></div>`;
+      return `<div class="frow" style="cursor:default"><b>${esc(a?.[1] || l[0])} &rarr; ${esc(b?.[1] || l[1])}</b><span class="mut">${esc(l[4] ? unitName(l[4], sp.kind) : "layover")}</span><span class="n">${fmtDur(l[2] * 60)}</span></div>`; }).join("")}</div>
+      ${r.status === "active" && !me.done && !FTRIP ? `<div class="btns"><button class="btn sec" data-do="chUndo" data-arg="${esc(r.id)}">Undo last leg</button></div><div class="mut tiny">Takes you back to ${esc(apByCode(me.path.at(-1)[0])?.[1] || me.path.at(-1)[0])}, e.g. if Focus Flight wouldn't book that flight. The flight stays in your focus log.</div>` : ""}</div>`;
   if (r.status === "active" || (r.status === "pending" && r.from_id === STORE.uid)) h += `<div class="btns"><button class="btn sec" data-do="chGiveUp" data-arg="${esc(r.id)}">${r.status === "pending" ? "Cancel challenge" : chSolo(r) ? "Stop challenge" : "Give up"}</button></div>`;
   return h;
 }
@@ -2678,7 +2687,7 @@ const ACT = {
   fpeek: u => { FPEEK = u || null; renderLB(); },
   chNew: () => { CHNEW = null; CHVIEW = "new"; render(); }, chOpen: id => { CHVIEW = id || "list"; render(); }, chPick: id => { (CHNEW ||= {pid: null, custom: [], name: "", start: "", opp: ""}).pid = id; render(); },
   chRm: c => { CHNEW.custom = CHNEW.custom.filter(x => x !== c); render(); }, chClear: () => { CHNEW.custom = []; render(); }, chSend: () => chSend(),
-  chAccept: id => chAccept(id), chDecline: id => chDecline(id), chLater: () => { $("#chpop").hidden = true; }, chGiveUp: id => chGiveUp(id),
+  chAccept: id => chAccept(id), chDecline: id => chDecline(id), chLater: () => { $("#chpop").hidden = true; }, chGiveUp: id => chGiveUp(id), chUndo: id => chUndo(id),
   chCur: id => { setChCur(id); render(); }, chFly: c => chFly(c),
   chWith: u => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; FPANE = "race"; CHVIEW = "new"; CHNEW = {pid: null, custom: [], name: "", start: "", opp: u}; setTabs(); render(); },
   closeTour: () => { $("#modal").hidden = true; }, goTour: () => { $("#modal").hidden = true; startTour(); },
