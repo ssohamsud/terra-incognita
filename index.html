@@ -1688,7 +1688,7 @@ function flightStats() {
   const st = {n: fl.length, sec: 0, km: 0, ports: new Set(), ctry: new Map(), routes: new Map(), cats: new Map(), months: new Map(), longest: null};
   fl.forEach((f, i) => {
     const dur = Math.max(0, f[3] - f[2]), km = gcKm(apLL(f[0]), apLL(f[1]));
-    st.sec += dur; st.km += km; st.ports.add(f[0]); st.ports.add(f[1]);
+    if (!isChill(f[4])) st.sec += dur; st.km += km; st.ports.add(f[0]); st.ports.add(f[1]);
     for (const c of [f[0], f[1]]) { const iso = isoOf(c); if (iso) st.ctry.set(iso, (st.ctry.get(iso) || 0) + 1); }
     const rk = [apCode(f[0]), apCode(f[1])].sort().join(" - "); st.routes.set(rk, (st.routes.get(rk) || 0) + 1);
     const cat = f[4] || "Focus"; st.cats.set(cat, (st.cats.get(cat) || 0) + dur);
@@ -1850,7 +1850,7 @@ function suggest(from, mins) {
 }
 function startTrip(from, to, cat) {
   const km = gcKm([from[4], from[5]], [to[4], to[5]]), min = flightMin(km);
-  FTRIP = {from, to, cat: cat || "Focus", t0: Date.now(), min, km, a: [from[4], from[5]], b: [to[4], to[5]], ch: chTag(from)};
+  FTRIP = {from, to, cat: cat || "Focus", purp: isChill(cat) ? "chill" : "work", t0: Date.now(), min, km, a: [from[4], from[5]], b: [to[4], to[5]], ch: chTag(from)};
   try { localStorage.setItem(TRIP_LS, JSON.stringify(FTRIP)); } catch {}
   drawFlights(); flyToBox(gcPts(FTRIP.a, FTRIP.b, 16).map(p => proj(...p)), 60); render();
 }
@@ -1867,12 +1867,13 @@ setInterval(tripTick, 1000);
 async function landTrip(keep) {
   if (!FTRIP) return;
   const t = FTRIP; FTRIP = null; try { localStorage.removeItem(TRIP_LS); } catch {}
+  if (t.ch && !t.purp && t.cat === "Focus") t.cat = "Work";   // challenge legs booked before Work/Chill existed count as work
   const flown = t.pomo ? Math.min(pomoFocusMs(), t.min * 60e3) : Math.min(Date.now() - t.t0, t.min * 60e3);
   if (keep && flown > 60e3) {
     const d = FLIGHTS || {v: 1, src: "Terra Incognita", ap: {}, fl: [], cancelled: 0};
     for (const a of [t.from, t.to]) d.ap[a[0]] ||= [a[1], a[3] || a[2], a[4], a[5]];
     d.fl.push([t.from[0], t.to[0], Math.round(t.t0 / 1000), Math.round((t.t0 + flown) / 1000), t.cat, 1].concat(t.pomo ? ["p"] : []));
-    await saveFlights(d); toastF(`Landed in ${t.to[3] || t.to[2]}. ${Math.round(flown / 60e3)} minutes of focus logged.`);
+    await saveFlights(d); toastF(isChill(t.cat) ? `Landed in ${t.to[3] || t.to[2]}. Chill flight, so it's not counted as focus.` : `Landed in ${t.to[3] || t.to[2]}. ${Math.round(flown / 60e3)} minutes of ${t.cat === "Focus" ? "focus" : t.cat.toLowerCase()} logged as focus time.`);
     if (t.ch) chLanded(t, flown).catch(() => {});
   } else if (FLIGHTS) { FLIGHTS.cancelled = (FLIGHTS.cancelled || 0) + 1; await saveFlights(FLIGHTS); }
   drawFlights(); render();
@@ -1956,6 +1957,19 @@ function renderFlights() {
 }
 const fmtDur = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : `${m}m`; };
 const catOptions = () => ["Focus", "Work", "Lectures", "Read", "Exercise", "Meditate"].map(c => `<option>${c}</option>`).join("");
+// Purpose of a flight: Work (counts as focus time, with a category) or Chill (just travelling: kept in the log and challenges, not in focus time).
+const PURP_LS = "terra-purpose", isChill = c => c === "Chill";
+let PURP = (() => { try { return localStorage.getItem(PURP_LS) === "chill" ? "chill" : "work"; } catch { return "work"; } })();
+const purposeHTML = id => `<div class="seg purp" style="margin-top:10px">${[["work", "Work"], ["chill", "Chill"]].map(([k, l]) => `<button data-do="purp" data-arg="${k}" class="${PURP === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    <select id="${id}" class="fin"${PURP === "chill" ? " hidden" : ""}>${catOptions()}</select>
+    <div class="mut tiny purpnote">${PURP === "chill" ? "Chill flight: it moves you on the map and counts for challenges, but not as focus time." : "Work flight: the minutes count as focus time today."}</div>`;
+const purposeCat = id => PURP === "chill" ? "Chill" : ($("#" + id)?.value || "Focus");
+function setPurpose(k) {
+  PURP = k === "chill" ? "chill" : "work"; try { localStorage.setItem(PURP_LS, PURP); } catch {}
+  document.querySelectorAll(".purp button").forEach(b => b.classList.toggle("on", b.dataset.arg === PURP));
+  document.querySelectorAll("#bkCat,#chCat").forEach(el => el.hidden = PURP === "chill");
+  document.querySelectorAll(".purpnote").forEach(el => el.textContent = PURP === "chill" ? "Chill flight: it moves you on the map and counts for challenges, but not as focus time." : "Work flight: the minutes count as focus time today.");
+}
 function importCard(small) {
   return `<div class="card"><div class="kick">${small ? "Update from Focus Flight" : "Import from Focus Flight"}</div>
     ${small ? "" : `<div class="mut" style="margin-top:6px">See every flight you've taken in the Focus Flight app on this map.</div>`}
@@ -1980,7 +1994,7 @@ function bookCard() {
       <div class="row bp"><div><b>${esc(t.from[1])}</b><span>${esc(t.from[3] || t.from[2])}</span></div><div class="bpl"><i></i></div><div style="text-align:right"><b>${esc(t.to[1])}</b><span>${esc(t.to[3] || t.to[2])}</span></div></div>
       <div class="bar" style="margin-top:14px"><i id="tripbar" style="width:0;background:var(--accent)"></i></div>
       <div id="tripclock" class="tclock">--:--</div>
-      <div class="mut tiny" style="text-align:center">${done ? "You've landed. Log it to keep the flight." : "Stay on task until you land. The plane crosses the map as you go."}${t.ch ? " This is a challenge leg: it only counts if you fly all of it." : ""}</div>
+      <div class="mut tiny" style="text-align:center">${done ? "You've landed. Log it to keep the flight." : (isChill(t.cat) ? "Chill flight: enjoy it. It won't count as focus time." : "Stay on task until you land. The minutes count as focus time.")}${t.ch ? " This is a challenge leg: it only counts if you fly all of it." : ""}</div>
       <div class="btns" style="justify-content:center">${done ? `<button class="btn" data-do="land" data-arg="1">Log this flight</button>` : `<button class="btn sec" data-do="land" data-arg="1">Land early and log it</button><button class="btn sec" data-do="land" data-arg="0">Cancel flight</button>`}</div></div>`;
   }
   return `<div class="card"><div class="kick">Book a focus flight</div><div class="mut tiny" style="margin-top:4px">Pick how long you want to focus. You fly from where you last landed.</div>
@@ -1988,7 +2002,7 @@ function bookCard() {
     <div class="seg" id="bkMins" style="margin-top:10px">${[25, 50, 90, 120, 180].map(m => `<button data-m="${m}">${m < 60 ? m + "m" : m / 60 + "h"}</button>`).join("")}</div>
     <div id="bkSug" class="flist" style="margin-top:10px"></div>
     <input class="type fin" id="bkTo" list="aplist" placeholder="Or type a destination" autocomplete="off">
-    <select id="bkCat" class="fin">${catOptions()}</select><div class="err mut tiny" id="bkerr" style="color:var(--bad)"></div>
+    ${purposeHTML("bkCat")}<div class="err mut tiny" id="bkerr" style="color:var(--bad)"></div>
     <div class="btns"><button class="btn wide" id="bkGo">Take off</button></div><datalist id="aplist"></datalist></div>`;
 }
 async function fillAirportList() {
@@ -2012,7 +2026,7 @@ function wireBook() {
     const from = findAirport($("#bkFrom").value), to = findAirport($("#bkTo").value);
     if (!from || !to) return $("#bkerr").textContent = "Pick a destination from the suggestions or the list.";
     if (from === to) return $("#bkerr").textContent = "Pick a different destination.";
-    startTrip(from, to, $("#bkCat").value);
+    startTrip(from, to, purposeCat("bkCat"));
   };
 }
 
@@ -2223,7 +2237,7 @@ function chDetailHTML(r) {
             : `<div class="btns"><button class="btn sec" data-do="chCur" data-arg="${esc(r.id)}">Fly for this challenge</button></div><div class="mut tiny">Your bookings currently count for another challenge, or none.</div>`}
       ${FTRIP ? `<div class="mut" style="margin-top:10px">You're in the air${FTRIP.ch === r.id ? " on a challenge leg" : ""}. <a href="#" data-do="fpane" data-arg="book" style="color:var(--accent)">See the flight</a></div>`
               : `<div class="kick" style="margin-top:14px">Next stops</div><div id="chNext" class="flist"><div class="mut tiny">Working out the best route...</div></div>
-                 <select id="chCat" class="fin">${catOptions()}</select>`}</div>`;
+                 ${purposeHTML("chCat")}`}</div>`;
   }
   h += `<div class="card"><div class="kick">${tot} ${unitWord(sp)}</div><div class="chips">${[...sp.t].sort((a, b) => unitName(a, sp.kind).localeCompare(unitName(b, sp.kind))).map(u =>
       `<span class="chip ${mv.has(u) ? "s2" : ""}" ${sp.kind === "c" ? `data-fc="${esc(u)}"` : ""}>${esc(unitName(u, sp.kind))}${ov.has(u) ? ` <span style="color:#ff7a90">&bull;</span>` : ""}</span>`).join("")}</div>
@@ -2249,7 +2263,7 @@ async function chFly(icao) {
   const r = Array.isArray(CHL) && CHL.find(x => x.id === CHVIEW); if (!r || FTRIP) return;
   setChCur(r.id);
   const from = apByCode(chMine(r).pos) || r.spec.start, to = apByCode(icao); if (!to) return;
-  startTrip(from, to, $("#chCat")?.value || "Focus");
+  startTrip(from, to, purposeCat("chCat"));
 }
 
 /* ---- creating a challenge */
@@ -2571,7 +2585,7 @@ function noteStudyTime() {   // called on every graded card: time since the last
 }
 function flightMinToday() {
   const d = dayKey(); let s = 0;
-  (FLIGHTS?.fl || []).forEach(f => { if (f[6] !== "p" && dayKey(f[3] * 1000) === d) s += f[3] - f[2]; });
+  (FLIGHTS?.fl || []).forEach(f => { if (f[6] !== "p" && !isChill(f[4]) && dayKey(f[3] * 1000) === d) s += f[3] - f[2]; });
   return Math.round(s / 60);
 }
 let focusTimer = null;
@@ -2644,7 +2658,7 @@ const ACT = {
   openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
   peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); tab = "study"; setTabs(); render(); openLB(); }, peekFly: i => flyTo(G.countries[+i].view),
-  fpane: k => { FPANE = k; if (k === "race" && CHVIEW !== "new") CHVIEW = "list"; render(); }, ffly: i => focusFlight(+i), fimport: () => importFlights(), fdown: () => downloadFlights(), fremove: () => removeFlights(),
+  purp: k => setPurpose(k), fpane: k => { FPANE = k; if (k === "race" && CHVIEW !== "new") CHVIEW = "list"; render(); }, ffly: i => focusFlight(+i), fimport: () => importFlights(), fdown: () => downloadFlights(), fremove: () => removeFlights(),
   land: k => landTrip(k === "1"), pastFlight: () => logPastFlight(), addExt: () => addExternal(), rmExt: i => removeExternal(i),
   fpeek: u => { FPEEK = u || null; renderLB(); },
   chNew: () => { CHNEW = null; CHVIEW = "new"; render(); }, chOpen: id => { CHVIEW = id || "list"; render(); }, chPick: id => { (CHNEW ||= {pid: null, custom: [], name: "", start: "", opp: ""}).pid = id; render(); },
@@ -2676,6 +2690,11 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
   else { try { localStorage.setItem(FL_LS, JSON.stringify(FLIGHTS)); } catch {} }
   loadFlightData().catch(() => {});
+  if (FLIGHTS?.fl && (() => { try { return !localStorage.getItem("terra-fix-pew"); } catch { return false; } })()) {   // one-off: the Peshawar challenge leg counts as Work
+    let ch = 0; FLIGHTS.fl.forEach(f => { if (f[1] === "OPPS" && f[5] && f[4] === "Focus" && f[2] > 1796256000) { f[4] = "Work"; ch++; } });
+    if (FTRIP?.to?.[0] !== "OPPS") try { localStorage.setItem("terra-fix-pew", "1"); } catch {}
+    if (ch) saveFlights(FLIGHTS);
+  }
   if (STORE.mode === "supa") { Promise.all([loadChData(), loadAirports()]).then(chPoll).catch(() => {}); setInterval(() => { if (document.visibilityState === "visible") chPoll(); }, 30000); }
   G = g; compile(); if (G.world) WORLD = G.world; buildAch();
   $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandName").textContent = T.brand; $("#brandSub").textContent = T.sub; document.title = T.brand;
