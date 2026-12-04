@@ -53,6 +53,8 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 #xpview .lbin{max-width:860px}
 .tnav.xpnav{border-color:color-mix(in srgb,var(--accent) 55%,var(--dim));color:var(--ink)}
 .xphead h2{letter-spacing:.01em}
+.xpfilt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:12px 0 8px}
+.xpfilt button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}.xpfilt button.on{border-color:var(--accent);color:var(--ink)}
 .xptn{font-size:.55em;color:var(--accent);font-family:var(--sans);font-weight:700;letter-spacing:.04em;vertical-align:middle;margin-left:6px}
 .xptopics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px}
 .xptopics button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 8px;color:var(--ink);cursor:pointer;text-align:left;transition:all .2s}
@@ -522,7 +524,7 @@ function setGame(g) {
   setTimeout(() => location.replace(u.toString()), 300);
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
-  const o = {};
+  const o = {}; XP_ALL = entries;
   for (const [k, v] of entries) { if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tem]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
@@ -2768,7 +2770,7 @@ const ACT = {
 /* ================================================================== Expedition: a daily rare-answer dive across all four games */
 // 7 generated prompts a day (same for everyone, seeded by the date). Any valid answer scores; the less known it is (JetPunk %), the more leagues.
 // Tiers: Charted < Mapped < Frontier < Uncharted < Incognita. Supabase table `expedition` (user_id, day, username, score, incog, done, ans jsonb).
-var XP_DBDOC = null;   // the artifact db copy of the history (set while loading the store)
+var XP_DBDOC = null, XP_ALL = null;   // XP_ALL: every saved doc (all four games), for the studied / not studied filter   // the artifact db copy of the history (set while loading the store)
 const XP_LS = "terra-exp", XP_N = 7, XP_SEC = 30;
 const XP_TIERS = [["Charted", 0, "#8fa3b8", "Everyone knows that one."], ["Mapped", .3, "#4f9de8", "A solid answer."], ["Frontier", .55, "#3fcf8e", "Off the beaten track."],
   ["Uncharted", .8, "#b07cff", "Few explorers get this far."], ["Incognita", .95, "#e8c15a", "Terra incognita. Almost nobody knows this one."]];
@@ -2779,6 +2781,18 @@ const XP_TOPICS = [["mix", "Mixed", "var(--accent)"], ...Object.entries(XP_MODES
 let XPTOPIC = (() => { try { const t = localStorage.getItem("terra-exp-topic"); return XP_TOPICS.some(x => x[0] === t) ? t : "mix"; } catch { return "mix"; } })();
 const xpDayKey = (topic, day) => topic === "mix" ? day : `${topic}:${day}`;   // history / leaderboard key; Mixed keeps the plain date
 const xpTopicOf = key => /^[a-z]+:/.test(key) ? key.split(":")[0] : "mix";
+let XPFILT = (() => { try { return ["all", "seen", "new"].includes(localStorage.getItem("terra-exp-filter")) ? localStorage.getItem("terra-exp-filter") : "all"; } catch { return "all"; } })();
+const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_"};
+function xpSeenSets() {   // quiz ids you've studied in each game (any card with a review record)
+  const docs = {};
+  if (XP_ALL) for (const [k, v] of XP_ALL) docs[k] = v;
+  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
+  try { for (const [k, v] of Object.entries(allProgress())) docs[PFX + k] = v; } catch {}
+  const out = {};
+  for (const [g, p] of Object.entries(XP_PRE)) { const s = new Set(), re = new RegExp(`^${p}c\\d+$`); for (const [k, v] of Object.entries(docs)) if (re.test(k)) for (const [q, r] of Object.entries(v?.cards || {})) if (r) s.add(q); out[g] = s; }
+  return out;
+}
+const xpIds = it => (it.cs || it.src || []).map(a => a.id);
 const xpTopicName = t => XP_TOPICS.find(x => x[0] === t)?.[1] || "Mixed";
 let XPH = (() => { try { return JSON.parse(localStorage.getItem(XP_LS) || "{}"); } catch { return {}; } })();   // {day: {score, incog, cur, done, ans: [{n, t, s, p, q} | null]}}
 
@@ -2794,7 +2808,10 @@ async function xpLoad() {
   // currencies as answers (a country can list two: "Lilangeni, Rand")
   const cm = new Map();
   D.cur.answers.forEach(a => { const ns = a.n.split(/,\s*/); ns.forEach(n => { const k = strip(norm(n)); const e = cm.get(k) || cm.set(k, {n: n.replace(/^./, c => c.toUpperCase()), cs: [], solo: []}).get(k); e.cs.push(a); if (ns.length === 1) e.solo.push(a); }); });
-  D.curItems = [...cm.values()].map(e => ({n: e.n, p: Math.round(e.cs.reduce((t, a) => t + a.p, 0) / e.cs.length), src: e.solo, names: [norm(e.n), strip(norm(e.n))],
+  const CAL = {"United States dollar": "USDOLLAR AMERICANDOLLAR USD", "Pound sterling": "POUND STERLING BRITISHPOUND GBP", "Yuan": "RENMINBI CHINESEYUAN RMB", "Yen": "JAPANESEYEN",
+    "Euro": "EUROS", "Rand": "SOUTHAFRICANRAND", "Real": "BRAZILIANREAL", "Shekel": "ISRAELISHEKEL NEWSHEKEL", "Swiss Franc": "FRANCSUISSE CHF", "Złoty": "POLISHZLOTY", "Forint": "HUNGARIANFORINT",
+    "Koruna": "CZECHKORUNA CZECHCROWN", "Baht": "THAIBAHT", "Dong": "VIETNAMESEDONG", "Rupiah": "INDONESIANRUPIAH", "Ringgit": "MALAYSIANRINGGIT", "Won": "KOREANWON"};
+  D.curItems = [...cm.values()].map(e => ({n: e.n, p: Math.round(e.cs.reduce((t, a) => t + a.p, 0) / e.cs.length), src: e.solo, names: [norm(e.n), strip(norm(e.n)), ...(CAL[e.n] || "").split(" ").filter(Boolean)],
     note: e.cs.length > 3 ? `${e.cs.length} countries` : e.cs.map(a => a.t).join(", "), cs: e.cs}));
   const AL = {"United States": "USA US AMERICA UNITEDSTATESOFAMERICA", "United Kingdom": "UK BRITAIN GREATBRITAIN", "Ivory Coast": "COTEDIVOIRE", "Czech Republic": "CZECHIA",
     "East Timor": "TIMORLESTE", "Eswatini": "SWAZILAND", "Myanmar": "BURMA", "North Macedonia": "MACEDONIA", "Democratic Republic of the Congo": "DRC DRCONGO CONGOKINSHASA",
@@ -2819,12 +2836,11 @@ const xpArt = w => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
 /* ---- prompt generators: each returns {text, sub, pool: [{n, p, src?, names?, note}]} or null */
 const XP_EL = {
   "An alkali metal": [3, 11, 19, 37, 55, 87], "An alkaline earth metal": [4, 12, 20, 38, 56, 88], "A halogen": [9, 17, 35, 53, 85, 117], "A noble gas": [2, 10, 18, 36, 54, 86, 118],
-  "An element named after a place": [12, 21, 29, 31, 32, 38, 39, 44, 63, 65, 67, 68, 69, 70, 71, 72, 75, 84, 87, 95, 97, 98, 105, 108, 110, 113, 115, 117],
+  "An element named after a place": [12, 21, 25, 29, 31, 32, 38, 39, 44, 63, 65, 67, 68, 69, 70, 71, 72, 75, 84, 87, 95, 97, 98, 105, 108, 110, 113, 115, 116, 117],
   "An element named after a person": [62, 64, 96, 99, 100, 101, 102, 103, 104, 106, 107, 109, 111, 112, 114, 118],
-  "An element named after a planet, moon, star or asteroid": [2, 34, 46, 52, 58, 92, 93, 94, 80],
-  "An element named after a figure from mythology": [22, 23, 41, 61, 73, 90],
-  "A transition metal in period 4": [21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "A transition metal in period 5": [39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
-  "A transition metal in period 6": [72, 73, 74, 75, 76, 77, 78, 79, 80], "An element that's a gas at room temperature": [1, 2, 7, 8, 9, 10, 17, 18, 36, 54, 86]};
+  "An element named after a god, a mythical being, or something in space": [2, 22, 23, 27, 28, 34, 41, 46, 52, 58, 61, 73, 80, 90, 92, 93, 94],
+  "A d-block element in period 4": [21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "A d-block element in period 5": [39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+  "A d-block element in period 6": [57, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80], "An element that's a gas at room temperature": [1, 2, 7, 8, 9, 10, 17, 18, 36, 54, 86]};
 const XP_GEN = {
   world: [
     r => { const W = XPD.world, cs = W.countries.map((c, i) => [c, i]).filter(([c]) => xpUN(c.name) && c.a.length >= 8 && c.a.length <= 90), [c, i] = xpPick(r, cs);
@@ -2832,40 +2848,41 @@ const XP_GEN = {
       return {text: `A region of ${c.name}`, sub: `Any of its ${c.a.length} first-level divisions (${ty})`, pool: xpW(a => a.c === i)}; },
     r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k;
       const L = xpPick(r, [..."ABCDEFGHIKLMNOPRSTUVYZ"].filter(L => { const n = W.answers.filter(a => ok(a) && xpKey(a.n)[0] === L).length; return n >= 8 && n <= 220; }));
-      return L && {text: `A region in ${W.conts[k].name} starting with ${L}`, sub: "A first-level region of any country there", pool: xpW(a => ok(a) && xpKey(a.n)[0] === L)}; },
+      return L && {text: `A region in ${W.conts[k].name} starting with ${L}`, sub: xpContNote(W.conts[k].name), pool: xpW(a => ok(a) && xpKey(a.n)[0] === L)}; },
     r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k;
       const L = xpPick(r, [..."ZQXJKWV"].filter(L => { const n = W.answers.filter(a => ok(a) && xpKey(a.n).includes(L)).length; return n >= 6 && n <= 300; }));
-      return L && {text: `A region in ${W.conts[k].name} with ${/[AEFHILMNORSX]/.test(L) ? "an" : "a"} ${L} in its name`, sub: "A first-level region of any country there", pool: xpW(a => ok(a) && xpKey(a.n).includes(L))}; },
+      return L && {text: `A region in ${W.conts[k].name} with ${/[AEFHILMNORSX]/.test(L) ? "an" : "a"} ${L} in its name`, sub: xpContNote(W.conts[k].name), pool: xpW(a => ok(a) && xpKey(a.n).includes(L))}; },
     r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k && xpWords(a.n) >= 3;
-      return {text: `A region in ${W.conts[k].name} whose name is three or more words`, sub: "Hyphens count as breaks, so Rhineland-Palatinate is two", pool: xpW(ok)}; },
+      return {text: `A region in ${W.conts[k].name} whose name is three or more words`, sub: "Hyphens count as breaks. " + xpContNote(W.conts[k].name), pool: xpW(ok)}; },
     r => { const W = XPD.world, cs = W.countries.map((c, i) => [c, i]).filter(([c]) => xpUN(c.name) && c.a.length >= 4 && c.a.length <= 40), [a, i] = xpPick(r, cs);
       const bs = cs.filter(([c, j]) => j !== i && c.cont === a.cont); if (!bs.length) return null; const [b, j] = xpPick(r, bs);
       return {text: `A region of ${a.name} or ${b.name}`, sub: `${a.a.length + b.a.length} to choose from`, pool: xpW(x => x.c === i || x.c === j)}; },
-    r => { const W = XPD.world, by = new Map(); W.answers.forEach(a => { if (!/[()]/.test(a.t)) (by.get(a.t) || by.set(a.t, []).get(a.t)).push(a); });
+    r => { if (!XP_LEGACY) return null;   // the old "official type" prompt: kept only so 4 Dec's dailies don't reshuffle (JetPunk's type labels are unreliable)
+      const W = XPD.world, by = new Map(); W.answers.forEach(a => { if (!/[()]/.test(a.t)) (by.get(a.t) || by.set(a.t, []).get(a.t)).push(a); });
       const ts = [...by].filter(([, v]) => v.length >= 6 && v.length <= 160 && new Set(v.map(a => a.c)).size >= 2); const [t] = xpPick(r, ts);
-      return {text: `${xpArt(t.toLowerCase()).replace(/^./, c => c.toUpperCase())}, anywhere in the world`, sub: `It must officially be called ${xpArt(t.toLowerCase())}`, pool: xpW(a => a.t === t)}; },
+      return {text: `${xpArt(t.toLowerCase()).replace(/^./, c => c.toUpperCase())}, anywhere in the world`, sub: `As JetPunk labels it`, pool: xpW(a => a.t === t)}; },
     r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k;
       const E = xpPick(r, ["IA", "LAND", "STAN", "O", "I", "U", "SK", "AN", "ES", "EN", "PUR", "ABAD", "AS", "IS", "E"].filter(E => { const n = W.answers.filter(a => ok(a) && xpKey(a.n).endsWith(E)).length; return n >= 6 && n <= 150; }));
-      return E && {text: `A region in ${W.conts[k].name} ending in "${E.toLowerCase()}"`, sub: "A first-level region of any country there", pool: xpW(a => ok(a) && xpKey(a.n).endsWith(E))}; },
+      return E && {text: `A region in ${W.conts[k].name} ending in "${E.toLowerCase()}"`, sub: xpContNote(W.conts[k].name), pool: xpW(a => ok(a) && xpKey(a.n).endsWith(E))}; },
   ],
   tube: [
-    r => { const T = XPD.tube, ls = T.countries.map((c, i) => [c, i]).filter(([c]) => c.a.length >= 8), [c, i] = xpPick(r, ls);
+    r => { const T = XPD.tube, ls = T.countries.map((c, i) => [c, i]).filter(([c]) => c.a.length >= 8 && c.name !== "Thameslink"), [c, i] = xpPick(r, ls);
       return {text: `A station on the ${c.name}${/DLR|Tram|Car|line/i.test(c.name) ? "" : " line"}`, sub: `${c.a.length} stations`, pool: xpT(a => a.ls.includes(i))}; },
-    r => { const T = XPD.tube, prs = []; for (let i = 0; i < T.countries.length; i++) for (let j = i + 1; j < T.countries.length; j++) { const n = T.answers.filter(a => a.ls.includes(i) && a.ls.includes(j)).length; if (n >= 3) prs.push([i, j]); }
+    r => { const T = XPD.tube, prs = []; const skip = k => T.countries[k].name === "Thameslink"; for (let i = 0; i < T.countries.length; i++) for (let j = i + 1; j < T.countries.length; j++) { if (skip(i) || skip(j)) continue; const n = T.answers.filter(a => a.ls.includes(i) && a.ls.includes(j)).length; if (n >= 3) prs.push([i, j]); }
       const [i, j] = xpPick(r, prs), nm = k => T.countries[k].name;
       return {text: `A station on both the ${nm(i)} and ${nm(j)} lines`, sub: "It has to be served by both", pool: xpT(a => a.ls.includes(i) && a.ls.includes(j))}; },
     r => { const T = XPD.tube, w = xpPick(r, ["PARK", "ROAD", "GREEN", "CROSS", "HILL", "STREET", "SQUARE", "TOWN", "WOOD", "COMMON", "LANE", "GATE", "BRIDGE", "HEATH", "NORTH", "SOUTH", "EAST", "WEST", "CENTRAL", "JUNCTION", "BROADWAY", "CHURCH", "HALL"]
         .filter(w => { const n = T.answers.filter(a => norm(a.n).includes(w) && new RegExp(`\\b${w}`, "i").test(a.n)).length; return n >= 5 && n <= 60; }));
       return w && {text: `A station with "${w[0] + w.slice(1).toLowerCase()}" in its name`, sub: "Underground, Overground, Elizabeth line, DLR or tram", pool: xpT(a => new RegExp(`\\b${w}`, "i").test(a.n))}; },
     r => { const T = XPD.tube, L = xpPick(r, [..."ABCDEFGHIKLMNOPRSTUVWY"].filter(L => { const n = T.answers.filter(a => xpKey(a.n)[0] === L).length; return n >= 8 && n <= 70; }));
-      return L && {text: `A station starting with ${L}`, sub: "Anywhere on the network", pool: xpT(a => xpKey(a.n)[0] === L)}; },
-    r => ({text: "A station on three or more lines", sub: "The big interchanges", pool: xpT(a => a.ls.length >= 3)}),
-    r => ({text: "A station whose name is one word of six letters or fewer", sub: "Like Bank", pool: xpT(a => xpWords(a.n) === 1 && xpKey(a.n).length <= 6)}),
+      return L && {text: `A station starting with ${L}`, sub: "Any of the game's 507 London stations", pool: xpT(a => xpKey(a.n)[0] === L)}; },
+    r => ({text: "A station on three or more lines", sub: "Counting Tube, Elizabeth line, Overground, DLR and tram lines (not Thameslink)", pool: xpT(a => a.ls.length >= 3)}),
+    r => ({text: "A station whose name is one word of six letters or fewer", sub: "Like Bank. Any of the game's 507 London stations", pool: xpT(a => xpWords(a.n) === 1 && xpKey(a.n).length <= 6)}),
   ],
   elem: [
-    r => { const k = 1 + Math.floor(r() * 6); return {text: `An element in period ${k + 1}`, sub: "Row " + (k + 1) + " of the main table (not the f-block)", pool: xpE(a => a.c === k)}; },
+    r => { const k = 1 + Math.floor(r() * 6); return {text: `An element in period ${k + 1}`, sub: k >= 5 ? `Row ${k + 1}, including the ${k === 5 ? "lanthanides" : "actinides"}` : `Row ${k + 1} of the table`, pool: xpE(a => a.c === k || (k === 5 && a.c === 7) || (k === 6 && a.c === 8))}; },
     r => (r() < .5 ? {text: "A lanthanide", sub: "Lanthanum to lutetium", pool: xpE(a => a.c === 7)} : {text: "An actinide", sub: "Actinium to lawrencium", pool: xpE(a => a.c === 8)}),
-    r => { const [t, zs] = xpPick(r, Object.entries(XP_EL)); return {text: t, sub: `${zs.length} answers`, pool: xpE(a => zs.includes(a.z))}; },
+    r => { const [t, zs] = xpPick(r, Object.entries(XP_EL)); return {text: t, sub: /d-block/.test(t) ? "Groups 3 to 12" : `${zs.length} answers`, pool: xpE(a => zs.includes(a.z))}; },
     r => ({text: "An element whose symbol doesn't start with its name's first letter", sub: "Like Fe for iron", pool: xpE(a => a.sym[0] !== xpKey(a.n)[0])}),
     r => { const s = 1 + Math.floor(r() * 96); return {text: `An element with atomic number ${s} to ${s + 22}`, sub: "Count the protons", pool: xpE(a => a.z >= s && a.z <= s + 22)}; },
     r => ({text: 'An element whose name doesn\'t end in "-ium"', sub: "Gold, neon, argon...", pool: xpE(a => !/ium$/i.test(a.n))}),
@@ -2873,41 +2890,66 @@ const XP_GEN = {
   ],
   cur: [
     r => { const C = XPD.cur, k = Math.floor(r() * C.conts.length), nm = C.conts[k].name;
-      return {text: `A currency used in ${nm}`, sub: "Say it in full where it needs a country (Kenyan shilling)", pool: XPD.curItems.filter(it => it.cs.some(a => C.countries[a.c].cont === k)).map(xpC)}; },
+      return {text: `A currency used in ${nm}`, sub: "Say it in full where it needs a country (Kenyan shilling). " + (XP_CONT_NOTE[nm] || "").replace("Kazakhstan, not Russia", "Kazakhstan; Russia counts as Europe"), pool: XPD.curItems.filter(it => it.cs.some(a => C.countries[a.c].cont === k)).map(xpC)}; },
     r => ({text: "A currency with a one-word name", sub: "No country in it, like the baht or the kwanza", pool: XPD.curItems.filter(it => xpWords(it.n) === 1).map(xpC)}),
     r => { const C = XPD.cur, w = xpPick(r, [["DOLLAR", "a dollar"], ["FRANC", "a franc"], ["DINAR", "a dinar"], ["PESO", "a peso"], ["POUND", "a pound"], ["SHILLING", "a shilling"], ["RUPEE", "a rupee"],
-        ["RI?YAL", "a rial or riyal"], ["KRON", "a krona or krone"], ["EURO", "the euro"], ["RAND", "the rand"]]);
-      const re = new RegExp(`\\b${w[0]}`, "i");
-      return {text: `A country that uses ${w[1]}`, sub: "Name the country", pool: C.answers.filter(a => re.test(a.n)).map(a => ({n: a.t, p: a.p, names: a.cn, note: a.n}))}; },
+        ["RIY?AL", "a rial or riyal"], ["KRON", "a krona or krone"], ["EURO", "the euro"], ["RAND", "the rand"]]);
+      const re = new RegExp(`\\b${w[0]}`, "i"), plain = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return {text: `A country that uses ${w[1]}`, sub: "Name the country", pool: C.answers.filter(a => re.test(plain(a.n))).map(a => ({n: a.t, p: a.p, names: a.cn, note: a.n, cs: [a]}))}; },
     r => { const C = XPD.cur, k = Math.floor(r() * C.countries.length), g = C.countries[k];
-      return g.a.length >= 5 && {text: `A currency from ${g.name}`, sub: `${g.a.length} countries in the region`, pool: XPD.curItems.filter(it => it.cs.some(a => a.c === k)).map(xpC)}; },
+      return g.a.length >= 5 && {text: `A currency from ${/^(Middle East|Caribbean)$/.test(g.name) ? "the " : ""}${g.name}`, sub: `${g.a.length} countries in the region`, pool: XPD.curItems.filter(it => it.cs.some(a => a.c === k)).map(xpC)}; },
   ],
 };
+const XP_CONT_NOTE = {Europe: "Russia counts as Europe; Turkey and the Caucasus count as Asia", Asia: "Includes Turkey, the Caucasus and Kazakhstan, not Russia",
+  Africa: "Includes Egypt", "North America": "Includes Central America, the Caribbean and Greenland", Oceania: "Includes Papua New Guinea, not Indonesia", "South America": "The twelve countries of South America"};
+const xpContNote = c => "First-level regions of any country there. " + (XP_CONT_NOTE[c] || "");
 const xpUN = n => XPD.cur.answers.some(a => a.t === n) || /Palestine|Taiwan|Kosovo|Western Sahara|Greenland/.test(n);
-const xpW = f => XPD.world.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a], note: XPD.world.countries[a.c].name}));
+const XP_GENERIC = /\b(autonomous|oblast|okrug|krai|region|province|republic|district|county|state|governorate|department|prefecture|municipality|city|territory|voivodeship|canton|parish|of|the)\b/gi;
+const xpCore = n => { const c = strip(norm(n.replace(XP_GENERIC, ""))); return c.length >= 4 && c !== strip(norm(n)) ? c : null; };
+const xpW = f => XPD.world.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a], core: xpCore(a.n), note: XPD.world.countries[a.c].name}));
 const xpT = f => XPD.tube.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a], note: a.ls.map(i => XPD.tube.countries[i].name).join(", ")}));
 const xpE = f => XPD.elem.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a], note: `${a.sym} · ${a.z}`}));
 const xpC = it => ({n: it.n, p: it.p, src: it.src, names: it.names, note: it.note});
 
-function xpPrompts(seed, topic = "mix") {
+var XP_LEGACY = false;
+function xpPrompts(seed, topic = "mix", flt = null) {
+  XP_LEGACY = seed.includes("2026-12-04");
   const r = xpRng(seed), plan = topic === "mix" ? ["world", "tube", "world", "cur", "elem", "world", xpPick(r, ["tube", "cur", "elem"])] : Array(XP_N).fill(topic);
   for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
   const out = [], seen = new Set();
   for (const m of plan) for (let tries = 0; tries < 80; tries++) {
     let p = null; try { p = xpPick(r, XP_GEN[m])(r); } catch {}
     if (!p || p.pool.length < 5 || seen.has(p.text)) continue;
+    if (flt) { p.full = p.pool; p.pool = p.pool.filter(it => flt(m, it)); if (p.pool.length < 3) continue; }
     seen.add(p.text); out.push({...p, m}); break;
   }
   return out;
 }
 
 /* ---- matching and scoring */
-function xpMatch(it, raw) { const v1 = norm(raw), v2 = strip(v1); if (!v1) return false; return !!(it.names && (it.names.includes(v1) || it.names.includes(v2))) || (it.src || []).some(a => matches(a, raw)); }
-function xpCheck(P, raw) { const hits = P.pool.filter(it => xpMatch(it, raw)); return hits.sort((a, b) => b.p - a.p)[0] || null; }
-function xpReal(P, raw) {   // a real answer from that game, just not one that fits
-  const D = XPD[P.m]; if (D.answers.some(a => matches(a, raw))) return true;
-  if (P.m === "cur") { const v = strip(norm(raw)); return XPD.curItems.some(it => it.names.includes(v)) || D.answers.some(a => a.cn.includes(v)); }
-  return false;
+function xpMatch(it, raw) { const v1 = norm(raw), v2 = strip(v1); if (!v1) return false; return !!(it.names && (it.names.includes(v1) || it.names.includes(v2))) || (it.core && (it.core === v1 || it.core === v2)) || (it.src || []).some(a => matches(a, raw)); }
+function xpCheck(P, raw) {   // exact name beats short form beats JetPunk's looser spelling rules; then the closest spelling
+  const v1 = norm(raw), v2 = strip(v1); if (!v1) return null;
+  const pre = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+  const rank = it => { const k = strip(norm(it.n));
+    if (norm(it.n) === v1) return 4;   // spelled exactly, accents and hyphens included
+    if (k === v2 || (it.names && (it.names.includes(v1) || it.names.includes(v2))) || (it.src || []).some(a => a.full.includes(v1) || a.full.includes(v2))) return 3;
+    if (it.core && (it.core === v1 || it.core === v2)) return 2;
+    return (it.src || []).some(a => matches(a, raw)) ? 1 : 0; };
+  const hits = P.pool.map(it => [it, rank(it)]).filter(x => x[1]);
+  hits.sort((a, b) => b[1] - a[1] || pre(strip(norm(b[0].n)), v2) - pre(strip(norm(a[0].n)), v2)
+    || Math.abs(strip(norm(a[0].n)).length - v2.length) - Math.abs(strip(norm(b[0].n)).length - v2.length) || b[0].p - a[0].p);
+  return hits[0]?.[0] || null;
+}
+function xpReal(P, raw) {   // a real answer from that game, just not one that fits: say what it is
+  const D = XPD[P.m], v = strip(norm(raw));
+  if (P.m === "cur") { const it = XPD.curItems.find(x => x.names.includes(v)); if (it) return `${it.n} (${it.note})`; const c = D.answers.find(a => a.cn.includes(v)); if (c) return `${c.t} (uses the ${c.n})`; }
+  const a = D.answers.find(x => matches(x, raw) || (P.m === "world" && xpCore(x.n) === v));
+  if (!a) return null;
+  if (P.m === "world") return `${a.n} (${a.t.toLowerCase()} of ${D.countries[a.c].name})`;
+  if (P.m === "tube") return `${a.n} (${a.ls.map(i => D.countries[i].name).join(", ")})`;
+  if (P.m === "elem") return `${a.n} (${a.sym}, number ${a.z})`;
+  return `${a.n} (${a.t})`;
 }
 function xpRarity(P, it) { const o = P.pool.filter(x => x !== it); if (!o.length) return 1; return (o.filter(x => x.p > it.p).length + .5 * o.filter(x => x.p === it.p).length) / o.length; }
 const xpTier = r => { let t = 0; XP_TIERS.forEach((x, i) => { if (r >= x[1]) t = i; }); return t; };
@@ -2951,12 +2993,17 @@ function closeXP() { XPOPEN = false; clearInterval(XPTICK); $("#xpview").hidden 
 
 /* ---- the game */
 function xpStart(practice) {
-  if (practice) XP = {day: null, topic: XPTOPIC, practice: true, prompts: [], scr: "play", i: 0, ans: [], seed: "free:" + Date.now()};
+  if (practice) {
+    let flt = null;
+    if (XPFILT !== "all") { const S2 = xpSeenSets(), want = XPFILT === "seen"; flt = (m, it) => xpIds(it).some(q => S2[m].has(q)) === want; }
+    XP = {day: null, topic: XPTOPIC, practice: true, prompts: [], scr: "play", i: 0, ans: [], seed: "free:" + Date.now(), flt, filt: XPFILT};
+  }
   else { const h = XPH[XP.day] ||= {score: 0, incog: 0, ans: [], cur: 0}; XP.i = h.ans.length; XP.scr = "play"; }
   xpNext();
 }
 function xpNext() {
-  if (XP.practice) { if (XP.i >= XP.prompts.length) XP.prompts.push(...xpPrompts(XP.seed + ":" + XP.i, XP.topic)); }
+  if (XP.practice) { if (XP.i >= XP.prompts.length) XP.prompts.push(...xpPrompts(XP.seed + ":" + XP.i, XP.topic, XP.flt));
+    if (XP.i >= XP.prompts.length) { toastF(XP.filt === "seen" ? `You haven't studied enough in ${xpTopicName(XP.topic)} yet for this filter. Try All answers.` : "Not enough answers left for this filter."); openXP(); return; } }
   else { const h = XPH[XP.day]; if (h.ans.length >= XP.prompts.length) { h.done = true; xpSave(XP.day); XP.scr = "done"; xpRender(); xpBoard(); return; } XP.i = h.ans.length; h.cur = XP.i + 1; xpSave(XP.day); }
   XP.scr = "play"; XP.t0 = Date.now(); XP.miss = 0; xpRender();
   clearInterval(XPTICK); XPTICK = setInterval(xpTick, 100);
@@ -2974,8 +3021,9 @@ function xpSubmit() {
   const P = XP.prompts[XP.i], it = xpCheck(P, raw);
   if (it) return xpAnswer(it);
   XP.miss++;
+  const hid = P.full && xpCheck({pool: P.full}, raw);
   const box = $("#xpbox"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
-  $("#xpmsg").textContent = xpReal(P, raw) ? "Real, but it doesn't fit this one. Try another." : "Not on the map. Check the spelling or try another.";
+  $("#xpmsg").textContent = hid ? (XP.filt === "seen" ? "Right, but you haven't studied that one yet. Use one you've studied." : "You've already studied that one. Go further into the unknown.") : (real => real ? `${real} is real, but it doesn't fit this one.` : P.m === "tube" ? "Not one of the game's 507 stations. Check the spelling." : "Not on the map. Check the spelling or try another.")(xpReal(P, raw));
   inp.select();
 }
 function xpAnswer(it) {
@@ -3008,7 +3056,7 @@ function xpTierBar(r) {
 function xpRender(soft) {
   if (!XPOPEN || !XP) return;
   const day = new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"}), h = XP.day && XPH[XP.day];
-  let head = `<div class="lbhead xphead"><div><div class="kick">${XP.practice ? "Free roam, not scored" : day}</div><h2>Expedition <span class="xptn">${xpTopicName(XP.topic)}</span></h2></div>
+  let head = `<div class="lbhead xphead"><div><div class="kick">${XP.practice ? `Free roam, not scored${XP.filt === "seen" ? " · only answers you've studied" : XP.filt === "new" ? " · only answers you haven't studied" : ""}` : day}</div><h2>Expedition <span class="xptn">${xpTopicName(XP.topic)}</span></h2></div>
     <div class="row" style="gap:8px">${!soft && XP.scr === "play" ? "" : `<button class="tnav" data-do="xpRules">How it works</button>`}<button class="lbx" data-do="closeXP" aria-label="Close">&times;</button></div></div>`;
   let body = "";
   if (XP.scr === "intro") {
@@ -3019,6 +3067,7 @@ function xpRender(soft) {
       <div class="xpmodes">${XP.prompts.map((p, i) => `<span style="--mc:${XP_MODES[p.m][1]};animation-delay:${i * 70}ms">${XP_MODES[p.m][0]}</span>`).join("")}</div>
       <div class="xptiers">${XP_TIERS.map(([n, , c], i) => `<span style="--tc:${c};animation-delay:${300 + i * 90}ms">${n}</span>`).join("")}</div>
       <div class="btns" style="justify-content:center"><button class="btn xpgo" data-do="xpStart">${started ? `Continue (${started} of ${XP.prompts.length} done)` : "Set out"}</button><button class="btn sec" data-do="xpFree">Free roam</button></div>
+      <div class="xpfilt"><span class="mut tiny">Free roam answers</span>${[["all", "All"], ["seen", "Ones I've studied"], ["new", "Ones I haven't"]].map(([k, l]) => `<button data-do="xpFilt" data-arg="${k}" class="${XPFILT === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <div class="mut tiny">${XP_SEC} seconds per prompt. Wrong guesses just cost time. Leaving mid-prompt counts as lost at sea.</div></div>` + xpBoardHTML();
   } else if (XP.scr === "play") {
     const P = XP.prompts[XP.i], M = XP_MODES[P.m];
@@ -3109,6 +3158,7 @@ function xpCopy() {
   navigator.clipboard?.writeText(t).then(() => toastF("Copied."), () => toastF("Couldn't copy."));
 }
 Object.assign(ACT, {
+  xpFilt: k => { XPFILT = k; try { localStorage.setItem("terra-exp-filter", k); } catch {} document.querySelectorAll(".xpfilt button").forEach(b => b.classList.toggle("on", b.dataset.arg === k)); },
   openXP, closeXP, xpTopic: k => { XPTOPIC = k; try { localStorage.setItem("terra-exp-topic", k); } catch {} clearInterval(XPTICK); openXP(); }, xpStart: () => xpStart(false), xpFree: () => xpStart(true), xpSubmit, xpGiveUp: () => xpAnswer(null), xpAfter,
   xpEnd: () => { clearInterval(XPTICK); openXP(); }, xpTab: k => { XPTAB = k; xpRender(true); }, xpRules, xpRulesX: () => $(".xprules")?.remove(), xpCopy,
 });
