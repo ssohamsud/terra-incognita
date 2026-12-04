@@ -1837,6 +1837,8 @@ function findAirport(v) {
     || APS.filter(a => (a[3] || "").toLowerCase() === v || a[2].toLowerCase().includes(v)).sort((a, b) => b[7] - a[7])[0] || null;
 }
 const flightMin = km => Math.max(15, Math.round((km / 800) * 60 + 20));   // ~800 km/h plus taxi
+const MIN_LEG = 30;   // Focus Flight only books flights of 30 minutes or more
+const legMin = (a, b) => flightMin(gcKm([a[4], a[5]], [b[4], b[5]]));
 function homeAirport() {
   const cp = chPosAirport(); if (cp) return cp;
   const last = FLIGHTS?.fl?.length ? FLIGHTS.fl[FLIGHTS.fl.length - 1][1] : null;
@@ -1999,7 +2001,7 @@ function bookCard() {
   }
   return `<div class="card"><div class="kick">Book a focus flight</div><div class="mut tiny" style="margin-top:4px">Pick how long you want to focus. You fly from where you last landed.</div>
     <input class="type fin" id="bkFrom" list="aplist" placeholder="From" autocomplete="off">
-    <div class="seg" id="bkMins" style="margin-top:10px">${[25, 50, 90, 120, 180].map(m => `<button data-m="${m}">${m < 60 ? m + "m" : m / 60 + "h"}</button>`).join("")}</div>
+    <div class="seg" id="bkMins" style="margin-top:10px">${[30, 50, 90, 120, 180].map(m => `<button data-m="${m}">${m < 60 ? m + "m" : m / 60 + "h"}</button>`).join("")}</div>
     <div id="bkSug" class="flist" style="margin-top:10px"></div>
     <input class="type fin" id="bkTo" list="aplist" placeholder="Or type a destination" autocomplete="off">
     ${purposeHTML("bkCat")}<div class="err mut tiny" id="bkerr" style="color:var(--bad)"></div>
@@ -2026,6 +2028,7 @@ function wireBook() {
     const from = findAirport($("#bkFrom").value), to = findAirport($("#bkTo").value);
     if (!from || !to) return $("#bkerr").textContent = "Pick a destination from the suggestions or the list.";
     if (from === to) return $("#bkerr").textContent = "Pick a different destination.";
+    if (legMin(from, to) < MIN_LEG) return $("#bkerr").textContent = `That's only ${legMin(from, to)} minutes. Focus Flight needs flights of ${MIN_LEG} minutes or more.`;
     startTrip(from, to, purposeCat("bkCat"));
   };
 }
@@ -2074,7 +2077,9 @@ function chCands(kind, units) {
 }
 function chRoute(kind, units, start) {
   const m = chCands(kind, units), U = units.filter(u => m.get(u)?.length), memo = new Map();
-  const cost = (a, b) => { const k = a[0] + ">" + b[0]; let c = memo.get(k); if (c == null) { c = a === b ? 0 : flightMin(gcKm([a[4], a[5]], [b[4], b[5]])); memo.set(k, c); memo.set(b[0] + ">" + a[0], c); } return c; };
+  const raw = (a, b) => { const k = a[0] + ">" + b[0]; let c = memo.get(k); if (c == null) { c = a === b ? 0 : legMin(a, b); memo.set(k, c); memo.set(b[0] + ">" + a[0], c); } return c; };
+  // under 30 min you can't fly it directly: count a stopover (two 30-min legs); straight from where you are, it isn't an option at all
+  const cost = (a, b) => { const c = raw(a, b); return c === 0 || c >= MIN_LEG ? c : (a === start || b === start) ? 1e6 : 2 * MIN_LEG; };
   const near = (u, p) => m.get(u).reduce((b, a) => cost(p, a) < cost(p, b) ? a : b);
   const left = new Set(U), seq = []; let cur = start;
   while (left.size) { let bu = null, ba = null, bc = Infinity; for (const u of left) { const a = near(u, cur), c = cost(cur, a); if (c < bc) { bc = c; bu = u; ba = a; } } seq.push([bu, ba]); left.delete(bu); cur = ba; }
@@ -2091,7 +2096,8 @@ function chRoute(kind, units, start) {
     seq.forEach((s, i) => { const p = prev(i), n = seq[i + 1]?.[1]; let best = s[1], bc = Infinity;
       for (const a of m.get(s[0])) { const c = cost(p, a) + (n ? cost(a, n) : 0); if (c < bc) { bc = c; best = a; } } s[1] = best; });
   }
-  return {min: seq.reduce((t, s, i) => t + cost(prev(i), s[1]), 0), legs: seq.length, seq, cost, cands: m};
+  const legC = seq.map((s, i) => cost(prev(i), s[1]));
+  return {min: legC.reduce((t, c) => t + (c >= 1e6 ? 2 * MIN_LEG : c), 0), legs: seq.length + seq.filter((s, i) => { const r = raw(prev(i), s[1]); return r && r < MIN_LEG; }).length, seq, cost, raw, cands: m};
 }
 const estText = e => `About ${fmtDur(e.min * 60)} of focus over ${e.legs} flight${e.legs === 1 ? "" : "s"}${e.min > 240 ? `, roughly ${Math.max(1, Math.round(e.min / 180))} days at 3 hours a day` : ""}.`;
 
@@ -2160,6 +2166,7 @@ async function chGiveUp(id) {
 /* ---- a leg lands (called from landTrip) */
 async function chLanded(t, flown) {
   if (STORE.mode !== "supa" || !t.ch) return;
+  if (flightMin(t.km) < MIN_LEG) { toastF(`Legs under ${MIN_LEG} minutes don't count, as in Focus Flight.`); return; }
   if (flown < flightMin(t.km) * 60e3 - 30e3) { toastF("Landed early, so that leg doesn't count for the challenge."); return; }
   const {data: r} = await STORE.sb.from("challenges").select("*").eq("id", t.ch).maybeSingle();
   if (!r || r.status !== "active") return;
@@ -2251,18 +2258,26 @@ function chNextFill(r) {
   const box = $("#chNext"); if (!box) return;
   const sp = r.spec, me = chMine(r), v = chVisited(sp, me), left = sp.t.filter(u => !v.has(u)), from = apByCode(me.pos) || sp.start;
   if (!left.length) return box.innerHTML = `<div class="mut tiny">All done.</div>`;
-  const R = chRoute(sp.kind, left, from), best = R.seq[0];
-  const near = left.map(u => { const c = R.cands.get(u); if (!c?.length) return null; const a = c.reduce((b, x) => R.cost(from, x) < R.cost(from, b) ? x : b); return [u, a, R.cost(from, a)]; })
+  const R = chRoute(sp.kind, left, from), best = R.seq[0] && R.raw(from, R.seq[0][1]) >= MIN_LEG ? R.seq[0] : null;
+  const near = left.map(u => { const c = (R.cands.get(u) || []).filter(x => R.raw(from, x) >= MIN_LEG); if (!c.length) return null; const a = c.reduce((b, x) => R.raw(from, x) < R.raw(from, b) ? x : b); return [u, a, R.raw(from, a)]; })
     .filter(Boolean).sort((a, b) => a[2] - b[2]).filter(x => x[1] !== best?.[1]).slice(0, 5);
+  let hop = "";
+  if (!best && !near.length && R.seq[0]) {   // everything left is under 30 minutes away: fly out to a stopover first
+    const tgt = R.seq[0][1], hops = APS.filter(a => a[7] >= 1 && R.raw(from, a) >= MIN_LEG && R.raw(a, tgt) >= MIN_LEG)
+      .map(a => [a, R.raw(from, a) + R.raw(a, tgt)]).sort((x, y) => x[1] - y[1]).slice(0, 3);
+    hop = hops.map(([a]) => `<div class="frow" style="cursor:default"><b>${esc(a[1])}</b><span class="mut"><span style="color:var(--accent)">Stopover</span> · ${esc(a[3] || a[2])}, then on to ${esc(tgt[1])}</span>
+      <span class="n">${fmtDur(R.raw(from, a) * 60)} <button class="btn sec chgo" data-do="chFly" data-arg="${esc(a[0])}">Take off</button></span></div>`).join("");
+  }
   const row = (u, a, m, tag) => `<div class="frow" style="cursor:default"><b>${esc(a[1])}</b><span class="mut">${tag ? `<span style="color:var(--accent)">${tag}</span> · ` : ""}${esc(a[3] || a[2])}, ${esc(unitName(u, sp.kind))}</span>
       <span class="n">${fmtDur(m * 60)} <button class="btn sec chgo" data-do="chFly" data-arg="${esc(a[0])}">Take off</button></span></div>`;
-  box.innerHTML = (best ? row(best[0], best[1], R.cost(from, best[1]), "Best route") : "") + near.map(x => row(...x)).join("")
-    + `<div class="mut tiny" style="margin-top:8px">Left: ${left.length} ${unitWord(sp)}, about ${fmtDur(R.min * 60)} of flying on the best route. You can also fly anywhere from the Book tab or the focus timer.</div>`;
+  box.innerHTML = (best ? row(best[0], best[1], R.raw(from, best[1]), "Best route") : "") + near.map(x => row(...x)).join("") + hop
+    + `<div class="mut tiny" style="margin-top:8px">Left: ${left.length} ${unitWord(sp)}, about ${fmtDur(R.min * 60)} of flying on the best route. Every leg is ${MIN_LEG} minutes or more, as in Focus Flight. You can also fly anywhere from the Book tab or the focus timer.</div>`;
 }
 async function chFly(icao) {
   const r = Array.isArray(CHL) && CHL.find(x => x.id === CHVIEW); if (!r || FTRIP) return;
   setChCur(r.id);
   const from = apByCode(chMine(r).pos) || r.spec.start, to = apByCode(icao); if (!to) return;
+  if (legMin(from, to) < MIN_LEG) return toastF(`Focus Flight needs flights of ${MIN_LEG} minutes or more.`);
   startTrip(from, to, purposeCat("chCat"));
 }
 
