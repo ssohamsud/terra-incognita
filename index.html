@@ -2964,11 +2964,23 @@ function xpSave(day) {
     STORE.sb.from("expedition").upsert({user_id: STORE.uid, day, username: STORE.username, score: d.score, incog: d.incog, done: !!d.done, ans: d.ans, updated_at: new Date().toISOString()}).then(({error}) => { if (error) XPLB = {error: error.message}; });
   }
 }
+const XP_RESETS = ["2026-12-04"], XP_WIPED = new Set();   // days wiped once per browser on request (Soham, 4 Dec)
+async function xpResetOnce() {
+  for (const d of XP_RESETS) {
+    const flag = "terra-exp-reset-" + d; try { if (localStorage.getItem(flag)) continue; } catch { continue; }
+    const keys = XP_TOPICS.map(([t]) => xpDayKey(t, d));
+    keys.forEach(k => { XP_WIPED.add(k); delete XPH[k]; if (XP_DBDOC?.days) delete XP_DBDOC.days[k]; });
+    if (STORE.mode === "supa") await Promise.all(keys.map(k => STORE.sb.from("expedition").upsert({user_id: STORE.uid, day: k, username: STORE.username, score: 0, incog: 0, done: false, ans: [], updated_at: new Date().toISOString()}).then(() => {}, () => {})));
+    try { localStorage.setItem(flag, "1"); } catch {}
+    xpSave(null);
+  }
+}
 async function xpSync() {
+  await xpResetOnce();
   if (XP_DBDOC?.days) for (const [k, v] of Object.entries(XP_DBDOC.days)) if (!XPH[k] || (v.ans?.length || 0) > (XPH[k].ans?.length || 0)) XPH[k] = v;
   if (STORE.mode === "supa") {
     const {data} = await STORE.sb.from("expedition").select("day,score,incog,done,ans").eq("user_id", STORE.uid).order("day", {ascending: false}).limit(60);
-    (data || []).forEach(r => { if (!XPH[r.day] || (r.ans?.length || 0) > (XPH[r.day].ans?.length || 0)) XPH[r.day] = {score: r.score, incog: r.incog, done: r.done, ans: r.ans || [], cur: (r.ans || []).length}; });
+    (data || []).forEach(r => { if (XP_WIPED.has(r.day)) return; if (!XPH[r.day] || (r.ans?.length || 0) > (XPH[r.day].ans?.length || 0)) XPH[r.day] = {score: r.score, incog: r.incog, done: r.done, ans: r.ans || [], cur: (r.ans || []).length}; });
   }
 }
 async function xpBoard() {
