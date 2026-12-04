@@ -93,6 +93,8 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 .xpq{font-family:var(--serif);font-size:30px;line-height:1.15;margin:10px auto 6px;max-width:620px;animation:tin .5s .1s ease both}
 .xpsub{font-size:13px;animation:tin .5s .2s ease both}
 .xpinput{display:block;width:100%;max-width:460px;margin:18px auto 0;font-size:20px;text-align:center;padding:12px 14px;border-radius:12px}
+.xpsug{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:0;margin-top:8px}
+.xpsug button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;animation:tin .2s ease both}.xpsug button:hover{border-color:var(--accent)}
 .xpmsg{min-height:20px;margin-top:8px;font-size:13px;color:var(--bad)}
 .xpplay.shake{animation:shake .3s}
 .xpyour{font-family:var(--serif);font-size:40px;font-weight:700;margin:8px 0 2px;animation:xprise .6s ease both}
@@ -3088,7 +3090,7 @@ function xpRender(soft) {
       <div class="xptimer"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="xptrack"/><circle cx="30" cy="30" r="26" id="xpring" class="xpring"/></svg><div class="xpneedle" id="xpneedle"></div><b id="xpsec">${XP_SEC}</b></div>
       <h3 class="xpq">${esc(P.text)}</h3><div class="mut xpsub">${esc(P.sub || "")} · ${P.pool.length} possible answers</div>
       <input class="type xpinput" id="xpans" placeholder="Type an answer and press Enter" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <div class="xpmsg" id="xpmsg"></div>
+      <div class="xpsug" id="xpsug"></div><div class="xpmsg" id="xpmsg"></div>
       <div class="btns" style="justify-content:center"><button class="btn" data-do="xpSubmit">Submit</button><button class="btn sec" data-do="xpGiveUp">Give up</button>${XP.practice ? `<button class="btn sec" data-do="xpEnd">End practice</button>` : ""}</div></div>`;
   } else if (XP.scr === "reveal") {
     const P = XP.prompts[XP.i], {a} = XP.last, T = a ? XP_TIERS[a.t] : ["Lost at sea", 0, "#ef5b5b", "No answer this time."];
@@ -3115,13 +3117,38 @@ function xpRender(soft) {
   $("#xpin").innerHTML = head + body;
   if (!soft) $("#xpview").scrollTop = 0;
   const inp = $("#xpans");
-  if (inp) { inp.focus(); inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing && !e.repeat) { e.preventDefault(); xpSubmit(); } else if (e.key === "Escape") closeXP(); }; xpTick(); }
+  if (inp) { inp.focus(); inp.oninput = () => xpSuggest(inp.value);
+    inp.onkeydown = e => { e.stopPropagation();
+      if (e.key === "Enter" && !e.isComposing && !e.repeat) { e.preventDefault(); xpSubmit(); }
+      else if (e.key === "Tab" && $("#xpsug button")) { e.preventDefault(); inp.value = $("#xpsug button").dataset.n; xpSuggest(""); }
+      else if (e.key === "Escape") closeXP(); };
+    xpTick(); }
   const c = $("#xpcount"); if (c && !soft) xpCount(c); else if (c) c.textContent = c.dataset.to;
   const nx = $("#xpnext"); if (nx) setTimeout(() => nx.focus(), 50);
 }
 function xpTopicsHTML() {
   return `<div class="xptopics">${XP_TOPICS.map(([k, n, c]) => { const h = XPH[xpDayKey(k, dayKey())];
     return `<button data-do="xpTopic" data-arg="${k}" class="${XP.topic === k ? "on" : ""}" style="--tc:${c}"><b>${n}</b><span>${h?.done ? `${h.score} leagues` : h?.ans?.length ? `${h.ans.length} of ${XP_N}` : "Not started"}</span></button>`; }).join("")}</div>`;
+}
+/* ---- suggestions while typing: names from the whole game (not just this prompt's answers), so they don't give away what fits */
+function xpNames(m) {
+  const D = XPD; D.nm ||= {};
+  if (D.nm[m]) return D.nm[m];
+  const ns = m === "cur" ? [...D.curItems.map(x => x.n), ...D.cur.answers.map(a => a.t)] : D[m].answers.map(a => a.n);
+  return D.nm[m] = [...new Set(ns)].map(n => ({n, k: strip(norm(n)), w: n.split(/[\s\-]+/).map(x => strip(norm(x))).filter(Boolean)}));
+}
+function xpSuggest(raw) {
+  const box = $("#xpsug"); if (!box) return;
+  const v = strip(norm(raw || "")); if (v.length < 4) return box.innerHTML = "";
+  const P = XP.prompts[XP.i]; if (!P) return;
+  const hits = [];
+  for (const x of xpNames(P.m)) {
+    const r = x.k.startsWith(v) ? 0 : x.w.some((w, i) => x.w.slice(i).join("").startsWith(v)) ? 1 : v.length >= 6 && x.k.includes(v) ? 2 : -1;
+    if (r >= 0 && x.k !== v) hits.push([r, x]);
+  }
+  hits.sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length);
+  box.innerHTML = hits.slice(0, 5).map(([, x]) => `<button data-n="${esc(x.n)}">${esc(x.n)}</button>`).join("") + (hits.length ? `<span class="mut tiny">Tab to fill</span>` : "");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { const i = $("#xpans"); i.value = b.dataset.n; box.innerHTML = ""; xpSubmit(); });
 }
 function xpCount(el) {
   const to = +el.dataset.to, d = Math.min(1600, 500 + to * 3); let t0 = null;
