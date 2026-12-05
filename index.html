@@ -58,6 +58,10 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 .tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
 .tbgrid label{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
 .tbgrid input[type=color]{width:38px;height:30px;border:none;background:none;padding:0;cursor:pointer}.tbgrid code{margin-left:auto;font-size:11.5px;color:var(--mut)}
+.frrow{display:grid;grid-template-columns:110px 1fr 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line);margin-top:8px}
+.frname{font-weight:800;padding-top:4px}.frcol{display:flex;flex-direction:column;gap:4px;min-width:0}.frbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.frbtns .btn{padding:4px 9px;font-size:12px}
+.frsw{display:flex;align-items:center;gap:5px;border:2px solid;border-radius:9px;padding:7px 9px;font-size:12.5px}.frsw i{width:11px;height:11px;border-radius:50%;flex:none}.frsw b{margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){.frrow{grid-template-columns:1fr}}
 .tagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.tagrid>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
 .tagrid b{display:block;margin-top:2px}.tagrid input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 6px}.tagrid .btn{margin-top:8px}
 .tbprev{margin-top:16px;border-radius:12px;border:1px solid var(--line);overflow:hidden}
@@ -544,13 +548,14 @@ async function renderSet() {
   if (SETTAB === "theme") {
     M.innerHTML = `<div class="kick">Colour scheme</div><h2 style="font-family:var(--serif);font-size:26px;margin:2px 0 10px">Themes</h2>
       <input class="type fin" id="thq" placeholder="Search ${THEMES ? THEMES.length + 1 : 188} themes (serika dark, nord, botanical...)" autocomplete="off" spellcheck="false">
-      <div class="card" id="thAuto" style="margin-top:12px"></div>
+      <div class="card" id="thFriends" style="margin-top:12px"></div>
+      <div class="card" id="thAuto"></div>
       <div class="thgrid" id="thgrid"><div class="mut">Loading themes...</div></div>
       <div class="btns"><button class="btn sec" data-do="setTab" data-arg="build">Build your own</button></div>
       <div class="mut tiny" style="margin-top:10px">Colour schemes from <a href="https://monkeytype.com" target="_blank" rel="noopener" style="color:var(--accent)">Monkeytype</a> (open source, GPL-3.0).</div>`;
     if (!THEMES) THEMES = await (await fetch("themes.json")).json();
     if (SETTAB !== "theme") return;
-    drawThemes(); drawAuto(); $("#thq").oninput = drawThemes; setTimeout(() => $("#thq")?.focus(), 30); return;
+    drawThemes(); drawAuto(); drawFriends(); loadFriendThemes(); $("#thq").oninput = drawThemes; setTimeout(() => $("#thq")?.focus(), 30); return;
   }
   if (SETTAB === "build") {
     if (!THEMES) THEMES = await (await fetch("themes.json")).json();
@@ -614,7 +619,7 @@ function drawThemes() {
 /* ---- day / night switching: {on, from: "07:00", to: "19:00", day: {name, vars}, night: {name, vars}} */
 const TA_LS = "terra-theme-auto";
 let TAUTO = (() => { try { return JSON.parse(localStorage.getItem(TA_LS) || "null") || {on: false, from: "07:00", to: "19:00", day: null, night: null}; } catch { return {on: false, from: "07:00", to: "19:00", day: null, night: null}; } })();
-const saveTAuto = () => { try { localStorage.setItem(TA_LS, JSON.stringify(TAUTO)); } catch {} };
+const saveTAuto = () => { try { localStorage.setItem(TA_LS, JSON.stringify(TAUTO)); } catch {} pushThemeSoon(); };
 function isDaytime() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), hm = t => { const [h, mm] = String(t).split(":").map(Number); return h * 60 + (mm || 0); }, a = hm(TAUTO.from), b = hm(TAUTO.to); return a <= b ? m >= a && m < b : m >= a || m < b; }
 function autoTheme() {
   if (!TAUTO.on) return;
@@ -622,6 +627,7 @@ function autoTheme() {
   if (t.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); }
   else { applyTheme(t.vars); try { localStorage.setItem(TH_LS, JSON.stringify(t)); } catch {} }
   if (!$("#setv")?.hidden && SETTAB === "theme") { drawThemes(); drawAuto(); }
+  pushThemeSoon();
 }
 autoTheme(); setInterval(autoTheme, 60e3);
 function drawAuto() {
@@ -643,8 +649,47 @@ function setTheme(name) {
   if (TAUTO.on) setTimeout(() => { TAUTO[isDaytime() ? "day" : "night"] = curThemeObj(); saveTAuto(); drawAuto(); }, 0);   // while switching is on, a pick sets the current period's theme
   if (name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); }
   else { const t = CUSTOM.find(x => x[0] === name) || THEMES?.find(x => x[0] === name); if (!t) return; TB = null; const vars = themeVars(t); applyTheme(vars); try { localStorage.setItem(TH_LS, JSON.stringify({name, vars})); } catch {} }
-  drawThemes();
+  drawThemes(); pushThemeSoon();
 }
+/* ---- share themes: your current theme + day/night setup go on your leaderboard row (column theme jsonb), friends can copy them */
+const thRaw = name => CUSTOM.find(x => x[0] === name) || null;   // custom themes travel with their colours
+const thPack = o => o ? {name: o.name, vars: o.vars || null, t: thRaw(o.name)} : null;
+let THPUSH = null, FRTH = null;
+function pushThemeSoon() { clearTimeout(THPUSH); THPUSH = setTimeout(pushTheme, 1500); }
+async function pushTheme() {
+  if (STORE.mode !== "supa" || !STORE.uid) return;
+  const theme = {cur: thPack(curThemeObj()), auto: {on: !!TAUTO.on, from: TAUTO.from, to: TAUTO.to, day: thPack(TAUTO.day), night: thPack(TAUTO.night)}, at: Date.now()};
+  try { await STORE.sb.from("leaderboard").update({theme}).eq("user_id", STORE.uid); } catch {}
+}
+setTimeout(pushTheme, 5000);
+async function loadFriendThemes() {
+  if (STORE.mode !== "supa") return FRTH = {off: 1};
+  const {data, error} = await STORE.sb.from("leaderboard").select("user_id,username,theme").limit(200);
+  FRTH = error ? {error: error.message} : (data || []).filter(r => r.user_id !== STORE.uid && r.theme);
+  drawFriends();
+}
+const thLabel = o => o ? (o.name === "default" ? "Terra (default)" : o.name) : "not set";
+function thSwatch(o) { const v = o?.vars || {"--bg": "#0c1219", "--panel2": "#18232f", "--accent": "#e8c15a", "--ink": "#e8edf2", "--mut": "#8798aa"};
+  return `<span class="frsw" style="background:${esc(v["--bg"])};color:${esc(v["--ink"])};border-color:${esc(v["--panel2"])}"><i style="background:${esc(v["--accent"])}"></i><i style="background:${esc(v["--mut"])}"></i><i style="background:${esc(v["--panel2"])}"></i><b>${esc(thLabel(o))}</b></span>`; }
+function drawFriends() {
+  const box = $("#thFriends"); if (!box) return;
+  if (!FRTH) { box.innerHTML = `<div class="kick">Friends' themes</div><div class="mut tiny" style="margin-top:6px">Loading...</div>`; return; }
+  if (FRTH.off) { box.innerHTML = `<div class="kick">Friends' themes</div><div class="mut tiny" style="margin-top:6px">On the shared version, where you sign in, you can see and copy your friends' themes.</div>`; return; }
+  if (FRTH.error) { box.innerHTML = `<div class="kick">Friends' themes</div><div class="mut tiny" style="margin-top:6px">${/theme/.test(FRTH.error) ? "Sharing themes needs a database update first." : "Couldn't load them: " + esc(FRTH.error)}</div>`; return; }
+  box.innerHTML = `<div class="kick">Friends' themes</div>` + (FRTH.length ? FRTH.map(r => { const T2 = r.theme, a = T2.auto || {}, uid = esc(r.user_id);
+    return `<div class="frrow"><div class="frname">${esc(r.username)}</div>
+      <div class="frcol"><span class="mut tiny">Using now</span>${thSwatch(T2.cur)}<div class="frbtns"><button class="btn sec chgo" data-do="frUse" data-arg="${uid}">Use now</button><button class="btn sec chgo" data-do="frCopy" data-arg="${uid}:cur:day">As my day</button><button class="btn sec chgo" data-do="frCopy" data-arg="${uid}:cur:night">As my night</button></div></div>
+      ${a.on ? `<div class="frcol"><span class="mut tiny">Day from ${esc(a.from || "07:00")}</span>${thSwatch(a.day)}<span class="mut tiny" style="margin-top:6px">Night from ${esc(a.to || "19:00")}</span>${thSwatch(a.night)}
+        <div class="frbtns"><button class="btn chgo" data-do="frBoth" data-arg="${uid}">Copy day and night</button></div></div>` : `<div class="frcol mut tiny">No day/night switching</div>`}</div>`; }).join("")
+    : `<div class="mut tiny" style="margin-top:6px">Nobody else has shared a theme yet. It appears here once they open the site.</div>`);
+}
+function frGet(uid) { return Array.isArray(FRTH) ? FRTH.find(r => r.user_id === uid) : null; }
+function frAdopt(o, who) {   // make their theme usable here: custom colours become one of your themes
+  if (!o || o.name === "default") return {name: "default", vars: null};
+  if (o.t && !CUSTOM.some(x => x[0] === o.name)) { CUSTOM.push([o.name, ...o.t.slice(1, 8)]); try { localStorage.setItem(CT_LS, JSON.stringify(CUSTOM)); } catch {} }
+  return {name: o.name, vars: o.vars};
+}
+function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
 const GAMES = ["world", "tube", "elem", "cur"];
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) ? l : "world"; } catch { return "world"; } })();
 const TUBE = GAME === "tube", ELEM = GAME === "elem", CUR = GAME === "cur", LBLD = TUBE || ELEM;   // LBLD: labelled maps (names appear once known)
@@ -2895,6 +2940,9 @@ const ACT = {
   pmClear: () => { POMO = null; savePomo(); render(); }, pmStudy: () => { tab = "study"; setTabs(); render(); },
   pmPreset: v => { const [f, s2, l, e, r] = v.split(",").map(Number); Object.assign(POMO_CFG, {focus: f, short: s2, long: l, every: e, rounds: r}); render(); },
   openTheme: () => openTheme(), closeTheme: () => closeTheme(), setTheme: n => setTheme(n), openSet: () => openSet(), closeSet: () => closeSet(),
+  frUse: uid => { const r = frGet(uid); if (!r) return; const o = frAdopt(r.theme.cur); if (TAUTO.on) { TAUTO.on = false; saveTAuto(); } frApplyNow(o); drawAuto(); toastF(`Now using ${r.username}'s theme (${thLabel(o)}). Day/night switching is off.`); },
+  frCopy: arg => { const [uid, src, slot] = arg.split(":"), r = frGet(uid); if (!r) return; TAUTO[slot] = frAdopt(r.theme[src] || r.theme.cur); TAUTO.on = true; saveTAuto(); autoTheme(); drawAuto(); drawThemes(); toastF(`Your ${slot} theme is now ${thLabel(TAUTO[slot])} (from ${r.username}). Day/night switching is on.`); },
+  frBoth: uid => { const r = frGet(uid); if (!r) return; const a = r.theme.auto || {}; TAUTO = {on: true, from: a.from || "07:00", to: a.to || "19:00", day: frAdopt(a.day || r.theme.cur), night: frAdopt(a.night || r.theme.cur)}; saveTAuto(); autoTheme(); drawAuto(); drawThemes(); toastF(`Copied ${r.username}'s day and night themes, with their times.`); },
   taSet: k => { TAUTO[k] = curThemeObj(); saveTAuto(); drawAuto(); toastF(`${k === "day" ? "Day" : "Night"} theme set to ${TAUTO[k].name === "default" ? "Terra (default)" : TAUTO[k].name}.`); },
   setTab: k => { SETTAB = k; renderSet(); }, tbSave: () => tbSave(), tbReset: () => { restoreTheme(); TB = null; renderSet(); }, delTheme: n => delTheme(n),
   openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
