@@ -53,6 +53,15 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 #xpview .lbin{max-width:860px}
 .tnav.xpnav{border-color:color-mix(in srgb,var(--accent) 55%,var(--dim));color:var(--ink)}
 .xphead h2{letter-spacing:.01em}
+.xps{cursor:pointer;transition:transform .15s,box-shadow .15s}.xps:hover{transform:translateY(-2px);box-shadow:0 6px 18px color-mix(in srgb,var(--tc) 25%,transparent)}
+.xprules .card.xpdist{max-width:760px;width:100%;max-height:86vh;overflow-y:auto;text-align:left}
+.xpdbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:14px 0 4px;gap:2px}
+.xpdbar div{display:grid;place-items:center;min-width:22px;animation:xpgrow .7s cubic-bezier(.3,.8,.2,1) both;transform-origin:left}.xpdbar span{font-size:11.5px;font-weight:800;color:#111}
+@keyframes xpgrow{from{transform:scaleX(0)}}
+.xpdlab{display:flex;gap:2px}.xpdlab span{min-width:22px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xpdsec{margin-top:14px;border-left:3px solid var(--tc);padding-left:10px}.xpdh{display:flex;align-items:baseline;gap:10px}.xpdh b{color:var(--tc);text-transform:uppercase;letter-spacing:.1em;font-size:12.5px}
+.xpchips.left{justify-content:flex-start}.xpdsec .xpchips span{background:color-mix(in srgb,var(--tc) 12%,var(--panel));border-color:color-mix(in srgb,var(--tc) 35%,transparent)}
+.xpdsec .xpchips span.me{outline:2px solid var(--tc);font-weight:700}.xpchips em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--tc);text-transform:uppercase}.xpchips em.fr{color:#ff7a90}
 .xpfilt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:12px 0 8px}
 .xpfilt button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}.xpfilt button.on{border-color:var(--accent);color:var(--ink)}
 .xptn{font-size:.55em;color:var(--accent);font-family:var(--sans);font-weight:700;letter-spacing:.04em;vertical-align:middle;margin-left:6px}
@@ -2949,6 +2958,7 @@ function xpReal(P, raw) {   // a real answer from that game, just not one that f
   return `${a.n} (${a.t})`;
 }
 function xpRarity(P, it) { const o = P.pool.filter(x => x !== it); if (!o.length) return 1; return (o.filter(x => x.p > it.p).length + .5 * o.filter(x => x.p === it.p).length) / o.length; }
+const xpTierOf = (P, it, r) => { const ps = P.pool.map(x => x.p), lo = Math.min(...ps); return it.p === lo && lo < Math.max(...ps) ? 4 : xpTier(r); };   // the least-known answers are always Incognita
 const xpTier = r => { let t = 0; XP_TIERS.forEach((x, i) => { if (r >= x[1]) t = i; }); return t; };
 const xpPts = (r, t) => Math.round(10 + 90 * r * r) + (t === 4 ? 50 : 0);
 
@@ -3025,7 +3035,7 @@ function xpSubmit() {
 }
 function xpAnswer(it) {
   clearInterval(XPTICK);
-  const P = XP.prompts[XP.i], r = it ? xpRarity(P, it) : 0, t = it ? xpTier(r) : -1, pts = it ? xpPts(r, t) : 0;
+  const P = XP.prompts[XP.i], r = it ? xpRarity(P, it) : 0, t = it ? xpTierOf(P, it, r) : -1, pts = it ? xpPts(r, t) : 0;
   const a = it ? {n: it.n, t, s: pts, p: it.p, r: Math.round(r * 100), q: it.note || ""} : null;
   if (XP.practice) { XP.ans[XP.i] = a; }
   else { const h = XPH[XP.day]; h.ans[XP.i] = a; h.score = h.ans.reduce((s, x) => s + (x?.s || 0), 0); h.incog = h.ans.filter(x => x?.t === 4).length; h.cur = h.ans.length; if (h.ans.length >= XP.prompts.length) h.done = true; xpSave(XP.day); }
@@ -3089,12 +3099,13 @@ function xpRender(soft) {
       ${fr ? `<div class="xpfriend">${fr}</div>` : ""}
       <div class="xprare"><div class="kick">The deepest answers</div><div class="xpchips">${rare.map((x, i) => `<span style="animation-delay:${600 + i * 120}ms" title="${esc(x.note || "")}">${esc(x.n)} <i>${x.p}%</i></span>`).join("")}</div>
         <div class="kick" style="margin-top:10px">The well-trodden path</div><div class="xpchips">${common.map((x, i) => `<span class="cm" style="animation-delay:${1100 + i * 120}ms">${esc(x.n)} <i>${x.p}%</i></span>`).join("")}</div></div>
-      <div class="btns" style="justify-content:center"><button class="btn xpgo" data-do="xpAfter" id="xpnext">${XP.practice ? "Next prompt" : XP.i + 1 >= XP.prompts.length ? "See the expedition" : "Next waypoint"}</button>${XP.practice ? `<button class="btn sec" data-do="xpEnd">End practice</button>` : ""}</div></div>`;
+      <div class="btns" style="justify-content:center"><button class="btn xpgo" data-do="xpAfter" id="xpnext">${XP.practice ? "Next prompt" : XP.i + 1 >= XP.prompts.length ? "See the expedition" : "Next waypoint"}</button><button class="btn sec" data-do="xpDist" data-arg="${XP.i}">All answers</button>${XP.practice ? `<button class="btn sec" data-do="xpEnd">End practice</button>` : ""}</div></div>`;
   } else if (XP.scr === "done") {
     const A = h?.ans || [];
     body = xpTopicsHTML() + `${xpRoute()}<div class="xpdone"><div class="kick">Expedition complete</div><div class="xppts big"><b id="xpcount" data-to="${h?.score || 0}">0</b><span>leagues</span></div>
-      <div class="xpstamps">${A.map((a, i) => `<div class="xps" style="--tc:${a ? XP_TIERS[a.t][2] : "var(--bad)"};animation-delay:${i * 110}ms"><b>${a ? XP_TIERS[a.t][0] : "Lost"}</b><span>${a ? esc(a.n) : "&mdash;"}</span><i>${esc(XP.prompts[i]?.text || "")}</i></div>`).join("")}</div>
-      <div class="mut" style="margin-top:8px">${h?.incog ? `${h.incog} Incognita find${h.incog > 1 ? "s" : ""} today.` : "No Incognita today. Tomorrow's map is new."} A new expedition starts at the daily reset.</div>
+      <div class="mut tiny" style="margin-top:10px">Click a prompt to see every answer, from Charted to Incognita.</div>
+      <div class="xpstamps">${A.map((a, i) => `<div class="xps" data-do="xpDist" data-arg="${i}" style="--tc:${a ? XP_TIERS[a.t][2] : "var(--bad)"};animation-delay:${i * 110}ms"><b>${a ? XP_TIERS[a.t][0] : "Lost"}</b><span>${a ? esc(a.n) : "&mdash;"}</span><i>${esc(XP.prompts[i]?.text || "")}</i></div>`).join("")}</div>
+      <div class="mut" style="margin-top:8px">${h?.incog ? `${h.incog} Incognita find${h.incog > 1 ? "s" : ""} today.` : "No Incognita today. Tomorrow's map is new."} A new expedition starts at midnight.</div>
       <div class="btns" style="justify-content:center"><button class="btn sec" data-do="xpCopy">Copy result</button><button class="btn sec" data-do="xpFree">Free roam</button></div></div>` + xpBoardHTML();
   }
   $("#xpin").innerHTML = head + body;
@@ -3171,8 +3182,27 @@ function xpRules() {
     <p>Each day brings ${XP_N} prompts, the same for everyone, drawn from all four games. Type any answer that fits. You get ${XP_SEC} seconds and as many tries as you like.</p>
     <p>A right answer always scores. How far it takes you depends on how rare it is: we compare how many JetPunk players know it with every other answer that would have fitted.</p>
     ${XP_TIERS.map(([n, from, c], i) => `<div class="frow" style="cursor:default"><b style="color:${c}">${n}</b><span class="mut">${i ? `rarer than ${Math.round(from * 100)}% of answers` : "the obvious ones"}</span><span class="n">${xpPts(from, i)}${i === 4 ? "+" : ""}</span></div>`).join("")}
-    <p class="mut tiny">Incognita adds a 50-league bonus. The more you learn in the other games, the deeper you can go here.</p>
+    <p class="mut tiny">Incognita adds a 50-league bonus, and the least-known answers to a prompt are always Incognita. The more you learn in the other games, the deeper you can go here.</p>
     <div class="btns"><button class="btn" data-do="xpRulesX">Got it</button></div></div></div>`);
+}
+function xpDist(i) {   // every valid answer for prompt i, grouped by tier
+  i = +i; const P = XP.prompts[i]; if (!P) return;
+  const mine = XP.practice ? XP.ans[i] : XPH[XP.day]?.ans?.[i];
+  const fr = Array.isArray(XPLB) && !XP.practice ? XPLB.filter(r => r.day === XP.day && r.user_id !== STORE.uid && r.ans?.[i]).map(r => [r.username, r.ans[i].n]) : [];
+  const rows = P.pool.map(it => { const r = xpRarity(P, it), t = xpTierOf(P, it, r); return {it, r, t, s: xpPts(r, t)}; });
+  const by = XP_TIERS.map(() => []); rows.forEach(x => by[x.t].push(x));
+  const N = rows.length;
+  const bar = `<div class="xpdbar">${XP_TIERS.map(([n, , c], t) => by[t].length ? `<div style="flex:${by[t].length};background:${c}" title="${n}: ${by[t].length}"><span>${by[t].length}</span></div>` : "").join("")}</div>
+    <div class="xpdlab">${XP_TIERS.map(([n, , c], t) => by[t].length ? `<span style="flex:${by[t].length};color:${c}">${n}</span>` : "").join("")}</div>`;
+  const sect = [...XP_TIERS.keys()].reverse().filter(t => by[t].length).map(t => { const [n, , c] = XP_TIERS[t], xs = by[t].sort((a, b) => a.it.p - b.it.p || a.it.n.localeCompare(b.it.n));
+    const lo = Math.min(...xs.map(x => x.s)), hi = Math.max(...xs.map(x => x.s));
+    return `<div class="xpdsec" style="--tc:${c}"><div class="xpdh"><b>${n}</b><span class="mut tiny">${xs.length} answer${xs.length > 1 ? "s" : ""} · ${lo === hi ? lo : lo + "–" + hi} leagues · ${Math.round(100 * xs.length / N)}%</span></div>
+      <div class="xpchips left">${xs.map(x => { const me = mine && mine.n === x.it.n, f = fr.filter(([, a]) => a === x.it.n).map(([u]) => u);
+        return `<span class="${me ? "me" : ""}" title="${esc(x.it.note || "")}">${esc(x.it.n)} <i>${x.it.p}%</i>${me ? ` <em>you</em>` : ""}${f.map(u => ` <em class="fr">${esc(u)}</em>`).join("")}</span>`; }).join("")}</div></div>`; }).join("");
+  $("#xpin").insertAdjacentHTML("beforeend", `<div class="xprules" onclick="if(event.target===this)this.remove()"><div class="card xpdist"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">
+      <div><div class="kick">${XP_MODES[P.m][0]} · prompt ${i + 1}</div><h3 style="font-family:var(--serif);margin:4px 0 2px">${esc(P.text)}</h3><div class="mut tiny">${N} possible answers. ${mine ? `You said <b>${esc(mine.n)}</b> (${XP_TIERS[mine.t][0]}, ${mine.s} leagues).` : "No answer from you."}</div></div>
+      <button class="lbx" data-do="xpRulesX" aria-label="Close">&times;</button></div>${bar}${sect}
+      <div class="mut tiny" style="margin-top:10px">% = share of JetPunk players who know it. Tier = how many of the other answers here are better known; the least-known answers are always Incognita.</div></div></div>`);
 }
 function xpCopy() {
   const h = XPH[XP.day]; if (!h) return;
@@ -3180,7 +3210,7 @@ function xpCopy() {
   navigator.clipboard?.writeText(t).then(() => toastF("Copied."), () => toastF("Couldn't copy."));
 }
 Object.assign(ACT, {
-  xpFilt: k => { XPFILT = k; try { localStorage.setItem("terra-exp-filter", k); } catch {} document.querySelectorAll(".xpfilt button").forEach(b => b.classList.toggle("on", b.dataset.arg === k)); },
+  xpDist, xpFilt: k => { XPFILT = k; try { localStorage.setItem("terra-exp-filter", k); } catch {} document.querySelectorAll(".xpfilt button").forEach(b => b.classList.toggle("on", b.dataset.arg === k)); },
   openXP, closeXP, xpTopic: k => { XPTOPIC = k; try { localStorage.setItem("terra-exp-topic", k); } catch {} clearInterval(XPTICK); openXP(); }, xpStart: () => xpStart(false), xpFree: () => xpStart(true), xpSubmit, xpGiveUp: () => xpAnswer(null), xpAfter,
   xpEnd: () => { clearInterval(XPTICK); openXP(); }, xpTab: k => { XPTAB = k; xpRender(true); }, xpRules, xpRulesX: () => $(".xprules")?.remove(), xpCopy,
 });
