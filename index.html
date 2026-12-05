@@ -2773,7 +2773,7 @@ const ACT = {
 // 7 generated prompts a day (same for everyone, seeded by the date). Any valid answer scores; the less known it is (JetPunk %), the more leagues.
 // Tiers: Charted < Mapped < Frontier < Uncharted < Incognita. Supabase table `expedition` (user_id, day, username, score, incog, done, ans jsonb).
 var XP_DBDOC = null, XP_ALL = null;   // XP_ALL: every saved doc (all four games), for the studied / not studied filter   // the artifact db copy of the history (set while loading the store)
-const XP_LS = "terra-exp", XP_N = 7, XP_SEC = 30;
+const XP_LS = "terra-exp2", XP_N = 7, XP_SEC = 30;   // v2 (5 Dec): fresh start for everyone, new seeds, midnight rollover
 const XP_TIERS = [["Charted", 0, "#8fa3b8", "Everyone knows that one."], ["Mapped", .3, "#4f9de8", "A solid answer."], ["Frontier", .55, "#3fcf8e", "Off the beaten track."],
   ["Uncharted", .8, "#b07cff", "Few explorers get this far."], ["Incognita", .95, "#e8c15a", "Terra incognita. Almost nobody knows this one."]];
 const XP_MODES = {world: ["Terra", "#4f9de8", "game.json", "World subdivisions"], tube: ["Tube", "#ff5a6e", "tube.json", "London stations"],
@@ -2781,8 +2781,9 @@ const XP_MODES = {world: ["Terra", "#4f9de8", "game.json", "World subdivisions"]
 let XPD = null, XP = null, XPOPEN = false, XPLB = null, XPTAB = "today", XPTICK = null;
 const XP_TOPICS = [["mix", "Mixed", "var(--accent)"], ...Object.entries(XP_MODES).map(([k, m]) => [k, m[0], m[1]])];
 let XPTOPIC = (() => { try { const t = localStorage.getItem("terra-exp-topic"); return XP_TOPICS.some(x => x[0] === t) ? t : "mix"; } catch { return "mix"; } })();
-const xpDayKey = (topic, day) => topic === "mix" ? day : `${topic}:${day}`;   // history / leaderboard key; Mixed keeps the plain date
-const xpTopicOf = key => /^[a-z]+:/.test(key) ? key.split(":")[0] : "mix";
+const xpDayKey = (topic, day) => `${topic}@${day}`;   // history / leaderboard key (v2); older keys without "@" are ignored
+const xpTopicOf = key => String(key).includes("@") ? key.split("@")[0] : null;
+const xpToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };   // local midnight, not the 4 am study reset
 let XPFILT = (() => { try { return ["all", "seen", "new"].includes(localStorage.getItem("terra-exp-filter")) ? localStorage.getItem("terra-exp-filter") : "all"; } catch { return "all"; } })();
 const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_"};
 function xpSeenSets() {   // quiz ids you've studied in each game (any card with a review record)
@@ -2859,10 +2860,6 @@ const XP_GEN = {
     r => { const W = XPD.world, cs = W.countries.map((c, i) => [c, i]).filter(([c]) => xpUN(c.name) && c.a.length >= 4 && c.a.length <= 40), [a, i] = xpPick(r, cs);
       const bs = cs.filter(([c, j]) => j !== i && c.cont === a.cont); if (!bs.length) return null; const [b, j] = xpPick(r, bs);
       return {text: `A region of ${a.name} or ${b.name}`, sub: `${a.a.length + b.a.length} to choose from`, pool: xpW(x => x.c === i || x.c === j)}; },
-    r => { if (!XP_LEGACY) return null;   // the old "official type" prompt: kept only so 4 Dec's dailies don't reshuffle (JetPunk's type labels are unreliable)
-      const W = XPD.world, by = new Map(); W.answers.forEach(a => { if (!/[()]/.test(a.t)) (by.get(a.t) || by.set(a.t, []).get(a.t)).push(a); });
-      const ts = [...by].filter(([, v]) => v.length >= 6 && v.length <= 160 && new Set(v.map(a => a.c)).size >= 2); const [t] = xpPick(r, ts);
-      return {text: `${xpArt(t.toLowerCase()).replace(/^./, c => c.toUpperCase())}, anywhere in the world`, sub: `As JetPunk labels it`, pool: xpW(a => a.t === t)}; },
     r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k;
       const E = xpPick(r, ["IA", "LAND", "STAN", "O", "I", "U", "SK", "AN", "ES", "EN", "PUR", "ABAD", "AS", "IS", "E"].filter(E => { const n = W.answers.filter(a => ok(a) && xpKey(a.n).endsWith(E)).length; return n >= 6 && n <= 150; }));
       return E && {text: `A region in ${W.conts[k].name} ending in "${E.toLowerCase()}"`, sub: xpContNote(W.conts[k].name), pool: xpW(a => ok(a) && xpKey(a.n).endsWith(E))}; },
@@ -2913,9 +2910,7 @@ const xpT = f => XPD.tube.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a],
 const xpE = f => XPD.elem.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a], note: `${a.sym} · ${a.z}`}));
 const xpC = it => ({n: it.n, p: it.p, src: it.src, names: it.names, note: it.note});
 
-var XP_LEGACY = false;
 function xpPrompts(seed, topic = "mix", flt = null) {
-  XP_LEGACY = seed.includes("2026-12-04");
   const r = xpRng(seed), plan = topic === "mix" ? ["world", "tube", "world", "cur", "elem", "world", xpPick(r, ["tube", "cur", "elem"])] : Array(XP_N).fill(topic);
   for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
   const out = [], seen = new Set();
@@ -2966,23 +2961,11 @@ function xpSave(day) {
     STORE.sb.from("expedition").upsert({user_id: STORE.uid, day, username: STORE.username, score: d.score, incog: d.incog, done: !!d.done, ans: d.ans, updated_at: new Date().toISOString()}).then(({error}) => { if (error) XPLB = {error: error.message}; });
   }
 }
-const XP_RESETS = ["2026-12-04"], XP_WIPED = new Set();   // days wiped once per browser on request (Soham, 4 Dec)
-async function xpResetOnce() {
-  for (const d of XP_RESETS) {
-    const flag = "terra-exp-reset-" + d; try { if (localStorage.getItem(flag)) continue; } catch { continue; }
-    const keys = XP_TOPICS.map(([t]) => xpDayKey(t, d));
-    keys.forEach(k => { XP_WIPED.add(k); delete XPH[k]; if (XP_DBDOC?.days) delete XP_DBDOC.days[k]; });
-    if (STORE.mode === "supa") await Promise.all(keys.map(k => STORE.sb.from("expedition").upsert({user_id: STORE.uid, day: k, username: STORE.username, score: 0, incog: 0, done: false, ans: [], updated_at: new Date().toISOString()}).then(() => {}, () => {})));
-    try { localStorage.setItem(flag, "1"); } catch {}
-    xpSave(null);
-  }
-}
 async function xpSync() {
-  await xpResetOnce();
-  if (XP_DBDOC?.days) for (const [k, v] of Object.entries(XP_DBDOC.days)) if (!XPH[k] || (v.ans?.length || 0) > (XPH[k].ans?.length || 0)) XPH[k] = v;
+  if (XP_DBDOC?.days) for (const [k, v] of Object.entries(XP_DBDOC.days)) if (k.includes("@") && (!XPH[k] || (v.ans?.length || 0) > (XPH[k].ans?.length || 0))) XPH[k] = v;
   if (STORE.mode === "supa") {
     const {data} = await STORE.sb.from("expedition").select("day,score,incog,done,ans").eq("user_id", STORE.uid).order("day", {ascending: false}).limit(60);
-    (data || []).forEach(r => { if (XP_WIPED.has(r.day)) return; if (!XPH[r.day] || (r.ans?.length || 0) > (XPH[r.day].ans?.length || 0)) XPH[r.day] = {score: r.score, incog: r.incog, done: r.done, ans: r.ans || [], cur: (r.ans || []).length}; });
+    (data || []).forEach(r => { if (!xpTopicOf(r.day)) return; if (!XPH[r.day] || (r.ans?.length || 0) > (XPH[r.day].ans?.length || 0)) XPH[r.day] = {score: r.score, incog: r.incog, done: r.done, ans: r.ans || [], cur: (r.ans || []).length}; });
   }
 }
 async function xpBoard() {
@@ -2998,8 +2981,8 @@ async function openXP() {
   closeLB?.(); XPOPEN = true; $("#xpview").hidden = false; $("#navXp").classList.add("on");
   $("#xpin").innerHTML = `<div class="xpload"><div class="xpcomp spin">${xpCompass()}</div><div class="mut">Charting today's expedition...</div></div>`;
   try { await xpLoad(); await xpSync(); } catch (e) { $("#xpin").innerHTML = `<div class="card">Couldn't load the expedition: ${esc(e.message || e)}</div>`; return; }
-  const d = dayKey(), day = xpDayKey(XPTOPIC, d), h = XPH[day];
-  XP = {day, date: d, topic: XPTOPIC, practice: false, prompts: xpPrompts(XPTOPIC === "mix" ? "expedition:" + d : `expedition:${XPTOPIC}:${d}`, XPTOPIC), scr: h?.done ? "done" : "intro"};
+  const d = xpToday(), day = xpDayKey(XPTOPIC, d), h = XPH[day];
+  XP = {day, date: d, topic: XPTOPIC, practice: false, prompts: xpPrompts(`expedition2:${XPTOPIC}:${d}`, XPTOPIC), scr: h?.done ? "done" : "intro"};
   if (h && !h.done && h.cur > h.ans.length) { while (h.ans.length < h.cur) h.ans.push(null); xpSave(day); }   // left mid-prompt: that one is lost at sea
   xpRender(); xpBoard();
 }
@@ -3127,7 +3110,7 @@ function xpRender(soft) {
   const nx = $("#xpnext"); if (nx) setTimeout(() => nx.focus(), 50);
 }
 function xpTopicsHTML() {
-  return `<div class="xptopics">${XP_TOPICS.map(([k, n, c]) => { const h = XPH[xpDayKey(k, dayKey())];
+  return `<div class="xptopics">${XP_TOPICS.map(([k, n, c]) => { const h = XPH[xpDayKey(k, xpToday())];
     return `<button data-do="xpTopic" data-arg="${k}" class="${XP.topic === k ? "on" : ""}" style="--tc:${c}"><b>${n}</b><span>${h?.done ? `${h.score} leagues` : h?.ans?.length ? `${h.ans.length} of ${XP_N}` : "Not started"}</span></button>`; }).join("")}</div>`;
 }
 /* ---- suggestions while typing: names from the whole game (not just this prompt's answers), so they don't give away what fits */
@@ -3201,6 +3184,7 @@ Object.assign(ACT, {
   openXP, closeXP, xpTopic: k => { XPTOPIC = k; try { localStorage.setItem("terra-exp-topic", k); } catch {} clearInterval(XPTICK); openXP(); }, xpStart: () => xpStart(false), xpFree: () => xpStart(true), xpSubmit, xpGiveUp: () => xpAnswer(null), xpAfter,
   xpEnd: () => { clearInterval(XPTICK); openXP(); }, xpTab: k => { XPTAB = k; xpRender(true); }, xpRules, xpRulesX: () => $(".xprules")?.remove(), xpCopy,
 });
+setInterval(() => { if (XPOPEN && XP && !XP.practice && XP.scr !== "play" && XP.scr !== "reveal" && XP.date !== xpToday()) openXP(); }, 30000);   // new day at midnight
 document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && !$(".xprules")) closeXP(); else if (XPOPEN && e.key === "Escape") $(".xprules").remove(); });
 
 document.addEventListener("click", e => {
