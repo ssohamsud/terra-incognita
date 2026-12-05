@@ -39,7 +39,28 @@ header{display:flex;align-items:center;gap:20px;padding:10px 20px;border-bottom:
 .hstat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .spacer{flex:1}
 main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative}
-.topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}.topnav .modesel{margin-top:0}
+.topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.brand small{display:none}.brand .modesel{display:flex;width:max-content;margin-top:5px}
+.tnav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:6px}
+.tnav.cog{padding:6px 8px;border-radius:50%}.tnav.cog svg{width:17px;height:17px;margin:0;vertical-align:-3px;transition:transform .4s}.tnav.cog:hover svg{transform:rotate(60deg)}
+@media (max-width:900px){#app{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr) !important}aside,.tabs{min-width:0}.tabs{overflow-x:auto}header{position:relative}.topnav{position:absolute;top:10px;right:12px;gap:4px;flex-wrap:nowrap}.topnav .tnav{padding:6px 7px}.brand{font-size:18px}}
+@media (max-width:1400px){.topnav .tnav:not(.live) span{display:none}.topnav .tnav svg{margin-right:0}.topnav .tnav{padding:7px 9px}}
+#setv{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow-y:auto}
+.setbox{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);background:var(--bg);border:1px solid var(--line);border-radius:16px;width:min(940px,100%);min-height:60vh;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;animation:tin .25s ease both}
+.setside{background:var(--panel);border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column;gap:4px}.setside .kick{padding:0 10px 8px}
+.setside button{background:none;border:none;text-align:left;padding:8px 10px;border-radius:8px;color:var(--mut);font-weight:600}.setside button:hover{color:var(--ink)}.setside button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+.setmain{padding:22px 24px;min-width:0}.setx{position:absolute;top:14px;right:14px}
+@media (max-width:700px){.setbox{grid-template-columns:1fr}.setside{flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--line);padding:12px 50px 12px 12px}.setside .kick{display:none}}
+.pfhead{display:flex;align-items:center;gap:16px}.pfav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 26px var(--serif);background:conic-gradient(var(--accent),color-mix(in srgb,var(--accent) 30%,var(--panel2)),var(--accent));color:var(--onaccent,#111)}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}.pfgrid div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.pfgrid b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.pfgrid span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.thdel{margin-left:auto;opacity:.6;font-weight:800;padding:0 4px}.thdel:hover{opacity:1}.thc .yours{font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.08em}
+.tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.tbgrid label{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.tbgrid input[type=color]{width:38px;height:30px;border:none;background:none;padding:0;cursor:pointer}.tbgrid code{margin-left:auto;font-size:11.5px;color:var(--mut)}
+.tagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.tagrid>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.tagrid b{display:block;margin-top:2px}.tagrid input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 6px}.tagrid .btn{margin-top:8px}
+.tbprev{margin-top:16px;border-radius:12px;border:1px solid var(--line);overflow:hidden}
 .tnav{background:var(--panel);border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:5px 13px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:600;line-height:1.2;letter-spacing:0;cursor:pointer}
 .fin.type,.lbin .type{font-size:14px;padding:9px 11px}
 .tnav.live{color:var(--ink);border-color:var(--accent);font-variant-numeric:tabular-nums}.tnav.live.brk{border-color:var(--good)}
@@ -53,6 +74,10 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 #xpview .lbin{max-width:860px}
 .tnav.xpnav{border-color:color-mix(in srgb,var(--accent) 55%,var(--dim));color:var(--ink)}
 .xphead h2{letter-spacing:.01em}
+.xpfacts{margin:16px auto 0;max-width:620px;text-align:left}.xpfacts .kick{text-align:center;margin-bottom:6px}
+.xpfact{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin-top:6px;animation:tin .4s ease both}
+.xpfact b{font-size:13.5px}.xpfact span{font-size:13px;color:var(--mut)}.xpfact.me{border-color:var(--tc,var(--accent))}.xpfact button{padding:3px 9px;font-size:12px}
+@media (max-width:600px){.xpfact{grid-template-columns:1fr auto}.xpfact span{grid-column:1/-1;order:3}}
 .xpevery table.xpet{border-collapse:separate;border-spacing:6px;margin-top:8px;min-width:100%}
 .xpet th{font-size:12px;text-align:left;color:var(--mut);font-weight:700;white-space:nowrap}.xpet th.me{color:var(--accent)}.xpet th span{margin-left:6px;color:var(--ink)}
 .xpet td.q{font-size:12.5px;color:var(--mut);max-width:240px;cursor:pointer}.xpet td.q:hover{color:var(--ink)}
@@ -178,7 +203,7 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 #world.elem.play .miss{fill:var(--bad);fill-opacity:.5}
 .lchip{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:7px;vertical-align:middle}
 #mapwrap.fl{background:var(--sea)}
-#thm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow-y:auto}
+
 .thbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(860px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px;max-height:60vh;overflow-y:auto;padding:2px}
 .thc{border-radius:10px;padding:10px 11px;cursor:pointer;border:2px solid transparent;text-align:left;font:600 12.5px var(--sans);display:flex;flex-direction:column;gap:7px}
@@ -413,7 +438,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="app">
   <header>
     <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
-      <div class="topnav"><label class="modesel"><span>Mode</span><select id="modeSel"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label><button class="tnav" id="navPm" data-do="openPm">Focus</button><button class="tnav xpnav" id="navXp" data-do="openXP">Expedition</button><button class="tnav" id="navLb" data-do="openLB">Leaderboard</button><button class="tnav" id="navFl" data-do="openFl">Flights</button><button class="tnav" id="navTh" data-do="openTheme">Theme</button></div></div>
+      <label class="modesel"><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -423,6 +448,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
+    <nav class="topnav"><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -438,10 +464,9 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
       </div>
       <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Whole world">&#8962;</button></div>
     </section>
-    <div id="thm" hidden><div class="thbox"><div class="lbhead" style="margin-bottom:10px"><div><div class="kick">Colour scheme</div><h2 style="font-size:26px">Themes</h2></div>
-      <button class="lbx" data-do="closeTheme" aria-label="Close">&times;</button></div>
-      <input class="type fin" id="thq" placeholder="Search 187 themes (serika dark, nord, botanical...)" autocomplete="off" spellcheck="false">
-      <div class="thgrid" id="thgrid"></div><div class="mut tiny" style="margin-top:12px">Colour schemes from <a href="https://monkeytype.com" target="_blank" rel="noopener" style="color:var(--accent)">Monkeytype</a> (open source, GPL-3.0).</div></div></div>
+    <div id="setv" hidden><div class="setbox"><div class="setside"><div class="kick">Settings</div>
+      <button data-do="setTab" data-arg="profile">Profile</button><button data-do="setTab" data-arg="theme">Themes</button><button data-do="setTab" data-arg="build">Build a theme</button></div>
+      <div class="setmain" id="setmain"></div><button class="lbx setx" data-do="closeSet" aria-label="Close">&times;</button></div></div>
     <div id="lbview" hidden><div class="lbin" id="lbin"></div></div>
     <div id="xpview" hidden><div class="lbin" id="xpin"></div></div>
     <aside>
@@ -503,23 +528,121 @@ function applyTheme(vars) {
 }
 try { const saved = JSON.parse(localStorage.getItem(TH_LS) || "null"); if (saved?.vars) applyTheme(saved.vars); } catch {}
 const curTheme = () => { try { return JSON.parse(localStorage.getItem(TH_LS) || "null")?.name || ""; } catch { return ""; } };
-async function openTheme() {
-  $("#thm").hidden = false; $("#navTh").classList.add("on");
-  if (!THEMES) { $("#thgrid").innerHTML = `<div class="mut">Loading themes...</div>`; THEMES = await (await fetch("themes.json")).json(); }
-  drawThemes(); $("#thq").value = ""; $("#thq").oninput = drawThemes; setTimeout(() => $("#thq").focus(), 30);
+/* ---- settings (cog): profile, themes, theme builder */
+const CT_LS = "terra-custom-themes", TH_DEF = ["default", "#0c1219", "#e8c15a", "#8798aa", "#18232f", "#e8edf2", "#ef5b5b", "#ff4d5e"];
+let CUSTOM = (() => { try { const c = JSON.parse(localStorage.getItem(CT_LS) || "[]"); return Array.isArray(c) ? c : []; } catch { return []; } })();
+let SETTAB = "profile", TB = null;
+function openSet(t) { SETTAB = t || SETTAB; $("#setv").hidden = false; $("#navSet").classList.add("on"); renderSet(); }
+function closeSet() { if (TB?.dirty) restoreTheme(); TB = null; $("#setv").hidden = true; $("#navSet").classList.remove("on"); }
+const openTheme = () => openSet("theme"), closeTheme = closeSet;
+function restoreTheme() { try { const sv = JSON.parse(localStorage.getItem(TH_LS) || "null"); applyTheme(sv?.vars || null); } catch { applyTheme(null); } }
+async function renderSet() {
+  document.querySelectorAll(".setside button").forEach(b => b.classList.toggle("on", b.dataset.arg === SETTAB));
+  if (SETTAB !== "build" && TB?.dirty) { restoreTheme(); TB = null; }
+  const M = $("#setmain");
+  if (SETTAB === "profile") { M.innerHTML = profileHTML(); return; }
+  if (SETTAB === "theme") {
+    M.innerHTML = `<div class="kick">Colour scheme</div><h2 style="font-family:var(--serif);font-size:26px;margin:2px 0 10px">Themes</h2>
+      <input class="type fin" id="thq" placeholder="Search ${THEMES ? THEMES.length + 1 : 188} themes (serika dark, nord, botanical...)" autocomplete="off" spellcheck="false">
+      <div class="card" id="thAuto" style="margin-top:12px"></div>
+      <div class="thgrid" id="thgrid"><div class="mut">Loading themes...</div></div>
+      <div class="btns"><button class="btn sec" data-do="setTab" data-arg="build">Build your own</button></div>
+      <div class="mut tiny" style="margin-top:10px">Colour schemes from <a href="https://monkeytype.com" target="_blank" rel="noopener" style="color:var(--accent)">Monkeytype</a> (open source, GPL-3.0).</div>`;
+    if (!THEMES) THEMES = await (await fetch("themes.json")).json();
+    if (SETTAB !== "theme") return;
+    drawThemes(); drawAuto(); $("#thq").oninput = drawThemes; setTimeout(() => $("#thq")?.focus(), 30); return;
+  }
+  if (SETTAB === "build") {
+    if (!THEMES) THEMES = await (await fetch("themes.json")).json();
+    if (!TB) { const nm = curTheme(), base = CUSTOM.find(t => t[0] === nm) || THEMES.find(t => t[0] === nm) || TH_DEF; TB = {t: [...base], name: CUSTOM.some(t => t[0] === nm) ? nm : "", dirty: false}; }
+    const F = [[1, "Background"], [4, "Panels"], [2, "Accent"], [5, "Text"], [3, "Muted text"], [6, "Error"], [7, "Highlight"]];
+    M.innerHTML = `<div class="kick">Theme builder</div><h2 style="font-family:var(--serif);font-size:26px;margin:2px 0 4px">Build a theme</h2>
+      <div class="mut tiny">Changes preview live across the whole site. Start from any theme by picking it first.</div>
+      <input class="type fin" id="tbName" placeholder="Name your theme" maxlength="32" value="${esc(TB.name)}">
+      <div class="tbgrid">${F.map(([k, l]) => `<label><input type="color" data-k="${k}" value="${esc(TB.t[k])}"><span>${l}</span><code>${esc(TB.t[k])}</code></label>`).join("")}</div>
+      <div class="tbprev" id="tbPrev">${tbPrevHTML()}</div>
+      <div class="err mut tiny" id="tbErr" style="color:var(--bad)"></div>
+      <div class="btns"><button class="btn" data-do="tbSave">Save theme</button><button class="btn sec" data-do="tbReset">Undo changes</button><button class="btn sec" data-do="setTab" data-arg="theme">Pick a starting theme</button></div>`;
+    M.querySelectorAll("input[type=color]").forEach(inp => inp.oninput = () => { TB.t[+inp.dataset.k] = inp.value; TB.dirty = true; inp.parentElement.querySelector("code").textContent = inp.value; applyTheme(themeVars(TB.t)); const pv = $("#tbPrev"); if (pv) pv.innerHTML = tbPrevHTML(); });
+    $("#tbName").oninput = e => { TB.name = e.target.value; };
+  }
 }
-function closeTheme() { $("#thm").hidden = true; $("#navTh").classList.remove("on"); }
+function tbPrevHTML() {
+  const t = TB.t;
+  return `<div style="background:${t[1]};color:${t[5]};border-radius:10px;padding:14px"><b>Preview</b> <span style="color:${t[3]}">muted text</span> <span style="color:${t[2]};font-weight:700">accent</span> <span style="color:${t[6]}">error</span> <span style="color:${t[7]}">highlight</span>
+    <div style="background:${t[4]};border-radius:8px;padding:8px 10px;margin-top:8px;display:flex;align-items:center;gap:10px">A panel <span style="background:${t[2]};color:${lum(t[2]) > .55 ? "#111" : "#fff"};border-radius:8px;padding:6px 12px;font-weight:700">Button</span></div></div>`;
+}
+function tbSave() {
+  let name = (TB.name || "").trim(); if (!name) return $("#tbErr").textContent = "Give your theme a name first.";
+  if (name === "default" || THEMES?.some(t => t[0] === name)) name += " (mine)";
+  const t = [name, ...TB.t.slice(1)], i = CUSTOM.findIndex(x => x[0] === name);
+  if (i >= 0) CUSTOM[i] = t; else CUSTOM.unshift(t);
+  try { localStorage.setItem(CT_LS, JSON.stringify(CUSTOM)); } catch {}
+  TB.dirty = false; TB.name = name; setTheme(name); toastF(`Saved "${name}" and switched to it.`); renderSet();
+}
+function delTheme(name) {
+  if (!confirm(`Delete your theme "${name}"?`)) return;
+  CUSTOM = CUSTOM.filter(t => t[0] !== name); try { localStorage.setItem(CT_LS, JSON.stringify(CUSTOM)); } catch {}
+  if (curTheme() === name) setTheme("default"); else drawThemes();
+}
+function profileHTML() {
+  const name = STORE.mode === "supa" ? STORE.username : STORE.mode === "db" ? "You" : "Guest";
+  const st = FLIGHTS ? flightStats() : null, hrs = st ? st.sec / 3600 : 0;
+  const xs = Object.entries(XPH).filter(([k]) => k.includes("@")).map(([, v]) => v), xpTot = xs.reduce((t, v) => t + (v.score || 0), 0);
+  const tile = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="kick">Profile</div><div class="pfhead" style="margin-top:10px"><div class="pfav">${esc((name[0] || "?").toUpperCase())}</div>
+      <div><div style="font:800 24px var(--serif)">${esc(name)}</div><div class="mut tiny">${STORE.mode === "supa" ? "Signed in, progress saved to your account" : STORE.mode === "db" ? "Saved to your claude.ai account" : "Saved in this browser only"}</div>
+      ${STORE.mode === "supa" ? `<div class="btns" style="margin-top:8px"><button class="btn sec" data-do="signOut">Sign out</button></div>` : ""}</div></div>
+    <div class="kick" style="margin-top:20px">${esc(T.brand)}</div>
+    <div class="pfgrid">${tile($("#lvlNum")?.textContent || 1, "level")}${tile(esc($("#rank")?.textContent || ""), "rank")}${tile($("#hKnown")?.textContent || 0, esc($("#hKnownOf")?.textContent || "known"))}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
+    <div class="kick" style="margin-top:20px">Expedition</div>
+    <div class="pfgrid">${tile(fmt(xpTot), "leagues")}${tile(xs.length, "dives")}${tile(xs.reduce((t, v) => t + (v.incog || 0), 0), "Incognita finds")}${tile(xs.length ? Math.max(...xs.map(v => v.score || 0)) : 0, "best dive")}</div>
+    <div class="kick" style="margin-top:20px">Focus flights</div>
+    <div class="pfgrid">${st ? tile(fmt(hrs), "focus hours") + tile(TIERS_F[tierOf(hrs)][0], "membership") + tile(st.n, "flights") + tile(st.ctry.size, "countries") : `<div style="grid-column:1/-1"><span>No flights yet. Book one from Flights.</span></div>`}</div>
+    <div class="kick" style="margin-top:20px">Appearance</div>
+    <div class="mut" style="margin-top:6px">Theme: <b>${esc(curTheme() || "Terra (default)")}</b> · <a href="#" data-do="setTab" data-arg="theme" style="color:var(--accent)">change</a></div>`;
+}
 function drawThemes() {
   const q = $("#thq").value.trim().toLowerCase(), cur = curTheme();
   const def = ["default", "#0c1219", "#e8c15a", "#8798aa", "#18232f", "#e8edf2", "#ef5b5b", "#ff4d5e"];
-  const list = [def].concat(THEMES).filter(t => !q || t[0].includes(q));
+  const list = [def, ...CUSTOM.map(t => [...t, 1])].concat(THEMES || []).filter(t => !q || t[0].toLowerCase().includes(q));
+  if (!$("#thgrid")) return;
   $("#thgrid").innerHTML = list.map(t => `<button class="thc ${(t[0] === "default" ? !cur : t[0] === cur) ? "on" : ""}" data-do="setTheme" data-arg="${esc(t[0])}" style="background:${t[1]};color:${t[5]}">
-      <span>${esc(t[0] === "default" ? "Terra (default)" : t[0])}</span><span class="sw"><i style="background:${t[2]}"></i><i style="background:${t[3]}"></i><i style="background:${t[4]};box-shadow:0 0 0 1px ${t[3]}"></i><i style="background:${t[5]}"></i></span></button>`).join("")
+      <span style="display:flex;align-items:center;gap:6px">${esc(t[0] === "default" ? "Terra (default)" : t[0])}${t[8] ? `<span class="yours">yours</span><span class="thdel" data-do="delTheme" data-arg="${esc(t[0])}" title="Delete">&times;</span>` : ""}</span><span class="sw"><i style="background:${t[2]}"></i><i style="background:${t[3]}"></i><i style="background:${t[4]};box-shadow:0 0 0 1px ${t[3]}"></i><i style="background:${t[5]}"></i></span></button>`).join("")
     || `<div class="mut">No theme called that.</div>`;
 }
+/* ---- day / night switching: {on, from: "07:00", to: "19:00", day: {name, vars}, night: {name, vars}} */
+const TA_LS = "terra-theme-auto";
+let TAUTO = (() => { try { return JSON.parse(localStorage.getItem(TA_LS) || "null") || {on: false, from: "07:00", to: "19:00", day: null, night: null}; } catch { return {on: false, from: "07:00", to: "19:00", day: null, night: null}; } })();
+const saveTAuto = () => { try { localStorage.setItem(TA_LS, JSON.stringify(TAUTO)); } catch {} };
+function isDaytime() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), hm = t => { const [h, mm] = String(t).split(":").map(Number); return h * 60 + (mm || 0); }, a = hm(TAUTO.from), b = hm(TAUTO.to); return a <= b ? m >= a && m < b : m >= a || m < b; }
+function autoTheme() {
+  if (!TAUTO.on) return;
+  const t = TAUTO[isDaytime() ? "day" : "night"]; if (!t || curTheme() === (t.name === "default" ? "" : t.name)) return;
+  if (t.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); }
+  else { applyTheme(t.vars); try { localStorage.setItem(TH_LS, JSON.stringify(t)); } catch {} }
+  if (!$("#setv")?.hidden && SETTAB === "theme") { drawThemes(); drawAuto(); }
+}
+autoTheme(); setInterval(autoTheme, 60e3);
+function drawAuto() {
+  const box = $("#thAuto"); if (!box) return;
+  const nm = t => esc(t ? (t.name === "default" ? "Terra (default)" : t.name) : "not set");
+  box.innerHTML = `<label class="pmchk" style="margin-top:0"><input type="checkbox" id="taOn" ${TAUTO.on ? "checked" : ""}> <b>Switch theme by time of day</b></label>
+    <div class="tagrid">
+      <div><span class="kick">Day</span><b>${nm(TAUTO.day)}</b><div class="row" style="gap:6px;margin-top:6px"><span class="mut tiny">from</span><input type="time" id="taFrom" value="${esc(TAUTO.from)}"></div>
+        <button class="btn sec chgo" data-do="taSet" data-arg="day">Use the current theme</button></div>
+      <div><span class="kick">Night</span><b>${nm(TAUTO.night)}</b><div class="row" style="gap:6px;margin-top:6px"><span class="mut tiny">from</span><input type="time" id="taTo" value="${esc(TAUTO.to)}"></div>
+        <button class="btn sec chgo" data-do="taSet" data-arg="night">Use the current theme</button></div></div>
+    <div class="mut tiny" style="margin-top:6px">${TAUTO.on ? `It's ${isDaytime() ? "day" : "night"} now. While this is on, picking a theme below sets the ${isDaytime() ? "day" : "night"} theme.` : "Pick a theme below, then press Use the current theme for day or night."}</div>`;
+  $("#taOn").onchange = e => { TAUTO.on = e.target.checked; if (TAUTO.on) { TAUTO.day ||= curThemeObj(); TAUTO.night ||= curThemeObj(); } saveTAuto(); autoTheme(); drawAuto(); };
+  $("#taFrom").onchange = e => { TAUTO.from = e.target.value || "07:00"; saveTAuto(); autoTheme(); drawAuto(); };
+  $("#taTo").onchange = e => { TAUTO.to = e.target.value || "19:00"; saveTAuto(); autoTheme(); drawAuto(); };
+}
+function curThemeObj() { try { return JSON.parse(localStorage.getItem(TH_LS) || "null") || {name: "default", vars: null}; } catch { return {name: "default", vars: null}; } }
 function setTheme(name) {
+  if (TAUTO.on) setTimeout(() => { TAUTO[isDaytime() ? "day" : "night"] = curThemeObj(); saveTAuto(); drawAuto(); }, 0);   // while switching is on, a pick sets the current period's theme
   if (name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); }
-  else { const t = THEMES.find(x => x[0] === name); if (!t) return; const vars = themeVars(t); applyTheme(vars); try { localStorage.setItem(TH_LS, JSON.stringify({name, vars})); } catch {} }
+  else { const t = CUSTOM.find(x => x[0] === name) || THEMES?.find(x => x[0] === name); if (!t) return; TB = null; const vars = themeVars(t); applyTheme(vars); try { localStorage.setItem(TH_LS, JSON.stringify({name, vars})); } catch {} }
   drawThemes();
 }
 const GAMES = ["world", "tube", "elem", "cur"];
@@ -666,11 +789,12 @@ async function loadRanks() {
   LB = error ? {error: error.message} : data;
   if (LBOPEN) renderLB();
 }
+var LBX = {topic: "mix", tab: "all"};   // the Expedition card on the main leaderboard
 function openLB() {
   if (play || study) return;
   if (XPOPEN) closeXP();
   LBOPEN = true; $("#lbview").hidden = false; $("#navLb").classList.add("on");
-  LB = null; FB = null; renderLB(); loadRanks(); loadFocusBoard();
+  LB = null; FB = null; renderLB(); loadRanks(); loadFocusBoard(); xpBoard();
 }
 function closeLB() { LBOPEN = false; FPEEK = null; $("#lbview").hidden = true; $("#navLb").classList.remove("on"); }
 function renderLB() {
@@ -682,7 +806,7 @@ function renderLB() {
       <div class="btns"><a class="btn" href="https://ssohamsud.github.io/terra-incognita/" target="_blank" rel="noopener">Open the shared version</a></div></div>`;
     return;
   }
-  $("#lbin").innerHTML = h + `<div class="lbcols"><div>${renderFocusBoard()}</div><div>${ranksModeHTML()}</div></div>`;
+  $("#lbin").innerHTML = h + `<div class="lbcols"><div>${renderFocusBoard()}</div><div>${ranksModeHTML()}${xpBoardHTML({topic: LBX.topic, day: xpDayKey(LBX.topic, xpToday()), tab: LBX.tab, lb: true})}</div></div>`;
 }
 function renderRanks() {   // the side pane only shows a player's map now (opened from the leaderboard)
   if (PEEK && STORE.mode === "supa") return renderPeek();
@@ -1378,7 +1502,7 @@ document.addEventListener("keydown", e => {
     }
   }
   if (play && !play.over && play.mode !== "locate" && !inField && e.key.length === 1) $("#ptype")?.focus({preventScroll: true});
-  if (e.key === "Escape" && !$("#thm").hidden) return closeTheme();
+  if (e.key === "Escape" && !$("#setv").hidden) return closeSet();
   if (e.key === "Escape" && LBOPEN) return closeLB();
   if (e.key === "Escape" && play && !play.over) finish();
 });
@@ -2597,7 +2721,7 @@ async function finishPomo(completed) {
 }
 function pomoTick() {
   const p = pomoPhase(), btn = $("#navPm");
-  if (btn) { btn.textContent = p ? `${p.k === "focus" ? "Focus" : "Break"} ${clock(pomoLeft())}${POMO.paused != null ? " (paused)" : ""}` : "Focus"; btn.classList.toggle("live", !!p); btn.classList.toggle("brk", !!p && p.k !== "focus"); }
+  if (btn) { (btn.querySelector("span") || btn).textContent = p ? `${p.k === "focus" ? "Focus" : "Break"} ${clock(pomoLeft())}${POMO.paused != null ? " (paused)" : ""}` : "Focus"; btn.classList.toggle("live", !!p); btn.classList.toggle("brk", !!p && p.k !== "focus"); }
   if (p) { document.title = `${clock(pomoLeft())} ${p.k === "focus" ? "Focus" : "Break"} · ${T.brand}`; pomoTick.titled = true; }
   else if (pomoTick.titled) { document.title = T.brand; pomoTick.titled = false; }
   if (p && POMO.paused == null && pomoLeft() <= 0) nextPhase(false);
@@ -2770,7 +2894,9 @@ const ACT = {
   pmPause: () => { const p = pomoPhase(); if (!p) return; if (POMO.paused != null) { POMO.ps = Date.now() - (p.min * 60e3 - POMO.paused); POMO.paused = null; } else POMO.paused = pomoLeft(); savePomo(); render(); },
   pmClear: () => { POMO = null; savePomo(); render(); }, pmStudy: () => { tab = "study"; setTabs(); render(); },
   pmPreset: v => { const [f, s2, l, e, r] = v.split(",").map(Number); Object.assign(POMO_CFG, {focus: f, short: s2, long: l, every: e, rounds: r}); render(); },
-  openTheme: () => openTheme(), closeTheme: () => closeTheme(), setTheme: n => setTheme(n),
+  openTheme: () => openTheme(), closeTheme: () => closeTheme(), setTheme: n => setTheme(n), openSet: () => openSet(), closeSet: () => closeSet(),
+  taSet: k => { TAUTO[k] = curThemeObj(); saveTAuto(); drawAuto(); toastF(`${k === "day" ? "Day" : "Night"} theme set to ${TAUTO[k].name === "default" ? "Terra (default)" : TAUTO[k].name}.`); },
+  setTab: k => { SETTAB = k; renderSet(); }, tbSave: () => tbSave(), tbReset: () => { restoreTheme(); TB = null; renderSet(); }, delTheme: n => delTheme(n),
   openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
   peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); tab = "study"; setTabs(); render(); openLB(); }, peekFly: i => flyTo(G.countries[+i].view),
@@ -2915,6 +3041,129 @@ const XP_GEN = {
       return g.a.length >= 5 && {text: `A currency from ${/^(Middle East|Caribbean)$/.test(g.name) ? "the " : ""}${g.name}`, sub: `${g.a.length} countries in the region`, pool: XPD.curItems.filter(it => it.cs.some(a => a.c === k)).map(xpC)}; },
   ],
 };
+
+/* ---- v3 prompt types (from 6 Dec): more computed patterns + "fun fact" prompts whose answers each carry a fact you can save as a card note */
+const XP_V3 = "2026-12-06";
+const xpFind = (m, name, ctry) => { const k = strip(norm(name)), D = XPD[m];
+  return D.answers.find(a => strip(norm(a.n)) === k && (!ctry || (m === "world" ? D.countries[a.c].name === ctry : true))); };
+const xpFun = (m, list) => list.map(([name, fact, ctry]) => { const a = xpFind(m, name, ctry); return a && {n: a.n, p: a.p, src: [a], core: m === "world" ? xpCore(a.n) : null, fact, note: m === "world" ? XPD.world.countries[a.c].name : m === "tube" ? a.ls.map(i => XPD.tube.countries[i].name).join(", ") : m === "elem" ? `${a.sym} · ${a.z}` : a.t}; }).filter(Boolean);
+const xpFunCur = list => list.map(([name, fact]) => { const it = XPD.curItems.find(x => strip(norm(x.n)) === strip(norm(name))); return it && {...xpC(it), cs: it.cs, fact}; }).filter(Boolean);
+const XP_VOW = n => ["A", "E", "I", "O", "U"].every(v => strip(norm(n)).includes(v));
+const xpCtryNames = () => XPD.cur.answers.map(a => a.t);
+
+const XP_FUN = {
+  world: [
+    r => ({fun: 1, text: "A region named after a person", sub: "States, provinces and departments named after kings, queens and heroes", pool: xpFun("world", [
+      ["Washington", "Named after George Washington, the first US president", "United States"], ["Pennsylvania", "'Penn's woods': named after Admiral Sir William Penn, father of the founder", "United States"],
+      ["Virginia", "Named after Elizabeth I, the 'Virgin Queen'", "United States"], ["West Virginia", "Split from Virginia in 1863, so also after Elizabeth I", "United States"],
+      ["Georgia", "Named after King George II of Great Britain", "United States"], ["North Carolina", "From Carolus, Latin for Charles: King Charles I", "United States"],
+      ["South Carolina", "From Carolus, Latin for Charles: King Charles I", "United States"], ["Maryland", "Named after Queen Henrietta Maria, wife of Charles I", "United States"],
+      ["Louisiana", "Named after King Louis XIV of France", "United States"], ["Delaware", "Named after the river and bay, themselves named after Lord De La Warr", "United States"],
+      ["Victoria", "Named after Queen Victoria", "Australia"], ["Queensland", "Named after Queen Victoria", "Australia"], ["Tasmania", "Named after the Dutch explorer Abel Tasman", "Australia"],
+      ["Prince Edward Island", "Named after Prince Edward, Duke of Kent, Queen Victoria's father", "Canada"],
+      ["Bolívar", "Named after Simón Bolívar, liberator of much of South America", "Venezuela"], ["Sucre", "Named after Antonio José de Sucre, Bolívar's general", "Venezuela"],
+      ["Miranda", "Named after Francisco de Miranda, forerunner of independence", "Venezuela"], ["Bolívar", "Named after Simón Bolívar", "Colombia"],
+      ["Caldas", "Named after the scientist and independence hero Francisco José de Caldas", "Colombia"], ["Santander", "Named after Francisco de Paula Santander, Colombia's first vice-president", "Colombia"],
+      ["Nariño", "Named after Antonio Nariño, independence leader", "Colombia"], ["Bolívar", "Named after Simón Bolívar", "Ecuador"],
+      ["Hidalgo", "Named after Miguel Hidalgo, father of Mexican independence", "Mexico"], ["Morelos", "Named after José María Morelos, independence leader", "Mexico"],
+      ["Quintana Roo", "Named after Andrés Quintana Roo, a writer and independence figure", "Mexico"], ["Guerrero", "Named after Vicente Guerrero, Mexico's second president", "Mexico"]])}),
+    r => ({fun: 1, text: "A region named after a river", sub: "It shares its name with the river it was named after", pool: xpFun("world", [
+      ["Mississippi", "Named after the Mississippi River", "United States"], ["Missouri", "Named after the Missouri River", "United States"], ["Ohio", "Named after the Ohio River", "United States"],
+      ["Colorado", "Named after the Colorado River ('coloured red' in Spanish)", "United States"], ["Connecticut", "Named after the Connecticut River", "United States"],
+      ["Minnesota", "Named after the Minnesota River", "United States"], ["Wisconsin", "Named after the Wisconsin River", "United States"],
+      ["Amazonas", "Named after the Amazon", "Brazil"], ["Pará", "Named after the Pará River", "Brazil"], ["Paraná", "Named after the Paraná River", "Brazil"], ["Tocantins", "Named after the Tocantins River", "Brazil"],
+      ["Magdalena", "Named after the Magdalena River, Colombia's main river", "Colombia"], ["Cauca", "Named after the Cauca River", "Colombia"], ["Caquetá", "Named after the Caquetá River", "Colombia"],
+      ["Putumayo", "Named after the Putumayo River", "Colombia"], ["Guaviare", "Named after the Guaviare River", "Colombia"], ["Vichada", "Named after the Vichada River", "Colombia"],
+      ["Vaupés", "Named after the Vaupés River", "Colombia"], ["Meta", "Named after the Meta River", "Colombia"], ["Apure", "Named after the Apure River", "Venezuela"],
+      ["Ucayali", "Named after the Ucayali River, a source of the Amazon", "Peru"], ["Madre de Dios", "Named after the Madre de Dios River", "Peru"],
+      ["Alto Paraná", "'Upper Paraná': named after the Paraná River", "Paraguay"], ["Alto Paraguay", "'Upper Paraguay': named after the Paraguay River", "Paraguay"],
+      ["Río Negro", "Named after the Río Negro", "Argentina"], ["Amur", "Named after the Amur River on the Chinese border", "Russia"]])}),
+    r => { const cn = new Set(xpCtryNames().map(n => strip(norm(n)))), W = XPD.world;
+      return {fun: 1, text: "A region that shares its name with a country", sub: "Spelled the same as a country, but it's a region somewhere else", pool: xpW(a => cn.has(strip(norm(a.n))) && strip(norm(W.countries[a.c].name)) !== strip(norm(a.n))).map(x => ({...x, fact: `${x.n} is also a country`}))}; },
+  ],
+  tube: [
+    r => ({fun: 1, text: "A station named after a pub or inn", sub: "London named stations after the local watering hole", pool: xpFun("tube", [
+      ["Angel", "Named after the Angel, a coaching inn on the corner of Islington High Street"], ["Elephant & Castle", "Named after a coaching inn of that name"],
+      ["Swiss Cottage", "Named after the Swiss Cottage tavern, built like a Swiss chalet"], ["Royal Oak", "Named after a pub, itself named after the oak Charles II hid in"],
+      ["Manor House", "Named after the Manor House pub next to the station"], ["Maida Vale", "Named after the Hero of Maida inn, after the 1806 Battle of Maida"]])}),
+    r => ({fun: 1, text: "A station whose name contains all five vowels", sub: "A, E, I, O and U somewhere in the name", pool: xpT(a => XP_VOW(a.n)).map(x => ({...x, fact: `${x.n} has all five vowels`}))}),
+    r => ({fun: 1, text: "A station with a number in its name", sub: "Spelled out or in digits", pool: xpT(a => /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i.test(a.n)).map(x => ({...x, fact: `${x.n} has a number in its name`}))}),
+  ],
+  elem: [
+    r => ({fun: 1, text: "An element that's a liquid at room temperature", sub: "Only a couple qualify", pool: xpFun("elem", [["Mercury", "The only metal that's liquid at room temperature"], ["Bromine", "The only non-metal that's liquid at room temperature"]])}),
+    r => ({fun: 1, text: "An element named after the Swedish village of Ytterby", sub: "One quarry, several elements", pool: xpFun("elem", [["Yttrium", "Named after Ytterby, Sweden"], ["Terbium", "Named after Ytterby, Sweden"], ["Erbium", "Named after Ytterby, Sweden"], ["Ytterbium", "Named after Ytterby, Sweden"]])}),
+    r => ({fun: 1, text: "An element named after a colour", sub: "From the Greek or Latin word for a colour", pool: xpFun("elem", [
+      ["Chlorine", "From Greek chlōros, pale green"], ["Iodine", "From Greek iōdēs, violet"], ["Rhodium", "From Greek rhodon, rose (its salts are rose-coloured)"], ["Iridium", "From Iris, the rainbow: its salts are many colours"],
+      ["Caesium", "From Latin caesius, sky blue (lines in its spectrum)"], ["Rubidium", "From Latin rubidus, deep red (lines in its spectrum)"], ["Chromium", "From Greek chrōma, colour: its compounds are vividly coloured"],
+      ["Indium", "From the indigo line in its spectrum"], ["Thallium", "From Greek thallos, a green shoot (its bright green spectral line)"], ["Praseodymium", "From Greek prasios, leek-green, plus didymos, twin"]])}),
+    r => ({fun: 1, text: "A radioactive element lighter than lead", sub: "Below element 82, only a couple have no stable form", pool: xpFun("elem", [["Technetium", "Element 43: the first element made artificially (1937)"], ["Promethium", "Element 61: named after Prometheus, who stole fire"]])}),
+    r => ({fun: 1, text: "An element named after a country", sub: "Old or modern names count", pool: xpFun("elem", [
+      ["Germanium", "Named after Germany"], ["Francium", "Named after France"], ["Polonium", "Named after Poland, Marie Curie's homeland"], ["Americium", "Named after the Americas"],
+      ["Nihonium", "From Nihon, Japanese for Japan"], ["Gallium", "From Gallia, Latin for France"], ["Ruthenium", "From Ruthenia, Latin for Russia"]])}),
+    r => ({fun: 1, text: "An element discovered by Marie and Pierre Curie", sub: "Found in 1898 in uranium ore", pool: xpFun("elem", [["Polonium", "Discovered by the Curies in 1898, named after Poland"], ["Radium", "Discovered by the Curies in 1898, from Latin radius, ray"]])}),
+    r => ({fun: 1, text: "An element whose symbol comes from its Latin name", sub: "The symbol doesn't match the English name", pool: xpFun("elem", [
+      ["Sodium", "Na, from natrium"], ["Potassium", "K, from kalium"], ["Iron", "Fe, from ferrum"], ["Copper", "Cu, from cuprum"], ["Silver", "Ag, from argentum"], ["Tin", "Sn, from stannum"],
+      ["Antimony", "Sb, from stibium"], ["Gold", "Au, from aurum"], ["Mercury", "Hg, from hydrargyrum, 'liquid silver'"], ["Lead", "Pb, from plumbum (hence plumber)"]])}),
+    r => ({fun: 1, text: "An element named after a US state or city", sub: "American labs named a few after home", pool: xpFun("elem", [["Californium", "Named after California"], ["Berkelium", "Named after Berkeley, California"], ["Tennessine", "Named after Tennessee"], ["Livermorium", "Named after Livermore, California"]])}),
+  ],
+  cur: [
+    r => ({fun: 1, text: "A currency named after a person", sub: "Explorers and heroes on the banknotes, and in the name", pool: xpFunCur([
+      ["Bolívar", "Venezuela's currency, named after Simón Bolívar"], ["Balboa", "Panama's currency, named after the explorer Vasco Núñez de Balboa"], ["Córdoba", "Nicaragua's currency, named after its founder Francisco Hernández de Córdoba"],
+      ["Colón", "Costa Rica's currency, named after Christopher Columbus (Cristóbal Colón)"], ["Lempira", "Honduras's currency, named after Lempira, a Lenca chief who fought the Spanish"]])}),
+    r => ({fun: 1, text: "A currency named after something in nature", sub: "Rain, dawn, a river, a ridge, a bird", pool: xpFunCur([
+      ["Pula", "Botswana: pula means 'rain' in Setswana"], ["Malawian kwacha", "Malawi: kwacha means 'dawn'"], ["Zambian kwacha", "Zambia: kwacha means 'dawn'"],
+      ["Rand", "South Africa: named after the Witwatersrand, the ridge where gold was found"], ["Kwanza", "Angola: named after the Kwanza River"], ["Quetzal", "Guatemala: named after the quetzal, its national bird"]])}),
+    r => ({fun: 1, text: "A currency named after a unit of weight", sub: "Money was once weighed out", pool: XPD.curItems.filter(it => /\b(pound|peso|lira|shekel|mark)\b/i.test(it.n)).map(it => ({...xpC(it), cs: it.cs,
+      fact: /pound/i.test(it.n) ? `${it.n}: from the pound weight (Latin libra)` : /peso/i.test(it.n) ? `${it.n}: peso is Spanish for 'weight'` : /lira/i.test(it.n) ? `${it.n}: from Latin libra, a pound` : /shekel/i.test(it.n) ? `${it.n}: an ancient Middle Eastern unit of weight` : `${it.n}: the mark was a medieval unit of weight`}))}),
+    r => ({fun: 1, text: "A currency used by more than one country", sub: "Shared, pegged or adopted", pool: XPD.curItems.filter(it => it.cs.length >= 2).map(it => ({...xpC(it), cs: it.cs, fact: `${it.n}: used in ${it.cs.map(a => a.t).join(", ")}`}))}),
+  ],
+};
+
+const XP_NEW = {
+  world: [
+    r => { const W = XPD.world, cs = W.countries.map((c, i) => [c, i]).filter(([c]) => xpUN(c.name) && c.a.filter(n => xpWords(W.answers[n].n) === 1).length >= 5), [c, i] = xpPick(r, cs);
+      return {text: `A region of ${c.name} with a one-word name`, sub: "No spaces or hyphens", pool: xpW(a => a.c === i && xpWords(a.n) === 1)}; },
+    r => { const W = XPD.world, cs = W.countries.map((c, i) => [c, i]).filter(([c]) => xpUN(c.name) && c.a.filter(n => /^[AEIOU]/.test(strip(norm(W.answers[n].n)))).length >= 4), [c, i] = xpPick(r, cs);
+      return {text: `A region of ${c.name} starting with a vowel`, sub: "A, E, I, O or U", pool: xpW(a => a.c === i && /^[AEIOU]/.test(strip(norm(a.n))))}; },
+    r => { const W = XPD.world, cs = W.countries.map((c, i) => [c, i]).filter(([c]) => xpUN(c.name) && c.a.filter(n => strip(norm(W.answers[n].n))[0] === strip(norm(c.name))[0]).length >= 3), [c, i] = xpPick(r, cs);
+      return {text: `A region of ${c.name} starting with ${strip(norm(c.name))[0]}`, sub: "Same first letter as the country", pool: xpW(a => a.c === i && strip(norm(a.n))[0] === strip(norm(c.name))[0])}; },
+    r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k && a.n.normalize("NFD") !== a.n.normalize("NFD").replace(/[̀-ͯ]/g, "") || (W.countries[a.c].cont === k && /[ßøæœłđħı]/i.test(a.n));
+      return {text: `A region in ${W.conts[k].name} with an accent in its name`, sub: "Like é, ñ, ü or ç. " + xpContNote(W.conts[k].name), pool: xpW(ok)}; },
+    r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k && /\b(North|South|East|West|Northern|Southern|Eastern|Western|Central|Upper|Lower)\b/i.test(a.n);
+      return {text: `A region in ${W.conts[k].name} with a direction in its name`, sub: "North, South, East, West, Central, Upper or Lower. " + xpContNote(W.conts[k].name), pool: xpW(ok)}; },
+    r => ({text: "A region with 'Saint', 'San', 'Santa' or 'São' in its name", sub: "Anywhere in the world, any spelling of saint", pool: xpW(a => /\b(Saint|Sainte|St\.?|San|Santa|Santo|São|Sankt)\b/i.test(a.n))}),
+    r => ({text: "A region with 'New' in its name", sub: "Anywhere in the world", pool: xpW(a => /\bNew\b/i.test(a.n))}),
+    r => { const W = XPD.world, cn = xpCtryNames().filter(n => !/\s/.test(n) && n.length >= 4).map(n => strip(norm(n)));
+      return {text: "A region whose name contains a country's name", sub: "Like New Mexico, but not just the country itself", pool: xpW(a => { const k = strip(norm(a.n)); return cn.some(c => k.includes(c) && k !== c); })}; },
+    r => { const W = XPD.world, k = Math.floor(r() * W.conts.length), ok = a => W.countries[a.c].cont === k && /([A-Z])\1/.test(strip(norm(a.n)));
+      return {text: `A region in ${W.conts[k].name} with a double letter`, sub: "Like the ss in Massachusetts. " + xpContNote(W.conts[k].name), pool: xpW(ok)}; },
+  ],
+  tube: [
+    r => { const T = XPD.tube, ls = T.countries.map((c, i) => [c, i]).filter(([c]) => c.a.length >= 8 && c.name !== "Thameslink"); const [c, i] = xpPick(r, ls);
+      const L = xpPick(r, [..."ABCDEFGHIKLMNOPRSTUVWY"].filter(L => T.answers.filter(a => a.ls.includes(i) && xpKey(a.n)[0] === L).length >= 3)); if (!L) return null;
+      return {text: `A station on the ${c.name}${/DLR|Tram|line/i.test(c.name) ? "" : " line"} starting with ${L}`, sub: "Both have to be true", pool: xpT(a => a.ls.includes(i) && xpKey(a.n)[0] === L)}; },
+    r => ({text: "A station with an apostrophe in its name", sub: "Like King's Cross", pool: xpT(a => /['’]/.test(a.n))}),
+    r => ({text: "A station with 'and' or '&' in its name", sub: "Two places in one name", pool: xpT(a => /&|\band\b/i.test(a.n))}),
+    r => ({text: "A station with a colour in its name", sub: "Green, white, black, red, silver...", pool: xpT(a => /\b(Green|White\w*|Black\w*|Red\w*|Silver\w*|Gold\w*|Blue\w*|Brown\w*)/i.test(a.n))}),
+    r => ({text: "A station whose words all start with the same letter", sub: "At least two words, like Seven Sisters", pool: xpT(a => { const w = a.n.split(/[\s\-]+/).filter(x => /^[A-Za-z]/.test(x)); return w.length >= 2 && w.every(x => x[0].toUpperCase() === w[0][0].toUpperCase()); })}),
+    r => ({text: "A station with a name of 14 letters or more", sub: "Spaces and punctuation don't count", pool: xpT(a => strip(norm(a.n)).length >= 14)}),
+  ],
+  elem: [
+    r => ({text: 'An element whose name ends in "-on"', sub: "Like carbon", pool: xpE(a => /on$/i.test(a.n))}),
+    r => ({text: "An element whose symbol is also an English word", sub: "Like He or No", pool: xpE(a => ["AS", "AT", "BE", "HE", "IN", "NO", "AM", "I"].includes(a.sym.toUpperCase()))}),
+    r => { const k = 1 + Math.floor(r() * 6), L = xpPick(r, [..."ABCDEFGHIKLMNOPRSTUVXYZ"].filter(L => XPD.elem.answers.filter(a => (a.c === k || (k === 5 && a.c === 7) || (k === 6 && a.c === 8)) && xpKey(a.n)[0] === L).length >= 2)); if (!L) return null;
+      return {text: `An element in period ${k + 1} starting with ${L}`, sub: "Both have to be true", pool: xpE(a => (a.c === k || (k === 5 && a.c === 7) || (k === 6 && a.c === 8)) && xpKey(a.n)[0] === L)}; },
+  ],
+  cur: [
+    r => { const C = XPD.cur, k = Math.floor(r() * C.conts.length), w = xpPick(r, [["DOLLAR", "a dollar"], ["FRANC", "a franc"], ["DINAR", "a dinar"], ["PESO", "a peso"], ["POUND", "a pound"], ["SHILLING", "a shilling"], ["RUPEE", "a rupee"], ["EURO", "the euro"], ["RIY?AL", "a rial or riyal"]]);
+      const re = new RegExp(`\\b${w[0]}`, "i"), plain = n => n.normalize("NFD").replace(/[̀-ͯ]/g, "");
+      return {text: `A country in ${C.conts[k].name} that uses ${w[1]}`, sub: "Name the country", pool: C.answers.filter(a => C.countries[a.c].cont === k && re.test(plain(a.n))).map(a => ({n: a.t, p: a.p, names: a.cn, note: a.n, cs: [a]}))}; },
+    r => ({text: "A currency with a four-letter name", sub: "Like the euro", pool: XPD.curItems.filter(it => xpWords(it.n) === 1 && strip(norm(it.n)).length === 4).map(xpC)}),
+    r => { const L = xpPick(r, [..."ABCDEGKLMNPRSTUZ"].filter(L => XPD.curItems.filter(it => strip(norm(it.n))[0] === L).length >= 4));
+      return L && {text: `A currency whose full name starts with ${L}`, sub: "As written, like 'Kenyan shilling' for K", pool: XPD.curItems.filter(it => strip(norm(it.n))[0] === L).map(xpC)}; },
+  ],
+};
+
 const XP_CONT_NOTE = {Europe: "Russia counts as Europe; Turkey and the Caucasus count as Asia", Asia: "Includes Turkey, the Caucasus and Kazakhstan, not Russia",
   Africa: "Includes Egypt", "North America": "Includes Central America, the Caribbean and Greenland", Oceania: "Includes Papua New Guinea, not Indonesia", "South America": "The twelve countries of South America"};
 const xpContNote = c => "First-level regions of any country there. " + (XP_CONT_NOTE[c] || "");
@@ -2930,9 +3179,11 @@ function xpPrompts(seed, topic = "mix", flt = null) {
   const r = xpRng(seed), plan = topic === "mix" ? ["world", "tube", "world", "cur", "elem", "world", xpPick(r, ["tube", "cur", "elem"])] : Array(XP_N).fill(topic);
   for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
   const out = [], seen = new Set();
-  for (const m of plan) for (let tries = 0; tries < 80; tries++) {
-    let p = null; try { p = xpPick(r, XP_GEN[m])(r); } catch {}
-    if (!p || p.pool.length < 5 || seen.has(p.text)) continue;
+  const dm = seed.match(/\d{4}-\d{2}-\d{2}/), v3 = !dm || dm[0] >= XP_V3, funAt = v3 ? Math.floor(r() * plan.length) : -1;   // from 6 Dec: new types, and one fun-fact prompt a day
+  for (const [si, m] of plan.entries()) for (let tries = 0; tries < (v3 ? 250 : 80); tries++) {
+    const gens = !v3 ? XP_GEN[m] : si === funAt && tries < 40 ? XP_FUN[m] : [...XP_GEN[m], ...XP_NEW[m], ...XP_FUN[m]];
+    let p = null; try { p = xpPick(r, gens)(r); } catch {}
+    if (!p || p.pool.length < (p.fun ? 2 : 5) || seen.has(p.text)) continue;
     if (flt) { p.full = p.pool; p.pool = p.pool.filter(it => flt(m, it)); if (p.pool.length < 3) continue; }
     seen.add(p.text); out.push({...p, m}); break;
   }
@@ -2990,6 +3241,7 @@ async function xpBoard() {
   const {data, error} = await STORE.sb.from("expedition").select("user_id,username,day,score,incog,done,ans").order("day", {ascending: false}).limit(1000);
   XPLB = error ? {error: error.message} : data;
   if (XPOPEN && (!XP || XP.scr === "intro" || XP.scr === "done" || XP.scr === "reveal")) xpRender(true);
+  if (LBOPEN) renderLB();
 }
 
 /* ---- open / close */
@@ -3104,6 +3356,7 @@ function xpRender(soft) {
       <div class="mut">${T[3]}${a ? ` Known by about ${a.p}% of JetPunk players. Rarer than ${a.r}% of the answers here.` : ""}</div>
       ${a ? xpTierBar(a.r / 100) : ""}
       ${fr ? `<div class="xpfriend">${fr}</div>` : ""}
+      ${P.fun ? xpFactsHTML(XP.i, a) : ""}
       <div class="xprare"><div class="kick">The deepest answers</div><div class="xpchips">${rare.map((x, i) => `<span style="animation-delay:${600 + i * 120}ms" title="${esc(x.note || "")}">${esc(x.n)} <i>${x.p}%</i></span>`).join("")}</div>
         <div class="kick" style="margin-top:10px">The well-trodden path</div><div class="xpchips">${common.map((x, i) => `<span class="cm" style="animation-delay:${1100 + i * 120}ms">${esc(x.n)} <i>${x.p}%</i></span>`).join("")}</div></div>
       <div class="btns" style="justify-content:center"><button class="btn xpgo" data-do="xpAfter" id="xpnext">${XP.practice ? "Next prompt" : XP.i + 1 >= XP.prompts.length ? "See the expedition" : "Next waypoint"}</button><button class="btn sec" data-do="xpDist" data-arg="${XP.i}">All answers</button>${XP.practice ? `<button class="btn sec" data-do="xpEnd">End practice</button>` : ""}</div></div>`;
@@ -3173,16 +3426,20 @@ function xpFriendAns(i) {
   return XPLB.filter(r => r.day === XP.day && r.user_id !== STORE.uid && r.ans && r.ans.length > i).map(r => { const a = r.ans[i];
     return `<b>${esc(r.username)}</b>: ${a ? `${esc(a.n)} <span style="color:${XP_TIERS[a.t][2]}">${XP_TIERS[a.t][0]}</span> · ${a.s}` : `<span style="color:var(--bad)">lost at sea</span>`}`; }).join("<br>");
 }
-function xpBoardHTML() {
+function xpBoardHTML(o) {   // o (main leaderboard): {topic, day, tab, lb: true}; default = the open expedition
+  o ||= {topic: XP.topic, day: XP.day, tab: XPTAB, past: XP.past};
   if (STORE.mode !== "supa") return `<div class="card xpboard"><div class="mut tiny">The expedition leaderboard is on the shared version, where you sign in with a username.</div></div>`;
   if (!XPLB) return `<div class="card xpboard"><div class="mut">Loading the leaderboard...</div></div>`;
   if (XPLB.error) return `<div class="card xpboard"><div class="mut">${/expedition/.test(XPLB.error) ? "The expedition leaderboard needs a database update first." : "Couldn't load the leaderboard: " + esc(XPLB.error)}</div></div>`;
-  const today = XPLB.filter(r => r.day === XP.day).sort((a, b) => b.score - a.score);
-  const all = new Map(); XPLB.filter(r => xpTopicOf(r.day) === XP.topic).forEach(r => { const e = all.get(r.user_id) || all.set(r.user_id, {u: r.username, s: 0, n: 0, i: 0, best: 0}).get(r.user_id); e.s += r.score; e.n++; e.i += r.incog || 0; e.best = Math.max(e.best, r.score); });
+  const today = XPLB.filter(r => r.day === o.day).sort((a, b) => b.score - a.score);
+  const all = new Map(); XPLB.filter(r => xpTopicOf(r.day) === o.topic).forEach(r => { const e = all.get(r.user_id) || all.set(r.user_id, {u: r.username, s: 0, n: 0, i: 0, best: 0}).get(r.user_id); e.s += r.score; e.n++; e.i += r.incog || 0; e.best = Math.max(e.best, r.score); });
   const at = [...all.values()].sort((a, b) => b.s - a.s);
-  const mine = XPH[XP.day]?.done;
-  return `<div class="card xpboard"><div class="kick" style="margin-bottom:8px">${xpTopicName(XP.topic)} leaderboard</div><div class="seg" style="margin-top:0">${[["today", XP.past ? "That day" : "Today"], ["all", "All time"]].map(([k, l]) => `<button data-do="xpTab" data-arg="${k}" class="${XPTAB === k ? "on" : ""}">${l}</button>`).join("")}</div>
-    ${XPTAB === "today" ? (today.length ? `<table class="lb" style="margin-top:10px">${today.map((r, i) => `<tr class="${r.user_id === STORE.uid ? "me" : ""}"><td>${i + 1}</td><td>${esc(r.username)}</td>
+  const mine = XPH[o.day]?.done;
+  return `<div class="card xpboard">${o.lb ? `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="kick">Expedition</div>
+      <a href="#" data-do="lbxOpen" style="color:var(--accent);font-size:12.5px">Play today's &rarr;</a></div>
+      <div class="seg" style="margin-top:8px">${XP_TOPICS.map(([k, n]) => `<button data-do="lbxTopic" data-arg="${k}" class="${o.topic === k ? "on" : ""}">${n}</button>`).join("")}</div>`
+      : `<div class="kick" style="margin-bottom:8px">${xpTopicName(o.topic)} leaderboard</div>`}<div class="seg" style="margin-top:${o.lb ? 8 : 0}px">${[["today", o.past ? "That day" : "Today"], ["all", "All time"]].map(([k, l]) => `<button data-do="${o.lb ? "lbxTab" : "xpTab"}" data-arg="${k}" class="${o.tab === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    ${o.tab === "today" ? (today.length ? `<table class="lb" style="margin-top:10px">${today.map((r, i) => `<tr class="${r.user_id === STORE.uid ? "me" : ""}"><td>${i + 1}</td><td>${esc(r.username)}</td>
         <td class="xpdots">${(r.ans || []).map(a => `<i style="background:${a ? XP_TIERS[a.t][2] : "var(--bad)"}" title="${mine || r.user_id === STORE.uid ? esc(a ? a.n : "lost") : "Finish to see answers"}"></i>`).join("")}</td>
         <td class="n"><b>${r.score}</b></td><td class="n mut tiny">${r.done ? "" : "en route"}</td></tr>`).join("")}</table>` : `<div class="mut" style="margin-top:10px">Nobody has set out today yet.</div>`)
       : `<table class="lb" style="margin-top:10px"><tr class="mut tiny"><td></td><td></td><td class="n">leagues</td><td class="n">days</td><td class="n">best</td><td class="n">Incognita</td></tr>${at.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.u)}</td><td class="n"><b>${e.s}</b></td><td class="n">${e.n}</td><td class="n">${e.best}</td><td class="n" style="color:${XP_TIERS[4][2]}">${e.i}</td></tr>`).join("")}</table>`}</div>`;
@@ -3194,6 +3451,32 @@ function xpRules() {
     ${XP_TIERS.map(([n, from, c], i) => `<div class="frow" style="cursor:default"><b style="color:${c}">${n}</b><span class="mut">${i ? `rarer than ${Math.round(from * 100)}% of answers` : "the obvious ones"}</span><span class="n">${xpPts(from, i)}${i === 4 ? "+" : ""}</span></div>`).join("")}
     <p class="mut tiny">Incognita adds a 50-league bonus, and the least-known answers to a prompt are always Incognita. The more you learn in the other games, the deeper you can go here.</p>
     <div class="btns"><button class="btn" data-do="xpRulesX">Got it</button></div></div></div>`);
+}
+function xpFactsHTML(i, a) {   // fun-fact prompts: every answer with its fact, and a button to keep it as a note on that card
+  const P = XP.prompts[i]; if (!P?.fun) return "";
+  const xs = [...P.pool].sort((x, y) => (a && y.n === a.n) - (a && x.n === a.n) || x.p - y.p).slice(0, 30);
+  return `<div class="xpfacts"><div class="kick">Did you know</div>${xs.map(x => { const k = P.pool.indexOf(x);
+    return `<div class="xpfact ${a && x.n === a.n ? "me" : ""}"><b>${esc(x.n)}</b><span>${esc(x.fact || "")}</span><button class="btn sec chgo" data-do="xpNote" data-arg="${i}:${k}" title="Save this fact as a note on the ${esc(x.n)} card">+ Note</button></div>`; }).join("")}</div>`;
+}
+async function xpNote(arg) {   // save a fact as a short note on the matching card(s), in whichever game they belong to
+  const [i, k] = String(arg).split(":").map(Number), P = XP.prompts[i], it = P?.pool[k]; if (!it?.fact) return;
+  const m = P.m, as = (it.cs || it.src || []).slice(0, 3); if (!as.length) return toastF("No card to attach that to.");
+  try { for (const a of as) await xpAddNote(m, a, it.fact); toastF(`Saved to your note on ${it.n}.`); const b = document.querySelector(`[data-do="xpNote"][data-arg="${arg}"]`); if (b) { b.textContent = "Saved"; b.disabled = true; } }
+  catch (e) { toastF("Couldn't save the note: " + (e.message || e)); }
+}
+async function xpAddNote(m, a, fact) {
+  const add = old => !old ? fact : old.includes(fact) ? old : old + "\n" + fact;
+  if (m === GAME) { setNote(a.id, a.c, add(NOTES[a.id] || "")); return; }
+  const id = XP_PRE[m] + "n" + a.c;
+  let cur = null;
+  if (STORE.mode === "supa") { const {data, error} = await STORE.sb.from("progress").select("data").eq("user_id", STORE.uid).eq("doc_id", id).maybeSingle(); if (error) throw error; cur = data?.data; }
+  else if (STORE.mode === "db") cur = (XP_ALL || []).find(([k]) => k === id)?.[1];
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
+  const body = {notes: {...(cur?.notes || {}), [a.id]: add(cur?.notes?.[a.id] || "")}};
+  if (STORE.mode === "supa") { const {error} = await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: id, data: body, updated_at: new Date().toISOString()}); if (error) throw error; }
+  else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(JSON.parse(JSON.stringify(body)));
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
+  if (XP_ALL) { const e = XP_ALL.find(([k]) => k === id); if (e) e[1] = body; else XP_ALL.push([id, body]); }
 }
 function xpDist(i) {   // every valid answer for prompt i, grouped by tier
   i = +i; const P = XP.prompts[i]; if (!P) return;
@@ -3211,7 +3494,7 @@ function xpDist(i) {   // every valid answer for prompt i, grouped by tier
         return `<span class="${me ? "me" : ""}" title="${esc(x.it.note || "")}">${esc(x.it.n)} <i>${x.it.p}%</i>${me ? ` <em>you</em>` : ""}${f.map(u => ` <em class="fr">${esc(u)}</em>`).join("")}</span>`; }).join("")}</div></div>`; }).join("");
   $("#xpin").insertAdjacentHTML("beforeend", `<div class="xprules" onclick="if(event.target===this)this.remove()"><div class="card xpdist"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">
       <div><div class="kick">${XP_MODES[P.m][0]} · prompt ${i + 1}</div><h3 style="font-family:var(--serif);margin:4px 0 2px">${esc(P.text)}</h3><div class="mut tiny">${N} possible answers. ${mine ? `You said <b>${esc(mine.n)}</b> (${XP_TIERS[mine.t][0]}, ${mine.s} leagues).` : "No answer from you."}</div></div>
-      <button class="lbx" data-do="xpRulesX" aria-label="Close">&times;</button></div>${bar}${sect}
+      <button class="lbx" data-do="xpRulesX" aria-label="Close">&times;</button></div>${bar}${sect}${P.fun ? xpFactsHTML(i, mine) : ""}
       <div class="mut tiny" style="margin-top:10px">% = share of JetPunk players who know it. Tier = how many of the other answers here are better known; the least-known answers are always Incognita.</div></div></div>`);
 }
 const XP_START = "2026-12-05";   // first day of Expedition v2
@@ -3246,7 +3529,8 @@ function xpCopy() {
   navigator.clipboard?.writeText(t).then(() => toastF("Copied."), () => toastF("Couldn't copy."));
 }
 Object.assign(ACT, {
-  xpPast, xpToday: () => openXP(), xpDist, xpFilt: k => { XPFILT = k; try { localStorage.setItem("terra-exp-filter", k); } catch {} document.querySelectorAll(".xpfilt button").forEach(b => b.classList.toggle("on", b.dataset.arg === k)); },
+  lbxTopic: k => { LBX.topic = k; renderLB(); }, lbxTab: k => { LBX.tab = k; renderLB(); }, lbxOpen: () => { XPTOPIC = LBX.topic; closeLB(); openXP(); },
+  xpNote, xpPast, xpToday: () => openXP(), xpDist, xpFilt: k => { XPFILT = k; try { localStorage.setItem("terra-exp-filter", k); } catch {} document.querySelectorAll(".xpfilt button").forEach(b => b.classList.toggle("on", b.dataset.arg === k)); },
   openXP, closeXP, xpTopic: k => { XPTOPIC = k; try { localStorage.setItem("terra-exp-topic", k); } catch {} clearInterval(XPTICK); openXP(); }, xpStart: () => xpStart(false), xpFree: () => xpStart(true), xpSubmit, xpGiveUp: () => xpAnswer(null), xpAfter,
   xpEnd: () => { clearInterval(XPTICK); openXP(); }, xpTab: k => { XPTAB = k; xpRender(true); }, xpRules, xpRulesX: () => $(".xprules")?.remove(), xpCopy,
 });
