@@ -1667,22 +1667,43 @@ function runHistoryHTML() {
   const name = c => c ? (c[0] === "@" ? c.slice(1) + " (all)" : c) : T.tour;
   return `<div class="card"><div class="kick">Recall history</div>${rs.length ? `<div class="mut tiny" style="margin-top:4px">Your last runs. Open one to see what you know but missed.</div>
     <table class="lb rh" style="margin-top:8px"><tr class="mut tiny"><td>When</td><td>Group</td><td class="n">Found</td><td class="n">Time</td><td class="n">Missed</td><td class="n">XP</td></tr>
-    ${rs.map(([r, i]) => `<tr data-do="runOpen" data-arg="${i}"><td>${new Date(r.at).toLocaleDateString("en-GB", {day: "numeric", month: "short"})} <span class="mut tiny">${new Date(r.at).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"})}</span></td>
+    ${rs.map(([r, i]) => `<tr data-do="runOpen" data-arg="${i}"><td>${new Date(r.at).toLocaleDateString("en-GB", {day: "numeric", month: "short"})} <span class="mut tiny">${r.old ? "" : new Date(r.at).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"})}</span></td>
       <td>${esc(name(r.c))} <span class="mut tiny">${r.mode === "locate" ? "Locate" : r.mode === "tour" ? "" : "Recall"}</span></td><td class="n"><b>${fmt(r.found)}</b><span class="mut tiny">/${fmt(r.tot)}</span></td>
-      <td class="n">${fmtTime(r.secs || 0)}</td><td class="n" style="color:${r.w?.length ? "var(--bad)" : "var(--mut)"}">${r.w ? r.w.length : "-"}</td><td class="n" style="color:var(--accent)">+${fmt(r.xp || 0)}</td></tr>`).join("")}</table>`
+      <td class="n">${r.secs != null ? fmtTime(r.secs) : "&mdash;"}</td><td class="n" style="color:${r.w?.length ? "var(--bad)" : "var(--mut)"}">${r.w ? r.w.length : "&mdash;"}</td><td class="n" style="color:var(--accent)">+${fmt(r.xp || 0)}</td></tr>`).join("")}</table>`
     : `<div class="mut" style="margin-top:6px">No runs yet. Try a Recall from the Campaign tab.</div>`}</div>`;
+}
+function backfillRuns() {   // runs from before 6 Dec only kept their %: rebuild found/total and give the effort XP they'd have earned (once)
+  if (S.bf1) return; S.bf1 = 1;
+  const size = c => c?.[0] === "@" ? G.answers.filter(a => G.conts[G.countries[a.c].cont]?.name === c.slice(1)).length : G.countries.find(x => x.name === c)?.a.length;
+  const best = {};
+  for (const r of S.runs) {
+    if (r.found != null || !r.c || (r.mode !== "recall" && r.mode !== "locate")) continue;
+    const tot = size(r.c); if (!tot) continue;
+    r.tot = tot; r.found = Math.round(r.pct * tot / 100); r.at ||= new Date(r.day + "T12:00:00").getTime(); r.secs = null; r.old = 1;
+    const k = r.day + "|" + r.c + "|" + r.mode; if (!best[k] || r.found > best[k].found) best[k] = r;
+  }
+  let gain = 0; for (const r of Object.values(best)) { r.xp = r.found; gain += r.found; }
+  if (gain) { S.effortXP = (S.effortXP || 0) + gain; setTimeout(() => toastF?.(`Added ${fmt(gain)} XP for your earlier Recall runs.`), 2500); }
+  markDirty("profile");
+}
+function setRunTime(i) {
+  const r = S.runs[+i], v = ($("#rtIn")?.value || "").trim(), m = v.match(/^(\d+):(\d{1,2})$/);
+  if (!r || !m) return $("#rtErr").textContent = "Type it as minutes:seconds, like 12:34.";
+  r.secs = +m[1] * 60 + +m[2]; markDirty("profile"); render();
 }
 var RUNVIEW = null;   // index into S.runs while a run's detail is open in the Stats tab
 function runOpen(i) { RUNVIEW = +i; tab = "stats"; setTabs(); render(); }
 function runDetail(i) {
   const r = S.runs[+i]; if (!r) { RUNVIEW = null; return false; }
   const idx = q => qIndex(q), ws = (r.w || []).map(idx).filter(n => n != null);
-  const when = new Date(r.at).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+  const when = new Date(r.at).toLocaleString("en-GB", r.old ? {weekday: "short", day: "numeric", month: "short"} : {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
   $("#pane").innerHTML = `<button class="btn sec" data-do="toStats" style="margin-bottom:12px">&larr; Stats</button>
     <div class="card"><div class="kick">${esc(r.c ? (r.c[0] === "@" ? r.c.slice(1) : r.c) : T.tour)} · ${r.mode === "locate" ? "Locate" : "Recall"}</div><div class="mut tiny">${when}</div>
-      <div class="runsum" style="margin-top:10px"><div><b>${fmt(r.found)}</b><span>found of ${fmt(r.tot)}</span></div><div><b>${fmtTime(r.secs || 0)}</b><span>time</span></div><div><b>${fmt(r.known ?? 0)}</b><span>you knew</span></div><div><b style="color:var(--accent)">+${fmt(r.xp || 0)}</b><span>XP</span></div></div></div>
+      <div class="runsum" style="margin-top:10px"><div><b>${fmt(r.found)}</b><span>found of ${fmt(r.tot)}</span></div><div><b>${r.secs != null ? fmtTime(r.secs) : "&mdash;"}</b><span>time</span></div><div><b>${r.known != null ? fmt(r.known) : "&mdash;"}</b><span>you knew</span></div><div><b style="color:var(--accent)">+${fmt(r.xp || 0)}</b><span>XP</span></div></div></div>
+    ${r.secs == null ? `<div class="card"><div class="kick">Add the time</div><div class="mut tiny">This run's time wasn't saved. If you remember it, add it here.</div>
+      <div class="row" style="gap:8px;margin-top:8px"><input class="type fin" id="rtIn" placeholder="mm:ss" style="width:110px;margin:0"><button class="btn sec" data-do="setRunTime" data-arg="${+i}">Save</button></div><div class="err mut tiny" id="rtErr" style="color:var(--bad)"></div></div>` : ""}
     <div class="card"><div class="kick" style="color:var(--bad)">You knew these but missed them · ${ws.length}</div>
-      <div class="found" style="margin-top:8px">${ws.length ? ws.map(n => `<span class="chip miss" data-hl="${n}" data-do="noteFly" data-arg="${n}" style="cursor:pointer">${esc(G.answers[n].n)}${r.c?.[0] === "@" ? " · " + esc(G.countries[G.answers[n].c].name) : ""}</span>`).join("") : `<span class="mut">${r.w ? "Nothing. Everything you knew, you found." : "Not recorded for this run."}</span>`}</div>
+      <div class="found" style="margin-top:8px">${ws.length ? ws.map(n => `<span class="chip miss" data-hl="${n}" data-do="noteFly" data-arg="${n}" style="cursor:pointer">${esc(G.answers[n].n)}${r.c?.[0] === "@" ? " · " + esc(G.countries[G.answers[n].c].name) : ""}</span>`).join("") : `<span class="mut">${r.w ? "Nothing. Everything you knew, you found." : "Not recorded: this run is from before tracking started (its found count comes from the saved %)."}</span>`}</div>
       ${ws.length ? `<div class="mut tiny" style="margin-top:8px">Click one to find it on the map.</div>` : ""}</div>`;
   return true;
 }
@@ -3012,7 +3033,7 @@ const ACT = {
   taSet: k => { TAUTO[k] = curThemeObj(); saveTAuto(); drawAuto(); toastF(`${k === "day" ? "Day" : "Night"} theme set to ${TAUTO[k].name === "default" ? "Terra (default)" : TAUTO[k].name}.`); },
   setTab: k => { SETTAB = k; renderSet(); }, tbSave: () => tbSave(), tbReset: () => { restoreTheme(); TB = null; renderSet(); }, delTheme: n => delTheme(n),
   openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
-  runOpen: i => runOpen(i), toStats: () => { RUNVIEW = null; tab = "stats"; setTabs(); render(); }, noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
+  runOpen: i => runOpen(i), setRunTime: i => setRunTime(i), toStats: () => { RUNVIEW = null; tab = "stats"; setTabs(); render(); }, noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
   peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); tab = "study"; setTabs(); render(); openLB(); }, peekFly: i => flyTo(G.countries[+i].view),
   purp: k => setPurpose(k), fpane: k => { FPANE = k; if (k === "race" && CHVIEW !== "new") CHVIEW = "list"; render(); }, ffly: i => focusFlight(+i), fimport: () => importFlights(), fdown: () => downloadFlights(), fremove: () => removeFlights(),
   land: k => landTrip(k === "1"), pastFlight: () => logPastFlight(), addExt: () => addExternal(), rmExt: i => removeExternal(i),
@@ -3688,6 +3709,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   S.medals ||= {}; S.ach ||= {}; S.quests ||= {}; S.runs ||= []; S.tour ||= {}; S.conq ||= {}; S.extra ||= {};
   S.settings ||= {}; S.settings.goal ||= 40; if (S.settings.focus === undefined) S.settings.focus = null; S.level ||= 1;
   LOG = docs.log || {}; LOG.days ||= {}; LOG.known ||= {};
+  backfillRuns();
   const tidy = new Set();   // docs holding cards that now belong elsewhere get rewritten (the tube moved from areas to lines)
   for (const [id, d] of Object.entries(docs)) {
     if (/^c\d+$/.test(id)) for (const [q, r] of Object.entries(d.cards || {})) { if (!REC[q] || r[3] > REC[q][3]) REC[q] = r; const n = qIndex(q); if (n == null || "c" + G.answers[n].c !== id) tidy.add(id), n != null && tidy.add("c" + G.answers[n].c); }
