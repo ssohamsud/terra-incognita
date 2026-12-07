@@ -328,6 +328,24 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .mtmini .o{fill:var(--other);stroke:color-mix(in srgb,var(--mut) 55%,transparent);stroke-width:.25px}.mtmini .sea{fill:var(--sea)}
 .mtmini .mpin{fill:var(--hi);stroke:#fff;stroke-width:.4px}.mtmini .mpin2{fill:var(--hi);opacity:.35;transform-box:fill-box;transform-origin:center;animation:mpin 1.4s ease-out infinite}
 @keyframes mpin{from{transform:scale(.4);opacity:.6}to{transform:scale(2.2);opacity:0}}
+#world.sky .st{pointer-events:none}#world.sky .st.tw{animation:twinkle 2.8s ease-in-out infinite alternate}
+#world.sky .dg{fill:none;stroke:#5b7bb5;stroke-opacity:.13;stroke-width:.6px;vector-effect:non-scaling-stroke;pointer-events:none}
+#world.sky .disc{fill:none;stroke:#7fa6e8;stroke-opacity:.35;stroke-width:1.2px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 10px #3b6fd0)}
+#world.sky .dlab{fill:#9fbaf0;font:800 11px var(--sans);letter-spacing:.3em;text-anchor:middle;opacity:.6}
+#world.sky .shoot{stroke:#fff;stroke-width:1.4px;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0;animation:shoot 32s linear infinite}
+@keyframes shoot{0%,96%{opacity:0;transform:translate(0,0)}97%{opacity:.9}100%{opacity:0;transform:translate(120px,44px)}}
+#world .cn{cursor:pointer}#world .cn .cl{fill:none;stroke:#7f9cc9;stroke-width:1.1px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.75;transition:stroke .3s,opacity .3s}
+#world .cn .ch{fill:none;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke;pointer-events:stroke}
+#world .cn .cg{fill:url(#glow);opacity:0;pointer-events:none;transition:opacity .4s}
+#world .cn .cnl{fill:#dbe7ff;stroke:none;font:700 8px var(--sans);letter-spacing:.06em;text-anchor:middle;opacity:0;pointer-events:none;transition:opacity .4s}
+#world .cn:hover .cl{opacity:1;stroke:#b8ccef}#world .cn:hover .cnl{opacity:.9}
+#world .cn.s1 .cl{stroke:var(--learn);opacity:1}#world .cn.s2 .cl{stroke:var(--known);opacity:1}#world .cn.s3 .cl{stroke:var(--mast);opacity:1}#world .cn.s4 .cl{stroke:var(--cont);opacity:1}
+#world .cn.s2 .cnl,#world .cn.s3 .cnl{opacity:.85}
+#world .cn.cty .cl{stroke:#c8d8ff;opacity:1;stroke-width:1.5px}
+#world .cn.ask .cl{stroke:var(--hi);opacity:1;stroke-width:2.6px;filter:drop-shadow(0 0 5px var(--hi));animation:cnpulse 1.2s ease-in-out infinite alternate}
+#world .cn.ask .cg{opacity:1;animation:cnglow 1.6s ease-in-out infinite alternate}
+@keyframes cnpulse{to{stroke:#ffb3ba;stroke-width:3.2px}}@keyframes cnglow{from{opacity:.5}to{opacity:1}}
+#world.play .cn.ask,#world.play .cn.cty{fill:none !important;stroke:none !important}
 #world .cap{r:var(--capr,1.4px);stroke:#0b1118;stroke-width:1px;vector-effect:non-scaling-stroke;transition:fill .3s}#world .cap.s0{fill:#c9d3de}
 #world .cap.ask{stroke:#fff;stroke-width:2.5px}
 #world .s0{fill:var(--fog)} #world .m.s0{stroke:#4a5a6e}
@@ -500,7 +518,7 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
   <header>
     <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
       <button class="deckbtn" id="deckBtn" data-do="openLib" title="Library: pick a topic"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
-      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option></select></label></div>
+      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -751,12 +769,14 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
   return {name: o.name, vars: o.vars};
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
-const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop"];
+const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra"];
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) ? l : "world"; } catch { return "world"; } })();
-const TUBE = GAME === "tube", ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
-const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
-const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_"}[GAME];   // leaderboard column prefix
-const T = POPG
+const TUBE = GAME === "tube", ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
+const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
+const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_"}[GAME];   // leaderboard column prefix
+const T = ASTG
+  ? {brand: "Astra Incognita", sub: "The 88 constellations", cont: "sky", Cont: "Sky", ctry: "family", ctries: "families", Ctry: "Family", item: "constellation", items: "constellations", tour: "Sky Tour"}
+  : POPG
   ? {brand: "Populi Incogniti", sub: "Countries by population", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "country", items: "countries", tour: "Census Tour"}
   : MTNG
   ? {brand: "Montes Incogniti", sub: "Famous mountains", cont: "section", Cont: "Section", ctry: "range", ctries: "ranges", Ctry: "Range", item: "mountain", items: "mountains", tour: "Summit Tour"}
@@ -797,10 +817,10 @@ function setGame(g) {
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {}; XP_ALL = entries;
-  for (const [k, v] of entries) { if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurho]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
+  for (const [k, v] of entries) { if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhos]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
-const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop"}[GAME];
+const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra"}[GAME];
 /* ---- accounts + cloud saves on the GitHub copy (Supabase; each account can only read/write its own rows) */
 const SUPA = {url: "https://lcribzfqesdhyonaynjh.supabase.co", key: "sb_publishable_wUdi0M3loXOubqnID-Eo-w_FmoUWihC"};
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
@@ -910,7 +930,7 @@ function renderPeek() {
   $("#pane").innerHTML = h;
 }
 let LB = null, LBMODE = GAME, lbSort = LBK + "xp", LBOPEN = false;
-const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_"})[m];
+const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_"})[m];
 const ITEMSOF = {world: "Regions", tube: "Stations", elem: "Elements", cur: "Currencies"};
 async function loadRanks() {
   if (STORE.mode !== "supa") return;
@@ -1300,6 +1320,7 @@ function buildAch() {
   const W = GAME === "world", N = G.answers.length, NC = G.countries.length, min = Math.round(G.seconds / 60);
   (W ? [[1, "First Footprint", 20], [100, "Centurion", 100], [250, "Surveyor's Mark", 150], [500, "Five Hundred", 250], [1000, "Thousand Lands", 500],
         [2150, "Halfway House", 800], [3000, "Three Thousand", 1000], [4299, "Terra Cognita", 5000]]
+     : ASTG ? [[1, "First Light", 20], [10, "Stargazer", 100], [12, "Zodiac Reader", 150], [30, "Navigator", 250], [44, "Astronomer", 500], [88, "Whole Sky", 1500]]
      : POPG ? [[1, "First Census", 20], [10, "Headcount", 100], [25, "Demographer", 150], [50, "Statistician", 250], [98, "Halfway Home", 500], [196, "Every Soul", 1500]]
      : MTNG ? [[1, "Base Camp", 20], [10, "Foothills", 100], [25, "Treeline", 150], [40, "Death Zone", 300], [50, "Seven Summits", 1500]]
      : RIVG ? [[1, "First Stream", 20], [10, "Tributary", 100], [25, "Delta", 150], [50, "Watershed", 250], [100, "Every River", 1500]]
@@ -1361,8 +1382,8 @@ function checkEvents() {
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg"}[GAME])).text();
-  svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG);
+  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg"}[GAME])).text();
+  svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); if (ASTG && G?.kind) svg.classList.add("sky");
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -1444,7 +1465,7 @@ function tipFor(n) {
 }
 let LBL = [];
 const lbl = (n, on) => LBL[n]?.classList.toggle("on", !!on);
-const baseCls = e => ["m", "cap", "rv", "rvhit", "mt"].find(k => e.classList.contains(k)) || "r";   // the shape kind survives repainting
+const baseCls = e => ["m", "cap", "rv", "rvhit", "mt", "cn"].find(k => e.classList.contains(k)) || "r";   // the shape kind survives repainting
 function paintOne(n) { const v = vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${baseCls(p)} s${v}`)); if (LBLD) lbl(n, v === 2 || v === 3); }
 function paint() {
   const t = $("#peekTag"); if (t) { t.hidden = !PEEK?.s; if (PEEK?.s) t.textContent = `Viewing ${PEEK.row.username}'s map`; }
@@ -1524,7 +1545,7 @@ function renderStudyHome() {
     ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
-    <div class="mut tiny" style="margin-top:10px">${POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is" : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
+    <div class="mut tiny" style="margin-top:10px">${ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is" : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
     <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
@@ -1600,7 +1621,7 @@ function renderStudy() {
   } else {
     const ok = s.typed === null ? null : s.typed;
     const sug = ok === true ? 3 : ok === false ? 1 : 0;
-    h += `${MTNG ? `<div class="mtmini" id="mtmini"></div>` : ""}<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)}${CAPG || FLAGG || CITYG || MTNG ? "" : ` · ${a.p}% of JetPunk players get this`}</div>
+    h += `${MTNG ? `<div class="mtmini" id="mtmini"></div>` : ""}<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)}${CAPG || FLAGG || CITYG || MTNG || ASTG ? "" : ` · ${a.p}% of JetPunk players get this`}</div>
       ${ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
       <div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>
       <div class="notehd"><span>Your note on ${esc(a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
@@ -1673,7 +1694,7 @@ function renderCampaign() {
     if (open) {
       h += `<div style="padding:0 14px 10px">${medalRow(ct.name + " Recall", `Type all ${fmt(tot)} against the clock${m?.time ? ` · fastest ${fmtTime(m.time)}` : ""}`, m, ti, "startRecallCont")}
         <div class="btns" style="margin-top:8px">${ti === curCont() ? `<span class="mut tiny">This is your current ${T.cont}.</span>` : `<button class="btn sec" data-do="setCont" data-arg="${ti}">Make this my current ${T.cont}</button>`}
-        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${POPG ? "https://www.jetpunk.com/user-quizzes/234778/all-countries-by-population-with-a-map" : MTNG ? "https://www.jetpunk.com/quizzes/huge-list-of-famous-mountains" : RIVG ? "https://www.jetpunk.com/user-quizzes/273021/100-rivers-on-a-world-map" : CITYG ? "https://www.jetpunk.com/user-quizzes/6121/100-biggest-cities-on-an-empty-map" : FLAGG ? "https://flagpedia.net/quiz" : CAPG ? "https://www.jetpunk.com/user-quizzes/214711/249-countries-of-the-world-according-to-iso-capitals" : CUR ? "https://www.jetpunk.com/user-quizzes/281771/world-currencies-quiz-with-map" : ELEM ? "https://www.jetpunk.com/quizzes/name-the-elements" : TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${GAME !== "world" ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
+        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${ASTG ? "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations" : POPG ? "https://www.jetpunk.com/user-quizzes/234778/all-countries-by-population-with-a-map" : MTNG ? "https://www.jetpunk.com/quizzes/huge-list-of-famous-mountains" : RIVG ? "https://www.jetpunk.com/user-quizzes/273021/100-rivers-on-a-world-map" : CITYG ? "https://www.jetpunk.com/user-quizzes/6121/100-biggest-cities-on-an-empty-map" : FLAGG ? "https://flagpedia.net/quiz" : CAPG ? "https://www.jetpunk.com/user-quizzes/214711/249-countries-of-the-world-according-to-iso-capitals" : CUR ? "https://www.jetpunk.com/user-quizzes/281771/world-currencies-quiz-with-map" : ELEM ? "https://www.jetpunk.com/quizzes/name-the-elements" : TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${GAME !== "world" ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
       cs.sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
       h += `<div class="clist">` + cs.map(([i, c, s]) => {
         const m = S.medals[c.name] || {};
@@ -1715,9 +1736,9 @@ function renderCountry() {
     <div class="btns"><button class="btn" data-do="studyCountry" data-arg="${sel}">Study ${esc(c.name)}</button>${GAME !== "world" ? "" : `<button class="btn sec" data-do="overseas" data-arg="${sel}">Show overseas parts</button>`}</div></div>
   <div class="kick" style="margin:4px 0 2px">Medals · bronze 50%, silver 80%, gold 100%</div>
   ${medalRow("Recall", `Type all ${s.total} against the clock${m.r?.time ? ` · fastest ${fmtTime(m.r.time)}` : ""}`, m.r, sel, "startRecall")}
-  ${CUR && !RIVG && !MTNG ? "" : medalRow("Locate", "Click each one on the map", m.l, sel, "startLocate")}
+  ${CUR && !RIVG && !MTNG && !ASTG ? "" : medalRow("Locate", "Click each one on the map", m.l, sel, "startLocate")}
   <div class="card" style="margin-top:14px"><div class="kick">${T.items[0].toUpperCase() + T.items.slice(1)}</div><div class="chips">
-    ${ord.map(n => st[n] ? `<span class="chip s${st[n]}" data-hl="${n}">${CUR && !FLAGG && !CITYG && !RIVG && !MTNG && !POPG ? esc(G.answers[n].t) + ": " : ""}${esc(G.answers[n].n)}</span>` : CUR ? `<span class="chip" data-hl="${n}">${esc(G.answers[n].t)}: ?</span>`
+    ${ord.map(n => st[n] ? `<span class="chip s${st[n]}" data-hl="${n}">${CUR && !FLAGG && !CITYG && !RIVG && !MTNG && !POPG && !ASTG ? esc(G.answers[n].t) + ": " : ""}${esc(G.answers[n].n)}</span>` : CUR ? `<span class="chip" data-hl="${n}">${esc(G.answers[n].t)}: ?</span>`
       : `<span class="chip" data-hl="${n}">? ${esc(G.answers[n].t.toLowerCase())}</span>`).join("")}</div></div>`;
 }
 function hl(n, on) { EL[n].forEach(p => p.classList.toggle("hov", !!on)); }
@@ -1932,7 +1953,7 @@ function renderPlay() {
   $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
-    <input class="type" id="ptype" placeholder="${POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
+    <input class="type" id="ptype" placeholder="${ASTG ? "Type a constellation" : POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
     <div class="last" id="plast">${esc(p.last)}</div>
     <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
     <div class="card"><div class="kick">Found</div><div class="found" id="pfound">${names.slice(-300).map(a => `<span class="chip">${esc(a.n)}</span>`).join("")}</div></div>`;
@@ -3090,7 +3111,7 @@ async function loadFocusBoard() {
   FB = error ? {error: error.message} : data;
   if (LBOPEN) renderLB();
 }
-const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"]];
+const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"], ["astra", "Constellations"]];
 const focusTotal = r => (r.ext_min || 0) + (r.flight_min || 0) + (r.web_min || 0);
 function renderFocusBoard() {
   const f = focusToday();
@@ -3168,11 +3189,11 @@ const xpDayKey = (topic, day) => `${topic}@${day}`;   // history / leaderboard k
 const xpTopicOf = key => String(key).includes("@") ? key.split("@")[0] : null;
 const xpToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };   // local midnight, not the 4 am study reset
 let XPFILT = (() => { try { return ["all", "seen", "new"].includes(localStorage.getItem("terra-exp-filter")) ? localStorage.getItem("terra-exp-filter") : "all"; } catch { return "all"; } })();
-const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_"};
+const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_"};
 function xpSeenSets() {   // quiz ids you've studied in each game (any card with a review record)
   const docs = {};
   if (XP_ALL) for (const [k, v] of XP_ALL) docs[k] = v;
-  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
+  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
   try { for (const [k, v] of Object.entries(allProgress())) docs[PFX + k] = v; } catch {}
   const out = {};
   for (const [g, p] of Object.entries(XP_PRE)) { const s = new Set(), re = new RegExp(`^${p}c\\d+$`); for (const [k, v] of Object.entries(docs)) if (re.test(k)) for (const [q, r] of Object.entries(v?.cards || {})) if (r) s.add(q); out[g] = s; }
@@ -3714,11 +3735,11 @@ async function xpAddNote(m, a, fact) {
   let cur = null;
   if (STORE.mode === "supa") { const {data, error} = await STORE.sb.from("progress").select("data").eq("user_id", STORE.uid).eq("doc_id", id).maybeSingle(); if (error) throw error; cur = data?.data; }
   else if (STORE.mode === "db") cur = (XP_ALL || []).find(([k]) => k === id)?.[1];
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
   const body = {notes: {...(cur?.notes || {}), [a.id]: add(cur?.notes?.[a.id] || "")}};
   if (STORE.mode === "supa") { const {error} = await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: id, data: body, updated_at: new Date().toISOString()}); if (error) throw error; }
   else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(JSON.parse(JSON.stringify(body)));
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
   if (XP_ALL) { const e = XP_ALL.find(([k]) => k === id); if (e) e[1] = body; else XP_ALL.push([id, body]); }
 }
 function xpDist(i) {   // every valid answer for prompt i, grouped by tier
@@ -3798,19 +3819,19 @@ const SECTIONS = [
     {soon: "World leaders", lat: "Duces Incogniti", url: "https://www.jetpunk.com/user-quizzes/1955082/every-current-leader-in-the-world"}, {soon: "Key events", lat: "Annales Incogniti", url: "https://www.jetpunk.com/user-quizzes/214289/key-moments-in-world-history"},
     {soon: "Wars", lat: "Bella Incognita", url: "https://www.jetpunk.com/user-quizzes/1589594/every-human-major-conflict-or-war"}, {soon: "Treaties", lat: "Foedera Incognita", url: "https://www.jetpunk.com/user-quizzes/279144/famous-treaties-pacts-and-agreements"}]},
   {id: "sci", name: "Science", col: "#3fcf8e", blurb: "From the periodic table to the night sky", icon: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>', decks: [
-    {g: "elem", name: "The elements", lat: "Elementa Incognita", sub: "All 118"}, {soon: "Constellations", lat: "Astra Incognita", url: "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations"},
+    {g: "elem", name: "The elements", lat: "Elementa Incognita", sub: "All 118"}, {g: "astra", name: "Constellations", lat: "Astra Incognita", sub: "All 88, in the real night sky"},
     {soon: "Planets and moons", lat: "Caelum Incognitum", url: "https://Www.jetpunk.com/user-quizzes/82711/largest-moons-in-the-solar-system"}, {soon: "Scientists", lat: "Sapientes Incogniti", url: "https://www.jetpunk.com/user-quizzes/26427/greatest-scientific-discoveries"},
     {soon: "Units", lat: "Mensurae Incognitae", url: "https://www.sporcle.com/games/jermspeaks/si_units"}]},
 ];
-const DECK_N = {world: 4299, cur: 196, tube: 507, elem: 118, cap: 245, flag: 255, city: 100, riv: 100, mtn: 50, pop: 196};
+const DECK_N = {world: 4299, cur: 196, tube: 507, elem: 118, cap: 245, flag: 255, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
 function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, profile...)
   if (g === GAME) { try { return allProgress(); } catch { return {}; } }
   const pre = XP_PRE[g], out = {};
-  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurho]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
-  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop"}[g]) || "{}"); } catch { return {}; }
+  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhos]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
+  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra"}[g]) || "{}"); } catch { return {}; }
 }
 function deckStats(g) {
   const docs = deckDocs(g), S2 = docs.profile || {};
@@ -3887,7 +3908,7 @@ document.addEventListener("mouseover", e => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; RUNVIEW = null; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible" && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json"}[GAME]).then(r => r.json()), loadStore()]);
+  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json"}[GAME]).then(r => r.json()), loadStore()]);
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
   else { try { localStorage.setItem(FL_LS, JSON.stringify(FLIGHTS)); } catch {} }
   loadFlightData().catch(() => {});
