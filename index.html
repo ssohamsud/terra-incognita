@@ -573,6 +573,9 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
   .hstat span{font-size:9.5px;letter-spacing:.04em;white-space:normal;line-height:1.2}
   .legend{display:none !important}
 }
+.dkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--mut)}
+.dkey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.dkey i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.dkey b{color:var(--ink,var(--text,#fff));font-weight:700}.dkey em{font-style:normal;opacity:.7}
 </style>
 
 <div id="app">
@@ -1053,8 +1056,14 @@ var LBX = {topic: "mix", tab: "all"};
 var GLB = null;
 const LBCOLS = [["world", "", "Subdivisions"], ["cur", "cur_", "Currencies"], ["cap", "cap_", "Capitals"], ["flag", "flag_", "Flags"], ["city", "city_", "Cities"],
   ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"]];
-const DECKCOL = {world: "#4f9de8", cur: "#e8c15a", cap: "#d96fc3", flag: "#ff7a90", city: "#f0a04b", riv: "#4fb3e8", mtn: "#9fb3cf", pop: "#3fcf8e",
-  tube: "#ff5a6e", elem: "#8bd450", astra: "#b07cff", pres: "#e8a35a", apt: "#ffd23f", ukpm: "#c8d8ff", sci: "#7cd3c0", lm: "#e8c15a", ev: "#e07a4f", sp: "#9fb3ff"};
+const DECKCOL = {world: "#4f9de8", cur: "#e8c15a", cap: "#c77dff", flag: "#ff5d73", city: "#ff9f43", riv: "#2ed3c6", mtn: "#9aa8bc", pop: "#6ee07a",
+  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2"};
+// a deck-coloured bar (biggest first) + a key that names every segment, so the colours always match the labels
+function deckBarHTML(parts, unit) {   // parts: [[deckKey, name, value]]
+  const ps = parts.filter(p => p[2] > 0).sort((x, y) => y[2] - x[2]), tot = ps.reduce((t, p) => t + p[2], 0) || 1;
+  return `<div class="glbar">${ps.map(([g, n, v]) => `<i style="flex:${v};background:${DECKCOL[g] || "#888"}" title="${esc(n)}: ${fmt(v)} ${unit}"></i>`).join("")}</div>
+    <div class="dkey">${ps.map(([g, n, v]) => `<span><i style="background:${DECKCOL[g] || "#888"}"></i>${esc(n)} <b>${fmt(v)}</b> <em>${Math.round(100 * v / tot)}%</em></span>`).join("")}</div>`;
+}
 async function loadGlobalLB() {
   if (STORE.mode !== "supa") return;
   const {data, error} = await STORE.sb.from("leaderboard").select("*").limit(200);
@@ -1067,11 +1076,9 @@ function globalLBHTML() {
   const head = `<div class="card glb"><div class="row" style="justify-content:space-between;align-items:baseline"><div class="kick">Overall · every deck</div><span class="mut tiny">Global level from all your XP</span></div>`;
   if (!GLB) return head + `<div class="mut" style="margin-top:8px">Loading...</div></div>`;
   if (GLB.error) return head + `<div class="mut" style="margin-top:8px">Couldn't load: ${esc(GLB.error)}</div></div>`;
-  const col = g => DECKCOL[g] || "#888";
   return head + GLB.map((x, i) => `<div class="glrow ${x.r.user_id === STORE.uid ? "me" : ""}"><span class="glpos">${i + 1}</span>${emblem(x.L, x.rank[2])}
       <div class="glmain"><div><b>${esc(x.r.username || "?")}</b> <span style="color:${x.rank[2]};font-weight:800">${x.rank[1]}</span> <span class="mut tiny">level ${x.L}</span></div>
-        <div class="glbar">${x.parts.map(([g, n, v]) => `<i style="flex:${v};background:${col(g)}" title="${esc(n)}: ${fmt(v)} XP"></i>`).join("")}</div>
-        <div class="mut tiny">${x.parts.sort((a, b) => b[2] - a[2]).slice(0, 4).map(([g, n, v]) => `${esc(n)} ${fmt(v)}`).join(" · ")}</div></div>
+        ${deckBarHTML(x.parts, "XP")}</div>
       <span class="glxp"><b>${fmt(x.xp)}</b><span class="mut tiny">XP</span></span></div>`).join("") + `</div>`;
 }   // the Expedition card on the main leaderboard
 function openLB() {
@@ -4381,7 +4388,7 @@ function renderPB() {
   $("#pbin").innerHTML = `<div class="lbhead"><div><div class="kick">Profile board</div><h2>${esc(name)}</h2></div><button class="lbx" data-do="closePB" aria-label="Close">&times;</button></div>
     <div class="pbhero"><div class="pfav">${esc((name[0] || "?").toUpperCase())}</div>
       <div style="flex:1;min-width:200px"><div style="font:800 26px var(--serif)">${fmt(tot)} things known</div><div class="mut">${fmt(mast)} fortified · ${started} of ${decks.length} decks started · ${STORE.mode === "supa" ? "saved to your account" : STORE.mode === "db" ? "saved to claude.ai" : "saved in this browser"}</div>
-        <div class="bar" style="margin-top:10px;max-width:480px">${decks.map(d => `<i style="width:${(100 * d.st.known / Math.max(1, tot)).toFixed(2)}%;background:${d.sec.col}" title="${esc(d.name)}: ${d.st.known}"></i>`).join("")}</div></div>
+        <div style="margin-top:10px;max-width:560px">${deckBarHTML(decks.map(d => [d.g, d.name, d.st.known]), "known")}</div></div>
       <div class="btns"><button class="btn" data-do="openHome">Home</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
     <div class="pbtiles">${tile(fmt(tot), "known")}${tile(fmt(mast), "fortified")}${tile(decks.reduce((t, d) => t + d.st.medals, 0), "medals")}${tile(fmt(lg), "expedition leagues")}${tile(inc, "Incognita finds")}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
     <div class="pbcols"><div>${SECTIONS.map(sc => { const ds = decks.filter(d => d.sec === sc); return `<div class="libsec" style="--sc:${sc.col}"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(sc.name)}</h3><span class="mut tiny">${sc.decks.length - ds.length} coming</span></div>
