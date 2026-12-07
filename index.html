@@ -3568,7 +3568,7 @@ const xpUN = n => XPD.cur.answers.some(a => a.t === n) || /Palestine|Taiwan|Koso
 
 /* ---- v4 (from 8 Dec): every deck joins Expedition. Topics = Mixed + the four categories. Rarity for decks without JetPunk % comes from xpfame.json
    (Wikipedia pageviews in 2025, the country's JetPunk % for capitals/flags, city size for airports). */
-const XP_V4 = "2026-12-08";
+const XP_V4 = "2026-12-07";
 const XP_NOTE4 = {cap: a => a.t, flag: a => XPD.flag.countries[a.c].name, city: a => a.t, riv: a => a.t, mtn: a => a.t, pop: a => a.q + " people", astra: a => a.t,
   pres: a => a.t, ukpm: a => a.t, sci: a => a.q, apt: a => a.q + " · " + a.t, lm: a => a.t, ev: a => a.n + " · " + a.q, sp: a => a.q};
 const xpA = (m, f) => { const seen = new Set(); return XPD[m].answers.filter(f).filter(a => { const k = strip(norm(a.n)); if (seen.has(k)) return false; seen.add(k); return true; })
