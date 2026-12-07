@@ -86,7 +86,7 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
 .ldeck{position:relative;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s;display:flex;gap:12px;align-items:center}
 .ldeck:hover{transform:translateY(-2px);border-color:var(--sc)}.ldeck.cur{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
-.ldeck b{display:block;font-size:14.5px}.ldeck small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.ldeck b{display:block;font-size:14.5px}.ldeck .ltin{display:block;font:italic 600 12.5px var(--serif);color:var(--sc);margin-top:1px}.ldeck small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .ldeck.soon{border-style:dashed;cursor:default;opacity:.72}.ldeck.soon:hover{transform:none;border-color:var(--line)}.ldeck.soon a{color:var(--sc);font-size:12px}
 .ring{--p:0;width:46px;height:46px;flex:none;border-radius:50%;background:conic-gradient(var(--sc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
 .ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel)}.ring span{position:relative;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -296,6 +296,8 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 #world .o{fill:var(--other);stroke:#222d3b;pointer-events:none}
 #world .r{stroke:var(--edge)}
 #world .m{fill-opacity:.45;stroke-width:1px}
+.flagq{display:block;width:100%;max-width:300px;max-height:190px;object-fit:contain;margin:14px auto 4px;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35),0 0 0 1px var(--line)}
+.flagt{width:22px;height:15px;object-fit:cover;border-radius:2px;vertical-align:-3px;margin-right:5px;box-shadow:0 0 0 1px var(--line)}
 #world .cap{r:var(--capr,1.4px);stroke:#0b1118;stroke-width:1px;vector-effect:non-scaling-stroke;transition:fill .3s}#world .cap.s0{fill:#c9d3de}
 #world .cap.ask{stroke:#fff;stroke-width:2.5px}
 #world .s0{fill:var(--fog)} #world .m.s0{stroke:#4a5a6e}
@@ -468,7 +470,7 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
   <header>
     <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
       <button class="deckbtn" id="deckBtn" data-do="openLib" title="Library: pick a topic"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
-      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option></select></label></div>
+      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -719,12 +721,14 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
   return {name: o.name, vars: o.vars};
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
-const GAMES = ["world", "tube", "elem", "cur", "cap"];
+const GAMES = ["world", "tube", "elem", "cur", "cap", "flag"];
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) ? l : "world"; } catch { return "world"; } })();
-const TUBE = GAME === "tube", ELEM = GAME === "elem", CAPG = GAME === "cap", CUR = GAME === "cur" || CAPG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
-const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
-const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_"}[GAME];   // leaderboard column prefix
-const T = CAPG
+const TUBE = GAME === "tube", ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CUR = GAME === "cur" || CAPG || FLAGG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
+const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
+const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_"}[GAME];   // leaderboard column prefix
+const T = FLAGG
+  ? {brand: "Vexilla Incognita", sub: "Flags of the world", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "flag", items: "flags", tour: "Flag Tour"}
+  : CAPG
   ? {brand: "Capita Incognita", sub: "World capitals", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "capital", items: "capitals", tour: "Capital Tour"}
   : CUR
   ? {brand: "Moneta Incognita", sub: "World currencies", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "currency", items: "currencies", tour: "Currency Tour"}
@@ -733,6 +737,10 @@ const T = CAPG
   : TUBE
   ? {brand: "Tube Incognita", sub: "London tube stations", cont: "network", Cont: "Network", ctry: "line", ctries: "lines", Ctry: "Line", item: "station", items: "stations", tour: "Tube Tour"}
   : {brand: "Terra Incognita", sub: "World subdivisions campaign", cont: "continent", Cont: "Continent", ctry: "country", ctries: "countries", Ctry: "Country", item: "region", items: "regions", tour: "World Tour"};
+// Flags deck: code -> SVG markup (flagimg.json, loaded only for this deck), drawn as <img> so flag ids can't clash with the page
+let FLAGIMG = null;
+const flagImg = (code, cls = "flagq") => { const s = FLAGIMG?.[code]; return s ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}">` : `<div class="${cls} mut">loading flag...</div>`; };
+if (FLAGG) fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); }).catch(() => {});
 function setGame(g) {
   if (g === GAME) return;
   flush();
@@ -742,10 +750,10 @@ function setGame(g) {
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {}; XP_ALL = entries;
-  for (const [k, v] of entries) { if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[temp]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
+  for (const [k, v] of entries) { if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempf]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
-const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap"}[GAME];
+const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag"}[GAME];
 /* ---- accounts + cloud saves on the GitHub copy (Supabase; each account can only read/write its own rows) */
 const SUPA = {url: "https://lcribzfqesdhyonaynjh.supabase.co", key: "sb_publishable_wUdi0M3loXOubqnID-Eo-w_FmoUWihC"};
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
@@ -855,7 +863,7 @@ function renderPeek() {
   $("#pane").innerHTML = h;
 }
 let LB = null, LBMODE = GAME, lbSort = LBK + "xp", LBOPEN = false;
-const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_"})[m];
+const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_"})[m];
 const ITEMSOF = {world: "Regions", tube: "Stations", elem: "Elements", cur: "Currencies"};
 async function loadRanks() {
   if (STORE.mode !== "supa") return;
@@ -1245,6 +1253,7 @@ function buildAch() {
   const W = GAME === "world", N = G.answers.length, NC = G.countries.length, min = Math.round(G.seconds / 60);
   (W ? [[1, "First Footprint", 20], [100, "Centurion", 100], [250, "Surveyor's Mark", 150], [500, "Five Hundred", 250], [1000, "Thousand Lands", 500],
         [2150, "Halfway House", 800], [3000, "Three Thousand", 1000], [4299, "Terra Cognita", 5000]]
+     : FLAGG ? [[1, "First Flag", 20], [10, "Bunting", 100], [25, "Flag Spotter", 150], [50, "Vexillologist", 250], [127, "Half-Mast", 500], [255, "Every Flag", 1500]]
      : CAPG ? [[1, "First Capital", 20], [10, "City Hopper", 100], [25, "Seat of Power", 150], [50, "Embassy Row", 250], [123, "Halfway Home", 500], [245, "Every Capital", 1500]]
      : CUR ? [[1, "First Coin", 20], [10, "Pocket Change", 100], [25, "Coin Purse", 150], [50, "Bureau de Change", 250], [98, "Halfway Home", 500],
         [150, "Forex Trader", 800], [N, "Moneta Cognita", 2000]]
@@ -1301,7 +1310,7 @@ function checkEvents() {
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg"}[GAME])).text();
+  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg"}[GAME])).text();
   svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM);
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -1463,7 +1472,7 @@ function renderStudyHome() {
     ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
-    <div class="mut tiny" style="margin-top:10px">${CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
+    <div class="mut tiny" style="margin-top:10px">${FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
     <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
@@ -1509,9 +1518,12 @@ function nextStudy() {
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
   study.n = n; study.shown = false; study.typed = null; study.cnote = false;
   if (LBLD) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
-  (study.focus != null && grp(study.focus).a.includes(n) ? grp(study.focus) : c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
-  EL[n].forEach(e => e.classList.add("ask"));
-  ring(n, view); flyTo(view, 500);
+  if (FLAGG) { ring(null); flyTo(WORLD, 500); }   // flags: don't give the country away before you answer
+  else {
+    (study.focus != null && grp(study.focus).a.includes(n) ? grp(study.focus) : c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
+    EL[n].forEach(e => e.classList.add("ask"));
+    ring(n, view); flyTo(view, 500);
+  }
   render();
 }
 function renderStudy() {
@@ -1528,15 +1540,15 @@ function renderStudy() {
   const isNew = !r;
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new</span></div><div><b class="c-lrn">${s.reviewsOnly ? 0 : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
-    <div class="card qcard"><div class="kick" style="color:${colOf(cc)}">${LBLD ? "" : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
-      <div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : `Name this ${esc(a.t.toLowerCase())}`}</div>`;
+    <div class="card qcard"><div class="kick" style="color:${colOf(cc)}">${LBLD ? "" : FLAGG && !s.shown ? "Flag" : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
+      <div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : `Name this ${esc(a.t.toLowerCase())}`}</div>${FLAGG ? flagImg(a.code) : ""}`;
   if (!s.shown) {
     h += `<input class="type" id="ans" placeholder="Type the name, or leave blank" autocomplete="off" spellcheck="false" style="margin-top:14px">
       <div class="btns" style="justify-content:center"><button class="btn" id="show">Show answer</button><button class="btn sec" data-do="endStudy">End session</button></div></div>`;
   } else {
     const ok = s.typed === null ? null : s.typed;
     const sug = ok === true ? 3 : ok === false ? 1 : 0;
-    h += `<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)}${CAPG ? "" : ` · ${a.p}% of JetPunk players get this`}</div>
+    h += `<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)}${CAPG || FLAGG ? "" : ` · ${a.p}% of JetPunk players get this`}</div>
       ${ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
       <div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>
       <div class="notehd"><span>Your note on ${esc(a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
@@ -1555,6 +1567,7 @@ function renderStudy() {
 function reveal(raw) {
   const s = study; if (!s || s.shown) return;
   s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
+  if (FLAGG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
   if (LBLD) lbl(s.n, true);
   render();
 }
@@ -1607,7 +1620,7 @@ function renderCampaign() {
     if (open) {
       h += `<div style="padding:0 14px 10px">${medalRow(ct.name + " Recall", `Type all ${fmt(tot)} against the clock${m?.time ? ` · fastest ${fmtTime(m.time)}` : ""}`, m, ti, "startRecallCont")}
         <div class="btns" style="margin-top:8px">${ti === curCont() ? `<span class="mut tiny">This is your current ${T.cont}.</span>` : `<button class="btn sec" data-do="setCont" data-arg="${ti}">Make this my current ${T.cont}</button>`}
-        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${CAPG ? "https://www.jetpunk.com/user-quizzes/214711/249-countries-of-the-world-according-to-iso-capitals" : CUR ? "https://www.jetpunk.com/user-quizzes/281771/world-currencies-quiz-with-map" : ELEM ? "https://www.jetpunk.com/quizzes/name-the-elements" : TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${GAME !== "world" ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
+        <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${FLAGG ? "https://flagpedia.net/quiz" : CAPG ? "https://www.jetpunk.com/user-quizzes/214711/249-countries-of-the-world-according-to-iso-capitals" : CUR ? "https://www.jetpunk.com/user-quizzes/281771/world-currencies-quiz-with-map" : ELEM ? "https://www.jetpunk.com/quizzes/name-the-elements" : TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${GAME !== "world" ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
       cs.sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
       h += `<div class="clist">` + cs.map(([i, c, s]) => {
         const m = S.medals[c.name] || {};
@@ -1651,7 +1664,7 @@ function renderCountry() {
   ${medalRow("Recall", `Type all ${s.total} against the clock${m.r?.time ? ` · fastest ${fmtTime(m.r.time)}` : ""}`, m.r, sel, "startRecall")}
   ${CUR ? "" : medalRow("Locate", "Click each one on the map", m.l, sel, "startLocate")}
   <div class="card" style="margin-top:14px"><div class="kick">${T.items[0].toUpperCase() + T.items.slice(1)}</div><div class="chips">
-    ${ord.map(n => st[n] ? `<span class="chip s${st[n]}" data-hl="${n}">${CUR ? esc(G.answers[n].t) + ": " : ""}${esc(G.answers[n].n)}</span>` : CUR ? `<span class="chip" data-hl="${n}">${esc(G.answers[n].t)}: ?</span>`
+    ${ord.map(n => st[n] ? `<span class="chip s${st[n]}" data-hl="${n}">${CUR && !FLAGG ? esc(G.answers[n].t) + ": " : ""}${esc(G.answers[n].n)}</span>` : CUR ? `<span class="chip" data-hl="${n}">${esc(G.answers[n].t)}: ?</span>`
       : `<span class="chip" data-hl="${n}">? ${esc(G.answers[n].t.toLowerCase())}</span>`).join("")}</div></div>`;
 }
 function hl(n, on) { EL[n].forEach(p => p.classList.toggle("hov", !!on)); }
@@ -1866,7 +1879,7 @@ function renderPlay() {
   $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
-    <input class="type" id="ptype" placeholder="${CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
+    <input class="type" id="ptype" placeholder="${FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
     <div class="last" id="plast">${esc(p.last)}</div>
     <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
     <div class="card"><div class="kick">Found</div><div class="found" id="pfound">${names.slice(-300).map(a => `<span class="chip">${esc(a.n)}</span>`).join("")}</div></div>`;
@@ -3024,7 +3037,7 @@ async function loadFocusBoard() {
   FB = error ? {error: error.message} : data;
   if (LBOPEN) renderLB();
 }
-const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"]];
+const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"]];
 const focusTotal = r => (r.ext_min || 0) + (r.flight_min || 0) + (r.web_min || 0);
 function renderFocusBoard() {
   const f = focusToday();
@@ -3102,11 +3115,11 @@ const xpDayKey = (topic, day) => `${topic}@${day}`;   // history / leaderboard k
 const xpTopicOf = key => String(key).includes("@") ? key.split("@")[0] : null;
 const xpToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };   // local midnight, not the 4 am study reset
 let XPFILT = (() => { try { return ["all", "seen", "new"].includes(localStorage.getItem("terra-exp-filter")) ? localStorage.getItem("terra-exp-filter") : "all"; } catch { return "all"; } })();
-const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_"};
+const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_"};
 function xpSeenSets() {   // quiz ids you've studied in each game (any card with a review record)
   const docs = {};
   if (XP_ALL) for (const [k, v] of XP_ALL) docs[k] = v;
-  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
+  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
   try { for (const [k, v] of Object.entries(allProgress())) docs[PFX + k] = v; } catch {}
   const out = {};
   for (const [g, p] of Object.entries(XP_PRE)) { const s = new Set(), re = new RegExp(`^${p}c\\d+$`); for (const [k, v] of Object.entries(docs)) if (re.test(k)) for (const [q, r] of Object.entries(v?.cards || {})) if (r) s.add(q); out[g] = s; }
@@ -3648,11 +3661,11 @@ async function xpAddNote(m, a, fact) {
   let cur = null;
   if (STORE.mode === "supa") { const {data, error} = await STORE.sb.from("progress").select("data").eq("user_id", STORE.uid).eq("doc_id", id).maybeSingle(); if (error) throw error; cur = data?.data; }
   else if (STORE.mode === "db") cur = (XP_ALL || []).find(([k]) => k === id)?.[1];
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
   const body = {notes: {...(cur?.notes || {}), [a.id]: add(cur?.notes?.[a.id] || "")}};
   if (STORE.mode === "supa") { const {error} = await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: id, data: body, updated_at: new Date().toISOString()}); if (error) throw error; }
   else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(JSON.parse(JSON.stringify(body)));
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
   if (XP_ALL) { const e = XP_ALL.find(([k]) => k === id); if (e) e[1] = body; else XP_ALL.push([id, body]); }
 }
 function xpDist(i) {   // every valid answer for prompt i, grouped by tier
@@ -3718,33 +3731,33 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 /* ================================================================== Library (sections and decks) + profile board */
 const SECTIONS = [
   {id: "geo", name: "Geography", col: "#4f9de8", blurb: "The world, region by region", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
-    {g: "world", name: "World subdivisions", sub: "Every first-level region"}, {g: "cur", name: "Currencies", sub: "Every country's money"},
-    {g: "cap", name: "Capitals", sub: "All 245 ISO capitals, on a map"}, {soon: "Flags", url: "https://www.sporcle.com/games/g/worldflags"},
-    {soon: "Biggest cities", url: "https://www.jetpunk.com/user-quizzes/6121/100-biggest-cities-on-an-empty-map"}, {soon: "Rivers", url: "https://www.jetpunk.com/user-quizzes/273021/100-rivers-on-a-world-map"},
-    {soon: "Seas and lakes", url: "https://www.jetpunk.com/user-quizzes/1479655/all-bodies-of-water-that-appear-on-google-maps"}, {soon: "Mountains", url: "https://www.jetpunk.com/quizzes/huge-list-of-famous-mountains"},
-    {soon: "Populations", url: "https://jetpunk.com/user-quizzes/178909/random-countries-by-population"}]},
+    {g: "world", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "cur", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
+    {g: "cap", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "flag", name: "Flags", lat: "Vexilla Incognita", sub: "All 255 Flagpedia flags"}, 
+    {soon: "Biggest cities", lat: "Urbes Incognitae", url: "https://www.jetpunk.com/user-quizzes/6121/100-biggest-cities-on-an-empty-map"}, {soon: "Rivers", lat: "Flumina Incognita", url: "https://www.jetpunk.com/user-quizzes/273021/100-rivers-on-a-world-map"},
+    {soon: "Seas and lakes", lat: "Maria Incognita", url: "https://www.jetpunk.com/user-quizzes/1479655/all-bodies-of-water-that-appear-on-google-maps"}, {soon: "Mountains", lat: "Montes Incogniti", url: "https://www.jetpunk.com/quizzes/huge-list-of-famous-mountains"},
+    {soon: "Populations", lat: "Populi Incogniti", url: "https://jetpunk.com/user-quizzes/178909/random-countries-by-population"}]},
   {id: "travel", name: "Travel", col: "#ff7a90", blurb: "Lines, airports and the places worth going", icon: '<path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/>', decks: [
-    {g: "tube", name: "London stations", sub: "The Tube, Overground, DLR and more"},
-    {soon: "Airport codes", url: "https://www.jetpunk.com/user-quizzes/2107109/iata-airport-code-world"}, {soon: "Airlines", url: "https://www.jetpunk.com/user-quizzes/2227725/airlines-by-country"},
-    {soon: "Landmarks", url: "https://www.jetpunk.com/user-quizzes/2227725/world-landmarks"}]},
+    {g: "tube", name: "London stations", lat: "Tube Incognita", sub: "The Tube, Overground, DLR and more"},
+    {soon: "Airport codes", lat: "Portae Incognitae", url: "https://www.jetpunk.com/user-quizzes/2107109/iata-airport-code-world"}, {soon: "Airlines", lat: "Alae Incognitae", url: "https://www.jetpunk.com/user-quizzes/2227725/airlines-by-country"},
+    {soon: "Landmarks", lat: "Mirabilia Incognita", url: "https://www.jetpunk.com/user-quizzes/2227725/world-landmarks"}]},
   {id: "hist", name: "History & Politics", col: "#e8a35a", blurb: "Leaders, wars, treaties and turning points", icon: '<path d="M4 21h16M5 21V10M19 21V10M9 21V10M15 21V10M3 10l9-6 9 6z"/>', decks: [
-    {soon: "US presidents", url: "https://www.jetpunk.com/user-quizzes/83162/us-presidents-full-names-in-order"}, {soon: "UK prime ministers", url: "https://Jetpunk.Com/user-quizzes/1873598/uk-prime-ministers-quiz"},
-    {soon: "World leaders", url: "https://www.jetpunk.com/user-quizzes/1955082/every-current-leader-in-the-world"}, {soon: "Key events", url: "https://www.jetpunk.com/user-quizzes/214289/key-moments-in-world-history"},
-    {soon: "Wars", url: "https://www.jetpunk.com/user-quizzes/1589594/every-human-major-conflict-or-war"}, {soon: "Treaties", url: "https://www.jetpunk.com/user-quizzes/279144/famous-treaties-pacts-and-agreements"}]},
+    {soon: "US presidents", lat: "Praesides Incogniti", url: "https://www.jetpunk.com/user-quizzes/83162/us-presidents-full-names-in-order"}, {soon: "UK prime ministers", lat: "Ministri Incogniti", url: "https://Jetpunk.Com/user-quizzes/1873598/uk-prime-ministers-quiz"},
+    {soon: "World leaders", lat: "Duces Incogniti", url: "https://www.jetpunk.com/user-quizzes/1955082/every-current-leader-in-the-world"}, {soon: "Key events", lat: "Annales Incogniti", url: "https://www.jetpunk.com/user-quizzes/214289/key-moments-in-world-history"},
+    {soon: "Wars", lat: "Bella Incognita", url: "https://www.jetpunk.com/user-quizzes/1589594/every-human-major-conflict-or-war"}, {soon: "Treaties", lat: "Foedera Incognita", url: "https://www.jetpunk.com/user-quizzes/279144/famous-treaties-pacts-and-agreements"}]},
   {id: "sci", name: "Science", col: "#3fcf8e", blurb: "From the periodic table to the night sky", icon: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>', decks: [
-    {g: "elem", name: "The elements", sub: "All 118"}, {soon: "Constellations", url: "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations"},
-    {soon: "Planets and moons", url: "https://Www.jetpunk.com/user-quizzes/82711/largest-moons-in-the-solar-system"}, {soon: "Scientists", url: "https://www.jetpunk.com/user-quizzes/26427/greatest-scientific-discoveries"},
-    {soon: "Units", url: "https://www.sporcle.com/games/jermspeaks/si_units"}]},
+    {g: "elem", name: "The elements", lat: "Elementa Incognita", sub: "All 118"}, {soon: "Constellations", lat: "Astra Incognita", url: "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations"},
+    {soon: "Planets and moons", lat: "Caelum Incognitum", url: "https://Www.jetpunk.com/user-quizzes/82711/largest-moons-in-the-solar-system"}, {soon: "Scientists", lat: "Sapientes Incogniti", url: "https://www.jetpunk.com/user-quizzes/26427/greatest-scientific-discoveries"},
+    {soon: "Units", lat: "Mensurae Incognitae", url: "https://www.sporcle.com/games/jermspeaks/si_units"}]},
 ];
-const DECK_N = {world: 4299, cur: 196, tube: 507, elem: 118, cap: 245};
+const DECK_N = {world: 4299, cur: 196, tube: 507, elem: 118, cap: 245, flag: 255};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
-(() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; } })();
+(() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
 function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, profile...)
   if (g === GAME) { try { return allProgress(); } catch { return {}; } }
   const pre = XP_PRE[g], out = {};
-  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[temp]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
-  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap"}[g]) || "{}"); } catch { return {}; }
+  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempf]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
+  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag"}[g]) || "{}"); } catch { return {}; }
 }
 function deckStats(g) {
   const docs = deckDocs(g), S2 = docs.profile || {};
@@ -3763,10 +3776,10 @@ function renderLib() {
       <button class="lbx" data-do="closeLib" aria-label="Close">&times;</button></div>
     ${SECTIONS.map((sc, si) => `<div class="libsec" style="--sc:${sc.col};animation-delay:${si * 70}ms"><div class="row" style="gap:12px"><div class="lsicon">${icon(sc.icon)}</div>
       <div><h3>${esc(sc.name)}</h3><div class="mut tiny">${esc(sc.blurb)} · ${sc.decks.filter(d => d.g).length} of ${sc.decks.length} decks ready</div></div></div>
-      <div class="libgrid">${sc.decks.map(d => { if (!d.g) return `<div class="ldeck soon"><div><b>${esc(d.soon)}</b><small>Coming soon</small>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">The quiz to export &rarr;</a>` : ""}</div></div>`;
+      <div class="libgrid">${sc.decks.map(d => { if (!d.g) return `<div class="ldeck soon"><div><b>${esc(d.soon)}</b>${d.lat ? `<i class="ltin">${esc(d.lat)}</i>` : ""}<small>Coming soon</small>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">The quiz to export &rarr;</a>` : ""}</div></div>`;
         const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total);
         return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
-          <div><b>${esc(d.name)}</b><small>${fmt(st.known)} of ${fmt(st.total)} known · level ${st.level}</small><small style="color:var(--sc)">${d.g === GAME ? "Studying now" : esc(d.sub)}</small></div></button>`; }).join("")}</div></div>`).join("")}
+          <div><b>${esc(d.name)}</b>${d.lat ? `<i class="ltin">${esc(d.lat)}</i>` : ""}<small>${fmt(st.known)} of ${fmt(st.total)} known · level ${st.level}</small><small style="color:var(--sc)">${d.g === GAME ? "Studying now" : esc(d.sub)}</small></div></button>`; }).join("")}</div></div>`).join("")}
     <div class="card"><div class="kick">Add a deck</div><div class="mut" style="margin-top:6px">Found a quiz you like on JetPunk or Sporcle? Click <b>Give Up</b>, then <b>Export for Terra</b> (or the Tampermonkey menu on other sites), and tell Claude <i>import it</i>.</div></div>`;
 }
 
@@ -3821,7 +3834,7 @@ document.addEventListener("mouseover", e => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; RUNVIEW = null; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible" && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json"}[GAME]).then(r => r.json()), loadStore()]);
+  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json"}[GAME]).then(r => r.json()), loadStore()]);
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
   else { try { localStorage.setItem(FL_LS, JSON.stringify(FLIGHTS)); } catch {} }
   loadFlightData().catch(() => {});
