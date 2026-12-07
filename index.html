@@ -1177,7 +1177,13 @@ function nextCard(focus, reviewsOnly = false) {
       else if (r[0] <= now + 20 * MIN && (!lrnSoon || r[0] < REC[G.answers[lrnSoon].id][0])) lrnSoon = n;
     } else if (r[0] < endDay && (!rev || r[0] < REC[G.answers[rev].id][0])) rev = n;
   }
-  if (reviewsOnly) return rev;   // reviews only: no learning cards, no new cards
+  if (reviewsOnly) {   // reviews only: no new cards, but a review you fail (Again) comes back while it relearns
+    let rlNow = null, rlSoon = null;
+    for (const n of pool) { const r = REC[G.answers[n].id]; if (!r || r[5] < 0 || !(r[4] > 0)) continue;
+      if (r[0] <= now) { if (rlNow == null || r[0] < REC[G.answers[rlNow].id][0]) rlNow = n; }
+      else if (r[0] <= now + 20 * MIN && (rlSoon == null || r[0] < REC[G.answers[rlSoon].id][0])) rlSoon = n; }
+    return rlNow ?? rev ?? rlSoon;
+  }
   if (lrnNow != null) return lrnNow;
   if (rev != null) return rev;
   const c = counts(focus);
