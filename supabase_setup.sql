@@ -1,0 +1,155 @@
+-- Terra Incognita: full database setup. Safe to run more than once (Supabase > SQL Editor > New query > paste > Run).
+
+-- 1. LEADERBOARD: one set of columns per deck (World uses the original xp/known/mastered columns)
+alter table public.leaderboard
+  add column if not exists world_map text,
+  add column if not exists tube_xp int not null default 0,
+  add column if not exists tube_known int not null default 0,
+  add column if not exists tube_mastered int not null default 0,
+  add column if not exists tube_map text,
+  add column if not exists elem_xp int not null default 0,
+  add column if not exists elem_known int not null default 0,
+  add column if not exists elem_mastered int not null default 0,
+  add column if not exists elem_map text,
+  add column if not exists cur_xp int not null default 0,
+  add column if not exists cur_known int not null default 0,
+  add column if not exists cur_mastered int not null default 0,
+  add column if not exists cur_map text,
+  add column if not exists cap_xp int not null default 0,
+  add column if not exists cap_known int not null default 0,
+  add column if not exists cap_mastered int not null default 0,
+  add column if not exists cap_map text,
+  add column if not exists flag_xp int not null default 0,
+  add column if not exists flag_known int not null default 0,
+  add column if not exists flag_mastered int not null default 0,
+  add column if not exists flag_map text,
+  add column if not exists city_xp int not null default 0,
+  add column if not exists city_known int not null default 0,
+  add column if not exists city_mastered int not null default 0,
+  add column if not exists city_map text,
+  add column if not exists riv_xp int not null default 0,
+  add column if not exists riv_known int not null default 0,
+  add column if not exists riv_mastered int not null default 0,
+  add column if not exists riv_map text,
+  add column if not exists mtn_xp int not null default 0,
+  add column if not exists mtn_known int not null default 0,
+  add column if not exists mtn_mastered int not null default 0,
+  add column if not exists mtn_map text,
+  add column if not exists pop_xp int not null default 0,
+  add column if not exists pop_known int not null default 0,
+  add column if not exists pop_mastered int not null default 0,
+  add column if not exists pop_map text,
+  add column if not exists astra_xp int not null default 0,
+  add column if not exists astra_known int not null default 0,
+  add column if not exists astra_mastered int not null default 0,
+  add column if not exists astra_map text,
+  add column if not exists pres_xp int not null default 0,
+  add column if not exists pres_known int not null default 0,
+  add column if not exists pres_mastered int not null default 0,
+  add column if not exists pres_map text,
+  add column if not exists apt_xp int not null default 0,
+  add column if not exists apt_known int not null default 0,
+  add column if not exists apt_mastered int not null default 0,
+  add column if not exists apt_map text,
+  add column if not exists ukpm_xp int not null default 0,
+  add column if not exists ukpm_known int not null default 0,
+  add column if not exists ukpm_mastered int not null default 0,
+  add column if not exists ukpm_map text,
+  add column if not exists sci_xp int not null default 0,
+  add column if not exists sci_known int not null default 0,
+  add column if not exists sci_mastered int not null default 0,
+  add column if not exists sci_map text,
+  add column if not exists lm_xp int not null default 0,
+  add column if not exists lm_known int not null default 0,
+  add column if not exists lm_mastered int not null default 0,
+  add column if not exists lm_map text,
+  add column if not exists ev_xp int not null default 0,
+  add column if not exists ev_known int not null default 0,
+  add column if not exists ev_mastered int not null default 0,
+  add column if not exists ev_map text,
+  add column if not exists sp_xp int not null default 0,
+  add column if not exists sp_known int not null default 0,
+  add column if not exists sp_mastered int not null default 0,
+  add column if not exists sp_map text,
+  add column if not exists theme jsonb;
+
+-- 2. TODAY'S FOCUS board (cards revised per deck today, focus minutes)
+create table if not exists public.focus_day (
+  user_id uuid not null references auth.users on delete cascade,
+  day text not null, username text,
+  ext_min int default 0, flight_min int default 0, web_min int default 0,
+  ext jsonb default '[]', updated_at timestamptz default now(),
+  primary key (user_id, day));
+alter table public.focus_day
+  add column if not exists world int default 0,
+  add column if not exists tube int default 0,
+  add column if not exists elem int default 0,
+  add column if not exists cur int default 0,
+  add column if not exists cap int default 0,
+  add column if not exists flag int default 0,
+  add column if not exists city int default 0,
+  add column if not exists riv int default 0,
+  add column if not exists mtn int default 0,
+  add column if not exists pop int default 0,
+  add column if not exists astra int default 0,
+  add column if not exists pres int default 0,
+  add column if not exists apt int default 0,
+  add column if not exists ukpm int default 0,
+  add column if not exists sci int default 0,
+  add column if not exists lm int default 0,
+  add column if not exists ev int default 0,
+  add column if not exists sp int default 0;
+alter table public.focus_day enable row level security;
+drop policy if exists "focus read" on public.focus_day;
+drop policy if exists "focus insert own" on public.focus_day;
+drop policy if exists "focus update own" on public.focus_day;
+create policy "focus read" on public.focus_day for select using (true);
+create policy "focus insert own" on public.focus_day for insert with check (auth.uid() = user_id);
+create policy "focus update own" on public.focus_day for update using (auth.uid() = user_id);
+grant select on public.focus_day to anon, authenticated;
+grant insert, update on public.focus_day to authenticated;
+
+-- 3. FLIGHT CHALLENGES
+create table if not exists public.challenges (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references auth.users(id) on delete cascade,
+  to_id uuid not null references auth.users(id) on delete cascade,
+  from_name text, to_name text,
+  spec jsonb not null,
+  status text not null default 'pending',
+  from_prog jsonb, to_prog jsonb,
+  winner uuid,
+  accepted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now());
+alter table public.challenges enable row level security;
+drop policy if exists "players read" on public.challenges;
+drop policy if exists "challenger creates" on public.challenges;
+drop policy if exists "players update" on public.challenges;
+create policy "players read" on public.challenges for select to authenticated using (auth.uid() in (from_id, to_id));
+create policy "challenger creates" on public.challenges for insert to authenticated with check (auth.uid() = from_id);
+create policy "players update" on public.challenges for update to authenticated using (auth.uid() in (from_id, to_id)) with check (auth.uid() in (from_id, to_id));
+grant select, insert, update on public.challenges to authenticated;
+
+-- 4. EXPEDITION (daily rare-answer game: one row per player per topic-day)
+create table if not exists public.expedition (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day text not null,
+  username text,
+  score int not null default 0,
+  incog int not null default 0,
+  done boolean not null default false,
+  ans jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day));
+alter table public.expedition enable row level security;
+drop policy if exists "all read" on public.expedition;
+drop policy if exists "own insert" on public.expedition;
+drop policy if exists "own update" on public.expedition;
+create policy "all read" on public.expedition for select to authenticated using (true);
+create policy "own insert" on public.expedition for insert to authenticated with check (auth.uid() = user_id);
+create policy "own update" on public.expedition for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update on public.expedition to authenticated;
+
+-- 5. Make the API see the new columns straight away
+notify pgrst, 'reload schema';

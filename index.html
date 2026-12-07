@@ -959,15 +959,39 @@ async function loadSupa() {
   return out;
 }
 async function signOut() { await flush(); await STORE.sb?.auth.signOut(); location.reload(); }
+// Upsert that survives missing columns: if the database lacks a column (SQL not run yet), drop just that field and retry,
+// instead of losing the whole row (that used to hide e.g. Flags XP entirely).
+async function safeUpsert(table, row) {
+  row = {...row};
+  for (let k = 0; k < 12; k++) {
+    let res; try { res = await STORE.sb.from(table).upsert(row); } catch { return; }
+    const e = res?.error; if (!e) return;
+    const m = /'([a-z_0-9]+)' column|column "?([a-z_0-9]+)"? (?:of relation \S+ )?does not exist/i.exec(e.message || "");
+    const col = m && (m[1] || m[2]);
+    if (!col || !(col in row)) { console.warn(table, e.message); return; }
+    delete row[col]; console.warn(`${table}: no column ${col} yet (run the SQL)`);
+  }
+}
 async function pushLeaderboard() {
   const xp = xpBreakdown().total, known = st.filter(s => s === 2 || s === 3).length, mastered = st.filter(s => s === 3).length;
   const row = LBK ? {user_id: STORE.uid, username: STORE.username, [LBK + "xp"]: Math.round(xp), [LBK + "known"]: known, [LBK + "mastered"]: mastered, updated_at: new Date().toISOString()}
                    : {user_id: STORE.uid, username: STORE.username, xp: Math.round(xp), level: levelOf(xp), known, mastered, streak: streak().cur, updated_at: new Date().toISOString()};
   row[(LBK || "world_") + "map"] = st.join("");
-  try {
-    let {error} = await STORE.sb.from("leaderboard").upsert(row);
-    if (error && /_map/.test(error.message)) { delete row[(LBK || "world_") + "map"]; await STORE.sb.from("leaderboard").upsert(row); }
-  } catch {}
+  await safeUpsert("leaderboard", row);
+}
+// Once per visit: push every OTHER deck's saved totals too, so the overall board shows all decks without studying each one again
+let PUSHED_ALL = false;
+async function pushAllDecks() {
+  if (PUSHED_ALL || STORE.mode !== "supa" || !STORE.uid || !XP_ALL) return; PUSHED_ALL = true;
+  const row = {user_id: STORE.uid, username: STORE.username};
+  for (const [g] of MODES) {
+    if (g === GAME) continue;
+    const d = deckStats(g); if (!d.seen) continue;
+    const k = LBKOF(g), xp = Math.round(d.xpT ?? xpFor(d.level));
+    row[k + "xp"] = xp; row[k + "known"] = d.known; row[k + "mastered"] = d.mast;
+    if (!k) row.level = levelOf(xp);
+  }
+  if (Object.keys(row).length > 2) await safeUpsert("leaderboard", row);
 }
 /* ---------------- other players' maps (Ranks -> click a name) */
 let PEEK = null;
@@ -3220,7 +3244,7 @@ function pushFocus() {
     const f = focusToday();
     const row = {user_id: STORE.uid, day: dayKey(), username: STORE.username, [GAME]: today()[0], ext_min: f.ext.reduce((t, e) => t + e.min, 0),
       ext: f.ext.map(e => ({min: e.min, what: e.what})), flight_min: flightMinToday(), web_min: Math.round(f.web / 60), updated_at: new Date().toISOString()};
-    try { await STORE.sb.from("focus_day").upsert(row); } catch {}
+    await safeUpsert("focus_day", row);
   }, 1500);
 }
 function addExternal() {
@@ -4497,10 +4521,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   st = G.answers.map(a => stateOf(REC[a.id]));
   if (TUBE && S.settings.around) { const n = qIndex(S.settings.around[0]); if (n != null) setAround(n, S.settings.around[1]); }
   if (S.settings.focus === "A" && !AROUND) S.settings.focus = null;
-  if (STORE.seedIds) markDirty(...STORE.seedIds); else if (STORE.mode === "supa") pushLeaderboard();
+  if (STORE.seedIds) markDirty(...STORE.seedIds); else if (STORE.mode === "supa") { pushLeaderboard(); setTimeout(pushAllDecks, 3000); }
   if (tidy.size) markDirty(...tidy);
   await loadMap();
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-</body></html>
