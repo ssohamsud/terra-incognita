@@ -3306,10 +3306,17 @@ const XP_LS = "terra-exp2", XP_N = 7, XP_SEC = 30;   // v2 (5 Dec): fresh start 
 const XP_TIERS = [["Charted", 0, "#8fa3b8", "Everyone knows that one."], ["Mapped", .3, "#4f9de8", "A solid answer."], ["Frontier", .55, "#3fcf8e", "Off the beaten track."],
   ["Uncharted", .8, "#b07cff", "Few explorers get this far."], ["Incognita", .95, "#e8c15a", "Terra incognita. Almost nobody knows this one."]];
 const XP_MODES = {world: ["Terra", "#4f9de8", "game.json", "World subdivisions"], tube: ["Tube", "#ff5a6e", "tube.json", "London stations"],
-  elem: ["Elementa", "#3fcf8e", "elements.json", "The elements"], cur: ["Moneta", "#e8c15a", "currency.json", "Currencies"]};
+  elem: ["Elementa", "#3fcf8e", "elements.json", "The elements"], cur: ["Moneta", "#e8c15a", "currency.json", "Currencies"],
+  cap: ["Capita", "#7cc4ff", "capitals.json", "Capitals"], flag: ["Vexilla", "#ef6f6f", "flags.json", "Flags"], city: ["Urbes", "#f0a04b", "cities.json", "Biggest cities"],
+  riv: ["Flumina", "#4fb3e8", "rivers.json", "Rivers"], mtn: ["Montes", "#cfe6ff", "mountains.json", "Mountains"], pop: ["Populi", "#3fcf8e", "populations.json", "Populations"],
+  apt: ["Portae", "#ffd23f", "airportq.json", "Airport codes"], lm: ["Mirabilia", "#e8c15a", "landmarks.json", "Landmarks"],
+  pres: ["Praesides", "#e8a35a", "presidents.json", "US presidents"], ukpm: ["Ministri", "#c8d8ff", "ukpm.json", "UK prime ministers"], ev: ["Annales", "#e07a4f", "events.json", "Key events"],
+  astra: ["Astra", "#b07cff", "astra.json", "Constellations"], sci: ["Sapientes", "#7cd3c0", "scientists.json", "Scientists"], sp: ["Caelum", "#9fb3ff", "space.json", "Space"]};
+const XP_JP = new Set(["world", "tube", "elem", "cur", "riv", "pop"]);   // decks with real JetPunk "% known"; the rest use our fame estimate (xpfame.json)
+const xpKnown = (m, p) => XP_JP.has(m) ? `Known by about ${p}% of JetPunk players.` : `Fame score ${p}/100 (from Wikipedia pageviews).`;
 let XPD = null, XP = null, XPOPEN = false, XPLB = null, XPTAB = "today", XPTICK = null;
 const XP_SECT = {geo: ["world", "cur"]};   // section topics: their decks (a section joins once it has 2+ decks)
-const XP_TOPICS = [["mix", "Mixed", "var(--accent)"], ["geo", "Geography", "#7cc4ff"], ...Object.entries(XP_MODES).map(([k, m]) => [k, m[0], m[1]])];
+const XP_TOPICS = [["mix", "Mixed", "var(--accent)"], ["geo", "Geography", "#7cc4ff"], ["travel", "Travel", "#ff7a90"], ["hist", "History & Politics", "#e8a35a"], ["science", "Science", "#3fcf8e"]];   // from 7 Dec: one per category (the old per-game topics' history stays readable)
 let XPTOPIC = (() => { try { const t = localStorage.getItem("terra-exp-topic"); return XP_TOPICS.some(x => x[0] === t) ? t : "mix"; } catch { return "mix"; } })();
 const xpDayKey = (topic, day) => `${topic}@${day}`;   // history / leaderboard key (v2); older keys without "@" are ignored
 const xpTopicOf = key => String(key).includes("@") ? key.split("@")[0] : null;
@@ -3326,7 +3333,7 @@ function xpSeenSets() {   // quiz ids you've studied in each game (any card with
   return out;
 }
 const xpIds = it => (it.cs || it.src || []).map(a => a.id);
-const xpTopicName = t => XP_TOPICS.find(x => x[0] === t)?.[1] || "Mixed";
+const xpTopicName = t => XP_TOPICS.find(x => x[0] === t)?.[1] || XP_MODES[t]?.[0] || "Mixed";
 let XPH = (() => { try { return JSON.parse(localStorage.getItem(XP_LS) || "{}"); } catch { return {}; } })();   // {day: {score, incog, cur, done, ans: [{n, t, s, p, q} | null]}}
 
 /* ---- data */
@@ -3334,6 +3341,8 @@ async function xpLoad() {
   if (XPD) return XPD;
   const ent = await Promise.all(Object.entries(XP_MODES).map(async ([k, m]) => [k, await fetch(m[2]).then(r => r.json())]));
   const D = Object.fromEntries(ent);
+  const fame = await fetch("xpfame.json").then(r => r.json()).catch(() => ({}));
+  for (const [m, f] of Object.entries(fame)) if (D[m]) for (const a of D[m].answers) if (!a.p) a.p = f[a.id] ?? 3;
   for (const d of Object.values(D)) for (const a of d.answers) {
     a.tests = a.ti.map(([m, v]) => { if (m === "r") { try { const r = new RegExp(v); return s => r.test(s); } catch { return () => false; } } return m === "c" ? s => s.includes(v) : s => s === v; });
     a.full = [norm(a.n), strip(norm(a.n))];
@@ -3556,6 +3565,357 @@ const XP_CONT_NOTE = {Europe: "Russia counts as Europe; Turkey and the Caucasus 
   Africa: "Includes Egypt", "North America": "Includes Central America, the Caribbean and Greenland", Oceania: "Includes Papua New Guinea, not Indonesia", "South America": "The twelve countries of South America"};
 const xpContNote = c => "First-level regions of any country there. " + (XP_CONT_NOTE[c] || "");
 const xpUN = n => XPD.cur.answers.some(a => a.t === n) || /Palestine|Taiwan|Kosovo|Western Sahara|Greenland/.test(n);
+
+/* ---- v4 (from 8 Dec): every deck joins Expedition. Topics = Mixed + the four categories. Rarity for decks without JetPunk % comes from xpfame.json
+   (Wikipedia pageviews in 2025, the country's JetPunk % for capitals/flags, city size for airports). */
+const XP_V4 = "2026-12-08";
+const XP_NOTE4 = {cap: a => a.t, flag: a => XPD.flag.countries[a.c].name, city: a => a.t, riv: a => a.t, mtn: a => a.t, pop: a => a.q + " people", astra: a => a.t,
+  pres: a => a.t, ukpm: a => a.t, sci: a => a.q, apt: a => a.q + " · " + a.t, lm: a => a.t, ev: a => a.n + " · " + a.q, sp: a => a.q};
+const xpA = (m, f) => { const seen = new Set(); return XPD[m].answers.filter(f).filter(a => { const k = strip(norm(a.n)); if (seen.has(k)) return false; seen.add(k); return true; })
+  .map(a => ({n: a.n, p: a.p, src: [a], note: XP_NOTE4[m](a)})); };
+const xpGFind = (m, name) => { const k = strip(norm(name)); return XPD[m].answers.find(a => strip(norm(a.n)) === k) || XPD[m].answers.find(a => matches(a, name)); };
+const xpFunG = (m, list) => { const seen = new Set(); return list.map(([name, fact]) => { const a = xpGFind(m, name); if (!a || seen.has(a.id)) return null; seen.add(a.id);
+  return {n: a.n, p: a.p, src: [a], fact, note: XP_NOTE4[m](a)}; }).filter(Boolean); };
+const xpApt = list => { const seen = new Set(); return list.map(([code, fact]) => { const a = XPD.apt.answers.find(x => x.q === code); if (!a || seen.has(a.n)) return null; seen.add(a.n);
+  return {n: a.n, p: a.p, src: [a], fact: `${code}: ${fact}`, note: XP_NOTE4.apt(a)}; }).filter(Boolean); };
+// key events: answer by NAME (the deck's own answer is the year, so typing a year doesn't count here)
+const xpEv = list => list.map(([code, nm]) => { const a = XPD.ev.answers.find(x => x.code === code); if (!a) return null; const ns = [...nm.split("|"), a.q];
+  return {n: ns[0], p: a.p, src: [a], nosrc: 1, names: ns.flatMap(x => [norm(x), strip(norm(x))]), fact: `${a.n}: ${a.q}. ${a.t}`, note: `${a.n} · ${a.q}`}; }).filter(Boolean);
+const xpGrp = (m, r, min = 5, max = 999) => { const D = XPD[m], gs = D.countries.map((g, i) => [g, i]).filter(([g, i]) => { const n = D.answers.filter(a => a.c === i).length; return n >= min && n <= max; }); return gs.length ? xpPick(r, gs) : null; };
+const xpLetter = (m, r, key = a => a.n, lo = 5, hi = 60) => xpPick(r, [..."ABCDEFGHIKLMNOPRSTUVWYZ"].filter(L => { const n = xpA(m, a => xpKey(key(a))[0] === L).length; return n >= lo && n <= hi; }));
+const xpThe = s => /^(Middle East|Caribbean|Far East|Balkans)/.test(s) ? "the " + s : s;
+const xpYr = s => +((String(s).match(/(\d{4})/) || [])[1] || 0);
+const xpCapSet = () => XPD.capset ||= new Set(XPD.cap.answers.flatMap(a => a.n.split(/,\s*/).map(x => strip(norm(x)))));
+
+const XP_GEN4 = {
+  cap: [
+    r => { const g = xpGrp("cap", r, 6); return g && {text: `A capital in ${xpThe(g[0].name)}`, sub: "National capitals, plus territories' capitals", pool: xpA("cap", a => a.c === g[1])}; },
+    r => { const L = xpLetter("cap", r); return L && {text: `A capital city starting with ${L}`, sub: "Any country or territory", pool: xpA("cap", a => xpKey(a.n)[0] === L)}; },
+    r => { const L = xpLetter("cap", r, a => a.t, 6, 40); return L && {text: `The capital of a country starting with ${L}`, sub: "Name the capital, not the country", pool: xpA("cap", a => xpKey(a.t)[0] === L)}; },
+    r => ({text: "A capital whose name echoes its country's", sub: "Like Mexico City, Tunis or Kuwait City", pool: xpA("cap", a => { const c = strip(norm(a.n.split(",")[0])), t = strip(norm(a.t)); return c.includes(t) || t.includes(c) || (c.length >= 5 && t.length >= 5 && c.slice(0, 5) === t.slice(0, 5)); })}),
+    r => ({text: "A capital whose name is two or more words", sub: "Like Addis Ababa", pool: xpA("cap", a => !a.n.includes(",") && xpWords(a.n) >= 2)}),
+  ],
+  flag: [
+    r => { const g = xpGrp("flag", r, 8); return g && {text: `A flag flown in ${xpThe(g[0].name)}`, sub: "Name the country or territory", pool: xpA("flag", a => a.c === g[1])}; },
+    r => { const L = xpLetter("flag", r, a => a.n, 6, 30); return L && {text: `A flag of a country or territory starting with ${L}`, sub: "Any of the 255 flags", pool: xpA("flag", a => xpKey(a.n)[0] === L)}; },
+  ],
+  city: [
+    r => { const g = xpGrp("city", r, 5); return g && {text: `One of the world's 100 biggest cities, in ${xpThe(g[0].name)}`, sub: "By urban-area population", pool: xpA("city", a => a.c === g[1])}; },
+    r => { const cs = [...new Set(XPD.city.answers.map(a => a.t.split(" · ")[0]))].filter(c => XPD.city.answers.filter(a => a.t.startsWith(c + " ·")).length >= 4), c = xpPick(r, cs);
+      return c && {text: `One of the world's 100 biggest cities, in ${c}`, sub: "By urban-area population", pool: xpA("city", a => a.t.startsWith(c + " ·"))}; },
+    r => ({text: "A top-100 city that isn't its country's capital", sub: "Like Lagos or Mumbai", pool: xpA("city", a => !a.n.split(/\s*\/\s*/).some(x => xpCapSet().has(strip(norm(x)))))}),
+    r => { const L = xpLetter("city", r, a => a.n, 5, 25); return L && {text: `One of the world's 100 biggest cities, starting with ${L}`, sub: "By urban-area population", pool: xpA("city", a => xpKey(a.n)[0] === L)}; },
+  ],
+  riv: [
+    r => { const g = xpGrp("riv", r, 5); return g && {text: `A major river in ${xpThe(g[0].name)}`, sub: "From the 100 rivers on the map", pool: xpA("riv", a => a.c === g[1])}; },
+    r => { const L = xpLetter("riv", r, a => a.n, 5, 25); return L && {text: `A major river starting with ${L}`, sub: "From the 100 rivers on the map", pool: xpA("riv", a => xpKey(a.n)[0] === L)}; },
+    r => ({text: "A major river with a name of four letters or fewer", sub: "Like the Po", pool: xpA("riv", a => xpKey(a.n).length <= 4)}),
+  ],
+  mtn: [
+    r => { const g = xpGrp("mtn", r, 4); return g && {text: `A famous mountain in ${g[0].name}`, sub: "From the 50 famous peaks", pool: xpA("mtn", a => a.c === g[1])}; },
+    r => ({text: "A mountain over 8,000 metres", sub: "The eight-thousanders in the deck", pool: xpA("mtn", a => a.elev > 8000)}),
+    r => ({text: "A famous mountain under 2,000 metres", sub: "Fame isn't only about height", pool: xpA("mtn", a => a.elev < 2000)}),
+    r => ({text: "A famous mountain between 4,000 and 6,000 metres", sub: "From the 50 famous peaks", pool: xpA("mtn", a => a.elev >= 4000 && a.elev <= 6000)}),
+  ],
+  pop: [
+    r => ({text: "A country with more than 100 million people", sub: "Population today", pool: xpA("pop", a => a.pop > 1e8)}),
+    r => { const [lo, hi] = xpPick(r, [[1e6, 5e6], [5e6, 10e6], [10e6, 20e6], [20e6, 50e6], [50e6, 100e6]]), f = x => x >= 1e6 ? x / 1e6 + " million" : x;
+      return {text: `A country with between ${f(lo)} and ${f(hi)} people`, sub: "Population today", pool: xpA("pop", a => a.pop >= lo && a.pop < hi)}; },
+    r => { const c = xpPick(r, ["Europe", "Africa", "Asia", "North America", "Oceania"]); return {text: `A country in ${c} with fewer than 1 million people`, sub: "Population today", pool: xpA("pop", a => a.cont === c && a.pop < 1e6)}; },
+    r => { const c = xpPick(r, ["Europe", "Africa", "Asia", "South America"]); return {text: `A country in ${c} with more than 30 million people`, sub: "Population today", pool: xpA("pop", a => a.cont === c && a.pop > 3e7)}; },
+  ],
+  apt: [
+    r => { const g = xpGrp("apt", r, 10, 120); return g && {text: `A city in ${xpThe(g[0].name)} with a large airport`, sub: "Name the city it serves", pool: xpA("apt", a => a.c === g[1])}; },
+    r => { const L = xpLetter("apt", r, a => a.q, 10, 90); return L && {text: `A city whose airport code starts with ${L}`, sub: "Large airports only. Name the city", pool: xpA("apt", a => a.q[0] === L)}; },
+    r => { const cs = [...new Set(XPD.apt.answers.map(a => a.t.split(" · ").pop()))].filter(c => XPD.apt.answers.filter(a => a.t.endsWith(" · " + c)).length >= 8), c = xpPick(r, cs);
+      return c && {text: `A city in ${/^(United|Philippines|Netherlands|Bahamas)/.test(c) ? "the " : ""}${c} with a large airport`, sub: "Name the city it serves", pool: xpA("apt", a => a.t.endsWith(" · " + c))}; },
+  ],
+  lm: [
+    r => { const g = xpGrp("lm", r, 6); return g && {text: `A famous landmark in ${xpThe(g[0].name)}`, sub: "From the landmarks deck", pool: xpA("lm", a => a.c === g[1])}; },
+    r => { const cs = [...new Set(XPD.lm.answers.map(a => a.t.split(", ").pop()))].filter(c => XPD.lm.answers.filter(a => a.t.split(", ").pop() === c).length >= 4), c = xpPick(r, cs);
+      return c && {text: `A famous landmark in ${/^(United)/.test(c) ? "the " : ""}${c}`, sub: "From the landmarks deck", pool: xpA("lm", a => a.t.split(", ").pop() === c)}; },
+    r => ({text: "A landmark in a capital city", sub: "Like the Colosseum in Rome", pool: xpA("lm", a => xpCapSet().has(strip(norm(a.t.split(", ")[0]))))}),
+    r => ({text: "A landmark that's a place of worship", sub: "Cathedral, mosque, temple, shrine, church...", pool: xpA("lm", a => /cathedral|mosque|temple|basilica|church|shrine|abbey|chapel|pagoda|stupa|sanctuary|monaster/i.test(a.n + " " + (a.desc || "")))}),
+    r => ({text: "A landmark that's a palace, castle or fort", sub: "From the landmarks deck", pool: xpA("lm", a => /palace|castle|fort\b|fortress|kremlin|alhambra|citadel/i.test(a.n + " " + (a.desc || "")))}),
+  ],
+  pres: [
+    r => { const g = xpGrp("pres", r, 4); return g && {text: `A US president from ${g[0].name.replace(/^The /, "the ")}`, sub: "Era of their presidency", pool: xpA("pres", a => a.c === g[1])}; },
+    r => { const [c, lo] = xpPick(r, [["1800s", 1800], ["1900s", 1900]]); return {text: `A US president who took office in the ${c}`, sub: "First year in office", pool: xpA("pres", a => xpYr(a.q) >= lo && xpYr(a.q) < lo + 100)}; },
+    r => ({text: "A US president in office for more than four years in a row", sub: "Two terms, or more", pool: xpA("pres", a => { const m = a.q.match(/(\d{4})\D+(\d{4})/); return m && +m[2] - +m[1] > 4; })}),
+    r => { const sn = a => a.n.split(" ").pop(), c = {}; new Set(XPD.pres.answers.map(a => a.n)).forEach(n => { const s = n.split(" ").pop(); c[s] = (c[s] || 0) + 1; });
+      return {text: "A president who shares a surname with another president", sub: "Give the full name", pool: xpA("pres", a => c[sn(a)] > 1)}; },
+  ],
+  ukpm: [
+    r => { const g = xpGrp("ukpm", r, 4); return g && {text: `A UK prime minister from ${g[0].name.replace(/^The /, "the ")}`, sub: "Era of their premiership", pool: xpA("ukpm", a => a.c === g[1])}; },
+    r => ({text: "A prime minister best known by a title", sub: "A duke, marquess, earl, viscount or lord", pool: xpA("ukpm", a => /^(Duke|Marquess|Earl|Viscount|Lord)\b/.test(a.n))}),
+    r => { const [c, lo] = xpPick(r, [["1700s", 1700], ["1800s", 1800], ["1900s", 1900]]); return {text: `A prime minister who first took office in the ${c}`, sub: "First year in office", pool: xpA("ukpm", a => xpYr(a.q) >= lo && xpYr(a.q) < lo + 100)}; },
+  ],
+  ev: [],
+  astra: [
+    r => { const g = xpGrp("astra", r, 5); return g && {text: `A constellation in the ${g[0].name.replace(/^The /, "")}`, sub: "The traditional constellation families", pool: xpA("astra", a => a.c === g[1])}; },
+    r => ({text: "A constellation whose name is two words", sub: "Like Canis Major", pool: xpA("astra", a => xpWords(a.n) >= 2)}),
+    r => { const L = xpLetter("astra", r, a => a.n, 5, 20); return L && {text: `A constellation starting with ${L}`, sub: "Any of the 88", pool: xpA("astra", a => xpKey(a.n)[0] === L)}; },
+  ],
+  sci: [
+    r => { const g = xpGrp("sci", r, 6); return g && {text: `A scientist from ${g[0].name.replace(/^The /, "the ")}`, sub: "When their big discovery came", pool: xpA("sci", a => a.c === g[1])}; },
+    r => { const [c, lo] = xpPick(r, [["1600s", 1600], ["1700s", 1700], ["1800s", 1800], ["1900s", 1900]]); return {text: `A scientist whose big discovery came in the ${c}`, sub: "Their discovery's year in the deck", pool: xpA("sci", a => a.yr >= lo && a.yr < lo + 100)}; },
+  ],
+  sp: [
+    r => { const pl = xpPick(r, ["Jupiter", "Saturn", "Uranus", "Neptune"]); return {text: `A moon of ${pl}`, sub: "Its main named moons", pool: xpA("sp", a => a.q === "Moon of " + pl)}; },
+    r => ({text: "A spacecraft or mission launched before 1980", sub: "Satellites, probes, rockets and crewed missions", pool: xpA("sp", a => / · (19[0-7]\d)$/.test(a.q))}),
+    r => ({text: "A spacecraft or mission launched since 2000", sub: "Satellites, probes, rovers and telescopes", pool: xpA("sp", a => / · (20\d\d)$/.test(a.q))}),
+    r => ({text: "A star or star cluster", sub: "Beyond the Solar System, inside our galaxy", pool: xpA("sp", a => XPD.sp.countries[a.c].name === "Stars")}),
+    r => ({text: "A galaxy or nebula", sub: "The deep sky", pool: xpA("sp", a => XPD.sp.countries[a.c].name === "Galaxies & nebulae")}),
+    r => ({text: "A dwarf planet, asteroid or comet", sub: "The Solar System's small worlds", pool: xpA("sp", a => XPD.sp.countries[a.c].name.startsWith("Dwarf"))}),
+  ],
+};
+
+const XP_FUN4 = {
+  cap: [
+    r => ({fun: 1, text: "A capital that isn't its country's biggest city", sub: "Capitals overshadowed by a bigger neighbour", pool: xpFunG("cap", [
+      ["Canberra", "Sydney and Melbourne are both far bigger; Canberra was built as a compromise between them"], ["Ottawa", "Toronto and Montreal are bigger; Queen Victoria chose Ottawa in 1857"],
+      ["Washington, D.C.", "New York City is about ten times bigger"], ["Brasilia", "São Paulo and Rio are much bigger; Brasília became capital in 1960"],
+      ["Abuja", "Lagos is far bigger; Abuja took over as capital in 1991"], ["Ankara", "Istanbul is about three times bigger"], ["Islamabad", "Karachi and Lahore are bigger"],
+      ["Wellington", "Auckland is about three times bigger"], ["Bern", "Zürich and Geneva are bigger; Bern is officially just the 'federal city'"],
+      ["Nay Pyi Taw", "Yangon is far bigger; the government moved to Nay Pyi Taw in 2005"], ["Dodoma", "Dar es Salaam is much bigger and still the business hub"],
+      ["Rabat", "Casablanca is about five times bigger"], ["Astana", "Almaty is bigger and was the capital until 1997"], ["Quito", "Guayaquil is slightly bigger"],
+      ["Belmopan", "Belize City is far bigger; Belmopan was built after a 1961 hurricane"], ["Hanoi", "Ho Chi Minh City is bigger"], ["Beijing", "Shanghai is bigger"],
+      ["Porto Novo", "Cotonou is bigger and is the seat of government"], ["Vaduz", "Schaan, next door, has more people"]])}),
+    r => ({fun: 1, text: "A capital built from scratch to be a capital", sub: "Planned capitals", pool: xpFunG("cap", [
+      ["Brasilia", "Built in 41 months and opened in 1960; its plan is shaped like an aeroplane"], ["Canberra", "Designed by Chicago architects Walter Burley Griffin and Marion Mahony Griffin"],
+      ["Abuja", "Chosen in 1976 for its central, neutral location"], ["Islamabad", "Built in the 1960s next to Rawalpindi"], ["Nay Pyi Taw", "Its highways have up to 20 lanes and are almost empty"],
+      ["Washington, D.C.", "Laid out by Pierre L'Enfant in 1791"], ["Belmopan", "Founded in 1970, 80 km inland from the hurricane-prone coast"],
+      ["Gaborone", "Built in the 1960s for Botswana's independence in 1966"], ["Astana", "Rebuilt with futuristic towers after becoming capital in 1997"]])}),
+    r => ({fun: 1, text: "A capital more than 2,000 metres above sea level", sub: "The world's highest capitals", pool: xpFunG("cap", [
+      ["La Paz", "About 3,640 m: the seat of government of Bolivia, and the world's highest"], ["Quito", "About 2,850 m, almost on the equator"], ["Bogota", "About 2,640 m in the Andes"],
+      ["Addis Ababa", "About 2,355 m: Africa's highest capital"], ["Asmara", "About 2,325 m, known for its Art Deco buildings"], ["Thimphu", "About 2,330 m, and it has no traffic lights"],
+      ["Sana'a", "About 2,250 m, one of the oldest continuously inhabited cities"], ["Mexico City", "About 2,240 m, built on a drained lake"]])}),
+    r => ({fun: 1, text: "A capital on the River Danube", sub: "More capitals sit on it than on any other river", pool: xpFunG("cap", [
+      ["Vienna", "Austria's capital; the Danube was straightened around it in the 1870s"], ["Bratislava", "Borders both Austria and Hungary"],
+      ["Budapest", "Buda and Pest, on opposite banks, merged in 1873"], ["Belgrade", "Where the Sava meets the Danube"]])}),
+  ],
+  flag: [
+    r => ({fun: 1, text: "A flag with the Union Jack on it", sub: "Countries and territories", pool: xpFunG("flag", [
+      ["Australia", "Union Jack, the Southern Cross and the seven-pointed Commonwealth Star"], ["New Zealand", "Union Jack and four red stars of the Southern Cross"],
+      ["Tuvalu", "Union Jack and nine stars, one per island"], ["Fiji", "Union Jack on light blue, with the country's shield"], ["Bermuda", "A red ensign with a lion holding a shipwreck shield"],
+      ["Cayman Islands", "Turtle on its crest"], ["Falkland Islands", "A ram on the shield and the motto 'Desire the right'"], ["British Virgin Islands", "St Ursula and her 12 lamps"],
+      ["Anguilla", "Three orange dolphins"], ["Montserrat", "Erin with a harp, for its Irish settlers"], ["Turks and Caicos Islands", "A conch, a lobster and a cactus"],
+      ["Pitcairn Islands", "A Bible and the anchor of HMS Bounty"], ["Cook Islands", "A ring of 15 stars, one per island"], ["Niue", "A yellow field, unique among Union Jack flags"],
+      ["British Indian Ocean Territory", "Wavy lines for the sea and a palm tree"], ["South Georgia", "A fur seal and a macaroni penguin on its arms"], ["Saint Helena, Ascension and Tristan da Cunha", "A wirebird on St Helena's shield"]])}),
+    r => ({fun: 1, text: "A flag with a crescent moon on it", sub: "Usually with a star", pool: xpFunG("flag", [
+      ["Turkey", "White crescent and star on red"], ["Pakistan", "Green for the Muslim majority, a white stripe for minorities"], ["Algeria", "Green and white with a red crescent"],
+      ["Tunisia", "Crescent and star in a white disc"], ["Malaysia", "A 14-pointed star and crescent; 14 stripes"], ["Singapore", "Crescent and five stars for its ideals"],
+      ["Maldives", "A white crescent on a green panel"], ["Mauritania", "Red stripes added in 2017 for those who died for independence"], ["Azerbaijan", "An eight-pointed star"],
+      ["Uzbekistan", "Crescent and 12 stars"], ["Turkmenistan", "Five carpet patterns down the hoist"], ["Libya", "Readopted in 2011"], ["Comoros", "Four stars for its islands"], ["Brunei", "Crescent held up by two hands"]])}),
+    r => ({fun: 1, text: "A flag with an animal on it", sub: "Real or legendary", pool: xpFunG("flag", [
+      ["Albania", "A black double-headed eagle"], ["Mexico", "An eagle on a cactus eating a snake"], ["Sri Lanka", "A lion holding a sword"], ["Bhutan", "Druk, the thunder dragon"],
+      ["Wales", "Y Ddraig Goch, the red dragon"], ["Uganda", "A grey crowned crane"], ["Zambia", "An African fish eagle"], ["Dominica", "A sisserou parrot"],
+      ["Papua New Guinea", "A bird of paradise"], ["Kiribati", "A frigatebird over a rising sun"], ["Egypt", "The Eagle of Saladin"], ["Ecuador", "An Andean condor on the coat of arms"],
+      ["Kazakhstan", "A steppe eagle under the sun"], ["Moldova", "An eagle with an aurochs head on its chest"], ["Serbia", "A double-headed eagle"], ["Montenegro", "A double-headed eagle with a lion"],
+      ["Zimbabwe", "The soapstone Zimbabwe Bird"], ["Guatemala", "A resplendent quetzal"], ["Fiji", "A British lion on the shield"]])}),
+    r => ({fun: 1, text: "A flag with a weapon on it", sub: "Swords, spears and more", pool: xpFunG("flag", [
+      ["Kenya", "A Maasai shield and two spears"], ["Mozambique", "An AK-47 with a bayonet, a hoe and a book"], ["Angola", "A machete and half a cog wheel"],
+      ["Eswatini (Swaziland)", "A shield and two spears"], ["Oman", "A khanjar dagger over two crossed swords"], ["Saudi Arabia", "A sword under the shahada"],
+      ["Guatemala", "Crossed rifles and swords"], ["Haiti", "Cannons and muskets on its arms"], ["Sri Lanka", "The lion holds a kastane sword"], ["Barbados", "The broken head of Neptune's trident"]])}),
+    r => ({fun: 1, text: "A flag with a Nordic cross", sub: "The off-centre cross", pool: xpFunG("flag", [
+      ["Denmark", "The Dannebrog: said to be the oldest national flag still in use"], ["Sweden", "Blue and gold, from the coat of arms"], ["Norway", "Red with a blue cross edged in white"],
+      ["Finland", "Blue cross on white, for lakes and snow"], ["Iceland", "Red cross edged with white on blue"], ["Faroe Islands", "Merkið, a red cross edged in blue on white"],
+      ["Åland Islands", "Swedish colours with a red cross"]])}),
+    r => ({fun: 1, text: "A flag with a sun on it", sub: "Including suns drawn as a plain disc", pool: xpFunG("flag", [
+      ["Argentina", "The Sun of May, with a face"], ["Uruguay", "The Sun of May again, next to nine stripes"], ["Japan", "Hinomaru, the sun disc"], ["Kazakhstan", "A golden sun with 32 rays"],
+      ["Kyrgyzstan", "A sun with 40 rays for 40 tribes, around a yurt roof"], ["Rwanda", "A golden sun with 24 rays"], ["Malawi", "A rising red sun"], ["Namibia", "A 12-rayed sun"],
+      ["Taiwan", "A white sun with 12 rays"], ["Philippines", "An eight-rayed sun for the first eight provinces to revolt"], ["Nepal", "Sun and moon on the world's only non-rectangular flag"],
+      ["Antigua and Barbuda", "A rising sun for a new era"], ["North Macedonia", "A sun with eight rays"], ["Kiribati", "A sun rising over the Pacific"], ["Bangladesh", "A red disc for the sun over Bengal"], ["Niger", "An orange disc, read as the sun"]])}),
+  ],
+  riv: [
+    r => ({fun: 1, text: "A river that flows through a national capital", sub: "From the 100 rivers on the map", pool: xpFunG("riv", [
+      ["Danube", "Vienna, Bratislava, Budapest and Belgrade: four capitals"], ["Nile", "Flows through Cairo; the Blue and White Niles meet at Khartoum"], ["Tagus", "Meets the sea at Lisbon"],
+      ["Vistula", "Runs through Warsaw and Kraków"], ["Congo", "Kinshasa and Brazzaville face each other across it: the closest pair of capitals"], ["Niger", "Flows through Bamako and Niamey"],
+      ["Paraguay", "Asunción sits on its east bank"], ["Mekong", "Passes Vientiane and Phnom Penh"], ["Ottawa River", "Canada's capital stands on it"], ["Daugava", "Runs through Riga"],
+      ["Dnieper", "Runs through Kyiv"], ["Tigris", "Runs through Baghdad"]])}),
+    r => ({fun: 1, text: "A river longer than 4,000 km", sub: "Main stem only, not counting longer tributary systems", pool: xpFunG("riv", [
+      ["Nile", "About 6,650 km, usually called the longest"], ["Amazon", "About 6,400 km, and by far the most water"], ["Yangtze", "About 6,300 km, the longest in one country"],
+      ["Yellow River", "About 5,460 km, named for its silt"], ["Parana", "About 4,880 km"], ["Congo", "About 4,700 km, and the world's deepest river"], ["Lena", "About 4,400 km, frozen half the year"],
+      ["Mekong", "About 4,350 km, through six countries"], ["Niger", "About 4,180 km, it starts just 240 km from the Atlantic and loops inland"]])}),
+    r => ({fun: 1, text: "A river that flows into the Arctic Ocean", sub: "Directly or via its seas", pool: xpFunG("riv", [
+      ["Ob", "Ends in the Gulf of Ob, one of the longest estuaries in the world"], ["Yenisei", "Carries more water to the Arctic than any other river"], ["Lena", "Ends in a huge delta in the Laptev Sea"],
+      ["Kolyma", "Flows past the old Gulag gold fields"], ["Indigirka", "Runs past Oymyakon, the coldest inhabited village"], ["Mackenzie", "Canada's longest; it empties into the Beaufort Sea"],
+      ["Pechora", "Europe's Arctic river, in the far north-east of Russia"], ["Northern Dvina", "Reaches the White Sea at Arkhangelsk"]])}),
+  ],
+  mtn: [
+    r => ({fun: 1, text: "A mountain that is a volcano", sub: "Active, dormant or extinct", pool: xpFunG("mtn", [
+      ["Krakatoa", "Its 1883 eruption was heard nearly 5,000 km away"], ["Mount Fuji", "Last erupted in 1707"], ["Mount Ararat", "A dormant volcano on the Turkish border"],
+      ["Mount Tambora", "Its 1815 eruption caused the 'year without a summer'"], ["Mount Pinatubo", "Its 1991 eruption cooled the planet by about 0.5 °C"], ["Chimborazo", "Its summit is the farthest point from Earth's centre"],
+      ["Ojos del Salado", "The highest volcano in the world"], ["Mount Rainier", "One of the most dangerous volcanoes in the US"], ["Pico de Orizaba", "Mexico's highest peak"],
+      ["Mount Saint Helens", "Erupted sideways in 1980"], ["Teide", "Spain's highest point, on Tenerife"], ["Mount Kilimanjaro", "Three volcanic cones"], ["Mount Kenya", "An extinct volcano"],
+      ["Mount Cameroon", "West Africa's most active volcano"], ["Stromboli", "Has been erupting almost constantly for over 2,000 years"], ["Mount Pico", "Portugal's highest mountain, in the Azores"],
+      ["Mount Elbrus", "A dormant volcano and Europe's highest peak"], ["Mount Etna", "Europe's most active volcano"], ["Mount Vesuvius", "Buried Pompeii in AD 79"],
+      ["Mount Erebus", "Has a long-lived lava lake in Antarctica"], ["Mauna Kea", "Over 10,000 m from its base on the sea floor"], ["Mauna Loa", "The largest active volcano on Earth"]])}),
+    r => ({fun: 1, text: "One of the Seven Summits", sub: "The highest peak on each continent", pool: xpFunG("mtn", [
+      ["Mount Everest", "Asia: 8,849 m"], ["Aconcagua", "South America: 6,961 m"], ["Mount McKinley", "North America: 6,190 m; officially Denali from 2015 to 2025"],
+      ["Mount Kilimanjaro", "Africa: 5,895 m"], ["Mount Elbrus", "Europe: 5,642 m"], ["Vinson Massif", "Antarctica: 4,892 m"], ["Mount Kosciuszko", "Australia: 2,228 m, the easiest of the seven"]])}),
+  ],
+  apt: [
+    r => ({fun: 1, text: "A city whose airport code doesn't spell its name", sub: "Name the city", pool: xpApt([
+      ["ORD", "from Orchard Field, O'Hare's old name"], ["MCO", "from McCoy Air Force Base"], ["MSY", "from Moisant Stock Yards"], ["YYZ", "Canadian codes start with Y; YZ was the old radio code"],
+      ["EWR", "US codes starting with N were kept for the Navy"], ["PEK", "from Peking"], ["BOM", "from Bombay"], ["MAA", "from Madras"], ["CCU", "from Calcutta"], ["SGN", "from Saigon"],
+      ["RGN", "from Rangoon"], ["BNA", "from Berry Field, NAshville"], ["MCI", "from Mid-Continent International"], ["YVR", "Y for Canada, VR for Vancouver"], ["YUL", "Y for Canada, UL from an old radio code"],
+      ["SVO", "from Sheremetyevo, not Moscow"], ["IAD", "from Washington Dulles International"]])}),
+    r => ({fun: 1, text: "A city whose airport is named after a person", sub: "Name the city", pool: xpApt([
+      ["JFK", "John F. Kennedy International, renamed in 1963"], ["CDG", "Charles de Gaulle"], ["FCO", "Leonardo da Vinci–Fiumicino"], ["LPL", "John Lennon: 'Above us only sky'"],
+      ["DEL", "Indira Gandhi International"], ["JNB", "O. R. Tambo, anti-apartheid leader"], ["VCE", "Marco Polo"], ["WAW", "Warsaw Chopin"], ["KRK", "John Paul II"], ["DCA", "Ronald Reagan Washington National"],
+      ["IAH", "George Bush Intercontinental (the elder)"], ["ATL", "Hartsfield–Jackson: two former mayors"], ["CGK", "Soekarno–Hatta, the first president and vice-president"], ["MNL", "Ninoy Aquino"],
+      ["KHI", "Jinnah International"], ["LOS", "Murtala Muhammed"], ["NBO", "Jomo Kenyatta"], ["BEY", "Rafic Hariri"], ["GIG", "Antonio Carlos Jobim, who wrote 'The Girl from Ipanema'"], ["SAW", "Sabiha Gökçen, the first female combat pilot"]])}),
+  ],
+  lm: [
+    r => ({fun: 1, text: "One of the New Seven Wonders of the World", sub: "Chosen by a worldwide vote in 2007", pool: xpFunG("lm", [
+      ["Great Wall of China", "About 21,000 km with all its branches"], ["Petra", "Carved into rose-red rock by the Nabataeans"], ["Christ the Redeemer", "30 m tall, finished in 1931"],
+      ["Machu Picchu", "An Inca citadel rediscovered by outsiders in 1911"], ["Chichen Itza", "Its pyramid casts a serpent shadow at the equinoxes"], ["Colosseum", "Held about 50,000 spectators"],
+      ["Taj Mahal", "A tomb built by Shah Jahan for his wife Mumtaz Mahal"], ["Great Pyramid of Giza", "Given honorary status as the last ancient wonder"]])}),
+    r => ({fun: 1, text: "A natural wonder", sub: "Made by nature, not people", pool: xpFunG("lm", [
+      ["Grand Canyon", "Up to 1,800 m deep, carved by the Colorado River"], ["Victoria Falls", "'The smoke that thunders'"], ["Iguazu Falls", "About 275 drops on the Argentina–Brazil border"],
+      ["Niagara Falls", "Three waterfalls on the Canada–US border"], ["Uluru", "A sandstone monolith sacred to the Anangu"], ["Great Barrier Reef", "The largest structure made by living things"],
+      ["Ha Long Bay", "About 1,600 limestone islands"], ["Milford Sound", "A fjord, despite its name"], ["Giant's Causeway", "About 40,000 basalt columns"], ["Cliffs of Moher", "Up to 214 m high"],
+      ["Salar de Uyuni", "The world's largest salt flat"], ["Angel Falls", "The tallest waterfall: 979 m"], ["Perito Moreno Glacier", "One of the few glaciers not retreating"], ["Geirangerfjord", "Waterfalls like the Seven Sisters"],
+      ["Plitvice Lakes", "16 lakes joined by waterfalls"], ["Chocolate Hills", "Over 1,200 hills that turn brown in the dry season"], ["Ngorongoro Crater", "The largest unbroken caldera"],
+      ["Sossusvlei", "Some of the world's tallest dunes"], ["Old Faithful", "Erupts about every 90 minutes"], ["Antelope Canyon", "A slot canyon shaped by flash floods"], ["Galápagos Islands", "Inspired Darwin's theory of evolution"],
+      ["Wadi Rum", "'The Valley of the Moon'"], ["Twelve Apostles", "Limestone stacks; fewer than twelve were ever there"]])}),
+    r => ({fun: 1, text: "A landmark that was once the tallest in the world", sub: "Tallest building or structure at the time", pool: xpFunG("lm", [
+      ["Great Pyramid of Giza", "The tallest structure for about 3,800 years"], ["Cologne Cathedral", "Tallest building from 1880 to 1884"], ["Eiffel Tower", "Tallest structure from 1889 to 1930"],
+      ["Empire State Building", "Tallest building from 1931 to 1970"], ["Petronas Towers", "Tallest buildings from 1998 to 2004"], ["Taipei 101", "Tallest building from 2004 to 2009"],
+      ["Burj Khalifa", "Tallest since 2010, at 828 m"], ["CN Tower", "Tallest freestanding structure from 1976 to 2007"]])}),
+    r => ({fun: 1, text: "A landmark built for a World's Fair", sub: "Meant to be temporary, or a showpiece", pool: xpFunG("lm", [
+      ["Eiffel Tower", "Built for the 1889 Exposition Universelle and meant to last 20 years"], ["Atomium", "Built for Expo 58 in Brussels: an iron crystal magnified 165 billion times"],
+      ["Space Needle", "Built for the 1962 Seattle World's Fair"]])}),
+  ],
+  pres: [
+    r => ({fun: 1, text: "A US president who died in office", sub: "Natural causes or assassination", pool: xpFunG("pres", [
+      ["William Henry Harrison", "Died of pneumonia 31 days after his inauguration in 1841"], ["Zachary Taylor", "Died of a stomach illness in 1850"], ["Abraham Lincoln", "Shot by John Wilkes Booth in 1865"],
+      ["James A. Garfield", "Shot in 1881; his doctors' infections probably killed him"], ["William McKinley", "Shot in 1901 in Buffalo"], ["Warren G. Harding", "Died of a heart attack in 1923"],
+      ["Franklin D. Roosevelt", "Died of a stroke in 1945, early in his fourth term"], ["John F. Kennedy", "Shot in Dallas in 1963"]])}),
+    r => ({fun: 1, text: "A US president on American money", sub: "Notes or coins in circulation", pool: xpFunG("pres", [
+      ["George Washington", "The $1 bill and the quarter"], ["Thomas Jefferson", "The $2 bill and the nickel"], ["Abraham Lincoln", "The $5 bill and the penny"], ["Andrew Jackson", "The $20 bill"],
+      ["Ulysses S. Grant", "The $50 bill"], ["Franklin D. Roosevelt", "The dime, since 1946"], ["John F. Kennedy", "The half dollar, since 1964"], ["Dwight D. Eisenhower", "The dollar coin of 1971 to 1978"]])}),
+    r => ({fun: 1, text: "A US president who won the Nobel Peace Prize", sub: "Four have", pool: xpFunG("pres", [
+      ["Theodore Roosevelt", "1906, for ending the Russo-Japanese War"], ["Woodrow Wilson", "1919, for the League of Nations"], ["Jimmy Carter", "2002, decades after leaving office"],
+      ["Barack Obama", "2009, nine months into his presidency"]])}),
+    r => ({fun: 1, text: "A US president who had been an army general", sub: "Before the White House", pool: xpFunG("pres", [
+      ["George Washington", "Commander of the Continental Army"], ["Andrew Jackson", "Hero of the Battle of New Orleans, 1815"], ["William Henry Harrison", "Won at Tippecanoe in 1811"],
+      ["Zachary Taylor", "'Old Rough and Ready' of the Mexican–American War"], ["Franklin Pierce", "A brigadier general in the Mexican–American War"], ["Ulysses S. Grant", "Led the Union to victory in the Civil War"],
+      ["Rutherford B. Hayes", "A Union general, wounded five times"], ["James A. Garfield", "A Union major general"], ["Benjamin Harrison", "A Union brigadier general"],
+      ["Dwight D. Eisenhower", "Supreme Allied Commander in Europe in WWII"]])}),
+    r => ({fun: 1, text: "A president carved on Mount Rushmore", sub: "Each face is about 18 m high", pool: xpFunG("pres", [
+      ["George Washington", "For the birth of the nation"], ["Thomas Jefferson", "For its growth (the Louisiana Purchase)"], ["Theodore Roosevelt", "For its development"], ["Abraham Lincoln", "For its preservation"]])}),
+  ],
+  ukpm: [
+    r => ({fun: 1, text: "A Labour prime minister", sub: "Seven so far", pool: xpFunG("ukpm", [
+      ["Ramsay MacDonald", "The first, in 1924"], ["Clement Attlee", "Founded the NHS and the welfare state"], ["Harold Wilson", "Won four general elections"], ["James Callaghan", "The only one to hold all four great offices of state"],
+      ["Tony Blair", "Labour's longest-serving PM"], ["Gordon Brown", "Chancellor for ten years first"], ["Keir Starmer", "Won a landslide in 2024"]])}),
+    r => ({fun: 1, text: "A prime minister who died in office", sub: "Six have", pool: xpFunG("ukpm", [
+      ["Henry Pelham", "Died in 1754"], ["Marquess of Rockingham", "Died of influenza in 1782"], ["William Pitt the Younger", "Died in 1806, aged 46"],
+      ["Spencer Perceval", "Shot in the House of Commons lobby in 1812: the only PM ever assassinated"], ["George Canning", "Died in 1827 after 119 days, the shortest premiership"], ["Viscount Palmerston", "Died in 1865, two days before his 81st birthday"]])}),
+    r => ({fun: 1, text: "A prime minister during a world war", sub: "1914–18 or 1939–45", pool: xpFunG("ukpm", [
+      ["H. H. Asquith", "Took Britain into WWI in 1914"], ["David Lloyd George", "Led Britain to victory in WWI"], ["Neville Chamberlain", "Declared war on Germany in 1939"], ["Winston Churchill", "Led Britain from May 1940"]])}),
+    r => ({fun: 1, text: "A prime minister who served more than once", sub: "Non-consecutive spells in office", pool: xpFunG("ukpm", [
+      ["William Gladstone", "Four times, the last at 84"], ["Marquess of Salisbury", "Three times"], ["Stanley Baldwin", "Three times"], ["Earl of Derby", "Three times"],
+      ["Benjamin Disraeli", "Twice"], ["Ramsay MacDonald", "Twice"], ["Winston Churchill", "Twice"], ["Harold Wilson", "Twice"], ["Robert Peel", "Twice"], ["Viscount Melbourne", "Twice"],
+      ["Duke of Wellington", "Twice"], ["William Pitt the Younger", "Twice"], ["Lord John Russell", "Twice"], ["Viscount Palmerston", "Twice"], ["Duke of Portland", "Twice"], ["Marquess of Rockingham", "Twice"], ["Duke of Newcastle", "Twice"]])}),
+    r => ({fun: 1, text: "A woman prime minister", sub: "Three so far", pool: xpFunG("ukpm", [["Margaret Thatcher", "1979–1990, the first"], ["Theresa May", "2016–2019"], ["Liz Truss", "2022: 49 days, the shortest ever"]])}),
+  ],
+  ev: [
+    r => ({fun: 1, text: "A battle on the timeline", sub: "Name the battle or the place", pool: xpEv([
+      ["Battle_of_Marathon", "Marathon|Battle of Marathon"], ["Battle_of_Thermopylae", "Thermopylae|Battle of Thermopylae"], ["Battle_of_Gaugamela", "Gaugamela|Battle of Gaugamela"],
+      ["Battle_of_Actium", "Actium|Battle of Actium"], ["Battle_of_Tours", "Tours|Battle of Tours|Poitiers"], ["Battle_of_Hastings", "Hastings|Battle of Hastings"], ["Battle_of_Agincourt", "Agincourt|Battle of Agincourt"],
+      ["First_Battle_of_Panipat", "Panipat|First Battle of Panipat|Battle of Panipat"], ["Battle_of_Vienna", "Vienna|Battle of Vienna|Siege of Vienna"], ["Battle_of_Trafalgar", "Trafalgar|Battle of Trafalgar"],
+      ["Battle_of_Waterloo", "Waterloo|Battle of Waterloo"], ["Battle_of_the_Somme", "Somme|Battle of the Somme"], ["Battle_of_Britain", "Battle of Britain"], ["Battle_of_Midway", "Midway|Battle of Midway"],
+      ["Normandy_landings", "D-Day|Normandy|Normandy landings"], ["Gallipoli_campaign", "Gallipoli"], ["Fall_of_Constantinople", "Constantinople|Fall of Constantinople"], ["Spanish_Armada", "Spanish Armada|Armada"]])}),
+    r => ({fun: 1, text: "A war that began on the timeline", sub: "Name the war", pool: xpEv([
+      ["Hundred_Years'_War", "Hundred Years' War"], ["Thirty_Years'_War", "Thirty Years' War"], ["Seven_Years'_War", "Seven Years' War"], ["American_Civil_War", "American Civil War|US Civil War|Civil War"],
+      ["Crimean_War", "Crimean War"], ["First_Opium_War", "First Opium War|Opium War"], ["Korean_War", "Korean War"], ["Falklands_War", "Falklands War|Falklands"], ["Spanish_Civil_War", "Spanish Civil War"],
+      ["Spanish–American_War", "Spanish–American War|Spanish American War"], ["Greek_War_of_Independence", "Greek War of Independence"], ["Invasion_of_Poland", "World War II|Second World War|WW2|WWII"],
+      ["Assassination_of_Archduke_Franz_Ferdinand", "World War I|First World War|WW1|WWI"], ["2003_invasion_of_Iraq", "Iraq War"], ["Russian_invasion_of_Ukraine", "Russo-Ukrainian War|War in Ukraine"]])}),
+    r => ({fun: 1, text: "Someone assassinated or executed on the timeline", sub: "Name the person", pool: xpEv([
+      ["Assassination_of_Julius_Caesar", "Julius Caesar|Caesar"], ["Joan_of_Arc", "Joan of Arc"], ["Execution_of_Charles_I", "Charles I|King Charles I"], ["Execution_of_Louis_XVI", "Louis XVI"],
+      ["Assassination_of_Abraham_Lincoln", "Abraham Lincoln|Lincoln"], ["Assassination_of_Archduke_Franz_Ferdinand", "Franz Ferdinand|Archduke Franz Ferdinand"], ["Assassination_of_John_F._Kennedy", "John F. Kennedy|JFK|Kennedy"],
+      ["Assassination_of_Martin_Luther_King_Jr.", "Martin Luther King|Martin Luther King Jr|MLK"], ["Murder_of_John_Lennon", "John Lennon|Lennon"]])}),
+    r => ({fun: 1, text: "A disaster on the timeline", sub: "Name the disaster, ship, airship or place", pool: xpEv([
+      ["Eruption_of_Mount_Vesuvius_in_79_AD", "Vesuvius|Pompeii"], ["Black_Death", "Black Death|the plague|bubonic plague"], ["Great_Fire_of_London", "Great Fire of London"], ["1755_Lisbon_earthquake", "Lisbon earthquake|Lisbon"],
+      ["Great_Famine_(Ireland)", "Great Famine|Irish Famine|Potato Famine"], ["1883_eruption_of_Krakatoa", "Krakatoa"], ["1906_San_Francisco_earthquake", "San Francisco earthquake|San Francisco"], ["Titanic", "Titanic"],
+      ["Hindenburg_disaster", "Hindenburg"], ["Chernobyl_disaster", "Chernobyl"], ["2004_Indian_Ocean_earthquake_and_tsunami", "Boxing Day tsunami|Indian Ocean tsunami|tsunami"], ["Fukushima_nuclear_accident", "Fukushima"],
+      ["Deepwater_Horizon_oil_spill", "Deepwater Horizon"], ["COVID-19_pandemic", "COVID-19|Covid|coronavirus"], ["Wall_Street_crash_of_1929", "Wall Street Crash|Great Crash"]])}),
+    r => ({fun: 1, text: "A treaty, act or agreement on the timeline", sub: "Name it", pool: xpEv([
+      ["Magna_Carta", "Magna Carta"], ["Edict_of_Milan", "Edict of Milan"], ["Acts_of_Union_1707", "Acts of Union|Act of Union"], ["Treaty_of_Versailles", "Treaty of Versailles|Versailles"],
+      ["Munich_Agreement", "Munich Agreement|Munich"], ["Maastricht_Treaty", "Maastricht Treaty|Maastricht"], ["Good_Friday_Agreement", "Good Friday Agreement"], ["Paris_Agreement", "Paris Agreement|Paris climate agreement"],
+      ["Armistice_of_11_November_1918", "Armistice"], ["Slavery_Abolition_Act_1833", "Slavery Abolition Act"], ["Slave_Trade_Act_1807", "Slave Trade Act"], ["Acts_of_Supremacy", "Act of Supremacy"],
+      ["Louisiana_Purchase", "Louisiana Purchase"], ["United_States_Declaration_of_Independence", "Declaration of Independence"], ["Ninety-five_Theses", "Ninety-five Theses|95 Theses"]])}),
+    r => ({fun: 1, text: "A revolution or uprising on the timeline", sub: "Name it", pool: xpEv([
+      ["Peasants'_Revolt", "Peasants' Revolt"], ["Glorious_Revolution", "Glorious Revolution"], ["Storming_of_the_Bastille", "French Revolution|Bastille|Storming of the Bastille"],
+      ["Revolutions_of_1848", "Revolutions of 1848|1848 revolutions"], ["Indian_Rebellion_of_1857", "Indian Rebellion|Indian Mutiny"], ["October_Revolution", "Russian Revolution|October Revolution|Bolshevik Revolution"],
+      ["Iranian_revolution", "Iranian Revolution"], ["Meiji_Restoration", "Meiji Restoration"], ["Boston_Tea_Party", "Boston Tea Party"], ["Jacobite_rising_of_1745", "Jacobite rising|Jacobite rebellion|the Forty-Five"],
+      ["Salt_March", "Salt March"], ["Fall_of_the_Berlin_Wall", "Fall of the Berlin Wall|Berlin Wall"]])}),
+    r => ({fun: 1, text: "A first in flight or space on the timeline", sub: "Name the craft, the people or the mission", pool: xpEv([
+      ["Montgolfier_brothers", "Montgolfier|hot-air balloon"], ["Wright_Flyer", "Wright brothers|Wright Flyer"], ["Spirit_of_St._Louis", "Lindbergh|Spirit of St. Louis"], ["Sputnik_1", "Sputnik"],
+      ["Vostok_1", "Gagarin|Yuri Gagarin|Vostok 1"], ["Apollo_11", "Apollo 11|Moon landing"], ["STS-1", "Space Shuttle|Columbia"], ["Concorde", "Concorde"], ["James_Webb_Space_Telescope", "James Webb|JWST|Webb"],
+      ["Event_Horizon_Telescope", "black hole image|Event Horizon Telescope"]])}),
+  ],
+  astra: [
+    r => ({fun: 1, text: "A constellation of the zodiac", sub: "The Sun passes through them during the year", pool: xpFunG("astra", [
+      ["Aries", "The ram"], ["Taurus", "The bull, with the Pleiades on its shoulder"], ["Gemini", "The twins Castor and Pollux"], ["Cancer", "The crab, home of the Beehive Cluster"], ["Leo", "The lion, with Regulus"],
+      ["Virgo", "The maiden, the biggest zodiac constellation"], ["Libra", "The scales, the only zodiac sign that isn't a living thing"], ["Scorpius", "The scorpion, with red Antares"],
+      ["Sagittarius", "The archer, pointing at the centre of the Milky Way"], ["Capricornus", "The sea-goat"], ["Aquarius", "The water-bearer"], ["Pisces", "The fishes"]])}),
+    r => ({fun: 1, text: "A constellation named after an animal", sub: "Real animals only", pool: xpFunG("astra", [
+      ["Aries", "Ram"], ["Taurus", "Bull"], ["Cancer", "Crab"], ["Leo", "Lion"], ["Leo Minor", "Little lion"], ["Scorpius", "Scorpion"], ["Pisces", "Fishes"], ["Ursa Major", "Great bear"], ["Ursa Minor", "Little bear"],
+      ["Canis Major", "Great dog"], ["Canis Minor", "Little dog"], ["Cygnus", "Swan"], ["Aquila", "Eagle"], ["Corvus", "Crow"], ["Columba", "Dove"], ["Delphinus", "Dolphin"], ["Lepus", "Hare"],
+      ["Lupus", "Wolf"], ["Lynx", "Lynx: you need a lynx's eyes to see it"], ["Pavo", "Peacock"], ["Grus", "Crane"], ["Tucana", "Toucan"], ["Chamaeleon", "Chameleon"], ["Musca", "Fly"], ["Apus", "Bird of paradise"],
+      ["Vulpecula", "Little fox"], ["Lacerta", "Lizard"], ["Camelopardalis", "Giraffe"], ["Volans", "Flying fish"], ["Dorado", "Swordfish (a dolphinfish)"], ["Monoceros", "Unicorn: the odd one out"]].filter(x => x[0] !== "Monoceros"))}),
+    r => ({fun: 1, text: "A constellation named after a tool or instrument", sub: "Mostly from Lacaille's 1750s southern sky", pool: xpFunG("astra", [
+      ["Antlia", "An air pump"], ["Circinus", "A drawing compass"], ["Horologium", "A pendulum clock"], ["Microscopium", "A microscope"], ["Norma", "A carpenter's square"], ["Octans", "An octant; the south celestial pole is in it"],
+      ["Pyxis", "A ship's compass"], ["Sextans", "A sextant"], ["Telescopium", "A telescope"], ["Fornax", "A chemical furnace"], ["Caelum", "A sculptor's chisel"], ["Pictor", "A painter's easel"],
+      ["Reticulum", "The crosshairs in an eyepiece"], ["Libra", "Scales"], ["Sagitta", "An arrow"], ["Lyra", "A lyre"], ["Crater", "A cup"]])}),
+  ],
+  sci: [
+    r => ({fun: 1, text: "A scientist with a unit named after them", sub: "SI units, and the degree Celsius", pool: xpFunG("sci", [
+      ["Isaac Newton", "The newton: force"], ["James Watt", "The watt: power"], ["James Prescott Joule", "The joule: energy"], ["Blaise Pascal", "The pascal: pressure"], ["Alessandro Volta", "The volt"],
+      ["Georg Ohm", "The ohm: resistance"], ["Michael Faraday", "The farad: capacitance"], ["Heinrich Hertz", "The hertz: frequency"], ["Anders Celsius", "The degree Celsius (his scale first ran upside down)"],
+      ["Nikola Tesla", "The tesla: magnetic flux density"], ["Henri Becquerel", "The becquerel: radioactivity"]])}),
+    r => ({fun: 1, text: "A Nobel Prize winner", sub: "From the scientists deck", pool: xpFunG("sci", [
+      ["Wilhelm Röntgen", "The first Nobel Prize in Physics, 1901"], ["Henri Becquerel", "Physics 1903, with the Curies"], ["Marie Curie", "Physics 1903 and Chemistry 1911: the only person with Nobels in two sciences"],
+      ["Ivan Pavlov", "Medicine 1904"], ["J. J. Thomson", "Physics 1906"], ["Ernest Rutherford", "Chemistry 1908, to his annoyance"], ["Guglielmo Marconi", "Physics 1909"], ["Max Planck", "Physics 1918"],
+      ["Albert Einstein", "Physics 1921, for the photoelectric effect, not relativity"], ["Niels Bohr", "Physics 1922"], ["Werner Heisenberg", "Physics 1932"], ["Erwin Schrödinger", "Physics 1933"], ["Paul Dirac", "Physics 1933"],
+      ["James Chadwick", "Physics 1935"], ["Enrico Fermi", "Physics 1938"], ["Alexander Fleming", "Medicine 1945"], ["Francis Crick", "Medicine 1962"], ["Dorothy Hodgkin", "Chemistry 1964"],
+      ["Richard Feynman", "Physics 1965"], ["Peter Higgs", "Physics 2013"], ["Jennifer Doudna", "Chemistry 2020"], ["Katalin Karikó", "Medicine 2023"]])}),
+    r => ({fun: 1, text: "A woman scientist", sub: "From the scientists deck", pool: xpFunG("sci", [
+      ["Ada Lovelace", "Wrote the first computer program, in 1843"], ["Marie Curie", "Discovered polonium and radium"], ["Lise Meitner", "Explained nuclear fission"], ["Rosalind Franklin", "Her Photo 51 showed DNA's helix"],
+      ["Dorothy Hodgkin", "Found the structures of penicillin and vitamin B12"], ["Rachel Carson", "Silent Spring launched the environmental movement"], ["Jocelyn Bell Burnell", "Discovered pulsars as a student"],
+      ["Katalin Karikó", "Made mRNA vaccines possible"], ["Jennifer Doudna", "Co-invented CRISPR gene editing"]])}),
+    r => ({fun: 1, text: "A scientist with an element named after them", sub: "Look at the bottom of the periodic table", pool: xpFunG("sci", [
+      ["Nicolaus Copernicus", "Copernicium, 112"], ["Marie Curie", "Curium, 96 (with Pierre)"], ["Albert Einstein", "Einsteinium, 99"], ["Enrico Fermi", "Fermium, 100"], ["Dmitri Mendeleev", "Mendelevium, 101"],
+      ["Niels Bohr", "Bohrium, 107"], ["Ernest Rutherford", "Rutherfordium, 104"], ["Wilhelm Röntgen", "Roentgenium, 111"], ["Lise Meitner", "Meitnerium, 109"]])}),
+  ],
+  sp: [
+    r => ({fun: 1, text: "A moon named after a character from Shakespeare or Pope", sub: "Uranus's moons break the Greek-myth rule", pool: xpFunG("sp", [
+      ["Miranda", "From The Tempest"], ["Ariel", "From The Tempest (and Pope's The Rape of the Lock)"], ["Umbriel", "From Pope's The Rape of the Lock"], ["Titania", "Queen of the fairies in A Midsummer Night's Dream"],
+      ["Oberon", "King of the fairies in A Midsummer Night's Dream"]])}),
+    r => ({fun: 1, text: "A world that may hide an ocean under its surface", sub: "Moons and dwarf planets", pool: xpFunG("sp", [
+      ["Europa", "An ocean under its ice with twice Earth's water"], ["Enceladus", "Sprays water out of cracks at its south pole"], ["Ganymede", "The largest moon, with a salty ocean deep inside"],
+      ["Titan", "Methane lakes on top, water ocean below"], ["Callisto", "Its magnetic field hints at an ocean"], ["Triton", "Has geysers of nitrogen"], ["Ceres", "Bright salt deposits from brine below"], ["Pluto", "A slushy ocean may sit under Sputnik Planitia"]])}),
+    r => ({fun: 1, text: "A mission to Mars", sub: "Landers, rovers and a helicopter", pool: xpFunG("sp", [
+      ["Viking 1", "Landed in 1976 and worked for six years"], ["Sojourner", "The first rover, 1997: the size of a microwave"], ["Opportunity", "Planned for 90 days, it drove for almost 15 years"],
+      ["Curiosity", "Landed by a 'sky crane' in 2012"], ["Perseverance", "Collecting rock samples since 2021"], ["Ingenuity", "The first powered flight on another planet"]])}),
+    r => ({fun: 1, text: "A space telescope", sub: "Above the atmosphere", pool: xpFunG("sp", [
+      ["Hubble Space Telescope", "Launched in 1990 with a flawed mirror, fixed in 1993"], ["James Webb Space Telescope", "Sees in infrared from 1.5 million km away"],
+      ["Kepler", "Found over 2,600 planets around other stars"], ["Gaia", "Mapping about two billion stars"]])}),
+  ],
+};
+
+for (const m of Object.keys(XP_GEN4)) { XP_GEN[m] = XP_GEN4[m]; XP_NEW[m] = []; XP_FUN[m] = XP_FUN4[m] || []; }
+const XP_SECT4 = {geo: ["world", "cur", "cap", "flag", "city", "riv", "mtn", "pop"], travel: ["tube", "apt", "lm"], hist: ["pres", "ukpm", "ev"], science: ["elem", "astra", "sci", "sp"]};
+function xpPlan4(r, topic) {   // 7 deck slots: a category's decks in turn (mixed: each category once, then three more), never the same deck twice in a row if avoidable
+  const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const cats = topic === "mix" ? [...sh(Object.keys(XP_SECT4)), ...[0, 1, 2].map(() => xpPick(r, Object.keys(XP_SECT4)))] : Array(XP_N).fill(topic);
+  const used = {}; return cats.map(c => { const ms = sh(XP_SECT4[c]); let best = ms[0]; for (const m of ms) if ((used[m] || 0) < (used[best] || 0)) best = m; used[best] = (used[best] || 0) + 1; return best; });
+}
+
 const XP_GENERIC = /\b(autonomous|oblast|okrug|krai|region|province|republic|district|county|state|governorate|department|prefecture|municipality|city|territory|voivodeship|canton|parish|of|the)\b/gi;
 const xpCore = n => { const c = strip(norm(n.replace(XP_GENERIC, ""))); return c.length >= 4 && c !== strip(norm(n)) ? c : null; };
 const xpW = f => XPD.world.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a], core: xpCore(a.n), note: XPD.world.countries[a.c].name}));
@@ -3564,7 +3924,8 @@ const xpE = f => XPD.elem.answers.filter(f).map(a => ({n: a.n, p: a.p, src: [a],
 const xpC = it => ({n: it.n, p: it.p, src: it.src, names: it.names, note: it.note});
 
 function xpPrompts(seed, topic = "mix", flt = null) {
-  const r = xpRng(seed), plan = topic === "mix" ? ["world", "tube", "world", "cur", "elem", "world", xpPick(r, ["tube", "cur", "elem"])] : XP_SECT[topic] ? Array.from({length: XP_N}, (_, i) => XP_SECT[topic][i % XP_SECT[topic].length]) : Array(XP_N).fill(topic);
+  const dm0 = seed.match(/\d{4}-\d{2}-\d{2}/), v4 = !["mix", "geo"].includes(topic) ? !!XP_SECT4[topic] : !dm0 || dm0[0] >= XP_V4;
+  const r = xpRng(seed), plan = v4 ? xpPlan4(r, topic) : topic === "mix" ? ["world", "tube", "world", "cur", "elem", "world", xpPick(r, ["tube", "cur", "elem"])] : XP_SECT[topic] ? Array.from({length: XP_N}, (_, i) => XP_SECT[topic][i % XP_SECT[topic].length]) : Array(XP_N).fill(topic);
   for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
   const out = [], seen = new Set();
   const dm = seed.match(/\d{4}-\d{2}-\d{2}/), v3 = !dm || dm[0] >= XP_V3, funAt = v3 ? Math.floor(r() * plan.length) : -1;   // from 6 Dec: new types, and one fun-fact prompt a day
@@ -3585,9 +3946,9 @@ function xpCheck(P, raw) {   // exact name beats short form beats JetPunk's loos
   const pre = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
   const rank = it => { const k = strip(norm(it.n));
     if (norm(it.n) === v1) return 4;   // spelled exactly, accents and hyphens included
-    if (k === v2 || (it.names && (it.names.includes(v1) || it.names.includes(v2))) || (it.src || []).some(a => a.full.includes(v1) || a.full.includes(v2))) return 3;
+    if (k === v2 || (it.names && (it.names.includes(v1) || it.names.includes(v2))) || (!it.nosrc && (it.src || []).some(a => a.full.includes(v1) || a.full.includes(v2)))) return 3;
     if (it.core && (it.core === v1 || it.core === v2)) return 2;
-    return (it.src || []).some(a => matches(a, raw)) ? 1 : 0; };
+    return !it.nosrc && (it.src || []).some(a => matches(a, raw)) ? 1 : 0; };
   const hits = P.pool.map(it => [it, rank(it)]).filter(x => x[1]);
   hits.sort((a, b) => b[1] - a[1] || pre(strip(norm(b[0].n)), v2) - pre(strip(norm(a[0].n)), v2)
     || Math.abs(strip(norm(a[0].n)).length - v2.length) - Math.abs(strip(norm(b[0].n)).length - v2.length) || b[0].p - a[0].p);
@@ -3742,7 +4103,7 @@ function xpRender(soft) {
       <div class="xpyour">${a ? esc(a.n) : "No answer"}</div>${a?.q ? `<div class="mut tiny">${esc(a.q)}</div>` : ""}
       <div class="xpstamp ${a?.t === 4 ? "gold" : ""}"><span>${T[0]}</span></div>
       <div class="xppts"><b id="xpcount" data-to="${a?.s || 0}">0</b><span>leagues</span></div>
-      <div class="mut">${T[3]}${a ? ` Known by about ${a.p}% of JetPunk players. Rarer than ${a.r}% of the answers here.` : ""}</div>
+      <div class="mut">${T[3]}${a ? ` ${xpKnown(P.m, a.p)} Rarer than ${a.r}% of the answers here.` : ""}</div>
       ${a ? xpTierBar(a.r / 100) : ""}
       ${fr ? `<div class="xpfriend">${fr}</div>` : ""}
       ${P.fun ? xpFactsHTML(XP.i, a) : ""}
@@ -3781,7 +4142,7 @@ function xpTopicsHTML() {
 function xpNames(m) {
   const D = XPD; D.nm ||= {};
   if (D.nm[m]) return D.nm[m];
-  const ns = m === "cur" ? [...D.curItems.map(x => x.n), ...D.cur.answers.map(a => a.t)] : D[m].answers.map(a => a.n);
+  const ns = m === "cur" ? [...D.curItems.map(x => x.n), ...D.cur.answers.map(a => a.t)] : m === "ev" ? D.ev.answers.map(a => a.q) : D[m].answers.map(a => a.n);
   return D.nm[m] = [...new Set(ns)].map(n => ({n, k: strip(norm(n)), w: n.split(/[\s\-]+/).map(x => strip(norm(x))).filter(Boolean)}));
 }
 function xpSuggest(raw) {
@@ -3836,8 +4197,8 @@ function xpBoardHTML(o) {   // o (main leaderboard): {topic, day, tab, lb: true}
 }
 function xpRules() {
   $("#xpin").insertAdjacentHTML("beforeend", `<div class="xprules" onclick="if(event.target===this)this.remove()"><div class="card"><div class="kick">How it works</div>
-    <p>Each day brings ${XP_N} prompts, the same for everyone, drawn from all four games. Type any answer that fits. You get ${XP_SEC} seconds and as many tries as you like.</p>
-    <p>A right answer always scores. How far it takes you depends on how rare it is: we compare how many JetPunk players know it with every other answer that would have fitted.</p>
+    <p>Each day brings ${XP_N} prompts, the same for everyone, drawn from every deck in the topic you pick: Mixed, or one category. Type any answer that fits. You get ${XP_SEC} seconds and as many tries as you like.</p>
+    <p>A right answer always scores. How far it takes you depends on how rare it is: we compare how well known it is with every other answer that would have fitted (JetPunk's "% who know it" where a quiz has it, otherwise a fame score from Wikipedia pageviews).</p>
     ${XP_TIERS.map(([n, from, c], i) => `<div class="frow" style="cursor:default"><b style="color:${c}">${n}</b><span class="mut">${i ? `rarer than ${Math.round(from * 100)}% of answers` : "the obvious ones"}</span><span class="n">${xpPts(from, i)}${i === 4 ? "+" : ""}</span></div>`).join("")}
     <p class="mut tiny">Incognita adds a 50-league bonus, and the least-known answers to a prompt are always Incognita. The more you learn in the other games, the deeper you can go here.</p>
     <div class="btns"><button class="btn" data-do="xpRulesX">Got it</button></div></div></div>`);
@@ -3885,7 +4246,7 @@ function xpDist(i) {   // every valid answer for prompt i, grouped by tier
   $("#xpin").insertAdjacentHTML("beforeend", `<div class="xprules" onclick="if(event.target===this)this.remove()"><div class="card xpdist"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">
       <div><div class="kick">${XP_MODES[P.m][0]} · prompt ${i + 1}</div><h3 style="font-family:var(--serif);margin:4px 0 2px">${esc(P.text)}</h3><div class="mut tiny">${N} possible answers. ${mine ? `You said <b>${esc(mine.n)}</b> (${XP_TIERS[mine.t][0]}, ${mine.s} leagues).` : "No answer from you."}</div></div>
       <button class="lbx" data-do="xpRulesX" aria-label="Close">&times;</button></div>${bar}${sect}${P.fun ? xpFactsHTML(i, mine) : ""}
-      <div class="mut tiny" style="margin-top:10px">% = share of JetPunk players who know it. Tier = how many of the other answers here are better known; the least-known answers are always Incognita.</div></div></div>`);
+      <div class="mut tiny" style="margin-top:10px">${XP_JP.has(P.m) ? "% = share of JetPunk players who know it." : "Number = fame score out of 100, from how often its Wikipedia page is read."} Tier = how many of the other answers here are better known; the least-known answers are always Incognita.</div></div></div>`);
 }
 const XP_START = "2026-12-05";   // first day of Expedition v2
 const xpDateLabel = (d, long) => new Date(d + "T12:00").toLocaleDateString("en-GB", long ? {weekday: "long", day: "numeric", month: "long"} : {weekday: "short", day: "numeric", month: "short"});
