@@ -75,6 +75,36 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 .tnav:hover{color:var(--ink);border-color:var(--mut)}.tnav.on{color:var(--ink);border-color:var(--accent);background:rgba(232,193,90,.08)}
 #lbview{position:absolute;inset:0;z-index:40;background:var(--bg,#0b1118);overflow-y:auto}
 /* ---- Expedition */
+#homeview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:radial-gradient(900px 420px at 15% -5%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 60%),var(--bg,#0b1118)}
+#homeview .lbin{max-width:1180px;padding-top:22px}
+.hhero{position:relative;display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:24px;border-radius:22px;border:1px solid color-mix(in srgb,var(--ec) 40%,var(--line));
+  background:radial-gradient(500px 220px at 0% 50%,color-mix(in srgb,var(--ec) 18%,transparent),transparent 70%),var(--panel2);overflow:hidden;animation:tin .5s ease both}
+.hhero::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--ec) 10%,transparent),transparent 30%);animation:hspin 14s linear infinite;pointer-events:none}
+@keyframes hspin{to{transform:rotate(360deg)}}
+.hhtxt{flex:1;min-width:240px;position:relative;z-index:1}.hhtxt h1{font:800 46px var(--serif);margin:2px 0 4px;color:var(--ec);text-shadow:0 0 30px color-mix(in srgb,var(--ec) 45%,transparent)}
+.hbar{height:9px;border-radius:9px;background:var(--line);margin:12px 0 6px;max-width:520px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 55%,#fff),var(--ec));box-shadow:0 0 14px var(--ec);animation:hbar 1.2s cubic-bezier(.3,.8,.2,1) both}
+@keyframes hbar{from{width:0 !important}}
+.hhbtns{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.emb{position:relative;width:54px;height:54px;flex:none;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ec) 45%,transparent))}.emb svg{width:100%;height:100%}
+.emb .e1{stroke:var(--ec);stroke-width:2.5}.emb .e2{fill:var(--bg,#0b1118);stroke:var(--ec);stroke-width:1.5;stroke-opacity:.6}.emb .e3{fill:var(--ec)}
+.emb b{position:absolute;inset:0;display:grid;place-items:center;font:800 17px var(--sans);color:var(--ink)}
+.emb.big{width:132px;height:132px;position:relative;z-index:1;animation:embfloat 4s ease-in-out infinite alternate}.emb.big b{font-size:40px;font-family:var(--serif)}
+@keyframes embfloat{to{transform:translateY(-6px)}}
+.emb.prism .e1{animation:prism 4s linear infinite}@keyframes prism{0%{stroke:#ff6fa8}33%{stroke:#ffc845}66%{stroke:#4fb3e8}100%{stroke:#ff6fa8}}
+.ladder{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 6px;margin-bottom:6px}
+.lad{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;opacity:.35;filter:grayscale(.8);transition:opacity .3s}.lad .emb{width:38px;height:38px}.lad .emb b{font-size:12px}
+.lad span{font-size:10.5px;font-weight:700;color:var(--ec)}.lad.got{opacity:.9;filter:none}.lad.now{opacity:1;transform:scale(1.08)}.lad.now span{text-decoration:underline}
+.hsec{margin-top:18px;animation:tin .45s ease both}.hsh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hsh h2{font:800 22px var(--serif);margin:0}
+.hsi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 20%,transparent);color:var(--sc)}
+.hsi svg,.htile svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.htile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s}
+.htile:hover{transform:translateY(-3px);border-color:var(--sc);box-shadow:0 10px 26px color-mix(in srgb,var(--sc) 22%,transparent)}.htile.cur{border-color:var(--sc)}
+.htile b{font-size:13.5px;text-align:center;line-height:1.2}.htile small{font-size:11px;color:var(--mut)}
+.hring{--p:0;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:var(--sc);background:conic-gradient(var(--sc) calc(var(--p)*1%),var(--line) 0);position:relative}
+.hring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--panel2)}.hring svg{position:relative;width:24px;height:24px}
+.htile.soon{opacity:.45;border-style:dashed}.htile.soon svg{width:30px;height:30px;color:var(--mut);margin:12px 0}.htile.soon:hover{opacity:.8}
+body.athome .tabs,body.athome #legend{visibility:hidden}
 #libview,#pbview{position:absolute;inset:0;z-index:42;overflow-y:auto;background:var(--bg,#0b1118)}#libview .lbin,#pbview .lbin{max-width:1180px}
 .deckbtn{display:flex;align-items:baseline;gap:7px;margin-top:5px;background:var(--panel);border:1px solid var(--dim);border-radius:999px;padding:4px 12px;color:var(--ink);font:600 12.5px var(--sans);cursor:pointer;max-width:100%}
 .deckbtn span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}.deckbtn i{font-style:normal;color:var(--mut);font-size:10px}.deckbtn:hover{border-color:var(--accent)}
@@ -516,8 +546,8 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 
 <div id="app">
   <header>
-    <div class="brand"><span id="brandName">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
-      <button class="deckbtn" id="deckBtn" data-do="openLib" title="Library: pick a topic"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
+    <div class="brand"><span id="brandName" data-do="openHome" title="Home" style="cursor:pointer">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
+      <button class="deckbtn" id="deckBtn" data-do="openHome" title="Library: pick a topic"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
       <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
@@ -549,6 +579,7 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
       <div class="setmain" id="setmain"></div><button class="lbx setx" data-do="closeSet" aria-label="Close">&times;</button></div></div>
     <div id="lbview" hidden><div class="lbin" id="lbin"></div></div>
     <div id="xpview" hidden><div class="lbin" id="xpin"></div></div>
+    <div id="homeview" hidden><div class="lbin" id="homein"></div></div>
     <div id="libview" hidden><div class="lbin" id="libin"></div></div>
     <div id="pbview" hidden><div class="lbin" id="pbin"></div></div>
     <aside>
@@ -1377,6 +1408,7 @@ function checkEvents() {
   const L = levelOf(xpBreakdown().total);
   if (L > S.level) { celebrate(`Level ${L}`, rankOf(L), "Level up"); }
   if (L !== S.level) { S.level = L; changed = true; }
+  const xpT = Math.round(xpBreakdown().total); if (S.xpT !== xpT) { S.xpT = xpT; changed = true; }
   if (changed) markDirty("profile");
 }
 
@@ -1504,11 +1536,15 @@ function ring(n, view) {
 
 /* ================================================================== header + panes */
 function render() {
+  if (HOMEOPEN) { renderCore(); hudGlobal(); return; }
+  renderCore();
+}
+function renderCore() {
   const xp = xpBreakdown(), L = levelOf(xp.total), lo = xpFor(L), hi = xpFor(L + 1), f = (xp.total - lo) / (hi - lo);
   $("#lvlNum").textContent = L; $("#lvlBadge").style.setProperty("--p", (f * 100).toFixed(1) + "%");
   $("#rank").textContent = rankOf(L); $("#xpTotal").textContent = fmt(xp.total) + " XP";
   $("#xpBar").style.width = (f * 100).toFixed(1) + "%"; $("#xpNext").textContent = `${fmt(hi - xp.total)} XP to level ${L + 1}`;
-  $("#hKnown").textContent = fmt(st.filter(s => s === 2 || s === 3).length);
+  $("#hKnown").textContent = fmt(st.filter(s => s === 2 || s === 3).length); $("#rank").style.color = "";
   const c = counts(null);
   $("#hStreak").textContent = streak().cur; $("#hToday").textContent = today()[1]; $("#hDue").textContent = c.due + c.lrn;
   if (study) return renderStudy();
@@ -1676,6 +1712,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("#setv").hidden) return closeSet();
   if (e.key === "Escape" && LBOPEN) return closeLB();
   if (e.key === "Escape" && !$("#libview").hidden) return closeLib();
+  if (e.key === "Escape" && HOMEOPEN) return closeHome();
   if (e.key === "Escape" && !$("#pbview").hidden) return closePB();
   if (e.key === "Escape" && !$("#addpop").hidden) { $("#addpop").hidden = true; return; }
   if (e.key === "Escape" && play && !play.over) finish();
@@ -3510,7 +3547,7 @@ async function xpBoard() {
 /* ---- open / close */
 async function openXP() {
   if (play || study) return;
-  closeLB?.(); closeLib(); closePB(); XPOPEN = true; $("#xpview").hidden = false; $("#navXp").classList.add("on");
+  closeLB?.(); closeLib(); closePB(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); render(); } XPOPEN = true; $("#xpview").hidden = false; $("#navXp").classList.add("on");
   $("#xpin").innerHTML = `<div class="xpload"><div class="xpcomp spin">${xpCompass()}</div><div class="mut">Charting today's expedition...</div></div>`;
   try { await xpLoad(); await xpSync(); } catch (e) { $("#xpin").innerHTML = `<div class="card">Couldn't load the expedition: ${esc(e.message || e)}</div>`; return; }
   const d = xpToday(), day = xpDayKey(XPTOPIC, d), h = XPH[day];
@@ -3838,7 +3875,7 @@ function deckStats(g) {
   let seen = 0, known = 0, mast = 0;
   for (const [k, d] of Object.entries(docs)) if (/^c\d+$/.test(k)) for (const r of Object.values(d?.cards || {})) { if (!r) continue; seen++; if (r[5] < 0) { known++; if (r[1] >= 21) mast++; } }
   const medals = Object.values(S2.medals || {}).reduce((t, m) => t + (m?.r?.medal ? 1 : 0) + (m?.l?.medal ? 1 : 0), 0);
-  return {seen, known, mast, total: DECK_N[g] || 1, level: S2.level || 1, medals, runs: (S2.runs || []).filter(r => r.found != null).map(r => ({...r, g}))};
+  return {seen, known, mast, total: DECK_N[g] || 1, level: S2.level || 1, xpT: S2.xpT, medals, runs: (S2.runs || []).filter(r => r.found != null).map(r => ({...r, g}))};
 }
 
 function openLib() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closePB(); $("#libview").hidden = false; renderLib(); }
@@ -3857,7 +3894,7 @@ function renderLib() {
     <div class="card"><div class="kick">Add a deck</div><div class="mut" style="margin-top:6px">Found a quiz you like on JetPunk or Sporcle? Click <b>Give Up</b>, then <b>Export for Terra</b> (or the Tampermonkey menu on other sites), and tell Claude <i>import it</i>.</div></div>`;
 }
 
-function openPB() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closeLib(); $("#pbview").hidden = false; $("#navPb").classList.add("on"); renderPB(); }
+function openPB() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closeLib(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); } $("#pbview").hidden = false; $("#navPb").classList.add("on"); renderPB(); }
 function closePB() { const v = $("#pbview"); if (v) v.hidden = true; $("#navPb")?.classList.remove("on"); }
 function renderPB() {
   const name = STORE.mode === "supa" ? STORE.username : STORE.mode === "db" ? "You" : "Explorer";
@@ -3872,7 +3909,7 @@ function renderPB() {
     <div class="pbhero"><div class="pfav">${esc((name[0] || "?").toUpperCase())}</div>
       <div style="flex:1;min-width:200px"><div style="font:800 26px var(--serif)">${fmt(tot)} things known</div><div class="mut">${fmt(mast)} fortified · ${started} of ${decks.length} decks started · ${STORE.mode === "supa" ? "saved to your account" : STORE.mode === "db" ? "saved to claude.ai" : "saved in this browser"}</div>
         <div class="bar" style="margin-top:10px;max-width:480px">${decks.map(d => `<i style="width:${(100 * d.st.known / Math.max(1, tot)).toFixed(2)}%;background:${d.sec.col}" title="${esc(d.name)}: ${d.st.known}"></i>`).join("")}</div></div>
-      <div class="btns"><button class="btn" data-do="openLib">Open the library</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
+      <div class="btns"><button class="btn" data-do="openHome">Home</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
     <div class="pbtiles">${tile(fmt(tot), "known")}${tile(fmt(mast), "fortified")}${tile(decks.reduce((t, d) => t + d.st.medals, 0), "medals")}${tile(fmt(lg), "expedition leagues")}${tile(inc, "Incognita finds")}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
     <div class="pbcols"><div>${SECTIONS.map(sc => { const ds = decks.filter(d => d.sec === sc); return `<div class="libsec" style="--sc:${sc.col}"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(sc.name)}</h3><span class="mut tiny">${sc.decks.length - ds.length} coming</span></div>
         ${ds.length ? `<div class="libgrid">${ds.map(d => { const pct = Math.round(100 * d.st.known / d.st.total); return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
@@ -3889,6 +3926,75 @@ Object.assign(ACT, {
   toggleAdd: () => { const p = $("#addpop"); p.hidden = !p.hidden; },
 });
 document.addEventListener("click", e => { const p = $("#addpop"); if (p && !p.hidden && !e.target.closest(".addwrap")) p.hidden = true; else if (p && !p.hidden && e.target.closest(".addpop .tnav")) p.hidden = true; });
+
+
+/* ================================================================== Home: pick what to study, with a GLOBAL level across every deck */
+const DECK_ICON = {
+  world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5 7h14M5 17h14"/>',
+  cur: '<circle cx="9" cy="9" r="6"/><path d="M15.5 9.2A6 6 0 1 1 9.2 15.5"/><path d="M9 6.5v5M7.5 8h2.5"/>',
+  cap: '<path d="M4 21h16M6 21V11M18 21V11M10 21v-6h4v6M4 11h16L12 4z"/><circle cx="12" cy="8.5" r="1"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  city: '<path d="M3 21h18M5 21V9h4v12M9 21V4h6v17M15 21v-8h4v8"/><path d="M11 7h2M11 10h2M11 13h2"/>',
+  riv: '<path d="M3 7c3-2 5 2 9 0s6-2 9 0M3 12c3-2 5 2 9 0s6-2 9 0M3 17c3-2 5 2 9 0s6-2 9 0"/>',
+  mtn: '<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5L9 8l1.6 2.4"/>',
+  pop: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.2c3 .3 5.5 2.6 5.5 5.8"/>',
+  tube: '<circle cx="12" cy="12" r="7"/><path d="M2 12h20"/>',
+  elem: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  astra: '<path d="M12 2l2.4 5.6L20 8l-4.3 3.9L17 18l-5-3-5 3 1.3-6.1L4 8l5.6-.4z"/>',
+  soon: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 8v4l2.5 2.5"/>',
+};
+const GRANKS = [   // global ranks: [from level, name, colour]
+  [1, "Wanderer", "#8aa0b8"], [3, "Drifter", "#9fb3cf"], [5, "Scout", "#3fcf8e"], [8, "Pathfinder", "#2ec4b6"], [12, "Cartographer", "#4fb3e8"],
+  [16, "Voyager", "#6d8bff"], [20, "Navigator", "#9b7bff"], [25, "Loremaster", "#d36cf0"], [30, "Polymath", "#ff6fa8"], [36, "Sage", "#ff8a4c"],
+  [43, "Oracle", "#ffc845"], [50, "Omniscient", "#ffffff"]];
+const gxpFor = L => Math.round(150 * Math.pow(L - 1, 1.8));
+const glevelOf = xp => { let L = 1; while (gxpFor(L + 1) <= xp) L++; return L; };
+const grankOf = L => GRANKS.filter(r => r[0] <= L).pop();
+function globalStats() {
+  const decks = SECTIONS.flatMap(sc => sc.decks.filter(d => d.g).map(d => ({...d, sec: sc, st: deckStats(d.g)})));
+  let xp = 0, known = 0;
+  for (const d of decks) {
+    known += d.st.known;
+    xp += d.g === GAME ? xpBreakdown().total : (d.st.xpT ?? (d.st.seen ? xpFor(d.st.level) : 0));
+  }
+  const L = glevelOf(xp), lo = gxpFor(L), hi = gxpFor(L + 1);
+  return {decks, xp: Math.round(xp), known, L, f: (xp - lo) / (hi - lo), toNext: Math.round(hi - xp), rank: grankOf(L), next: GRANKS.find(r => r[0] > L)};
+}
+const emblem = (L, col, big) => `<div class="emb ${big ? "big" : ""} ${L >= 50 ? "prism" : ""}" style="--ec:${col}"><svg viewBox="0 0 100 100"><defs><linearGradient id="eg${L}${big ? "b" : ""}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".25"/></linearGradient></defs>
+  <path class="e1" d="M50 4l40 23v46L50 96 10 73V27z" fill="url(#eg${L}${big ? "b" : ""})"/><path class="e2" d="M50 14l31 18v36L50 86 19 68V32z"/>
+  ${[0, 45, 90, 135, 180, 225, 270, 315].slice(0, Math.min(8, 2 + Math.floor(L / 6))).map(a => `<path class="e3" d="M50 22l3 10h-6z" transform="rotate(${a} 50 50)"/>`).join("")}</svg><b>${L}</b></div>`;
+
+let HOMEOPEN = false;
+function openHome() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closeLib(); closePB(); HOMEOPEN = true; $("#homeview").hidden = false; document.body.classList.add("athome"); renderHome(); render(); }
+function closeHome() { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); try { sessionStorage.setItem("terra-in", "1"); } catch {} render(); }
+function hudGlobal() {   // the header shows the global level while you're on the home page
+  const g = globalStats();
+  $("#lvlNum").textContent = g.L; $("#lvlBadge").style.setProperty("--p", (g.f * 100).toFixed(1) + "%");
+  $("#rank").textContent = g.rank[1]; $("#rank").style.color = g.rank[2]; $("#xpTotal").textContent = fmt(g.xp) + " XP";
+  $("#xpBar").style.width = (g.f * 100).toFixed(1) + "%"; $("#xpNext").textContent = `${fmt(g.toNext)} XP to level ${g.L + 1} · all decks`;
+  $("#hKnown").textContent = fmt(g.known); $("#hKnownOf").textContent = "known in total";
+}
+function renderHome() {
+  const g = globalStats(), icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
+  const ladder = GRANKS.map(([lv, n, c]) => `<div class="lad ${g.L >= lv ? "got" : ""} ${g.rank[1] === n ? "now" : ""}" style="--ec:${c}" title="${n} · level ${lv}">${emblem(lv, c)}<span>${n}</span></div>`).join("");
+  $("#homein").innerHTML = `<div class="hhero" style="--ec:${g.rank[2]}">
+      ${emblem(g.L, g.rank[2], true)}
+      <div class="hhtxt"><div class="kick">Your rank</div><h1>${g.rank[1]}</h1>
+        <div class="mut">Level ${g.L} · ${fmt(g.xp)} XP across every deck · ${fmt(g.known)} things known</div>
+        <div class="hbar"><i style="width:${(g.f * 100).toFixed(1)}%"></i></div>
+        <div class="mut tiny">${fmt(g.toNext)} XP to level ${g.L + 1}${g.next ? ` · <b style="color:${g.next[2]}">${g.next[1]}</b> at level ${g.next[0]}` : " · the summit"}</div></div>
+      <div class="hhbtns"><button class="btn" data-do="openXP">Today's Expedition</button><button class="btn sec" data-do="openPB">Profile</button></div></div>
+    <div class="ladder">${ladder}</div>
+    ${SECTIONS.map((sc, si) => `<div class="hsec" style="--sc:${sc.col};animation-delay:${si * 60}ms"><div class="hsh"><span class="hsi"><svg viewBox="0 0 24 24">${sc.icon}</svg></span><h2>${esc(sc.name)}</h2></div>
+      <div class="hgrid">${sc.decks.map(d => { if (!d.g) return `<a class="htile soon" ${d.url ? `href="${esc(d.url)}" target="_blank" rel="noopener"` : ""} title="${esc(d.lat || "")}: coming soon">${icon("soon")}<b>${esc(d.soon)}</b><small>Soon</small></a>`;
+        const st = g.decks.find(x => x.g === d.g).st, pct = st.known / st.total;
+        return `<button class="htile ${d.g === GAME ? "cur" : ""}" data-do="homeGo" data-arg="${d.g}" title="${esc(d.lat || d.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(d.g)}</span><b>${esc(d.name)}</b><small>${st.known ? `${Math.round(pct * 100)}% · lv ${st.level}` : "Start"}</small></button>`; }).join("")}</div></div>`).join("")}
+    <div class="mut tiny" style="text-align:center;margin:18px 0 6px">Add a deck: click <b>Export for Terra</b> on a quiz and tell Claude <i>import it</i>.</div>`;
+}
+Object.assign(ACT, {
+  openHome, closeHome,
+  homeGo: g => { try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) closeHome(); else setGame(g); },
+});
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-do]"); if (!b) return;
@@ -3919,6 +4025,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   }
   if (STORE.mode === "supa") { Promise.all([loadChData(), loadAirports()]).then(chPoll).catch(() => {}); setInterval(() => { if (document.visibilityState === "visible") chPoll(); }, 30000); }
   G = g; compile(); if (G.world) WORLD = G.world; buildAch();
+  setTimeout(() => { let inside = false; try { inside = sessionStorage.getItem("terra-in") === "1" || new URLSearchParams(location.search).has("game"); } catch {} if (!inside) openHome(); }, 0);
   $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandName").textContent = T.brand; $("#brandSub").textContent = T.sub; document.title = T.brand;
   $("#modeSel").value = GAME; $("#modeSel").onchange = e => setGame(e.target.value);
   S = docs.profile || {};
