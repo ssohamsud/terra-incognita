@@ -576,6 +576,21 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .dkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--mut)}
 .dkey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.dkey i{width:9px;height:9px;border-radius:3px;display:inline-block}
 .dkey b{color:var(--ink,var(--text,#fff));font-weight:700}.dkey em{font-style:normal;opacity:.7}
+.hmin{max-width:620px;margin:0 auto;padding:30px 4px 40px;display:flex;flex-direction:column;gap:18px}
+.hmtop{display:flex;align-items:center;gap:14px}.hmtop .emb{width:54px;height:54px}.hmtop>div:last-child{flex:1}
+.hmtop .hbar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.hmtop .hbar i{display:block;height:100%}
+.hgo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 18px;border-radius:20px;border:0;cursor:pointer;font:800 26px var(--serif);
+  color:var(--bg,#0b1118);background:var(--accent);box-shadow:0 14px 40px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .15s}
+.hgo:hover{transform:translateY(-2px)}.hgo small{font:600 13px var(--sans,inherit);opacity:.75}
+.hmh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:-8px}.hmh span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.hmh a{font-size:12px;color:var(--mut)}.hmin .hgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.hdue{color:var(--accent);font-weight:700}.hlinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pin{position:absolute;top:8px;right:8px;font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:var(--panel)}
+.pin.on{color:var(--bg,#0b1118);background:var(--accent);border-color:var(--accent)}.ldeck{position:relative}
+.libtabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.libtabs button{padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font:600 13px inherit}
+.libtabs button span{opacity:.6;margin-left:3px}.libtabs button.on{color:var(--ink);border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
+#libview{z-index:44}
+.ldeck>div:nth-child(2){padding-right:52px}
 </style>
 
 <div id="app">
@@ -4359,21 +4374,22 @@ function deckStats(g) {
 }
 
 function openLib() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closePB(); $("#libview").hidden = false; renderLib(); }
-function closeLib() { $("#libview").hidden = true; }
-function renderLib() {
-  const icon = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
-  $("#libin").innerHTML = `<div class="lbhead"><div><div class="kick">Your library</div><h2>What do you want to learn?</h2>
-      <div class="mut tiny" style="margin-top:4px">Pick a deck to study it. Everything keeps its own progress, medals and leaderboard.</div></div>
+function closeLib() { const v = $("#libview"); if (v.hidden) return; v.hidden = true; if (typeof HOMEOPEN !== "undefined" && HOMEOPEN) renderHome(); }
+var LIBSEC = (() => { try { return localStorage.getItem("terra-libsec") || "geo"; } catch { return "geo"; } })();
+function renderLib() {   // one section at a time; pin decks to the home screen
+  const sc = SECTIONS.find(x => x.id === LIBSEC) || SECTIONS[0], pins = PINS.get() || homeDecks(globalStats()).map(d => d.g);
+  const ready = sc.decks.filter(d => d.g), soon = sc.decks.filter(d => !d.g);
+  $("#libin").innerHTML = `<div class="lbhead"><div><div class="kick">Library</div><h2>All decks</h2>
+      <div class="mut tiny" style="margin-top:4px">Pin the ones you want on your home screen.</div></div>
       <button class="lbx" data-do="closeLib" aria-label="Close">&times;</button></div>
-    ${SECTIONS.map((sc, si) => `<div class="libsec" style="--sc:${sc.col};animation-delay:${si * 70}ms"><div class="row" style="gap:12px"><div class="lsicon">${icon(sc.icon)}</div>
-      <div><h3>${esc(sc.name)}</h3><div class="mut tiny">${esc(sc.blurb)} · ${sc.decks.filter(d => d.g).length} of ${sc.decks.length} decks ready</div></div></div>
-      <div class="libgrid">${sc.decks.map(d => { if (!d.g) return `<div class="ldeck soon"><div><b>${esc(d.soon)}</b>${d.lat ? `<i class="ltin">${esc(d.lat)}</i>` : ""}<small>Coming soon</small>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">The quiz to export &rarr;</a>` : ""}</div></div>`;
-        const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total);
+    <div class="libtabs">${SECTIONS.map(x => `<button class="${x === sc ? "on" : ""}" style="--sc:${x.col}" data-do="libSec" data-arg="${x.id}">${esc(x.name)} <span>${x.decks.filter(d => d.g).length}</span></button>`).join("")}</div>
+    <div class="libsec" style="--sc:${sc.col}"><div class="mut tiny">${esc(sc.blurb)}</div>
+      <div class="libgrid">${ready.map(d => { const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total), on = pins.includes(d.g);
         return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
-          <div><b>${esc(d.name)}</b>${d.lat ? `<i class="ltin">${esc(d.lat)}</i>` : ""}<small>${fmt(st.known)} of ${fmt(st.total)} known · level ${st.level}</small><small style="color:var(--sc)">${d.g === GAME ? "Studying now" : esc(d.sub)}</small></div></button>`; }).join("")}</div></div>`).join("")}
-    <div class="card"><div class="kick">Add a deck</div><div class="mut" style="margin-top:6px">Found a quiz you like on JetPunk or Sporcle? Click <b>Give Up</b>, then <b>Export for Terra</b> (or the Tampermonkey menu on other sites), and tell Claude <i>import it</i>.</div></div>`;
+          <div><b>${esc(d.name)}</b><small>${st.seen ? `${fmt(st.known)} of ${fmt(st.total)} known` : `${fmt(st.total)} to learn`}</small><small style="color:var(--sc)">${d.g === GAME ? "Studying now" : esc(d.sub)}</small></div>
+          <span class="pin ${on ? "on" : ""}" data-do="pinDeck" data-arg="${d.g}">${on ? "Pinned" : "Pin"}</span></button>`; }).join("")}</div>
+      ${soon.length ? `<div class="mut tiny" style="margin-top:14px">Coming soon: ${soon.map(d => esc(d.soon)).join(", ")}</div>` : ""}</div>`;
 }
-
 function openPB() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closeLib(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); } $("#pbview").hidden = false; $("#navPb").classList.add("on"); renderPB(); }
 function closePB() { const v = $("#pbview"); if (v) v.hidden = true; $("#navPb")?.classList.remove("on"); }
 function renderPB() {
@@ -4390,6 +4406,7 @@ function renderPB() {
       <div style="flex:1;min-width:200px"><div style="font:800 26px var(--serif)">${fmt(tot)} things known</div><div class="mut">${fmt(mast)} fortified · ${started} of ${decks.length} decks started · ${STORE.mode === "supa" ? "saved to your account" : STORE.mode === "db" ? "saved to claude.ai" : "saved in this browser"}</div>
         <div style="margin-top:10px;max-width:560px">${deckBarHTML(decks.map(d => [d.g, d.name, d.st.known]), "known")}</div></div>
       <div class="btns"><button class="btn" data-do="openHome">Home</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
+    ${(() => { const g = globalStats(); return `<div class="ladder">${GRANKS.map(([lv, n, c]) => `<div class="lad ${g.L >= lv ? "got" : ""} ${g.rank[1] === n ? "now" : ""}" style="--ec:${c}" title="${n} · level ${lv}">${emblem(lv, c)}<span>${n}</span></div>`).join("")}</div>`; })()}
     <div class="pbtiles">${tile(fmt(tot), "known")}${tile(fmt(mast), "fortified")}${tile(decks.reduce((t, d) => t + d.st.medals, 0), "medals")}${tile(fmt(lg), "expedition leagues")}${tile(inc, "Incognita finds")}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
     <div class="pbcols"><div>${SECTIONS.map(sc => { const ds = decks.filter(d => d.sec === sc); return `<div class="libsec" style="--sc:${sc.col}"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(sc.name)}</h3><span class="mut tiny">${sc.decks.length - ds.length} coming</span></div>
         ${ds.length ? `<div class="libgrid">${ds.map(d => { const pct = Math.round(100 * d.st.known / d.st.total); return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
@@ -4402,6 +4419,7 @@ function renderPB() {
 }
 Object.assign(ACT, {
   openLib, closeLib, openPB, closePB,
+  libSec: id => { LIBSEC = id; try { localStorage.setItem("terra-libsec", id); } catch {} renderLib(); },
   pbFromSet: () => { closeSet(); openPB(); }, libGo: g => { if (g === GAME) { closeLib(); closePB(); return; } setGame(g); },
   toggleAdd: () => { const p = $("#addpop"); p.hidden = !p.hidden; },
 });
@@ -4461,26 +4479,46 @@ function hudGlobal() {   // the header shows the global level while you're on th
   $("#xpBar").style.width = (g.f * 100).toFixed(1) + "%"; $("#xpNext").textContent = `${fmt(g.toNext)} XP to level ${g.L + 1} · all decks`;
   $("#hKnown").textContent = fmt(g.known); $("#hKnownOf").textContent = "known in total";
 }
+// ---- the minimal home: one big "Study today" button, your pinned decks, two links. Everything else lives in the Library.
+const PINS = { get() { try { return JSON.parse(localStorage.getItem("terra-pins") || "null"); } catch { return null; } },
+  set(v) { try { localStorage.setItem("terra-pins", JSON.stringify(v)); } catch {} } };
+function deckDue(g) {   // cards to review today (+ learning cards due within 20 min) for any deck
+  if (g === GAME) { try { const c = counts(null); return c.due + c.lrn; } catch { return 0; } }
+  const now = Date.now(), end = dayStart(1); let n = 0;
+  for (const [k, d] of Object.entries(deckDocs(g))) if (/^c\d+$/.test(k)) for (const r of Object.values(d?.cards || {})) { if (!r) continue; if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < end) n++; }
+  return n;
+}
+function homeDecks(g) {   // pinned decks, or (until you pin some) the decks you've started, biggest first
+  const pins = PINS.get();
+  if (pins) return pins.map(k => g.decks.find(d => d.g === k)).filter(Boolean);
+  return g.decks.filter(d => d.st.seen).sort((a, b) => b.st.known - a.st.known).slice(0, 4);
+}
 function renderHome() {
   const g = globalStats(), icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
-  const ladder = GRANKS.map(([lv, n, c]) => `<div class="lad ${g.L >= lv ? "got" : ""} ${g.rank[1] === n ? "now" : ""}" style="--ec:${c}" title="${n} · level ${lv}">${emblem(lv, c)}<span>${n}</span></div>`).join("");
-  $("#homein").innerHTML = `<div class="hhero" style="--ec:${g.rank[2]}">
-      ${emblem(g.L, g.rank[2], true)}
-      <div class="hhtxt"><div class="kick">Your rank</div><h1>${g.rank[1]}</h1>
-        <div class="mut">Level ${g.L} · ${fmt(g.xp)} XP across every deck · ${fmt(g.known)} things known</div>
-        <div class="hbar"><i style="width:${(g.f * 100).toFixed(1)}%"></i></div>
-        <div class="mut tiny">${fmt(g.toNext)} XP to level ${g.L + 1}${g.next ? ` · <b style="color:${g.next[2]}">${g.next[1]}</b> at level ${g.next[0]}` : " · the summit"}</div></div>
-      <div class="hhbtns"><button class="btn" data-do="openXP">Today's Expedition</button><button class="btn sec" data-do="openPB">Profile</button></div></div>
-    <div class="ladder">${ladder}</div>
-    ${SECTIONS.map((sc, si) => `<div class="hsec" style="--sc:${sc.col};animation-delay:${si * 60}ms"><div class="hsh"><span class="hsi"><svg viewBox="0 0 24 24">${sc.icon}</svg></span><h2>${esc(sc.name)}</h2></div>
-      <div class="hgrid">${sc.decks.map(d => { if (!d.g) return `<a class="htile soon" ${d.url ? `href="${esc(d.url)}" target="_blank" rel="noopener"` : ""} title="${esc(d.lat || "")}: coming soon">${icon("soon")}<b>${esc(d.soon)}</b><small>Soon</small></a>`;
-        const st = g.decks.find(x => x.g === d.g).st, pct = st.known / st.total;
-        return `<button class="htile ${d.g === GAME ? "cur" : ""}" data-do="homeGo" data-arg="${d.g}" title="${esc(d.lat || d.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(d.g)}</span><b>${esc(d.name)}</b><small>${st.known ? `${Math.round(pct * 100)}% · lv ${st.level}` : "Start"}</small></button>`; }).join("")}</div></div>`).join("")}
-    <div class="mut tiny" style="text-align:center;margin:18px 0 6px">Add a deck: click <b>Export for Terra</b> on a quiz and tell Claude <i>import it</i>.</div>`;
+  const due = g.decks.map(d => ({d, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n), totDue = due.reduce((t, x) => t + x.n, 0);
+  const mine = homeDecks(g), pinned = !!PINS.get();
+  const tiles = mine.map(d => { const pct = d.st.known / d.st.total, n = deckDue(d.g);
+    return `<button class="htile ${d.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[d.g] || d.sec.col}" data-do="homeGo" data-arg="${d.g}" title="${esc(d.lat || d.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(d.g)}</span><b>${esc(d.name)}</b><small>${n ? `<span class="hdue">${fmt(n)} due</span>` : d.st.known ? `${Math.round(pct * 100)}%` : "Start"}</small></button>`; }).join("");
+  $("#homein").innerHTML = `<div class="hmin">
+    <div class="hmtop">${emblem(g.L, g.rank[2])}<div><b style="color:${g.rank[2]}">${g.rank[1]}</b> <span class="mut">level ${g.L}</span>
+      <div class="hbar"><i style="width:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div></div></div>
+    <button class="hgo" data-do="studyToday">${totDue ? `Study today<small>${fmt(totDue)} due${due.length > 1 ? ` across ${due.length} decks · starting with ${esc(due[0].d.name)}` : ` in ${esc(due[0].d.name)}`}</small>` : `Learn something new<small>Nothing due · new cards in ${esc((mine[0] || g.decks[0]).name)}</small>`}</button>
+    <div class="hmh"><span>Your decks</span><a href="#" data-do="openLib">${pinned ? "Edit pins" : "Pin decks"}</a></div>
+    ${mine.length ? `<div class="hgrid">${tiles}</div>` : `<div class="mut" style="text-align:center;padding:14px">Pick a deck from the library to begin.</div>`}
+    <div class="hlinks"><button class="btn sec" data-do="openXP">Today's Expedition</button><button class="btn sec" data-do="openLib">Browse all decks</button></div>
+  </div>`;
 }
 Object.assign(ACT, {
   openHome, closeHome,
   homeGo: g => { try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) closeHome(); else setGame(g); },
+  studyToday: () => {   // go to the deck with most due (reviews only); if nothing's due, learn new cards in your first deck
+    const g = globalStats(), due = g.decks.map(d => ({g: d.g, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+    const tgt = due[0]?.g || (homeDecks(g)[0] || g.decks[0]).g, mode = due.length ? "rev" : "new";
+    try { sessionStorage.setItem("terra-in", "1"); } catch {}
+    if (tgt === GAME) { closeHome(); startStudy(null, mode === "rev"); }
+    else { try { sessionStorage.setItem("terra-auto", mode); } catch {} setGame(tgt); }
+  },
+  pinDeck: g => { const st = globalStats(); let p = PINS.get() || homeDecks(st).map(d => d.g); p = p.includes(g) ? p.filter(x => x !== g) : [...p, g]; PINS.set(p); if (!$("#libview").hidden) renderLib(); if (HOMEOPEN) renderHome(); },
 });
 
 document.addEventListener("click", e => {
@@ -4512,7 +4550,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   }
   if (STORE.mode === "supa") { Promise.all([loadChData(), loadAirports()]).then(chPoll).catch(() => {}); setInterval(() => { if (document.visibilityState === "visible") chPoll(); }, 30000); }
   G = g; compile(); if (G.world) WORLD = G.world; buildAch();
-  setTimeout(() => { let inside = false; try { inside = sessionStorage.getItem("terra-in") === "1" || new URLSearchParams(location.search).has("game"); } catch {} if (!inside) openHome(); }, 0);
+  setTimeout(() => { let inside = false; try { inside = sessionStorage.getItem("terra-in") === "1" || new URLSearchParams(location.search).has("game"); } catch {} if (!inside) openHome();
+    let auto = null; try { auto = sessionStorage.getItem("terra-auto"); sessionStorage.removeItem("terra-auto"); } catch {}
+    if (auto) setTimeout(() => { try { if (!play && !study) startStudy(null, auto === "rev"); } catch {} }, 700); }, 0);
   $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandName").textContent = T.brand; $("#brandSub").textContent = T.sub; document.title = T.brand;
   $("#modeSel").value = GAME; $("#modeSel").onchange = e => setGame(e.target.value);
   S = docs.profile || {};
