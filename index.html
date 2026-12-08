@@ -1752,6 +1752,7 @@ function ring(n, view) {
 
 /* ================================================================== header + panes */
 function render() {
+  if (typeof G === "undefined" || !G) return;
   $("#navHome")?.classList.toggle("on", !!HOMEOPEN); $("#navPq")?.classList.toggle("on", !!PQOPEN);
   if (HOMEOPEN || PQOPEN) { renderCore(); hudGlobal(); return; }
   renderCore();
@@ -4634,38 +4635,49 @@ function hideOverlays() {   // close every full-screen view (home, pub quiz, lib
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
 }
+// Sessions work like Anki's learning steps: a miss comes back a few questions later (3, then 2) and keeps coming back until you type it right.
+// The score counts first attempts only; every miss is also saved as a long-term review card.
+const PQ_GAP = [3, 2, 2];
 function pqStart(mode, arg) {
-  const B = PQB, P = pubLoad();
-  PQ = {tab: mode, mode, list: [], i: 0, right: 0, res: [], cat: mode === "endless" ? (arg || null) : null};
-  if (mode === "daily") { const d = xpToday(); PQ.day = d; PQ.list = pqDaily(B, d); }
+  const B = PQB;
+  PQ = {tab: mode, mode, list: [], ptr: 0, res: [], first: {}, retry: [], tries: {}, cat: mode === "endless" ? (arg || null) : null};
   if (mode === "quiz") { const z = B.quizzes.find(x => x.id === arg); PQ.qid = arg; PQ.list = z.items.map((_, i) => `${z.id}.${i}`).sort(() => Math.random() - .5); }
   if (mode === "review") PQ.list = pubDueKeys().slice(0, 30);
-  if (mode === "endless") pqNextEndless();
-  if (!PQ.list.length) { PQ = {tab: "home"}; renderPQ(); return; }
-  pqShow();
+  if (mode !== "endless" && !PQ.list.length) { PQ = {tab: "home"}; renderPQ(); return; }
+  pqAdvance();
 }
-function pqShow() { PQ.it = PQB.items[PQ.list[PQ.i]]; PQ.wasCard = !!pubLoad().cards[PQ.it.k]; PQ.done = false; PQ.how = "type"; PQ.typed = ""; renderPQ(); setTimeout(() => $("#pqans")?.focus(), 30); }
+function pqAdvance() {
+  let k = null, again = false;
+  const ready = PQ.retry.findIndex(r => r.at <= PQ.res.length);
+  if (ready >= 0) { k = PQ.retry.splice(ready, 1)[0].k; again = true; }
+  else if (PQ.mode === "endless") k = pqNextEndless();
+  else if (PQ.ptr < PQ.list.length) k = PQ.list[PQ.ptr++];
+  else if (PQ.retry.length) { PQ.retry.sort((x, y) => x.at - y.at); k = PQ.retry.shift().k; again = true; }
+  else return pqFinish();
+  PQ.isRetry = again; pqShow(k);
+}
+function pqShow(k) { PQ.it = PQB.items[k]; PQ.wasCard = !!pubLoad().cards[k]; PQ.done = false; PQ.how = "type"; PQ.typed = ""; renderPQ(); setTimeout(() => $("#pqans")?.focus(), 30); }
 function pqAnswer(typed, how) {
   if (PQ.done) return;
   const it = PQ.it; PQ.typed = typed; PQ.how = how || PQ.how; PQ.done = true;
   PQ.right = typed != null && pqMatch(it, typed);
-  PQ.res.push([it.k, PQ.right, typed]); PQ.gain = pqRecord(it, PQ.right, PQ.how);
+  PQ.res.push([it.k, PQ.right, typed]); if (!PQ.isRetry && !(it.k in PQ.first)) PQ.first[it.k] = PQ.right;
+  PQ.gain = pqRecord(it, PQ.right, PQ.how);
+  if (!PQ.right) { const t = PQ.tries[it.k] = (PQ.tries[it.k] || 0) + 1; PQ.gapNow = PQ_GAP[Math.min(t, PQ_GAP.length) - 1]; PQ.retry.push({k: it.k, at: PQ.res.length + PQ.gapNow}); }
   renderPQ();
 }
-function pqOverride() {   // "I was right": flip a wrong verdict
+function pqOverride() {   // "I was right": flip a wrong verdict (and drop its retry)
   if (!PQ.done || PQ.right) return;
   const P = pubLoad(), it = PQ.it, c = P.cards[it.k];
-  PQ.right = true; PQ.res[PQ.res.length - 1][1] = true; P.wrong = Math.max(0, P.wrong - 1); P.right++; PQ.gain = pqXP(it, PQ.how); P.xp += PQ.gain;
+  PQ.right = true; PQ.res[PQ.res.length - 1][1] = true; if (!PQ.isRetry && PQ.first[it.k] === false) PQ.first[it.k] = true;
+  PQ.retry = PQ.retry.filter(r => r.k !== it.k);
+  P.wrong = Math.max(0, P.wrong - 1); P.right++; PQ.gain = pqXP(it, PQ.how); P.xp += PQ.gain;
   if (c && c[2] === 0 && c[3] === 1) delete P.cards[it.k]; else if (c) { c[1] = Math.max(1, c[1]); c[3] = Math.max(0, c[3] - 1); c[0] = Date.now() + c[1] * 864e5; }
   pubSave(); renderPQ();
 }
-function pqNext() {
-  if (!PQ?.done) return;
-  if (PQ.mode === "endless") { PQ.i++; pqNextEndless(); return pqShow(); }
-  if (PQ.i + 1 < PQ.list.length) { PQ.i++; return pqShow(); }
-  // finished a fixed set
-  const P = pubLoad(), score = PQ.res.filter(r => r[1]).length, n = PQ.list.length;
-  if (PQ.mode === "daily") { if (!P.daily[PQ.day]) { P.daily[PQ.day] = {score, n, ans: PQ.res.map(r => [r[0], r[1] ? 1 : 0])}; P.xp += 25; } }
+function pqNext() { if (PQ?.done) pqAdvance(); }
+function pqFinish() {
+  const P = pubLoad(), n = PQ.list.length, score = PQ.list.filter(k => PQ.first[k]).length;
   if (PQ.mode === "quiz") { const old = P.best[PQ.qid] || 0; if (score > old) P.best[PQ.qid] = score; if (score === n && old < n) P.xp += 20; }
   pubSave(); PQ.end = {score, n}; renderPQ();
 }
@@ -4678,7 +4690,7 @@ function renderPQ() {
       <div class="mut tiny" style="margin-top:4px">${fmt(P.xp)} XP · ${fmt(P.right)} right · ${due} review${due === 1 ? "" : "s"} due</div></div>
       <div class="row" style="gap:8px">${PQ.mode ? `<button class="btn sec" data-do="pqHome">Menu</button>` : ""}<button class="lbx" data-do="closePQ" aria-label="Close">&times;</button></div></div>`;
   if (PQ.end) {
-    const miss = PQ.res.filter(r => !r[1]);
+    const miss = PQ.list.filter(k => PQ.first[k] === false).map(k => [k]);
     el.innerHTML = head + `<div class="pqcard pqend"><div class="kick">${PQ.mode === "review" ? "Reviews" : "Quiz"} done</div>
       <div class="pqscore">${PQ.end.score}<span>/${PQ.end.n}</span></div>
       ${miss.length ? `<div class="mut" style="margin:8px 0 6px">Saved for review:</div>${miss.map(r => { const it = B.items[r[0]]; return `<div class="pqmiss"><span>${esc(it.q)}</span><b>${esc(it.a)}</b></div>`; }).join("")}` : `<div class="mut" style="margin-top:8px">A perfect round.</div>`}
@@ -4700,15 +4712,15 @@ function renderPQ() {
     return;
   }
   const it = PQ.it, n = PQ.mode === "endless" ? null : PQ.list.length, c = P.cards[it.k];
-  const prog = n ? `<div class="pqprog"><i style="width:${100 * PQ.i / n}%"></i></div><div class="mut tiny">${PQ.i + 1} of ${n}</div>` : `<div class="mut tiny">${PQ.res.filter(r => r[1]).length} right this session · ${PQ.res.length} played</div>`;
+  const rt = PQ.retry.length + (PQ.done && !PQ.right ? 0 : 0), prog = (n ? `<div class="pqprog"><i style="width:${100 * (PQ.ptr - (PQ.isRetry ? 0 : 1)) / n}%"></i></div><div class="mut tiny">${Math.min(PQ.ptr, n)} of ${n}` : `<div class="mut tiny">${PQ.res.filter(r => r[1]).length} right this session · ${PQ.res.length} played`) + (rt ? ` · <b style="color:var(--sc)">${rt} to retry</b>` : "") + `</div>`;
   const verdict = !PQ.done ? "" : `<div class="pqv ${PQ.right ? "ok" : "no"}">${PQ.right ? `Right! +${PQ.gain || 0} XP` : PQ.typed ? "Not quite" : "The answer"}</div>
     <div class="pqa">${esc(it.a)}</div>${PQ.typed && !PQ.right ? `<div class="mut tiny">You said: ${esc(PQ.typed)}</div>` : ""}${it.fact ? `<div class="mut" style="margin-top:6px">${esc(it.fact)}</div>` : ""}
-    ${!PQ.right ? `<div class="mut tiny" style="margin-top:6px">Saved to your reviews.</div>` : ""}
+    ${!PQ.right ? `<div class="mut tiny" style="margin-top:6px">You'll get it again in ${PQ.gapNow} question${PQ.gapNow === 1 ? "" : "s"}, and it's saved to your reviews.</div>` : PQ.isRetry ? `<div class="mut tiny" style="margin-top:6px">Got it this time. It'll come back in your reviews tomorrow.</div>` : ""}
     <div class="btns" style="justify-content:center;margin-top:12px">${!PQ.right && PQ.typed ? `<button class="btn sec" data-do="pqOverride">I was right</button>` : ""}${PQ.right && !P.cards[it.k] ? `<button class="btn sec" data-do="pqKeepIt">Remember this</button>` : ""}<button class="btn" data-do="pqNext" id="pqnext">Next &rarr;</button></div>
     ${it.k[0] === "b" ? `<div style="margin-top:10px"><a href="#" class="mut tiny" data-do="pqBad">Bad question? Never show it again</a></div>` : ""}`;
   const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
   el.innerHTML = head + `<div class="pqcard" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${prog}
-      <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
+      <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.isRetry ? " · again" : PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
       <div class="pqq">${esc(it.q)}</div>
       ${PQ.done ? verdict : `${choices}<input id="pqans" class="type" placeholder="Type your answer, Enter to submit" autocomplete="off" spellcheck="false">
         <div class="btns" style="justify-content:center"><button class="btn" data-do="pqSubmit">Answer</button>${it.mc && PQ.how !== "mc" ? `<button class="btn sec" data-do="pqChoices">Show choices (half XP)</button>` : ""}<button class="btn sec" data-do="pqSkip">Don't know</button></div>`}
@@ -4769,7 +4781,7 @@ function globalStats() {
   let xp = 0, known = 0;
   for (const d of decks) {
     known += d.st.known;
-    xp += d.g === GAME ? xpBreakdown().total : (d.st.xpT ?? (d.st.seen ? xpFor(d.st.level) : 0));
+    xp += d.g === GAME ? (G ? xpBreakdown().total : 0) : (d.st.xpT ?? (d.st.seen ? xpFor(d.st.level) : 0));
   }
   try { xp += pubLoad().xp || 0; } catch {}
   const L = glevelOf(xp), lo = gxpFor(L), hi = gxpFor(L + 1);
