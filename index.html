@@ -5625,31 +5625,24 @@ function gxBuild() {
   const lands = gxLandsSpec();
   for (const L of lands) {
     const r = gRng(L.seed); L.c = gvec(L.lat, L.lon);
-    // fractal coastline: big lobes, medium bays and peninsulas, fine wiggles
-    const wv = (n, f0, f1, w) => Array.from({length: n}, () => ({k: gnorm([r() - .5, r() - .5, r() - .5]), f: f0 + r() * (f1 - f0), ph: r() * 6.3, w: w * (.6 + r() * .8)}));
-    L.waves = [...wv(4, 2.5, 5, 1), ...wv(5, 7, 12, .5), ...wv(6, 16, 30, .2)];
+    L.waves = Array.from({length: 5}, () => ({k: gnorm([r() - .5, r() - .5, r() - .5]), f: 3 + r() * 5, ph: r() * 6.3, w: .5 + r()}));
     const e1 = gnorm(gcross(L.c, Math.abs(L.c[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), e2 = gcross(L.c, e1); L.e1 = e1; L.e2 = e2;
-    const orient = (o, st) => { const ph = r() * Math.PI, b1 = gnorm(gcross(o.c, Math.abs(o.c[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), b2 = gcross(o.c, b1);
-      o.u = [0, 1, 2].map(j => Math.cos(ph) * b1[j] + Math.sin(ph) * b2[j]); o.v = gcross(o.c, o.u); o.st = st; return o; };
-    orient(L, 1.2 + r() * .6);
     const at = (deg, th) => { const t = Math.tan(deg * D2R); return gnorm([0, 1, 2].map(i => L.c[i] + t * (Math.cos(th) * e1[i] + Math.sin(th) * e2[i]))); };
-    L.isles = Array.from({length: L.r > 15 ? 6 : 3}, () => orient({c: at(L.r * (1.0 + r() * .45), r() * 6.3), r: L.r * (.06 + r() * .13)}, 1.15 + r() * .65));
+    L.isles = Array.from({length: L.r > 15 ? 4 : 2}, () => ({c: at(L.r * (1.05 + r() * .35), r() * 6.3), r: L.r * (.1 + r() * .12)}));
     const k = L.regions.length;
     L.regions.forEach((g, i) => { g.seed = k === 1 ? L.c : at(L.r * .62 * Math.sqrt((i + .5) / k), i * 2.39996 + L.seed); g.sum = [0, 0, 0]; g.n = 0; });
   }
-  // angular distance from a shape's centre, squashed along its own axis (so lands are long and lopsided, not round)
-  const adist = (o, p) => { const w = gdot(p, o.c); if (w <= 0) return 999; const a = Math.atan2(gdot(p, o.u), w), b = Math.atan2(gdot(p, o.v), w); return Math.hypot(a / o.st, b * o.st) / D2R; };
-  const noise = (L, p) => { let t = 0; for (const w of L.waves) t += w.w * Math.sin(gdot(p, w.k) * w.f + w.ph); return t / (L.wsum ||= L.waves.reduce((a, w) => a + w.w, 0) * .62); };
+  const noise = (L, p) => L.waves.reduce((t, w) => t + w.w * Math.sin(gdot(p, w.k) * w.f + w.ph), 0) / L.waves.reduce((t, w) => t + w.w, 0);
   const N = 22000, golden = Math.PI * (3 - Math.sqrt(5)), rnd = gRng(7);
   for (let i = 0; i < N; i++) {
     const y = 1 - (i + .5) / N * 2, rr = Math.sqrt(1 - y * y), th = golden * i, p = [Math.cos(th) * rr, y, Math.sin(th) * rr];
     let best = null, bs = 1;
     for (const L of lands) {
-      const ang = adist(L, p);
-      if (Math.acos(Math.max(-1, Math.min(1, gdot(p, L.c)))) / D2R < L.r * 2.6) {
-        const nz = noise(L, p), edge = L.r * (1 + .4 * nz), s = ang / edge;
+      const ang = Math.acos(Math.max(-1, Math.min(1, gdot(p, L.c)))) / D2R;
+      if (ang < L.r * 1.6) {
+        const nz = noise(L, p), edge = L.r * (1 + .34 * nz), s = ang / edge;
         if (s < 1 && s < bs) { bs = s; best = L; }
-        for (const is of L.isles) { const s2 = adist(is, p) / (is.r * (1 + .6 * nz)); if (s2 < 1 && s2 < bs) { bs = s2; best = L; } }
+        for (const is of L.isles) { const a2 = Math.acos(Math.max(-1, Math.min(1, gdot(p, is.c)))) / D2R, s2 = a2 / (is.r * (1 + .4 * nz)); if (s2 < 1 && s2 < bs) { bs = s2; best = L; } }
       }
     }
     if (best) {
@@ -5658,24 +5651,9 @@ function gxBuild() {
       GX.land.push({p, L: best, g, r: rnd(), coast: bs > .86});
     }
   }
-  // coastlines: walk out from each centre along M bearings with the SAME inside-test as the dots, then bisect the edge
-  const clampd = v => Math.max(-1, Math.min(1, v));
-  const trace = (L, o, rad, amp) => {
-    const c = o.c, e1 = gnorm(gcross(c, Math.abs(c[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), e2 = gcross(c, e1), M = rad > 14 ? 300 : 110, pts = [];
-    for (let i = 0; i < M; i++) {
-      const th = i / M * 2 * Math.PI, at = d => { const t = Math.tan(d * D2R); return gnorm([0, 1, 2].map(j => c[j] + t * (Math.cos(th) * e1[j] + Math.sin(th) * e2[j]))); };
-      const inside = d => { const q = at(d); return adist(o, q) < rad * (1 + amp * noise(L, q)); };
-      let d = 0; const st = rad / 70; while (d < rad * 3.2 && inside(d + st)) d += st;
-      let lo = d, hi = d + st; for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; inside(m) ? lo = m : hi = m; }
-      pts.push(at((lo + hi) / 2));
-    }
-    return {c, pts};
-  };
-  const dl = gRng(31);
-  for (const L of lands) { L.shapes = [trace(L, L, L.r, .4), ...L.isles.map(is => trace(L, is, is.r, .6))]; L.delay = dl() * .3; }
-  GX.grat = [];
-  for (let lo = 0; lo < 180; lo += 30) GX.grat.push(Array.from({length: 61}, (_, i) => gvec(-90 + i * 3, lo)).concat(Array.from({length: 61}, (_, i) => gvec(90 - i * 3, lo + 180))));
-  for (let la = -60; la <= 60; la += 30) GX.grat.push(Array.from({length: 121}, (_, i) => gvec(la, i * 3)));
+  const orr = gRng(5);
+  for (let i = 0; i < 2600; i++) { const u = orr() * 2 - 1, th = orr() * 6.2832, rr = Math.sqrt(1 - u * u), p = [Math.cos(th) * rr, u, Math.sin(th) * rr];
+    if (!GX.land.some(d => d.p[0] - p[0] < .03 && p[0] - d.p[0] < .03 && Math.abs(d.p[1] - p[1]) < .03 && Math.abs(d.p[2] - p[2]) < .03)) GX.ocean.push({p, r: orr()}); }
   for (const L of lands) {
     L.regions.forEach(g => g.at = g.n ? gnorm(g.sum) : g.seed);
     const all = GX.land.filter(d => d.L === L); L.at = gnorm(all.reduce((s, d) => s.map((v, j) => v + d.p[j]), [0, 0, 0]));
@@ -5695,7 +5673,8 @@ function gxFrame(now) {
   if (!HOMEOPEN || !GX.cv?.isConnected) { GX.raf = 0; return; }
   GX.raf = requestAnimationFrame(gxFrame);
   const dt = Math.min(.05, (now - (GX.last || now)) / 1000); GX.last = now;
-  const cv = GX.cv, ctx = GX.ctx, W = cv.width, H = cv.height, dpr = GX.dpr;
+  const cv = GX.cv, ctx = GX.ctx, W = cv.width, H = cv.height, dpr = GX.dpr, css = getComputedStyle(document.body);
+  const ink = css.getPropertyValue("--ink").trim() || "#e8eef5", mut = css.getPropertyValue("--mut").trim() || "#8a96a8", acc = css.getPropertyValue("--accent").trim() || "#e8c15a";
   const ti = GX.intro ? (now - GX.t0) / 2600 : 1, e = gxEase(ti), mobile = W / dpr < 760;
   // layout: the globe slides left when a panel is open
   const left = mobile ? 0 : 330 * dpr, right = GX.sel && !mobile ? Math.min(424 * dpr, W * .42) : 0;
@@ -5714,103 +5693,73 @@ function gxFrame(now) {
   }
   GX.lat = Math.max(-55, Math.min(55, GX.lat));
   ctx.clearRect(0, 0, W, H);
-  const P = gxPalette(), {cx, cy, R} = GX;
-  // stars at night; a few faint specks by day
-  for (const s of GX.stars) { const a = (P.dark ? .25 + .35 * Math.sin(now / 1000 * s.sp + s.tw) : .08 + .05 * Math.sin(now / 1000 * s.sp + s.tw)) * e;
-    ctx.fillStyle = P.dark ? `rgba(255,255,255,${Math.max(0, a).toFixed(3)})` : hexA(P.ink, Math.max(0, a)); ctx.fillRect(s.x * W, s.y * H, s.s * dpr, s.s * dpr); }
-  // atmosphere outside the rim
-  let g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.3); g.addColorStop(0, hexA(P.rim, (P.dark ? .24 : .2) * e)); g.addColorStop(.35, hexA(P.rim, .07 * e)); g.addColorStop(1, hexA(P.rim, 0));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.3, 0, 7); ctx.fill();
-  // ocean body
-  g = ctx.createRadialGradient(cx - R * .35, cy - R * .4, R * .05, cx, cy, R * 1.02); g.addColorStop(0, P.oceanHi); g.addColorStop(.65, P.ocean); g.addColorStop(1, P.oceanLo);
-  ctx.globalAlpha = e; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
-  // graticule
-  ctx.strokeStyle = P.grat; ctx.lineWidth = dpr; ctx.beginPath();
-  for (const line of GX.grat) { let prev = null; for (const v of line) { const q = gxProject(v); if (q[2] > 0 && prev && prev[2] > 0) { ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); } prev = q; } }
-  ctx.stroke();
-  // picking still uses the land dots (projected, not drawn)
-  const proj = GX.proj = [];
-  for (const d of GX.land) { const [x, y, z] = gxProject(d.p); if (z > 0) proj.push([x, y, d]); }
-  // continents: filled shapes with a shallow-water ring, region colours when selected, a crisp coastline
-  const shapePath = (sh, grow) => {
-    const pts = [], c = sh.c; let any = false;
-    for (const v of sh.pts) {
-      const q = grow < 1 ? gnorm([0, 1, 2].map(j => c[j] + (v[j] - c[j]) * grow)) : v; let [x, y, z] = gxProject(q);
-      if (z > 0) any = true; else { const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1; x = cx + dx / l * R; y = cy + dy / l * R; }
-      pts.push([x, y]);
-    }
-    if (!any) return false;
-    const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    ctx.beginPath(); let m = mid(pts[n - 1], pts[0]); ctx.moveTo(m[0], m[1]);
-    for (let i = 0; i < n; i++) { const nx = mid(pts[i], pts[(i + 1) % n]); ctx.quadraticCurveTo(pts[i][0], pts[i][1], nx[0], nx[1]); }
-    ctx.closePath(); return true;
-  };
-  const sc = R / 300;
-  for (const L of GX.lands) {
-    const grow = GX.intro ? gxEase((ti - L.delay) * 1.7) : 1; if (grow <= 0) continue;
-    const sel = GX.sel === L, hovL = GX.hover && GX.hover.L === L && !GX.hover.g, dim = GX.sel && !sel ? .5 : 1;
-    ctx.globalAlpha = Math.min(1, grow * 1.4) * dim;
-    ctx.lineJoin = "round";
-    for (const sh of L.shapes) if (shapePath(sh, grow)) { ctx.strokeStyle = P.shallow; ctx.lineWidth = 8 * sc * dpr; ctx.stroke(); }
-    for (const sh of L.shapes) if (shapePath(sh, grow)) { ctx.strokeStyle = P.coast; ctx.lineWidth = 2.6 * dpr; ctx.stroke(); }   // coast first: fills then hide the inner half and any overlaps
-    for (const sh of L.shapes) {
-      if (!shapePath(sh, grow)) continue;
-      ctx.fillStyle = L.col; ctx.fill();
-      if (sel && L.regions.length > 1 && grow >= 1) {   // regions: deck-coloured patches, clipped to the coastline
-        ctx.save(); ctx.clip(); const rr = R * .02;
-        for (const [x, y, d] of proj) if (d.L === L) { const hv = GX.hover?.g === d.g; ctx.fillStyle = d.g.soon ? P.soon : hv ? gxLighter(d.g.col) : d.g.col; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
-        ctx.restore(); shapePath(sh, grow);
-      }
-      if (hovL) { ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fill(); }
-    }
-    ctx.globalAlpha = 1;
-  }
-  // sphere shading: light from the upper left, darker towards the rim (over land and sea alike)
-  g = ctx.createRadialGradient(cx - R * .38, cy - R * .42, R * .1, cx, cy, R);
-  g.addColorStop(0, `rgba(255,255,255,${P.dark ? .07 : .16})`); g.addColorStop(.55, "rgba(255,255,255,0)"); g.addColorStop(1, `rgba(0,0,0,${P.dark ? .45 : .2})`);
+  // stars: white on dark pages, faint ink specks on light ones (the globe itself always keeps its night colours)
+  const lightPage = gxLightPage();
+  for (const s of GX.stars) { const a = (lightPage ? .1 + .06 * Math.sin(now / 1000 * s.sp + s.tw) : .25 + .35 * Math.sin(now / 1000 * s.sp + s.tw)) * e; ctx.fillStyle = lightPage ? `rgba(30,40,60,${Math.max(0, a).toFixed(3)})` : `rgba(255,255,255,${Math.max(0, a).toFixed(3)})`; ctx.fillRect(s.x * W, s.y * H, s.s * dpr, s.s * dpr); }
+  const {cx, cy, R} = GX;
+  // atmosphere (outside the rim) + an opaque ocean body with a soft light from the upper left
+  const rim = "#5fa8ff";
+  let g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.28); g.addColorStop(0, hexA(rim, .22 * e)); g.addColorStop(.35, hexA(rim, .07 * e)); g.addColorStop(1, hexA(rim, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.28, 0, 7); ctx.fill();
+  g = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .05, cx, cy, R * 1.02);
+  g.addColorStop(0, `rgba(30,48,78,${e})`); g.addColorStop(.6, `rgba(13,22,38,${e})`); g.addColorStop(1, `rgba(6,10,18,${e})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-  ctx.strokeStyle = hexA(P.rim, .45 * e); ctx.lineWidth = 1.2 * dpr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-  // labels on a halo in the page background colour, so they read on any land colour and any theme
+  ctx.strokeStyle = hexA(rim, .35 * e); ctx.lineWidth = 1.2 * dpr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  // ocean dots
+  ctx.fillStyle = hexA("#8fb4e6", .18 * e); ctx.beginPath();
+  for (const d of GX.ocean) { const [x, y, z] = gxProject(d.p); if (z <= 0 || d.r > ti * 1.4) continue; const s = (.35 + .65 * z) * dpr; ctx.moveTo(x + s, y); ctx.arc(x, y, s, 0, 7); }
+  ctx.fill();
+  // land dots, batched by colour and depth
+  const buckets = new Map(), proj = GX.proj = [];
+  for (const d of GX.land) {
+    const [x, y, z] = gxProject(d.p); if (z <= 0) continue;
+    const rev = Math.max(0, Math.min(1, (ti * 1.5 - d.r * .9) * 3)); if (rev <= 0) continue;
+    proj.push([x, y, d]);
+    const sel = GX.sel === d.L, hov = GX.hover && (GX.hover.g ? GX.hover.g === d.g : GX.hover.L === d.L);
+    const col = sel || (hov && GX.hover.g) ? d.g.col : d.L.col, dim = GX.sel && !sel ? .35 : 1;
+    const a = Math.round(((.22 + .78 * z * z) * (hov ? 1 : .9) * dim * rev) * 10) / 10;
+    const k = col + "|" + a + "|" + (d.g.soon ? 1 : 0); let b = buckets.get(k); if (!b) buckets.set(k, b = []);
+    b.push(x, y, (.55 + 1.25 * z) * dpr * (d.coast ? .85 : 1) * (hov ? 1.15 : 1));
+  }
+  for (const [k, b] of buckets) {
+    const [col, a, soon] = k.split("|"); ctx.fillStyle = hexA(col, +a * (soon === "1" ? .45 : 1)); ctx.beginPath();
+    for (let i = 0; i < b.length; i += 3) { ctx.moveTo(b[i] + b[i + 2], b[i + 1]); ctx.arc(b[i], b[i + 1], b[i + 2], 0, 7); }
+    ctx.fill();
+  }
+  // labels: lands, or the regions of the selected land
   const la = Math.max(0, Math.min(1, (ti - .7) * 3.3));
   if (la > 0) {
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; const boxes = [], free = (x, y, w, h) => { if (boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < (b[3] + h) / 2)) return false; boxes.push([x, y, w, h]); return true; };
-    const label = (t, x, y, a, font, col) => { ctx.font = font; ctx.strokeStyle = hexA(P.bg, .9 * a); ctx.lineWidth = 4.5 * dpr; ctx.strokeText(t, x, y); ctx.fillStyle = hexA(col, a); ctx.fillText(t, x, y); };
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; const boxes = [], free = (x, y, w, h) => { if (boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < (b[3] + h) / 2)) return false; boxes.push([x, y, w, h]); return true; };
     for (const L of GX.lands) {
-      if (GX.sel === L && L.regions.length > 1) { for (const r of L.regions) {
+      const showRegions = GX.sel === L && L.regions.length > 1;
+      if (showRegions) for (const r of L.regions) {
         const [x, y, z] = gxProject(r.at); if (z < .25) continue;
-        ctx.font = `700 ${11.5 * dpr}px Inter, system-ui, sans-serif`; if (!free(x, y, ctx.measureText(r.name).width + 8 * dpr, 16 * dpr)) continue;
-        label(r.name, x, y, la * Math.min(1, z * 1.4), ctx.font, r.soon ? P.mut : P.ink); } }
+        ctx.font = `700 ${12 * dpr}px Inter, system-ui, sans-serif`; if (!free(x, y, ctx.measureText(r.name).width + 8 * dpr, 16 * dpr)) continue;
+        gxText(r.name, x, y, la * Math.min(1, z * 1.4), r.soon ? "#aab4c3" : "#ffffff", dpr);
+      }
       else {
         const [x, y, z] = gxProject(L.at); if (z < .2) continue;
-        const a = la * Math.min(1, (z - .2) * 2.5) * (GX.sel && GX.sel !== L ? .55 : 1);
-        if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${1.6 * dpr}px`;
-        label(L.name.toUpperCase(), x, y, a, `800 ${(L.kind === "sec" ? 13 : 11.5) * dpr}px Inter, system-ui, sans-serif`, P.ink);
+        const a = la * Math.min(1, (z - .2) * 2.5) * (GX.sel && GX.sel !== L ? .5 : 1);
+        ctx.font = `800 ${(L.kind === "sec" ? 13 : 11.5) * dpr}px Inter, system-ui, sans-serif`;
+        if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${2 * dpr}px`;
+        gxText(L.name.toUpperCase(), x, y, a, "#ffffff", dpr);
         if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
       }
     }
   }
   if (ti >= 1 && GX.intro) { GX.intro = 0; document.querySelector(".gx")?.classList.add("ready"); }
 }
-// ---- the globe's colours come from the current theme (re-read twice a second so theme changes apply live)
-function gxRGB(c) {
-  c = String(c || "").trim();
-  if (c[0] === "#") { if (c.length === 4) c = "#" + [...c.slice(1)].map(x => x + x).join(""); const n = parseInt(c.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
-  const m = c.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128];
+// readable globe text: white letters on a soft dark halo, so names stay clear over any dots in any theme
+function gxText(t, x, y, a, col, dpr) {
+  const ctx = GX.ctx; ctx.lineJoin = "round";
+  ctx.strokeStyle = `rgba(6,10,20,${(.85 * a).toFixed(3)})`; ctx.lineWidth = 5 * dpr; ctx.strokeText(t, x, y);
+  ctx.fillStyle = hexA(col, a); ctx.fillText(t, x, y);
 }
-const gxMix = (a, b, t) => { const A = gxRGB(a), B = gxRGB(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
-const gxLighter = c => gxMix(c, "#ffffff", .3);
-function gxPalette() {
-  const now = performance.now(); if (GX.pal && now - GX.palAt < 500) return GX.pal;
-  const css = getComputedStyle(document.body), v = k => css.getPropertyValue(k).trim();
-  let bg = v("--bg"); if (!bg || bg === "transparent") bg = getComputedStyle(document.body).backgroundColor;
-  const ink = v("--ink") || v("--text") || "#e8eef5", mut = v("--mut") || "#8a96a8", acc = v("--accent") || "#e8c15a";
-  const [r, g, b] = gxRGB(bg), lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, dark = lum < .45;
-  GX.pal = dark
-    ? {dark, bg, ink, mut, rim: gxMix("#5fa8ff", acc, .25), ocean: gxMix(bg, "#1d3a66", .55), oceanHi: gxMix(bg, "#2f5d98", .6), oceanLo: gxMix(bg, "#000000", .45),
-       grat: hexA(ink, .07), shallow: "rgba(150,205,255,.2)", coast: "rgba(0,0,0,.35)", soon: gxMix(bg, mut, .45)}
-    : {dark, bg, ink, mut, rim: gxMix("#3d7fc9", acc, .2), ocean: gxMix(bg, "#8fbbe6", .55), oceanHi: gxMix(bg, "#cfe4f7", .6), oceanLo: gxMix(bg, "#4f7fb3", .55),
-       grat: hexA(ink, .09), shallow: "rgba(255,255,255,.6)", coast: hexA(ink, .35), soon: gxMix(bg, mut, .35)};
-  GX.palAt = now; return GX.pal;
+function gxLightPage() {   // is the page background light? (checked twice a second)
+  const now = performance.now(); if (GX.lpAt && now - GX.lpAt < 500) return GX.lp;
+  let bg = getComputedStyle(document.body).getPropertyValue("--bg").trim(); if (!bg) bg = getComputedStyle(document.body).backgroundColor;
+  const m = bg[0] === "#" ? (bg.length === 4 ? [...bg.slice(1)].map(c => parseInt(c + c, 16)) : [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16))) : (bg.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+  GX.lp = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 > .45; GX.lpAt = now; return GX.lp;
 }
 function hexA(c, a) {   // any CSS colour (#rgb, #rrggbb, rgb()) with an alpha
   a = Math.max(0, Math.min(1, a)); c = String(c).trim();
