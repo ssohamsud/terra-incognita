@@ -720,6 +720,32 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
   .gx-lands{left:0;right:0;bottom:92px;flex-direction:row;overflow-x:auto;padding:0 14px}.gx-land{white-space:nowrap}
   .gx-panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:58%}.gx-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.gx-row{animation:none}}
+
+/* ---- pub quiz completion */
+.pqend{position:relative;overflow:visible}
+.pqcheck{width:64px;height:64px;display:block;margin:0 auto 6px;fill:none;stroke:var(--good,#3fcf8e);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pqcheck circle{stroke-dasharray:151;stroke-dashoffset:151;animation:pqdraw .6s ease-out forwards}
+.pqcheck path{stroke-dasharray:36;stroke-dashoffset:36;animation:pqdraw .35s .5s ease-out forwards}
+@keyframes pqdraw{to{stroke-dashoffset:0}}
+.pqendt{font:800 26px var(--serif);animation:hxUp .5s .3s both}.pqscore b{font:inherit}
+.pqconf{position:absolute;left:50%;top:60px;width:0;height:0;pointer-events:none}
+.pqconf i{position:absolute;width:7px;height:11px;border-radius:2px;animation:pqconf 1.5s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes pqconf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 160px)) rotate(var(--r));opacity:0}}
+.pqz{position:relative}.pqz.done{background:color-mix(in srgb,var(--sc) 7%,var(--panel2))}.pqz.done b{padding-right:62px}
+.pqz.full em::after{content:none}
+.pqbadge{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;color:var(--bg,#0b1118);background:var(--good,#3fcf8e)}
+.pqz.full .pqbadge{background:#e8c15a}
+.pqz.just{animation:pqjust 1.6s ease-out 1}.pqz.just .pqbadge{animation:pqpop .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pqjust{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--good,#3fcf8e) 60%,transparent)}70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:none}}
+@keyframes pqpop{from{transform:scale(0)}to{transform:scale(1)}}
+.pqprog2{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:0 0 12px}.pqprog2 i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--good,#3fcf8e),#e8c15a);animation:hxBar 1s cubic-bezier(.2,.7,.2,1) both}
+.pqnext{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;padding:16px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--sc) 45%,var(--line));
+  background:color-mix(in srgb,var(--sc) 10%,var(--panel2));color:var(--ink);cursor:pointer;text-align:left;transition:transform .2s}
+.pqnext:hover{transform:translateY(-2px)}.pqnext b{display:block;font:800 20px var(--serif);margin:2px 0}.pqnext small{font-size:12.5px;color:var(--mut)}.pqnext .kick{color:var(--sc)}
+.pqnext .hx-arrow{background:color-mix(in srgb,var(--sc) 20%,transparent);color:var(--sc)}.pqnext.all{display:block;cursor:default;--sc:#3fcf8e}
+.undob{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--mut);cursor:pointer;font:600 12.5px var(--sans,Inter,system-ui);text-align:left;animation:hxUp .3s ease-out both}
+.undob:hover{color:var(--ink);border-color:var(--accent);border-style:solid}.undob b{color:var(--ink)}.undob svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.undob kbd{margin-left:auto;font:700 10.5px var(--sans,Inter);padding:2px 6px;border-radius:5px;border:1px solid var(--line);color:var(--mut)}
 </style>
 
 <div id="app">
@@ -1877,7 +1903,7 @@ function more(k) { const d = dayKey(); S.extra[d] = (S.extra[d] || 0) + k; markD
 
 /* ---------------- study session */
 function startStudy(focus, reviewsOnly = false) {
-  sel = null; study = {focus, reviewsOnly, done: 0, n: null, shown: false, typed: null};
+  sel = null; UNDO = []; study = {focus, reviewsOnly, done: 0, n: null, shown: false, typed: null};
   svg.classList.add("play"); $("#legend").hidden = true; setTabs();
   nextStudy();
 }
@@ -1885,8 +1911,20 @@ function endStudy() {
   study = null; ring(null); svg.classList.remove("play"); $("#legend").hidden = false; $("#prompt").hidden = true;
   setTabs(); paint(); flyTo(WORLD); flush(); render();
 }
+function undoGrade() {
+  const s = study, u = UNDO.pop(); if (!s || !u) return;
+  if (u.rec) REC[u.id] = u.rec; else delete REC[u.id];
+  st[u.n] = u.st;
+  if (u.row) LOG.days[u.day] = u.row; else delete LOG.days[u.day];
+  if (u.known) LOG.known[u.id] = u.known; else delete LOG.known[u.id];
+  s.done = u.done; markDirty("c" + u.c, "log");
+  showStudy(u.n); reveal(u.raw);   // back on that card, answer showing, ready to grade again
+}
 function nextStudy() {
   const n = nextCard(study.focus, study.reviewsOnly);
+  showStudy(n);
+}
+function showStudy(n) {
   st.forEach((_, i) => EL[i].forEach(e => e.setAttribute("class", baseCls(e))));
   if (n == null) { ring(null); study.n = null; render(); return; }
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
@@ -1904,7 +1942,7 @@ function renderStudy() {
   const s = study;
   if (s.n == null) {
     const c = counts(s.focus);
-    $("#pane").innerHTML = `<div class="card qcard"><div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
+    $("#pane").innerHTML = (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard"><div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
       <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : "Nothing else is due right now."}</div>
       <div class="btns" style="justify-content:center">${c.newAvail && !c.newLeft && !s.reviewsOnly ? `<button class="btn" data-do="moreNext">10 more new</button>` : ""}<button class="btn sec" data-do="endStudy">Back to the map</button></div></div>`;
     return;
@@ -1930,6 +1968,7 @@ function renderStudy() {
       ${NOTES["C" + a.c] || s.cnote ? `<div class="notehd"><span>Note on ${esc(c.name)}</span></div>${noteBox("C" + a.c, a.c, "About the whole country")}` : ""}
       <div class="btns" style="justify-content:center"><button class="btn sec" data-do="endStudy">End session</button></div></div>`;
   }
+  if (UNDO.length) { const u = UNDO[UNDO.length - 1]; h = `<button class="undob" data-do="undoGrade" title="Undo (Z, or Cmd+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][u.g - 1]}</b> on ${esc(G.answers[u.n].n)}<kbd>Z</kbd></button>` + h; }
   $("#pane").innerHTML = h;
   if (s.shown) $("#pane").focus({preventScroll: true});   // the answer box just vanished: keep keyboard focus inside the page
   if (!s.shown) {
@@ -1946,9 +1985,13 @@ function reveal(raw) {
   if (LBLD) lbl(s.n, true);
   render();
 }
+// UNDO: every grade remembers what it changed, so a mis-click (Easy instead of Hard) can be taken back and re-graded. Up to 20 steps.
+var UNDO = [];
 function grade(g) {
   const s = study; if (!s || !s.shown) return;
-  const n = s.n, a = G.answers[n], wasNew = !REC[a.id];
+  const n = s.n, a = G.answers[n], wasNew = !REC[a.id], d0 = dayKey();
+  UNDO.push({n, id: a.id, c: a.c, g, rec: REC[a.id] ? [...REC[a.id]] : undefined, st: st[n], day: d0, row: LOG.days[d0] ? [...LOG.days[d0]] : undefined,
+    known: LOG.known[a.id], done: s.done, raw: s.raw || ""}); if (UNDO.length > 20) UNDO.shift();
   const nr = schedule(REC[a.id], g);
   REC[a.id] = nr; st[n] = stateOf(nr);
   logReview(a.id, wasNew, nr[5] < 0);
@@ -1958,6 +2001,10 @@ function grade(g) {
   nextStudy();
 }
 document.addEventListener("keydown", e => {
+  if (study && UNDO.length && (e.key === "z" || e.key === "Z") && !e.altKey) {   // Z (outside the answer box), or Cmd/Ctrl+Z when the answer box is empty
+    const ae = document.activeElement, inBox = /^(INPUT|SELECT|TEXTAREA)$/.test(ae?.tagName || "");
+    if ((!inBox && !e.metaKey && !e.ctrlKey) || ((e.metaKey || e.ctrlKey) && !e.shiftKey && (!inBox || (ae.id === "ans" && !ae.value)))) { e.preventDefault(); if (!e.repeat) undoGrade(); return; }
+  }
   if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
   const inField = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
   if ((e.key === "Enter" || e.key === " ") && document.activeElement?.tagName === "BUTTON") return;   // the button's own click handles it
@@ -3445,7 +3492,7 @@ function renderFocusBoard() {
 
 /* ================================================================== event delegation (no inline handlers: the host's CSP blocks them) */
 const ACT = {
-  grade: g => grade(+g), endStudy, exitPlay, finish, back, askTour, closeModal: k => closeModal(+k), more: k => more(+k),
+  grade: g => grade(+g), undoGrade, endStudy, exitPlay, finish, back, askTour, closeModal: k => closeModal(+k), more: k => more(+k),
   moreNext: () => { more(10); nextStudy(); }, selectCountry: i => selectCountry(+i), startLocate: i => startLocate(+i),
   startRecall: i => startRecall(+i), toggleTier: t => toggleTier(+t), overseas: i => flyTo(G.countries[+i].full),
   studyCountry: i => { S.settings.focus = +i; markDirty("profile"); startStudy(+i); },
@@ -4574,7 +4621,7 @@ function pubLoad() {
   let loc = null; try { loc = JSON.parse(localStorage.getItem(PUB_LS) || "null"); } catch {}
   const a = PUBDOC || {}, b = loc || {};
   PUB = (a.xp || 0) >= (b.xp || 0) ? a : b;   // the further-along copy wins
-  PUB = {xp: 0, seen: {}, cards: {}, best: {}, daily: {}, bad: {}, right: 0, wrong: 0, ...PUB};
+  PUB = {xp: 0, seen: {}, cards: {}, best: {}, daily: {}, bad: {}, done: {}, right: 0, wrong: 0, ...PUB};
   return PUB;
 }
 let PUBT = null;
@@ -4723,10 +4770,34 @@ function pqOverride() {   // "I was right": flip a wrong verdict (and drop its r
   pubSave(); renderPQ();
 }
 function pqNext() { if (PQ?.done) pqAdvance(); }
+var PQJUST = null;
+const pqDone = id => !!(pubLoad().done[id] || pubLoad().best[id]);   // finished at least once (best scores were only saved on finishing)
+const pqAced = (id, n) => (pubLoad().best[id] || 0) >= n;
+function pqNextQuiz(after) {   // the next quiz you haven't finished: same topic first, then the rest in order
+  const Q = PQB.quizzes, z = Q.find(x => x.id === after), i = Q.indexOf(z);
+  const order = [...Q.slice(i + 1), ...Q.slice(0, Math.max(0, i))];
+  return order.find(x => x.cat === z?.cat && !pqDone(x.id)) || order.find(x => !pqDone(x.id)) || null;
+}
+const pqQuizDue = id => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => k.startsWith(id + ".") && c[0] <= now).length; };
+function pqCelebrate() {   // check mark draws, score counts up, confetti burst
+  const box = $(".pqend"); if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols = ["#e8c15a", "#ffb347", "#4f9de8", "#3fcf8e", "#ff7a90", "#c77dff"], burst = document.createElement("div"); burst.className = "pqconf";
+  for (let i = 0; i < 46; i++) { const sp = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170;
+    sp.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 60}px;--r:${Math.random() * 720 - 360}deg;background:${cols[i % cols.length]};animation-delay:${Math.random() * .12}s`; burst.appendChild(sp); }
+  box.appendChild(burst); setTimeout(() => burst.remove(), 1800);
+  const sc = box.querySelector(".pqscore b"); if (sc) { const to = +sc.dataset.n, t0 = performance.now(); const st = t => { const f = Math.min(1, (t - t0) / 900); sc.textContent = Math.round(to * (1 - Math.pow(1 - f, 3))); if (f < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
+}
 function pqFinish() {
   const P = pubLoad(), n = PQ.list.length, score = PQ.list.filter(k => PQ.first[k]).length;
-  if (PQ.mode === "quiz") { const old = P.best[PQ.qid] || 0; if (score > old) P.best[PQ.qid] = score; if (score === n && old < n) P.xp += 20; }
-  pubSave(); PQ.end = {score, n}; renderPQ();
+  let first = false, aced = false, best = score;
+  if (PQ.mode === "quiz") {
+    first = !pqDone(PQ.qid);
+    const old = P.best[PQ.qid] || 0; if (score > old) P.best[PQ.qid] = score; best = Math.max(old, score);
+    aced = score === n && old < n; if (aced) P.xp += 20;
+    const d = P.done[PQ.qid] || {n: 0}; P.done[PQ.qid] = {n: d.n + 1, at: Date.now()}; if (first) P.xp += 15;
+    PQJUST = PQ.qid;
+  }
+  pubSave(); PQ.end = {score, n, first, aced, best}; renderPQ(); pqCelebrate();
 }
 
 function renderPQ() {
@@ -4737,22 +4808,36 @@ function renderPQ() {
       <div class="mut tiny" style="margin-top:4px">${fmt(P.xp)} XP · ${fmt(P.right)} right · ${due} review${due === 1 ? "" : "s"} due</div></div>
       <div class="row" style="gap:8px">${PQ.mode ? `<button class="btn sec" data-do="pqHome">Menu</button>` : ""}<button class="lbx" data-do="closePQ" aria-label="Close">&times;</button></div></div>`;
   if (PQ.end) {
-    const miss = PQ.list.filter(k => PQ.first[k] === false).map(k => [k]);
-    el.innerHTML = head + `<div class="pqcard pqend"><div class="kick">${PQ.mode === "review" ? "Reviews" : "Quiz"} done</div>
-      <div class="pqscore">${PQ.end.score}<span>/${PQ.end.n}</span></div>
-      ${miss.length ? `<div class="mut" style="margin:8px 0 6px">Saved for review:</div>${miss.map(r => { const it = B.items[r[0]]; return `<div class="pqmiss"><span>${esc(it.q)}</span><b>${esc(it.a)}</b></div>`; }).join("")}` : `<div class="mut" style="margin-top:8px">A perfect round.</div>`}
-      <div class="btns" style="justify-content:center;margin-top:16px">${PQ.mode === "quiz" ? `<button class="btn sec" data-do="pqGo" data-arg="quiz:${PQ.qid}">Try again</button>` : ""}<button class="btn" data-do="pqGo" data-arg="endless">Keep going: endless</button><button class="btn sec" data-do="pqHome">Menu</button></div></div>`;
+    const miss = PQ.list.filter(k => PQ.first[k] === false), E = PQ.end, isQ = PQ.mode === "quiz", nx = isQ ? pqNextQuiz(PQ.qid) : null;
+    const title = !isQ ? "Reviews done" : E.score === E.n ? "Aced it!" : E.first ? "Quiz complete!" : "Done again!";
+    el.innerHTML = head + `<div class="pqcard pqend">
+      <svg class="pqcheck" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+      <div class="pqendt">${title}</div>
+      <div class="pqscore"><b data-n="${E.score}">0</b><span>/${E.n}</span></div>
+      <div class="mut tiny">${isQ ? `first-try score${E.best > E.score ? ` · best ${E.best}/${E.n}` : ""}${E.first ? " · +15 XP for finishing" : ""}${E.aced ? " · +20 XP for acing it" : ""}` : "first-try score"}</div>
+      ${miss.length ? `<div class="mut" style="margin:16px 0 6px">${miss.length} saved to your reviews:</div>${miss.map(k => { const it = B.items[k]; return `<div class="pqmiss"><span>${esc(it.q)}</span><b>${esc(it.a)}</b></div>`; }).join("")}` : ""}
+      <div class="btns" style="justify-content:center;margin-top:18px">
+        ${nx ? `<button class="btn" data-do="pqGo" data-arg="quiz:${nx.id}">Next: ${esc(nx.title)} &rarr;</button>` : `<button class="btn" data-do="pqGo" data-arg="endless">Keep going: endless</button>`}
+        ${isQ ? `<button class="btn sec" data-do="pqGo" data-arg="quiz:${PQ.qid}">${E.score === E.n ? "Play again" : "Try for a perfect score"}</button>` : ""}<button class="btn sec" data-do="pqHome">All quizzes</button></div></div>`;
+    setTimeout(() => $(".pqend .btn")?.focus(), 50);
     return;
   }
   if (!PQ.mode) {   // menu
-    const cats = PQ_CATS.filter(c => B.quizzes.some(z => z.cat === c));
-    const quizTile = z => { const b = P.best[z.id] || 0, n = z.items.length; return `<button class="pqz ${b === n ? "full" : ""}" style="--sc:${PQ_COL[z.cat]}" data-do="pqGo" data-arg="quiz:${z.id}"><b>${esc(z.title)}</b><small>${esc(z.blurb)}</small><em>${b ? `${b}/${n}` : `${n} questions`} · ~${Math.max(2, Math.round(n * .4))} min</em></button>`; };
-    const qcat = PQ.qcat || "All";
+    const cats = PQ_CATS.filter(c => B.quizzes.some(z => z.cat === c)), qcat = PQ.qcat || "All";
+    const quizTile = z => { const b = P.best[z.id] || 0, n = z.items.length, done = pqDone(z.id), ace = b >= n, due = pqQuizDue(z.id);
+      return `<button class="pqz ${done ? "done" : ""} ${ace ? "full" : ""} ${PQJUST === z.id ? "just" : ""}" style="--sc:${PQ_COL[z.cat]}" data-do="pqGo" data-arg="quiz:${z.id}">
+        ${done ? `<span class="pqbadge">${ace ? "&#9733; Aced" : "&#10003; Done"}</span>` : ""}<b>${esc(z.title)}</b><small>${esc(z.blurb)}</small>
+        <em>${done ? `Best ${b}/${n}` : `${n} questions · ~${Math.max(2, Math.round(n * .4))} min`}${due ? ` · <span class="hdue">${due} to review</span>` : ""}</em></button>`; };
+    const nDone = B.quizzes.filter(z => pqDone(z.id)).length, nAce = B.quizzes.filter(z => pqAced(z.id, z.items.length)).length;
+    const upNext = (() => { const pool = B.quizzes.filter(z => (qcat === "All" || z.cat === qcat) && !pqDone(z.id)); if (!pool.length) return null; if (PQJUST) { const n = pqNextQuiz(PQJUST); if (n && pool.includes(n)) return n; } return pool[0]; })();
     el.innerHTML = head + `<div class="pqtop">
         <button class="pqbig" data-do="pqGo" data-arg="endless"><span class="kick">Endless</span><b>Keep playing</b><small>${fmt(B.keys.length - Object.keys(P.seen).length)} questions you haven't seen</small></button>
         <button class="pqbig" data-do="pqGo" data-arg="review" ${due ? "" : "disabled"}><span class="kick">Reviews</span><b>${due} due</b><small>${due ? "The ones you missed, back for another go" : "Nothing due. Misses come back here"}</small></button></div>
       <div class="pqcats"><span class="mut tiny">Endless by topic:</span>${PQ_CATS.filter(c => B.keys.some(k => B.items[k].cat === c)).map(c => `<button style="--sc:${PQ_COL[c]}" data-do="pqGo" data-arg="endless:${esc(c)}">${esc(c)}</button>`).join("")}</div>
-      <div class="hmh" style="margin:22px 0 8px"><span>Short quizzes</span><span class="mut tiny" style="text-transform:none;letter-spacing:0">${B.quizzes.filter(z => (P.best[z.id] || 0) === z.items.length).length} of ${B.quizzes.length} aced</span></div>
+      <div class="hmh" style="margin:22px 0 8px"><span>Short quizzes</span><span class="mut tiny" style="text-transform:none;letter-spacing:0">${nDone} of ${B.quizzes.length} completed · ${nAce} aced</span></div>
+      <div class="pqprog2"><i style="width:${(100 * nDone / B.quizzes.length).toFixed(1)}%"></i></div>
+      ${upNext ? `<button class="pqnext" style="--sc:${PQ_COL[upNext.cat]}" data-do="pqGo" data-arg="quiz:${upNext.id}"><div><span class="kick">Up next${qcat !== "All" ? ` in ${esc(qcat)}` : ""}</span><b>${esc(upNext.title)}</b><small>${esc(upNext.blurb)} · ${upNext.items.length} questions</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`
+        : `<div class="pqnext all"><b>Every quiz here is done.</b><small class="mut">Go back for perfect scores, or keep playing endless.</small></div>`}
       <div class="libtabs">${["All", ...cats].map(c => `<button class="${c === qcat ? "on" : ""}" style="--sc:${PQ_COL[c] || "var(--accent)"}" data-do="pqCat" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}</div>
       <div class="pqgrid">${B.quizzes.filter(z => qcat === "All" || z.cat === qcat).map(quizTile).join("")}</div>
       <div class="mut tiny" style="margin-top:18px;text-align:center">${esc(B.credit)}</div>`;
@@ -4782,7 +4867,7 @@ document.addEventListener("keydown", e => {   // Enter = next, Escape = menu/clo
 }, true);
 Object.assign(ACT, {
   openPQ: () => openPQ(), closePQ,
-  pqHome: () => { PQ = {tab: "home", qcat: PQ?.qcat}; renderPQ(); },
+  pqHome: () => { PQ = {tab: "home", qcat: PQ?.qcat}; renderPQ(); setTimeout(() => { PQJUST = null; }, 100); },
   pqCat: c => { PQ.qcat = c; renderPQ(); },
   pqGo: v => { const [m, ...rest] = v.split(":"); pqStart(m, rest.join(":") || null); },
   pqSubmit: () => pqAnswer($("#pqans")?.value || ""),
