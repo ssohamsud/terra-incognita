@@ -673,6 +673,53 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .ddrow{width:100%;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:500 13px var(--sans,inherit);text-align:left}
 .ddrow svg{color:var(--sc)}.ddrow span{flex:1}.ddrow em{font-style:normal;font-size:11.5px;color:var(--mut)}.ddrow:hover{background:color-mix(in srgb,var(--sc) 12%,transparent)}
 .ddrow.cur{background:color-mix(in srgb,var(--sc) 16%,transparent);font-weight:700}
+
+/* ---- globe home */
+#homeview{overflow:hidden;background:radial-gradient(1200px 700px at 50% 55%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 70%),radial-gradient(900px 600px at 50% 120%,rgba(79,157,232,.08),transparent 70%),var(--bg,#0b1118)}
+#homeview .lbin{max-width:none;padding:0;height:100%}
+.gx{position:absolute;inset:0;overflow:hidden}
+.gx-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}.gx-cv:active{cursor:grabbing}
+.gx-top,.gx-lands,.gx-bottom{position:absolute;z-index:2;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.gx:not(.ready) .gx-top,.gx:not(.ready) .gx-lands,.gx:not(.ready) .gx-bottom{opacity:0;transform:translateY(12px)}
+.gx-top{left:36px;top:30px;max-width:340px;pointer-events:none}.gx-top>*{pointer-events:auto}
+.gx-top h1{font:800 40px/1.05 var(--serif);margin:4px 0 14px;letter-spacing:-.01em}
+.gx-rank{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ec) 30%,var(--line));
+  background:color-mix(in srgb,var(--panel2) 70%,transparent);backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .2s,transform .2s}
+.gx-rank:hover{border-color:var(--ec);transform:translateY(-1px)}.gx-rank .emb{width:46px;height:46px}.gx-rank b{font:800 16px var(--serif)}.gx-rank small{font-size:11.5px}.gx-rank .hx-bar{width:180px;margin:6px 0 5px}
+.gx-lands{left:36px;bottom:34px;display:flex;flex-direction:column;gap:2px}
+.gx-land{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer;font:600 13px var(--sans,Inter,system-ui);text-align:left;transition:color .2s,background .2s,transform .2s}
+.gx-land i{width:8px;height:8px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 18%,transparent);transition:transform .2s}
+.gx-land:hover,.gx-land.on{color:var(--ink);background:color-mix(in srgb,var(--sc) 10%,transparent)}.gx-land:hover i,.gx-land.on i{transform:scale(1.3)}
+.gx-bottom{left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.gx:not(.ready) .gx-bottom{transform:translate(-50%,12px)}
+.gx-cta{display:flex;align-items:center;gap:12px;padding:13px 16px 13px 22px;border-radius:999px;border:0;cursor:pointer;color:var(--bg,#0b1118);background:var(--accent);
+  font:700 15px var(--sans,Inter,system-ui);box-shadow:0 14px 40px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .2s,box-shadow .2s}
+.gx-cta b{padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.14);font-size:13px}.gx-cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.gx-cta:hover{transform:translateY(-2px);box-shadow:0 20px 50px color-mix(in srgb,var(--accent) 40%,transparent)}.gx-cta:hover svg{transform:translateX(3px)}
+.gx-hint{font-size:12px;letter-spacing:.04em}
+.gx-tip{position:absolute;z-index:4;pointer-events:none;padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--panel2) 90%,transparent);border:1px solid var(--line);font:600 12.5px var(--sans,Inter,system-ui);color:var(--ink);backdrop-filter:blur(8px);white-space:nowrap}
+.gx-panel{position:absolute;z-index:3;top:24px;right:24px;bottom:24px;width:min(400px,40vw);overflow-y:auto;padding:24px 22px;border-radius:22px;border:1px solid color-mix(in srgb,var(--sc,#888) 30%,var(--line));
+  background:color-mix(in srgb,var(--panel2) 82%,transparent);backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.4);
+  opacity:0;transform:translateX(24px);pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+.gx-panel.open{opacity:1;transform:none;pointer-events:auto}
+.gx-panel .kick{color:var(--sc)}.gx-panel h2{font:800 30px/1.1 var(--serif);margin:4px 0 6px}.gx-panel p{margin:0 0 14px;font-size:13.5px}
+.gx-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font-size:18px;line-height:1}
+.gx-x:hover{color:var(--ink);border-color:var(--mut)}
+.gx-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.gx-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 60%,transparent);color:var(--ink);cursor:pointer;text-align:left;
+  animation:hxUp .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 45ms + 120ms);transition:border-color .2s,background .2s,transform .2s}
+.gx-row:hover{border-color:var(--rc,var(--sc));background:color-mix(in srgb,var(--rc,var(--sc)) 10%,transparent);transform:translateX(2px)}
+.gx-row>div{flex:1;min-width:0}.gx-row b{display:block;font-size:14px}.gx-row small{font-size:11.5px;color:var(--mut)}.gx-row em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--rc,var(--sc))}
+.gx-ri{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--rc,var(--sc));background:color-mix(in srgb,var(--rc,var(--sc)) 14%,transparent)}
+.gx-ri svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gx-dot{width:10px;height:10px;flex:none;margin:0 6px;border-radius:50%;background:var(--rc,var(--sc))}
+.gx-pb{display:block;height:3px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.gx-pb i{display:block;height:100%;background:var(--rc,var(--sc));border-radius:3px}
+.gx-row.soon{opacity:.45;cursor:default;border-style:dashed}.gx-row.soon:hover{transform:none}
+.gx-acts{display:flex;gap:8px;flex-wrap:wrap}.gx-note{margin-top:14px;font-size:13px}
+@media (max-width:760px){.gx-top{left:18px;top:16px}.gx-top h1{font-size:28px;margin-bottom:8px}.gx-rank .hx-bar{width:120px}
+  .gx-lands{left:0;right:0;bottom:92px;flex-direction:row;overflow-x:auto;padding:0 14px}.gx-land{white-space:nowrap}
+  .gx-panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:58%}.gx-hint{display:none}}
+@media (prefers-reduced-motion:reduce){.gx-row{animation:none}}
 </style>
 
 <div id="app">
@@ -4820,45 +4867,269 @@ function quickStart(i) {
   if (need > c.newLeft) { const d = dayKey(); S.extra[d] = (S.extra[d] || 0) + (need - c.newLeft); markDirty("profile"); }
   startStudy(i);
 }
+/* ================================================================== HOME = a dotted globe of invented lands.
+   Each continent is a section (its regions = the decks, unbuilt ones "uncharted"), plus islands for Pub Quiz (regions = topics),
+   Today's Expedition and Reviews. Drag to spin, hover for names, click a land to fly there and open its panel.
+   Land is procedural: Fibonacci-sphere dots, kept when inside a noisy cap around each land's centre (+ satellite islets). */
+const GX = {built: false, lands: [], land: [], ocean: [], lon: -20, lat: 12, vlon: 0, vlat: 0, drag: null, sel: null, hover: null, raf: 0, t0: 0, intro: 0, cx: 0, cy: 0, R: 0, dpr: 1, focus: null, stars: []};
+const D2R = Math.PI / 180;
+const gvec = (lat, lon) => [Math.cos(lat * D2R) * Math.sin(lon * D2R), Math.sin(lat * D2R), Math.cos(lat * D2R) * Math.cos(lon * D2R)];
+const gdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const gnorm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+const gcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function gRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function gxLandsSpec() {
+  const sec = id => SECTIONS.find(s => s.id === id);
+  const decks = sc => sc.decks.map(d => d.g ? {key: d.g, name: d.name, g: d.g, col: DECKCOL[d.g] || sc.col} : {key: "soon:" + d.soon, name: d.soon, soon: true, url: d.url, col: "#5b6577"});
+  const pqCats = ["Film & TV", "Music", "Sport", "History", "Books", "Myth & Legend", "Food & Drink", "Science"];
+  return [
+    {id: "geo", name: "Geography", kind: "sec", col: sec("geo").col, lat: 14, lon: 0, r: 33, regions: decks(sec("geo")), seed: 11},
+    {id: "travel", name: "Travel", kind: "sec", col: sec("travel").col, lat: 38, lon: 96, r: 21, regions: decks(sec("travel")), seed: 23},
+    {id: "hist", name: "History & Politics", kind: "sec", col: sec("hist").col, lat: -16, lon: 172, r: 27, regions: decks(sec("hist")), seed: 37},
+    {id: "sci", name: "Science", kind: "sec", col: sec("sci").col, lat: 8, lon: -98, r: 25, regions: decks(sec("sci")), seed: 41},
+    {id: "pub", name: "Pub Quiz", kind: "pub", col: "#ffb347", lat: -38, lon: 64, r: 17, regions: pqCats.map(c => ({key: "pq:" + c, name: c, cat: c, col: PQ_COL[c] || "#ffb347"})), seed: 53},
+    {id: "exp", name: "Expedition", kind: "exp", col: "#b07cff", lat: 52, lon: -36, r: 11, regions: [{key: "exp", name: "Today's Expedition", col: "#b07cff"}], seed: 67},
+    {id: "rev", name: "Reviews", kind: "rev", col: "#e8c15a", lat: -44, lon: -58, r: 11, regions: [{key: "rev", name: "Reviews", col: "#e8c15a"}], seed: 79},
+  ];
+}
+function gxBuild() {
+  if (GX.built) return; GX.built = true;
+  const lands = gxLandsSpec();
+  for (const L of lands) {
+    const r = gRng(L.seed); L.c = gvec(L.lat, L.lon);
+    L.waves = Array.from({length: 5}, () => ({k: gnorm([r() - .5, r() - .5, r() - .5]), f: 3 + r() * 5, ph: r() * 6.3, w: .5 + r()}));
+    const e1 = gnorm(gcross(L.c, Math.abs(L.c[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), e2 = gcross(L.c, e1); L.e1 = e1; L.e2 = e2;
+    const at = (deg, th) => { const t = Math.tan(deg * D2R); return gnorm([0, 1, 2].map(i => L.c[i] + t * (Math.cos(th) * e1[i] + Math.sin(th) * e2[i]))); };
+    L.isles = Array.from({length: L.r > 15 ? 4 : 2}, () => ({c: at(L.r * (1.05 + r() * .35), r() * 6.3), r: L.r * (.1 + r() * .12)}));
+    const k = L.regions.length;
+    L.regions.forEach((g, i) => { g.seed = k === 1 ? L.c : at(L.r * .62 * Math.sqrt((i + .5) / k), i * 2.39996 + L.seed); g.sum = [0, 0, 0]; g.n = 0; });
+  }
+  const noise = (L, p) => L.waves.reduce((t, w) => t + w.w * Math.sin(gdot(p, w.k) * w.f + w.ph), 0) / L.waves.reduce((t, w) => t + w.w, 0);
+  const N = 22000, golden = Math.PI * (3 - Math.sqrt(5)), rnd = gRng(7);
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i + .5) / N * 2, rr = Math.sqrt(1 - y * y), th = golden * i, p = [Math.cos(th) * rr, y, Math.sin(th) * rr];
+    let best = null, bs = 1;
+    for (const L of lands) {
+      const ang = Math.acos(Math.max(-1, Math.min(1, gdot(p, L.c)))) / D2R;
+      if (ang < L.r * 1.6) {
+        const nz = noise(L, p), edge = L.r * (1 + .34 * nz), s = ang / edge;
+        if (s < 1 && s < bs) { bs = s; best = L; }
+        for (const is of L.isles) { const a2 = Math.acos(Math.max(-1, Math.min(1, gdot(p, is.c)))) / D2R, s2 = a2 / (is.r * (1 + .4 * nz)); if (s2 < 1 && s2 < bs) { bs = s2; best = L; } }
+      }
+    }
+    if (best) {
+      let gi = 0, gd = -2; best.regions.forEach((g, j) => { const d = gdot(p, g.seed); if (d > gd) { gd = d; gi = j; } });
+      const g = best.regions[gi]; g.sum = g.sum.map((v, j) => v + p[j]); g.n++;
+      GX.land.push({p, L: best, g, r: rnd(), coast: bs > .86});
+    }
+  }
+  const orr = gRng(5);
+  for (let i = 0; i < 2600; i++) { const u = orr() * 2 - 1, th = orr() * 6.2832, rr = Math.sqrt(1 - u * u), p = [Math.cos(th) * rr, u, Math.sin(th) * rr];
+    if (!GX.land.some(d => d.p[0] - p[0] < .03 && p[0] - d.p[0] < .03 && Math.abs(d.p[1] - p[1]) < .03 && Math.abs(d.p[2] - p[2]) < .03)) GX.ocean.push({p, r: orr()}); }
+  for (const L of lands) {
+    L.regions.forEach(g => g.at = g.n ? gnorm(g.sum) : g.seed);
+    const all = GX.land.filter(d => d.L === L); L.at = gnorm(all.reduce((s, d) => s.map((v, j) => v + d.p[j]), [0, 0, 0]));
+    const ll = L.at; L.flat = Math.asin(ll[1]) / D2R; L.flon = Math.atan2(ll[0], ll[2]) / D2R;
+  }
+  GX.lands = lands;
+  const sr = gRng(99); GX.stars = Array.from({length: 220}, () => ({x: sr(), y: sr(), s: sr() * 1.3 + .3, tw: sr() * 6.3, sp: .5 + sr() * 1.5}));
+}
+function gxProject(p) {   // rotate so (lat, lon) faces the viewer, then orthographic
+  const L = GX.lon * D2R, F = GX.lat * D2R;
+  const x1 = p[0] * Math.cos(L) - p[2] * Math.sin(L), z1 = p[0] * Math.sin(L) + p[2] * Math.cos(L);
+  const y2 = p[1] * Math.cos(F) - z1 * Math.sin(F), z2 = p[1] * Math.sin(F) + z1 * Math.cos(F);
+  return [GX.cx + x1 * GX.R, GX.cy - y2 * GX.R, z2];
+}
+const gxEase = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+function gxFrame(now) {
+  if (!HOMEOPEN || !GX.cv?.isConnected) { GX.raf = 0; return; }
+  GX.raf = requestAnimationFrame(gxFrame);
+  const dt = Math.min(.05, (now - (GX.last || now)) / 1000); GX.last = now;
+  const cv = GX.cv, ctx = GX.ctx, W = cv.width, H = cv.height, dpr = GX.dpr, css = getComputedStyle(document.body);
+  const ink = css.getPropertyValue("--ink").trim() || "#e8eef5", mut = css.getPropertyValue("--mut").trim() || "#8a96a8", acc = css.getPropertyValue("--accent").trim() || "#e8c15a";
+  const ti = GX.intro ? (now - GX.t0) / 2600 : 1, e = gxEase(ti), mobile = W / dpr < 760;
+  // layout: the globe slides left when a panel is open
+  const left = mobile ? 0 : 330 * dpr, right = GX.sel && !mobile ? Math.min(424 * dpr, W * .42) : 0;
+  const tx = GX.sel && !mobile ? left + (W - left - right) / 2 : W / 2, ty = (mobile ? (GX.sel ? .33 : .52) : .48) * H;
+  GX.cx += (tx - GX.cx) * Math.min(1, dt * 6); GX.cy += (ty - GX.cy) * Math.min(1, dt * 6);
+  const Rt = mobile ? Math.min(W * .4, H * (GX.sel ? .2 : .3)) : Math.min((W - left - right) * (GX.sel ? .46 : .4), H * .37);
+  GX.R += (Rt * (.72 + .28 * e) - GX.R) * Math.min(1, dt * 8);
+  // motion: intro spin, focus fly-to, drag inertia, idle drift
+  if (GX.focus) {
+    let dl = ((GX.focus.lon - GX.lon + 540) % 360) - 180, df = GX.focus.lat - GX.lat;
+    GX.lon += dl * Math.min(1, dt * 4); GX.lat += df * Math.min(1, dt * 4);
+    if (Math.abs(dl) < .2 && Math.abs(df) < .2) GX.focus = null;
+  } else if (!GX.drag) {
+    GX.lon += GX.vlon * dt; GX.lat += GX.vlat * dt; GX.vlon *= Math.pow(.06, dt); GX.vlat *= Math.pow(.06, dt);
+    if (!GX.sel && !GX.hover) GX.lon -= (5 + 260 * Math.pow(1 - e, 2)) * dt;
+  }
+  GX.lat = Math.max(-55, Math.min(55, GX.lat));
+  ctx.clearRect(0, 0, W, H);
+  // stars
+  for (const s of GX.stars) { const a = (.25 + .35 * Math.sin(now / 1000 * s.sp + s.tw)) * e; ctx.fillStyle = `rgba(255,255,255,${Math.max(0, a).toFixed(3)})`; ctx.fillRect(s.x * W, s.y * H, s.s * dpr, s.s * dpr); }
+  const {cx, cy, R} = GX;
+  // atmosphere (outside the rim) + an opaque ocean body with a soft light from the upper left
+  const rim = "#5fa8ff";
+  let g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.28); g.addColorStop(0, hexA(rim, .22 * e)); g.addColorStop(.35, hexA(rim, .07 * e)); g.addColorStop(1, hexA(rim, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.28, 0, 7); ctx.fill();
+  g = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .05, cx, cy, R * 1.02);
+  g.addColorStop(0, `rgba(30,48,78,${e})`); g.addColorStop(.6, `rgba(13,22,38,${e})`); g.addColorStop(1, `rgba(6,10,18,${e})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = hexA(rim, .35 * e); ctx.lineWidth = 1.2 * dpr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  // ocean dots
+  ctx.fillStyle = hexA("#8fb4e6", .18 * e); ctx.beginPath();
+  for (const d of GX.ocean) { const [x, y, z] = gxProject(d.p); if (z <= 0 || d.r > ti * 1.4) continue; const s = (.35 + .65 * z) * dpr; ctx.moveTo(x + s, y); ctx.arc(x, y, s, 0, 7); }
+  ctx.fill();
+  // land dots, batched by colour and depth
+  const buckets = new Map(), proj = GX.proj = [];
+  for (const d of GX.land) {
+    const [x, y, z] = gxProject(d.p); if (z <= 0) continue;
+    const rev = Math.max(0, Math.min(1, (ti * 1.5 - d.r * .9) * 3)); if (rev <= 0) continue;
+    proj.push([x, y, d]);
+    const sel = GX.sel === d.L, hov = GX.hover && (GX.hover.g ? GX.hover.g === d.g : GX.hover.L === d.L);
+    const col = sel || (hov && GX.hover.g) ? d.g.col : d.L.col, dim = GX.sel && !sel ? .35 : 1;
+    const a = Math.round(((.22 + .78 * z * z) * (hov ? 1 : .9) * dim * rev) * 10) / 10;
+    const k = col + "|" + a + "|" + (d.g.soon ? 1 : 0); let b = buckets.get(k); if (!b) buckets.set(k, b = []);
+    b.push(x, y, (.55 + 1.25 * z) * dpr * (d.coast ? .85 : 1) * (hov ? 1.15 : 1));
+  }
+  for (const [k, b] of buckets) {
+    const [col, a, soon] = k.split("|"); ctx.fillStyle = hexA(col, +a * (soon === "1" ? .45 : 1)); ctx.beginPath();
+    for (let i = 0; i < b.length; i += 3) { ctx.moveTo(b[i] + b[i + 2], b[i + 1]); ctx.arc(b[i], b[i + 1], b[i + 2], 0, 7); }
+    ctx.fill();
+  }
+  // labels: lands, or the regions of the selected land
+  const la = Math.max(0, Math.min(1, (ti - .7) * 3.3));
+  if (la > 0) {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; const boxes = [], free = (x, y, w, h) => { if (boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < (b[3] + h) / 2)) return false; boxes.push([x, y, w, h]); return true; };
+    for (const L of GX.lands) {
+      const showRegions = GX.sel === L && L.regions.length > 1;
+      if (showRegions) for (const r of L.regions) {
+        const [x, y, z] = gxProject(r.at); if (z < .25) continue;
+        ctx.font = `600 ${11.5 * dpr}px Inter, system-ui, sans-serif`; if (!free(x, y, ctx.measureText(r.name).width + 8 * dpr, 16 * dpr)) continue; ctx.fillStyle = `rgba(0,0,0,${.55 * la * z})`; ctx.fillText(r.name, x + dpr, y + dpr);
+        ctx.fillStyle = r.soon ? hexA(mut, la * z) : hexA(ink, la * z); ctx.fillText(r.name, x, y);
+      }
+      else {
+        const [x, y, z] = gxProject(L.at); if (z < .2) continue;
+        const a = la * Math.min(1, (z - .2) * 2.5) * (GX.sel && GX.sel !== L ? .5 : 1);
+        ctx.font = `800 ${(L.kind === "sec" ? 13 : 11.5) * dpr}px Inter, system-ui, sans-serif`;
+        if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${2 * dpr}px`;
+        const t = L.name.toUpperCase(); ctx.fillStyle = `rgba(0,0,0,${.6 * a})`; ctx.fillText(t, x + dpr, y + dpr); ctx.fillStyle = hexA(ink, a); ctx.fillText(t, x, y);
+        if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
+      }
+    }
+  }
+  if (ti >= 1 && GX.intro) { GX.intro = 0; document.querySelector(".gx")?.classList.add("ready"); }
+}
+function hexA(c, a) {   // any CSS colour (#rgb, #rrggbb, rgb()) with an alpha
+  a = Math.max(0, Math.min(1, a)); c = String(c).trim();
+  if (c[0] === "#") { if (c.length === 4) c = "#" + [...c.slice(1)].map(x => x + x).join(""); const n = parseInt(c.slice(1, 7), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+  const m = c.match(/[\d.]+/g); return m ? `rgba(${m[0]},${m[1]},${m[2]},${a})` : `rgba(255,255,255,${a})`;
+}
+function gxPick(mx, my) {   // nearest land dot under the pointer
+  let best = null, bd = (14 * GX.dpr) ** 2;
+  for (const [x, y, d] of GX.proj || []) { const dd = (x - mx) ** 2 + (y - my) ** 2; if (dd < bd) { bd = dd; best = d; } }
+  return best;
+}
+function gxSize() {
+  const cv = GX.cv; if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  GX.dpr = dpr; const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (!w || !h) return; if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h;
+  if (!GX.cx) { GX.cx = cv.width / 2; GX.cy = cv.height * .52; GX.R = Math.min(cv.width * .3, cv.height * .36) * .72; }
+}
+function gxSelect(L) {
+  GX.sel = L; GX.hover = null;
+  if (L) GX.focus = {lon: L.flon, lat: Math.max(-40, Math.min(40, L.flat * .8))};
+  const pan = $("#gxpanel"); if (!pan) return;
+  if (!L) { pan.classList.remove("open"); document.querySelectorAll(".gx-land").forEach(b => b.classList.remove("on")); return; }
+  document.querySelectorAll(".gx-land").forEach(b => b.classList.toggle("on", b.dataset.arg === L.id));
+  pan.innerHTML = gxPanelHTML(L); pan.style.setProperty("--sc", L.col); pan.classList.add("open");
+}
+function gxPanelHTML(L) {
+  const icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
+  const head = (kick, title, sub) => `<button class="gx-x" data-do="gxClose" aria-label="Close">&times;</button><div class="kick">${kick}</div><h2>${esc(title)}</h2>${sub ? `<p class="mut">${sub}</p>` : ""}`;
+  if (L.kind === "sec") {
+    const sc = SECTIONS.find(s => s.id === L.id), ready = sc.decks.filter(d => d.g), known = ready.reduce((t, d) => t + deckStats(d.g).known, 0);
+    return head("Continent", L.name, esc(sc.blurb) + ` · ${fmt(known)} known`) + `<div class="gx-list">${sc.decks.map((d, i) => {
+      if (!d.g) return `<div class="gx-row soon" style="--i:${i}"><span class="gx-ri">${icon("soon")}</span><div><b>${esc(d.soon)}</b><small>Uncharted</small></div></div>`;
+      const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total), n = deckDue(d.g);
+      return `<button class="gx-row" style="--i:${i};--rc:${DECKCOL[d.g] || L.col}" data-do="homeGo" data-arg="${d.g}" data-hreg="${d.g}"><span class="gx-ri">${icon(d.g)}</span>
+        <div><b>${esc(d.name)}</b><small>${n ? `<span class="hdue">${fmt(n)} due</span> · ` : ""}${st.seen ? `${fmt(st.known)} of ${fmt(st.total)} known` : `${fmt(st.total)} to discover`}</small><i class="gx-pb"><i style="width:${pct}%"></i></i></div><em>${st.seen ? pct + "%" : "Start"}</em></button>`; }).join("")}</div>`;
+  }
+  if (L.kind === "pub") {
+    const P = pubLoad(), d = pubDue();
+    return head("Island", "Pub Quiz", `Endless trivia, ${PQB ? PQB.quizzes.length : 60} short quizzes · ${fmt(P.xp)} XP`) + `<div class="gx-acts"><button class="btn" data-do="openPQ">Open the pub</button>${d ? `<button class="btn sec" data-do="gxPqRev">${d} to review</button>` : ""}</div>
+      <div class="kick" style="margin-top:18px">Endless by topic</div><div class="gx-list">${L.regions.map((r, i) => `<button class="gx-row" style="--i:${i};--rc:${r.col}" data-do="gxPqCat" data-arg="${esc(r.cat)}" data-hreg="${esc(r.key)}"><span class="gx-dot"></span><div><b>${esc(r.name)}</b></div><em>Play</em></button>`).join("")}</div>`;
+  }
+  if (L.kind === "exp") {
+    const done = (() => { try { return !!XPH?.[xpDayKey("mix", xpToday())]?.done; } catch { return false; } })();
+    return head("Island", "Today's Expedition", "Seven prompts a day. Name any answer that fits, and the rarer it is, the more it scores.") + `<div class="gx-acts"><button class="btn" data-do="openXP">${done ? "See today's results" : "Set out"}</button></div>
+      <div class="gx-note mut">${done ? "You've done today's Mixed expedition. Each category has its own too." : "Mixed, Geography, Travel, History & Politics and Science each have their own daily set."}</div>`;
+  }
+  const g = globalStats(), due = g.decks.map(d => ({d, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n), tot = due.reduce((t, x) => t + x.n, 0), pd = pubDue();
+  return head("Island", "Reviews", tot + pd ? `${fmt(tot + pd)} waiting today` : "Nothing due. You're all caught up.") + `<div class="gx-acts">${tot ? `<button class="btn" data-do="studyToday">Study today</button>` : `<button class="btn" data-do="studyToday">Learn something new</button>`}</div>
+    <div class="gx-list">${due.map((x, i) => `<button class="gx-row" style="--i:${i};--rc:${DECKCOL[x.d.g]}" data-do="homeGo" data-arg="${x.d.g}"><span class="gx-ri">${icon(x.d.g)}</span><div><b>${esc(x.d.name)}</b></div><em class="hdue">${fmt(x.n)}</em></button>`).join("")}
+    ${pd ? `<button class="gx-row" style="--i:${due.length};--rc:#ffb347" data-do="gxPqRev"><span class="gx-dot"></span><div><b>Pub Quiz</b></div><em class="hdue">${pd}</em></button>` : ""}</div>`;
+}
 function renderHome() {
-  const g = globalStats(), icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
-  const due = g.decks.map(d => ({d, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n), totDue = due.reduce((t, x) => t + x.n, 0);
-  const mine = homeDecks(g), pinned = !!PINS.get(), P = pubLoad(), pqd = pubDue();
+  const g = globalStats(), P = pubLoad();
+  const due = g.decks.reduce((t, d) => t + deckDue(d.g), 0) + pubDue();
   const hr = new Date().getHours(), greet = hr < 5 ? "Burning the midnight oil" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
   const who = STORE.mode === "supa" && STORE.username ? STORE.username : "explorer";
-  const started = g.decks.filter(d => d.st.seen).length;
-  const xpDone = (() => { try { return !!XPH?.[xpDayKey("mix", xpToday())]?.done; } catch { return false; } })();
-  let k = 0; const d = () => `style="--d:${(k++) * 70}ms"`;
-  const tiles = mine.map(dk => { const pct = dk.st.known / dk.st.total, n = deckDue(dk.g);
-    return `<button class="htile hx-in ${dk.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[dk.g] || dk.sec.col};--d:${(k++) * 60}ms" data-do="homeGo" data-arg="${dk.g}" title="${esc(dk.lat || dk.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(dk.g)}</span><b>${esc(dk.name)}</b><small>${n ? `<span class="hdue">${fmt(n)} due</span>` : dk.st.known ? `${Math.round(pct * 100)}% known` : "Start"}</small></button>`; }).join("");
-  $("#homein").innerHTML = `<div class="hx-bg" aria-hidden="true" style="--ec:${g.rank[2]}"><i></i><i></i><i></i></div><div class="hx">
-    <section class="hx-hero hx-in" ${d()}>
-      <div class="hx-greet"><div class="kick">${greet}</div><h1>${esc(who)}</h1><p class="mut">${totDue ? `You have <b class="hx-hl">${fmt(totDue)}</b> card${totDue === 1 ? "" : "s"} waiting today.` : "You're all caught up. Time to learn something new."}</p></div>
-      <button class="hx-rank" data-do="openPB" style="--ec:${g.rank[2]}" title="Your profile">${emblem(g.L, g.rank[2])}
-        <div><div class="hx-rn" style="color:${g.rank[2]}">${g.rank[1]}</div><div class="mut tiny">Level ${g.L} · ${fmt(g.toNext)} XP to ${g.L + 1}</div>
-        <div class="hx-bar"><i style="--w:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div></div></button>
-    </section>
-    <div class="hx-stats">
-      <div class="hx-stat hx-in" ${d()}><b data-n="${totDue}">0</b><span>due today</span></div>
-      <div class="hx-stat hx-in" ${d()}><b data-n="${g.known}">0</b><span>things known</span></div>
-      <div class="hx-stat hx-in" ${d()}><b data-n="${g.xp}">0</b><span>total XP</span></div>
-      <div class="hx-stat hx-in" ${d()}><b data-n="${started}">0</b><span>of ${g.decks.length} decks started</span></div>
-    </div>
-    <button class="hx-go hx-in" ${d()} data-do="studyToday"><div><div class="kick">${totDue ? "Study today" : "Keep learning"}</div>
-      <b>${totDue ? `${fmt(totDue)} reviews` : "Learn something new"}</b><small>${totDue ? (due.length > 1 ? `Across ${due.length} decks · starting with ${esc(due[0].d.name)}` : `In ${esc(due[0].d.name)}`) : `New cards in ${esc((mine[0] || g.decks[0]).name)}`}</small></div>
-      <span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-    <div class="hx-duo">
-      <button class="hx-card hx-in" ${d()} data-do="openPQ" style="--sc:#ffb347"><span class="hx-ic"><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg></span>
-        <div><b>Pub Quiz</b><small>Endless trivia and ${PQB ? PQB.quizzes.length : 60} short quizzes${pqd ? ` · <span class="hdue">${pqd} to review</span>` : ""}</small></div><em>${fmt(P.xp)} XP</em></button>
-      <button class="hx-card hx-in" ${d()} data-do="openXP" style="--sc:#4fb3e8"><span class="hx-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
-        <div><b>Today's Expedition</b><small>${xpDone ? "Done today. See how rare your answers were" : "Seven prompts · the rarer the answer, the more it scores"}</small></div><em>${xpDone ? "Done" : "Go"}</em></button>
-    </div>
-    <div class="hmh hx-in" ${d()}><span>Your decks</span><a href="#" data-do="openLib">${pinned ? "Edit pins" : "Pin decks"}</a></div>
-    ${mine.length ? `<div class="hgrid">${tiles}</div>` : `<div class="mut hx-in" ${d()} style="text-align:center;padding:14px">Pick a deck from the library to begin.</div>`}
-    <div class="hlinks hx-in" ${d()}><button class="btn sec" data-do="openLib">Browse all decks</button><button class="btn sec" data-do="openLB">Leaderboard</button></div>
-  </div>`;
-  countUp($("#homein"));
+  let first = false; try { first = !sessionStorage.getItem("terra-intro"); sessionStorage.setItem("terra-intro", "1"); } catch {}
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) first = false;
+  gxBuild();
+  $("#homein").innerHTML = `<div class="gx ${first ? "" : "ready"}">
+    <canvas class="gx-cv" aria-label="A globe of everything you can learn: drag to spin, click a land"></canvas>
+    <div class="gx-top"><div class="kick">${greet}</div><h1>${esc(who)}</h1>
+      <button class="gx-rank" data-do="openPB" style="--ec:${g.rank[2]}">${emblem(g.L, g.rank[2])}<div><b style="color:${g.rank[2]}">${g.rank[1]}</b><span class="mut"> · level ${g.L}</span>
+        <div class="hx-bar"><i style="--w:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div><small class="mut">${fmt(g.xp)} XP · ${fmt(g.known)} known</small></div></button></div>
+    <nav class="gx-lands">${GX.lands.map((L, i) => `<button class="gx-land" style="--sc:${L.col};--i:${i}" data-do="gxGo" data-arg="${L.id}"><i></i>${esc(L.name)}</button>`).join("")}</nav>
+    <div class="gx-bottom"><button class="gx-cta" data-do="studyToday"><span>${due ? "Study today" : "Learn something new"}</span>${due ? `<b>${fmt(due)} due</b>` : ""}<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div class="gx-hint mut">Drag to spin · click a land to explore</div></div>
+    <aside class="gx-panel" id="gxpanel"></aside><div class="gx-tip" id="gxtip" hidden></div></div>`;
+  GX.cv = $(".gx-cv"); GX.ctx = GX.cv.getContext("2d"); gxSize();
+  GX.intro = first ? 1 : 0; GX.t0 = performance.now(); GX.last = 0;
+  if (GX.sel) { const id = GX.sel.id; GX.sel = null; gxSelect(GX.lands.find(L => L.id === id)); }
+  const cv = GX.cv, pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * GX.dpr, (e.clientY - r.top) * GX.dpr]; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); GX.drag = {x: e.clientX, y: e.clientY, moved: 0, t: performance.now()}; GX.focus = null; };
+  cv.onpointermove = e => {
+    const tip = $("#gxtip");
+    if (GX.drag) {
+      const dx = e.clientX - GX.drag.x, dy = e.clientY - GX.drag.y, k = 90 / Math.max(80, GX.R / GX.dpr), dtm = Math.max(1, performance.now() - GX.drag.t) / 1000;
+      GX.lon -= dx * k; GX.lat += dy * k; GX.vlon = -dx * k / dtm * .6; GX.vlat = dy * k / dtm * .6;
+      GX.drag.moved += Math.abs(dx) + Math.abs(dy); GX.drag.x = e.clientX; GX.drag.y = e.clientY; GX.drag.t = performance.now(); tip.hidden = true; return;
+    }
+    const [mx, my] = pos(e), d = gxPick(mx, my);
+    GX.hover = d ? {L: d.L, g: GX.sel === d.L && d.L.regions.length > 1 ? d.g : null} : null;
+    cv.style.cursor = d ? "pointer" : "grab";
+    if (d) { tip.hidden = false; tip.textContent = GX.hover.g ? d.g.name + (d.g.soon ? " · uncharted" : "") : d.L.name; tip.style.left = (e.clientX - cv.getBoundingClientRect().left + 14) + "px"; tip.style.top = (e.clientY - cv.getBoundingClientRect().top + 14) + "px"; }
+    else tip.hidden = true;
+  };
+  cv.onpointerup = e => {
+    const dr = GX.drag; GX.drag = null; if (!dr || dr.moved > 6) return;
+    const [mx, my] = pos(e), d = gxPick(mx, my);
+    if (!d) return gxSelect(null);
+    if (GX.sel === d.L && d.L.regions.length > 1) {   // a region of the open land: go straight there
+      const g = d.g; if (g.g) ACT.homeGo(g.g); else if (g.cat) { openPQ().then(() => pqStart("endless", g.cat)); } else if (g.url) open(g.url, "_blank", "noopener");
+      return;
+    }
+    gxSelect(d.L);
+  };
+  cv.onpointerleave = () => { GX.hover = null; $("#gxtip").hidden = true; };
+  if (!GX.ro) { GX.ro = new ResizeObserver(() => gxSize()); }
+  GX.ro.disconnect(); GX.ro.observe(cv);
+  $("#gxpanel").onmouseover = e => { const r = e.target.closest("[data-hreg]"); if (!r || !GX.sel) return; const g = GX.sel.regions.find(x => x.key === r.dataset.hreg || x.g === r.dataset.hreg); GX.hover = g ? {L: GX.sel, g} : null; };
+  $("#gxpanel").onmouseleave = () => { GX.hover = null; };
+  if (!GX.raf) GX.raf = requestAnimationFrame(gxFrame);
 }
+Object.assign(ACT, {
+  gxGo: id => gxSelect(GX.lands.find(L => L.id === id)),
+  gxClose: () => gxSelect(null),
+  gxPqCat: c => { openPQ().then(() => pqStart("endless", c)); },
+  gxPqRev: () => { openPQ().then(() => pqStart("review")); },
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && HOMEOPEN && GX.sel && !document.querySelector("#deckdd:not([hidden])")) { gxSelect(null); e.stopImmediatePropagation(); } }, true);
+
 function countUp(root) {   // numbers roll up from 0 (skipped for reduced motion)
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.querySelectorAll("[data-n]").forEach(el => {
