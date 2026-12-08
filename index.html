@@ -616,12 +616,69 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .pqv{font-weight:800;font-size:15px}.pqv.ok{color:var(--good,#3fcf8e)}.pqv.no{color:var(--bad,#ff5d73)}.pqa{font:800 26px var(--serif);margin:4px 0}
 .pqscore{font:800 54px var(--serif)}.pqscore span{font-size:26px;color:var(--mut)}
 .pqmiss{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);text-align:left;font-size:13px}.pqmiss b{white-space:nowrap}
+
+/* ---- home v3: calm, animated */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+@keyframes hxUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes hxRing{from{--p:0}}
+@keyframes hxBar{from{width:0}}
+@keyframes hxDrift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.15)}}
+@keyframes hxDrift2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-10vw,4vh) scale(.9)}}
+@keyframes hxSheen{0%,70%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes hxPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 35%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+#homeview{background:var(--bg,#0b1118)}
+.hx-bg{position:sticky;top:0;height:0;overflow:visible;pointer-events:none;z-index:0}
+.hx-bg i{position:absolute;width:46vw;height:46vw;max-width:620px;max-height:620px;border-radius:50%;filter:blur(90px);opacity:.22}
+.hx-bg i:nth-child(1){left:-8vw;top:-14vw;background:var(--accent);animation:hxDrift1 26s ease-in-out infinite}
+.hx-bg i:nth-child(2){right:-10vw;top:-6vw;background:var(--ec);animation:hxDrift2 32s ease-in-out infinite}
+.hx-bg i:nth-child(3){left:30vw;top:30vh;background:#4f9de8;opacity:.12;animation:hxDrift1 38s ease-in-out infinite reverse}
+.hx{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:38px 20px 60px;display:flex;flex-direction:column;gap:18px}
+.hx-in{animation:hxUp .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+.hx-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hx-greet h1{font:800 44px/1.05 var(--serif);margin:4px 0 8px;letter-spacing:-.01em}.hx-greet p{margin:0;font-size:15px}.hx-hl{color:var(--accent)}
+.hx-rank{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;border:1px solid color-mix(in srgb,var(--ec) 35%,var(--line));
+  background:color-mix(in srgb,var(--panel2) 80%,transparent);backdrop-filter:blur(8px);color:var(--ink);cursor:pointer;text-align:left;min-width:250px;transition:transform .2s,border-color .2s}
+.hx-rank:hover{transform:translateY(-2px);border-color:var(--ec)}.hx-rank .emb{width:52px;height:52px}.hx-rn{font:800 18px var(--serif)}
+.hx-bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:7px;width:170px}.hx-bar i{display:block;height:100%;width:var(--w);border-radius:5px;animation:hxBar 1.4s .3s cubic-bezier(.2,.7,.2,1) both}
+.hx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.hx-stat{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 75%,transparent);backdrop-filter:blur(8px)}
+.hx-stat b{display:block;font:800 26px var(--serif);font-variant-numeric:tabular-nums}.hx-stat span{font-size:12px;color:var(--mut)}
+.hx-go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 26px;border-radius:22px;border:0;cursor:pointer;text-align:left;
+  color:var(--bg,#0b1118);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#fff 10%));box-shadow:0 18px 50px color-mix(in srgb,var(--accent) 28%,transparent);
+  transition:transform .2s,box-shadow .2s}
+.hx-go::after{content:"";position:absolute;top:0;left:0;width:35%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:hxSheen 5s ease-in-out 1.2s infinite}
+.hx-go:hover{transform:translateY(-3px);box-shadow:0 24px 60px color-mix(in srgb,var(--accent) 38%,transparent)}
+.hx-go .kick{color:inherit;opacity:.7}.hx-go b{display:block;font:800 30px var(--serif);margin:2px 0}.hx-go small{font-size:13px;opacity:.75;font-weight:600}
+.hx-arrow{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.14);animation:hxPulse 2.6s ease-in-out infinite;transition:transform .2s}
+.hx-go:hover .hx-arrow{transform:translateX(4px)}.hx-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hx-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hx-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 80%,transparent);backdrop-filter:blur(8px);
+  color:var(--ink);cursor:pointer;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
+.hx-card:hover{transform:translateY(-3px);border-color:var(--sc);box-shadow:0 14px 34px color-mix(in srgb,var(--sc) 18%,transparent)}
+.hx-card>div{flex:1;min-width:0}.hx-card b{display:block;font:800 17px var(--serif)}.hx-card small{font-size:12px;color:var(--mut)}.hx-card em{font-style:normal;font-weight:700;color:var(--sc);font-size:13px;white-space:nowrap}
+.hx-ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
+.hx-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hx .hmh{margin:8px 0 -6px}.hx .hgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.hx .htile{background:color-mix(in srgb,var(--panel2) 80%,transparent);backdrop-filter:blur(8px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.hx .hring{animation:hxRing 1.3s .25s cubic-bezier(.2,.7,.2,1) both}
+@media (max-width:700px){.hx-stats{grid-template-columns:1fr 1fr}.hx-duo{grid-template-columns:1fr}.hx-greet h1{font-size:34px}.hx-rank{min-width:0;width:100%}.hx-bar{width:100%}}
+@media (prefers-reduced-motion:reduce){.hx-in,.hx .hring,.hx-bar i,.hx-bg i,.hx-go::after,.hx-arrow{animation:none !important}}
+/* ---- deck dropdown */
+#deckdd{position:fixed;z-index:90;width:320px;max-height:70vh;overflow-y:auto;padding:8px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);animation:hxUp .18s ease-out both}
+.ddhead{display:flex;gap:6px;padding:2px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.ddhead button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:600 12.5px var(--sans,inherit)}
+.ddhead button:hover{border-color:var(--accent)}.ddhead svg,.ddrow svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ddsh{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;padding:8px 8px 4px}
+.ddrow{width:100%;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:500 13px var(--sans,inherit);text-align:left}
+.ddrow svg{color:var(--sc)}.ddrow span{flex:1}.ddrow em{font-style:normal;font-size:11.5px;color:var(--mut)}.ddrow:hover{background:color-mix(in srgb,var(--sc) 12%,transparent)}
+.ddrow.cur{background:color-mix(in srgb,var(--sc) 16%,transparent);font-weight:700}
 </style>
 
 <div id="app">
   <header>
     <div class="brand"><span id="brandName" data-do="openHome" title="Home" style="cursor:pointer">Terra Incognita</span><small id="brandSub">World subdivisions campaign</small>
-      <button class="deckbtn" id="deckBtn" data-do="openHome" title="Library: pick a topic"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
+      <button class="deckbtn" id="deckBtn" data-do="deckDD" title="Switch deck"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
       <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="sp">Caelum · Space</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
@@ -632,7 +689,7 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="toggleAdd" title="Add-ons: focus timer and focus flights"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add-ons</span></button><div class="addpop" id="addpop" hidden><div class="kick">Add-ons</div><button class="tnav addbtn" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><div class="mut tiny" style="margin-top:6px">Study timers and focus flights, for when you want them.</div></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz"><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="toggleAdd" title="Add-ons: focus timer and focus flights"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add-ons</span></button><div class="addpop" id="addpop" hidden><div class="kick">Add-ons</div><button class="tnav addbtn" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><div class="mut tiny" style="margin-top:6px">Study timers and focus flights, for when you want them.</div></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -652,6 +709,7 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
       <button data-do="setTab" data-arg="profile">Profile</button><button data-do="setTab" data-arg="theme">Themes</button><button data-do="setTab" data-arg="build">Build a theme</button></div>
       <div class="setmain" id="setmain"></div><button class="lbx setx" data-do="closeSet" aria-label="Close">&times;</button></div></div>
     <div id="lbview" hidden><div class="lbin" id="lbin"></div></div>
+    <div id="deckdd" hidden></div>
     <div id="xpview" hidden><div class="lbin" id="xpin"></div></div>
     <div id="pqview" hidden><div class="lbin" id="pqin"></div></div>
     <div id="homeview" hidden><div class="lbin" id="homein"></div></div>
@@ -1124,7 +1182,7 @@ function globalLBHTML() {
 }   // the Expedition card on the main leaderboard
 function openLB() {
   if (play || study) return;
-  closeLib?.(); closePB?.();
+  if (PQOPEN) pqHide(); closeLib?.(); closePB?.();
   if (typeof HOMEOPEN !== "undefined" && HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); render(); }
   if (XPOPEN) closeXP();
   LBOPEN = true; $("#lbview").hidden = false; $("#navLb").classList.add("on");
@@ -1694,6 +1752,7 @@ function ring(n, view) {
 
 /* ================================================================== header + panes */
 function render() {
+  $("#navHome")?.classList.toggle("on", !!HOMEOPEN); $("#navPq")?.classList.toggle("on", !!PQOPEN);
   if (HOMEOPEN || PQOPEN) { renderCore(); hudGlobal(); return; }
   renderCore();
 }
@@ -3345,7 +3404,7 @@ const ACT = {
   startRecallCont: k => startRecallCont(+k),
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
   game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderLB(); loadRanks(); }, lbMode: m => { LBMODE = m; lbSort = LBKOF(m) + "xp"; LB = null; renderLB(); loadRanks(); },
-  openPm: () => { if (play || study) return; closeLB(); closeLib(); closePB(); if (XPOPEN) closeXP(); unpeek(); tab = "pomo"; setTabs(); render(); },
+  openPm: () => { if (play || study) return; hideOverlays(); unpeek(); tab = "pomo"; setTabs(); render(); },
   pmStart: () => startPomo(), pmSkip: () => nextPhase(true), pmEnd: () => { if (confirm("End this focus session now? Finished blocks stay logged.")) finishPomo(false); },
   pmPause: () => { const p = pomoPhase(); if (!p) return; if (POMO.paused != null) { POMO.ps = Date.now() - (p.min * 60e3 - POMO.paused); POMO.paused = null; } else POMO.paused = pomoLeft(); savePomo(); render(); },
   pmClear: () => { POMO = null; savePomo(); render(); }, pmStudy: () => { tab = "study"; setTabs(); render(); },
@@ -3356,7 +3415,7 @@ const ACT = {
   frBoth: uid => { const r = frGet(uid); if (!r) return; const a = r.theme.auto || {}; TAUTO = {on: true, from: a.from || "07:00", to: a.to || "19:00", day: frAdopt(a.day || r.theme.cur), night: frAdopt(a.night || r.theme.cur)}; saveTAuto(); autoTheme(); drawAuto(); drawThemes(); toastF(`Copied ${r.username}'s day and night themes, with their times.`); },
   taSet: k => { TAUTO[k] = curThemeObj(); saveTAuto(); drawAuto(); toastF(`${k === "day" ? "Day" : "Night"} theme set to ${TAUTO[k].name === "default" ? "Terra (default)" : TAUTO[k].name}.`); },
   setTab: k => { SETTAB = k; renderSet(); }, tbSave: () => tbSave(), tbReset: () => { restoreTheme(); TB = null; renderSet(); }, delTheme: n => delTheme(n),
-  openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; closeLB(); closeLib(); closePB(); if (XPOPEN) closeXP(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
+  openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; hideOverlays(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   runOpen: i => runOpen(i), setRunTime: i => setRunTime(i), toStats: () => { RUNVIEW = null; tab = "stats"; setTabs(); render(); }, noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
   peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); tab = "study"; setTabs(); render(); openLB(); }, peekFly: i => flyTo(G.countries[+i].view),
   purp: k => setPurpose(k), fpane: k => { FPANE = k; if (k === "race" && CHVIEW !== "new") CHVIEW = "list"; render(); }, ffly: i => focusFlight(+i), fimport: () => importFlights(), fdown: () => downloadFlights(), fremove: () => removeFlights(),
@@ -4069,7 +4128,7 @@ async function xpBoard() {
 /* ---- open / close */
 async function openXP() {
   if (play || study) return;
-  closeLB?.(); closeLib(); closePB(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); render(); } XPOPEN = true; $("#xpview").hidden = false; $("#navXp").classList.add("on");
+  if (PQOPEN) pqHide(); closeLB?.(); closeLib(); closePB(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); render(); } XPOPEN = true; $("#xpview").hidden = false; $("#navXp").classList.add("on");
   $("#xpin").innerHTML = `<div class="xpload"><div class="xpcomp spin">${xpCompass()}</div><div class="mut">Charting today's expedition...</div></div>`;
   try { await xpLoad(); await xpSync(); } catch (e) { $("#xpin").innerHTML = `<div class="card">Couldn't load the expedition: ${esc(e.message || e)}</div>`; return; }
   const d = xpToday(), day = xpDayKey(XPTOPIC, d), h = XPH[day];
@@ -4399,7 +4458,7 @@ function deckStats(g) {
   return {seen, known, mast, total: DECK_N[g] || 1, level: S2.level || 1, xpT: S2.xpT, medals, runs: (S2.runs || []).filter(r => r.found != null).map(r => ({...r, g}))};
 }
 
-function openLib() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closePB(); $("#libview").hidden = false; renderLib(); }
+function openLib() { if (play || study) return; if (PQOPEN) pqHide(); closeLB(); if (XPOPEN) closeXP(); closePB(); $("#libview").hidden = false; renderLib(); }
 function closeLib() { const v = $("#libview"); if (v.hidden) return; v.hidden = true; if (typeof HOMEOPEN !== "undefined" && HOMEOPEN) renderHome(); }
 var LIBSEC = (() => { try { return localStorage.getItem("terra-libsec") || "geo"; } catch { return "geo"; } })();
 function renderLib() {   // one section at a time; pin decks to the home screen
@@ -4416,7 +4475,7 @@ function renderLib() {   // one section at a time; pin decks to the home screen
           <span class="pin ${on ? "on" : ""}" data-do="pinDeck" data-arg="${d.g}">${on ? "Pinned" : "Pin"}</span></button>`; }).join("")}</div>
       ${soon.length ? `<div class="mut tiny" style="margin-top:14px">Coming soon: ${soon.map(d => esc(d.soon)).join(", ")}</div>` : ""}</div>`;
 }
-function openPB() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closeLib(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); } $("#pbview").hidden = false; $("#navPb").classList.add("on"); renderPB(); }
+function openPB() { if (play || study) return; if (PQOPEN) pqHide(); closeLB(); if (XPOPEN) closeXP(); closeLib(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); } $("#pbview").hidden = false; $("#navPb").classList.add("on"); renderPB(); }
 function closePB() { const v = $("#pbview"); if (v) v.hidden = true; $("#navPb")?.classList.remove("on"); }
 function renderPB() {
   const name = STORE.mode === "supa" ? STORE.username : STORE.mode === "db" ? "You" : "Explorer";
@@ -4560,14 +4619,21 @@ const pubDueKeys = () => { const now = Date.now(); return Object.entries(pubLoad
 
 async function openPQ(tab) {
   if (play || study) return;
-  closeLB?.(); closeLib?.(); closePB?.(); if (XPOPEN) closeXP();
+  PQFROMHOME = HOMEOPEN; closeLB?.(); closeLib?.(); closePB?.(); if (XPOPEN) closeXP();
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   PQOPEN = true; $("#pqview").hidden = false; pubLoad();
   $("#pqin").innerHTML = `<div class="mut" style="padding:40px;text-align:center">Pouring the pints...</div>`;
   try { await pubBank(); } catch { $("#pqin").innerHTML = `<div class="mut" style="padding:40px;text-align:center">Couldn't load the questions.</div>`; return; }
   PQ = {tab: tab || PQ?.tab || "home"}; render(); renderPQ();
 }
-function closePQ() { PQOPEN = false; PQ = null; $("#pqview").hidden = true; render(); }
+function pqHide() { PQOPEN = false; PQ = null; $("#pqview").hidden = true; }
+function closePQ() { const back = PQFROMHOME; pqHide(); if (back) openHome(); else render(); }
+var PQFROMHOME = false;
+function hideOverlays() {   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
+  closeLB(); closeLib(); closePB(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide();
+  if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
+  $("#deckdd").hidden = true; $("#addpop").hidden = true;
+}
 function pqStart(mode, arg) {
   const B = PQB, P = pubLoad();
   PQ = {tab: mode, mode, list: [], i: 0, right: 0, res: [], cat: mode === "endless" ? (arg || null) : null};
@@ -4613,7 +4679,7 @@ function renderPQ() {
       <div class="row" style="gap:8px">${PQ.mode ? `<button class="btn sec" data-do="pqHome">Menu</button>` : ""}<button class="lbx" data-do="closePQ" aria-label="Close">&times;</button></div></div>`;
   if (PQ.end) {
     const miss = PQ.res.filter(r => !r[1]);
-    el.innerHTML = head + `<div class="pqcard pqend"><div class="kick">${PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : "Quiz"} done</div>
+    el.innerHTML = head + `<div class="pqcard pqend"><div class="kick">${PQ.mode === "review" ? "Reviews" : "Quiz"} done</div>
       <div class="pqscore">${PQ.end.score}<span>/${PQ.end.n}</span></div>
       ${miss.length ? `<div class="mut" style="margin:8px 0 6px">Saved for review:</div>${miss.map(r => { const it = B.items[r[0]]; return `<div class="pqmiss"><span>${esc(it.q)}</span><b>${esc(it.a)}</b></div>`; }).join("")}` : `<div class="mut" style="margin-top:8px">A perfect round.</div>`}
       <div class="btns" style="justify-content:center;margin-top:16px">${PQ.mode === "quiz" ? `<button class="btn sec" data-do="pqGo" data-arg="quiz:${PQ.qid}">Try again</button>` : ""}<button class="btn" data-do="pqGo" data-arg="endless">Keep going: endless</button><button class="btn sec" data-do="pqHome">Menu</button></div></div>`;
@@ -4624,7 +4690,6 @@ function renderPQ() {
     const quizTile = z => { const b = P.best[z.id] || 0, n = z.items.length; return `<button class="pqz ${b === n ? "full" : ""}" style="--sc:${PQ_COL[z.cat]}" data-do="pqGo" data-arg="quiz:${z.id}"><b>${esc(z.title)}</b><small>${esc(z.blurb)}</small><em>${b ? `${b}/${n}` : `${n} questions`} · ~${Math.max(2, Math.round(n * .4))} min</em></button>`; };
     const qcat = PQ.qcat || "All";
     el.innerHTML = head + `<div class="pqtop">
-        <button class="pqbig" data-do="pqGo" data-arg="daily" ${today ? "disabled" : ""}><span class="kick">Today's quiz</span><b>${today ? `${today.score}/${today.n}` : "10 questions"}</b><small>${today ? "Done for today. New one at midnight" : "Same questions for everyone today · +25 XP"}</small></button>
         <button class="pqbig" data-do="pqGo" data-arg="endless"><span class="kick">Endless</span><b>Keep playing</b><small>${fmt(B.keys.length - Object.keys(P.seen).length)} questions you haven't seen</small></button>
         <button class="pqbig" data-do="pqGo" data-arg="review" ${due ? "" : "disabled"}><span class="kick">Reviews</span><b>${due} due</b><small>${due ? "The ones you missed, back for another go" : "Nothing due. Misses come back here"}</small></button></div>
       <div class="pqcats"><span class="mut tiny">Endless by topic:</span>${PQ_CATS.filter(c => B.keys.some(k => B.items[k].cat === c)).map(c => `<button style="--sc:${PQ_COL[c]}" data-do="pqGo" data-arg="endless:${esc(c)}">${esc(c)}</button>`).join("")}</div>
@@ -4714,8 +4779,8 @@ const emblem = (L, col, big) => `<div class="emb ${big ? "big" : ""} ${L >= 50 ?
   <path class="e1" d="M50 4l40 23v46L50 96 10 73V27z" fill="url(#eg${L}${big ? "b" : ""})"/><path class="e2" d="M50 14l31 18v36L50 86 19 68V32z"/>
   ${[0, 45, 90, 135, 180, 225, 270, 315].slice(0, Math.min(8, 2 + Math.floor(L / 6))).map(a => `<path class="e3" d="M50 22l3 10h-6z" transform="rotate(${a} 50 50)"/>`).join("")}</svg><b>${L}</b></div>`;
 
-let HOMEOPEN = false;
-function openHome() { if (play || study) return; closeLB(); if (XPOPEN) closeXP(); closeLib(); closePB(); HOMEOPEN = true; $("#homeview").hidden = false; document.body.classList.add("athome"); renderHome(); render(); }
+var HOMEOPEN = false;
+function openHome() { if (play || study) return; if (PQOPEN) pqHide(); closeLB(); if (XPOPEN) closeXP(); closeLib(); closePB(); HOMEOPEN = true; $("#homeview").hidden = false; document.body.classList.add("athome"); renderHome(); render(); }
 function closeHome() { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); try { sessionStorage.setItem("terra-in", "1"); } catch {} render(); }
 function hudGlobal() {   // the header shows the global level while you're on the home page
   const g = globalStats();
@@ -4746,22 +4811,70 @@ function quickStart(i) {
 function renderHome() {
   const g = globalStats(), icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
   const due = g.decks.map(d => ({d, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n), totDue = due.reduce((t, x) => t + x.n, 0);
-  const mine = homeDecks(g), pinned = !!PINS.get();
-  const tiles = mine.map(d => { const pct = d.st.known / d.st.total, n = deckDue(d.g);
-    return `<button class="htile ${d.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[d.g] || d.sec.col}" data-do="homeGo" data-arg="${d.g}" title="${esc(d.lat || d.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(d.g)}</span><b>${esc(d.name)}</b><small>${n ? `<span class="hdue">${fmt(n)} due</span>` : d.st.known ? `${Math.round(pct * 100)}%` : "Start"}</small></button>`; }).join("");
-  $("#homein").innerHTML = `<div class="hmin">
-    <div class="hmtop">${emblem(g.L, g.rank[2])}<div><b style="color:${g.rank[2]}">${g.rank[1]}</b> <span class="mut">level ${g.L}</span>
-      <div class="hbar"><i style="width:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div></div></div>
-    <button class="hgo" data-do="studyToday">${totDue ? `Study today<small>${fmt(totDue)} due${due.length > 1 ? ` across ${due.length} decks · starting with ${esc(due[0].d.name)}` : ` in ${esc(due[0].d.name)}`}</small>` : `Learn something new<small>Nothing due · new cards in ${esc((mine[0] || g.decks[0]).name)}</small>`}</button>
-    <div class="hmh"><span>Your decks</span><a href="#" data-do="openLib">${pinned ? "Edit pins" : "Pin decks"}</a></div>
-    ${mine.length ? `<div class="hgrid">${tiles}</div>` : `<div class="mut" style="text-align:center;padding:14px">Pick a deck from the library to begin.</div>`}
-    ${(() => { const P = pubLoad(), t = P.daily[xpToday()], d = pubDue(); return `<button class="pqhome" data-do="openPQ"><div><span class="kick">Pub Quiz</span><b>${t ? `Today's quiz: ${t.score}/${t.n}` : "Today's quiz is ready"}</b>
-      <small>Endless questions, ${PQB ? PQB.quizzes.length : "60"}+ short quizzes${d ? ` · <span class="hdue">${d} review${d === 1 ? "" : "s"} due</span>` : ""}</small></div><em>${fmt(P.xp)} XP &rarr;</em></button>`; })()}
-    <div class="hlinks"><button class="btn sec" data-do="openXP">Today's Expedition</button><button class="btn sec" data-do="openLib">Browse all decks</button></div>
+  const mine = homeDecks(g), pinned = !!PINS.get(), P = pubLoad(), pqd = pubDue();
+  const hr = new Date().getHours(), greet = hr < 5 ? "Burning the midnight oil" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  const who = STORE.mode === "supa" && STORE.username ? STORE.username : "explorer";
+  const started = g.decks.filter(d => d.st.seen).length;
+  const xpDone = (() => { try { return !!XPH?.[xpDayKey("mix", xpToday())]?.done; } catch { return false; } })();
+  let k = 0; const d = () => `style="--d:${(k++) * 70}ms"`;
+  const tiles = mine.map(dk => { const pct = dk.st.known / dk.st.total, n = deckDue(dk.g);
+    return `<button class="htile hx-in ${dk.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[dk.g] || dk.sec.col};--d:${(k++) * 60}ms" data-do="homeGo" data-arg="${dk.g}" title="${esc(dk.lat || dk.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(dk.g)}</span><b>${esc(dk.name)}</b><small>${n ? `<span class="hdue">${fmt(n)} due</span>` : dk.st.known ? `${Math.round(pct * 100)}% known` : "Start"}</small></button>`; }).join("");
+  $("#homein").innerHTML = `<div class="hx-bg" aria-hidden="true" style="--ec:${g.rank[2]}"><i></i><i></i><i></i></div><div class="hx">
+    <section class="hx-hero hx-in" ${d()}>
+      <div class="hx-greet"><div class="kick">${greet}</div><h1>${esc(who)}</h1><p class="mut">${totDue ? `You have <b class="hx-hl">${fmt(totDue)}</b> card${totDue === 1 ? "" : "s"} waiting today.` : "You're all caught up. Time to learn something new."}</p></div>
+      <button class="hx-rank" data-do="openPB" style="--ec:${g.rank[2]}" title="Your profile">${emblem(g.L, g.rank[2])}
+        <div><div class="hx-rn" style="color:${g.rank[2]}">${g.rank[1]}</div><div class="mut tiny">Level ${g.L} · ${fmt(g.toNext)} XP to ${g.L + 1}</div>
+        <div class="hx-bar"><i style="--w:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div></div></button>
+    </section>
+    <div class="hx-stats">
+      <div class="hx-stat hx-in" ${d()}><b data-n="${totDue}">0</b><span>due today</span></div>
+      <div class="hx-stat hx-in" ${d()}><b data-n="${g.known}">0</b><span>things known</span></div>
+      <div class="hx-stat hx-in" ${d()}><b data-n="${g.xp}">0</b><span>total XP</span></div>
+      <div class="hx-stat hx-in" ${d()}><b data-n="${started}">0</b><span>of ${g.decks.length} decks started</span></div>
+    </div>
+    <button class="hx-go hx-in" ${d()} data-do="studyToday"><div><div class="kick">${totDue ? "Study today" : "Keep learning"}</div>
+      <b>${totDue ? `${fmt(totDue)} reviews` : "Learn something new"}</b><small>${totDue ? (due.length > 1 ? `Across ${due.length} decks · starting with ${esc(due[0].d.name)}` : `In ${esc(due[0].d.name)}`) : `New cards in ${esc((mine[0] || g.decks[0]).name)}`}</small></div>
+      <span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    <div class="hx-duo">
+      <button class="hx-card hx-in" ${d()} data-do="openPQ" style="--sc:#ffb347"><span class="hx-ic"><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg></span>
+        <div><b>Pub Quiz</b><small>Endless trivia and ${PQB ? PQB.quizzes.length : 60} short quizzes${pqd ? ` · <span class="hdue">${pqd} to review</span>` : ""}</small></div><em>${fmt(P.xp)} XP</em></button>
+      <button class="hx-card hx-in" ${d()} data-do="openXP" style="--sc:#4fb3e8"><span class="hx-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+        <div><b>Today's Expedition</b><small>${xpDone ? "Done today. See how rare your answers were" : "Seven prompts · the rarer the answer, the more it scores"}</small></div><em>${xpDone ? "Done" : "Go"}</em></button>
+    </div>
+    <div class="hmh hx-in" ${d()}><span>Your decks</span><a href="#" data-do="openLib">${pinned ? "Edit pins" : "Pin decks"}</a></div>
+    ${mine.length ? `<div class="hgrid">${tiles}</div>` : `<div class="mut hx-in" ${d()} style="text-align:center;padding:14px">Pick a deck from the library to begin.</div>`}
+    <div class="hlinks hx-in" ${d()}><button class="btn sec" data-do="openLib">Browse all decks</button><button class="btn sec" data-do="openLB">Leaderboard</button></div>
   </div>`;
+  countUp($("#homein"));
 }
+function countUp(root) {   // numbers roll up from 0 (skipped for reduced motion)
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  root.querySelectorAll("[data-n]").forEach(el => {
+    const to = +el.dataset.n || 0; if (still || to < 2) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), dur = 900 + Math.min(600, to / 50);
+    const step = t => { const f = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - f, 3); el.textContent = fmt(to * e); if (f < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+// ---- the deck chip opens a dropdown of every deck (by section), plus Home and the full library
+function deckDD() {
+  const el = $("#deckdd"); if (!el.hidden) { el.hidden = true; return; }
+  const icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
+  el.innerHTML = `<div class="ddhead"><button data-do="ddHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button data-do="ddLib">All decks &rarr;</button></div>` +
+    SECTIONS.map(sc => { const ds = sc.decks.filter(x => x.g); if (!ds.length) return "";
+      return `<div class="ddsec"><div class="ddsh" style="color:${sc.col}">${esc(sc.name)}</div>${ds.map(x => { const st = deckStats(x.g), pct = Math.round(100 * st.known / st.total);
+        return `<button class="ddrow ${x.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[x.g] || sc.col}" data-do="ddGo" data-arg="${x.g}">${icon(x.g)}<span>${esc(x.name)}</span><em>${st.seen ? pct + "%" : ""}</em></button>`; }).join("")}</div>`; }).join("");
+  const r = $("#deckBtn").getBoundingClientRect();
+  el.style.left = Math.max(8, Math.min(r.left, innerWidth - 330)) + "px"; el.style.top = (r.bottom + 8) + "px";
+  el.hidden = false;
+}
+document.addEventListener("click", e => { const el = $("#deckdd"); if (el && !el.hidden && !e.target.closest("#deckdd,#deckBtn")) el.hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#deckdd")?.hidden) { $("#deckdd").hidden = true; e.stopImmediatePropagation(); } }, true);
 Object.assign(ACT, {
-  openHome, closeHome,
+  openHome, closeHome, deckDD,
+  ddHome: () => { $("#deckdd").hidden = true; openHome(); },
+  ddLib: () => { $("#deckdd").hidden = true; openLib(); },
+  ddGo: g => { $("#deckdd").hidden = true; try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { hideOverlays(); render(); } else setGame(g); },
   homeGo: g => { try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) closeHome(); else setGame(g); },
   studyToday: () => {   // go to the deck with most due (reviews only); if nothing's due, learn new cards in your first deck
     const g = globalStats(), due = g.decks.map(d => ({g: d.g, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
