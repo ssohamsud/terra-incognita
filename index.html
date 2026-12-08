@@ -4686,24 +4686,30 @@ async function pubBank() {
 /* ---- answer checking: forgiving about case, accents, punctuation, "the", small typos and surnames */
 const pqNorm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/^\s*(the|a|an)\s+/, "")
   .replace(/[^a-z0-9]+/g, " ").trim();
-function pqLev(a, b) {
+function pqLev(a, b) {   // edit distance where swapping two neighbouring letters counts as one typo
   if (Math.abs(a.length - b.length) > 2) return 9;
-  let p = Array.from({length: b.length + 1}, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
-  return p[b.length];
+  const d = Array.from({length: a.length + 1}, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 0; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
 }
 function pqMatch(it, typed) {
   const t = pqNorm(typed); if (!t) return false;
   const forms = [it.a, ...(it.alts || [])].map(pqNorm).filter(Boolean);
+  const tolOf = w => w.length <= 4 ? 0 : w.length <= 8 ? 1 : 2;
   for (const f of forms) {
     if (t === f || t.replace(/ /g, "") === f.replace(/ /g, "")) return true;
     if (/\d/.test(f) || /\d/.test(t)) continue;   // numbers must be exact
-    const tol = f.length <= 4 ? 0 : f.length <= 8 ? 1 : 2;
-    if (tol && pqLev(t, f) <= tol) return true;
+    const fw = f.split(" "), tw = t.split(" ");
+    if (fw.length === 1) { if (tolOf(f) && pqLev(t.replace(/ /g, ""), f) <= tolOf(f)) return true; continue; }
+    // several words: same number of words, and each word within its own small typo allowance
+    if (fw.length === tw.length && fw.every((w, i) => w === tw[i] || (tolOf(w) && pqLev(tw[i], w) <= tolOf(w)))) return true;
   }
   // a person's surname is enough ("Dickens" for Charles Dickens), when the answer looks like a name
   const w = it.a.trim().split(/\s+/);
-  if (w.length >= 2 && w.length <= 4 && w.every(x => /^[A-ZÀ-Ý]/.test(x) || /^(de|da|van|von|der|la|le|al)$/.test(x))) {
+  if (w.length >= 2 && w.length <= 4 && !/^(north|south|east|west|new|upper|lower|central|united|great|little|old|saint|st|san|santa|el|la|le|los|las)$/i.test(w[0]) && w.every(x => /^[A-ZÀ-Ý]/.test(x) || /^(de|da|van|von|der|la|le|al)$/.test(x))) {
     const last = pqNorm(w[w.length - 1]); if (last.length >= 4 && (t === last || pqLev(t, last) <= (last.length >= 6 ? 1 : 0))) return true;
   }
   return false;
@@ -4807,6 +4813,16 @@ function pqOverride() {   // "I was right": flip a wrong verdict (and drop its r
   pubSave(); renderPQ();
 }
 function pqNext() { if (PQ?.done) pqAdvance(); }
+function pqUnright() {   // "Actually, I got it wrong": undo a too-generous Right
+  if (!PQ.done || !PQ.right) return;
+  const P = pubLoad(), it = PQ.it, now = Date.now();
+  PQ.right = false; PQ.res[PQ.res.length - 1][1] = false; if (PQ.first[it.k] === true && !PQ.isRetry) PQ.first[it.k] = false;
+  P.xp = Math.max(0, P.xp - (PQ.gain || 0)); PQ.gain = 0; P.right = Math.max(0, P.right - 1); P.wrong++;
+  const cs = P.cs?.[it.cat]; if (cs) cs[0] = Math.max(0, cs[0] - 1);
+  const c = P.cards[it.k]; if (c) { c[1] = 0; c[3]++; c[0] = now + 10 * 60e3; } else P.cards[it.k] = [now + 10 * 60e3, 0, 0, 1];
+  const t = PQ.tries[it.k] = (PQ.tries[it.k] || 0) + 1; PQ.gapNow = PQ_GAP[Math.min(t, PQ_GAP.length) - 1]; PQ.retry.push({k: it.k, at: PQ.res.length + PQ.gapNow});
+  pubSave(); renderPQ();
+}
 var PQJUST = null;
 const pqDone = id => !!(pubLoad().done[id] || pubLoad().best[id]);   // finished at least once (best scores were only saved on finishing)
 const pqAced = (id, n) => (pubLoad().best[id] || 0) >= n;
@@ -4905,7 +4921,7 @@ function renderPQ() {
   const verdict = !PQ.done ? "" : `<div class="pqv ${PQ.right ? "ok" : "no"}">${PQ.right ? `Right! +${PQ.gain || 0} XP` : PQ.typed ? "Not quite" : "The answer"}</div>
     <div class="pqa">${esc(it.a)}</div>${PQ.typed && !PQ.right ? `<div class="mut tiny">You said: ${esc(PQ.typed)}</div>` : ""}${it.fact ? `<div class="mut" style="margin-top:6px">${esc(it.fact)}</div>` : ""}
     ${!PQ.right ? `<div class="mut tiny" style="margin-top:6px">You'll get it again in ${PQ.gapNow} question${PQ.gapNow === 1 ? "" : "s"}, and it's saved to your reviews.</div>` : PQ.isRetry ? `<div class="mut tiny" style="margin-top:6px">Got it this time. It'll come back in your reviews tomorrow.</div>` : ""}
-    <div class="btns" style="justify-content:center;margin-top:12px">${!PQ.right && PQ.typed ? `<button class="btn sec" data-do="pqOverride">I was right</button>` : ""}${PQ.right && !P.cards[it.k] ? `<button class="btn sec" data-do="pqKeepIt">Remember this</button>` : ""}<button class="btn" data-do="pqNext" id="pqnext">Next &rarr;</button></div>
+    <div class="btns" style="justify-content:center;margin-top:12px">${!PQ.right && PQ.typed ? `<button class="btn sec" data-do="pqOverride">I was right</button>` : ""}${PQ.right ? `<button class="btn sec" data-do="pqUnright">Actually, I got it wrong</button>` : ""}${PQ.right && !P.cards[it.k] ? `<button class="btn sec" data-do="pqKeepIt">Remember this</button>` : ""}<button class="btn" data-do="pqNext" id="pqnext">Next &rarr;</button></div>
     ${!it.list ? `<div style="margin-top:10px"><a href="#" class="mut tiny" data-do="pqBad">Bad question? Never show it again</a></div>` : ""}`;
   if (it.mco && !PQ.done) PQ.how = "mc";
   const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
@@ -4936,7 +4952,7 @@ Object.assign(ACT, {
   pqSkip: () => pqAnswer(null),
   pqChoices: () => { PQ.how = "mc"; renderPQ(); },
   pqPick: m => pqAnswer(m, "mc"),
-  pqNext, pqOverride,
+  pqNext, pqOverride, pqUnright,
   pqBad: () => { const P = pubLoad(), k = PQ.it.k; P.bad[k] = 1; delete P.cards[k]; pubSave(); pqNext(); },
   pqKeepIt: () => { pqKeep(PQ.it.k); renderPQ(); },
 });
