@@ -1243,12 +1243,23 @@ async function mtMini(a) {   // where a mountain is: a small world map (borders)
   box.innerHTML = MINIMAP.replace(/<g id="capdots">.*?<\/g>/s, "").replace(/viewBox="[^"]*"/, `viewBox="${x - w / 2} ${y - h / 2} ${w} ${h}"`).replace('id="world"', 'class="minisvg"')
     .replace("</svg>", `<circle class="mpin2" cx="${x}" cy="${y}" r="2.6"/><circle class="mpin" cx="${x}" cy="${y}" r="1.2"/></svg>`);
 }
+// Save everything still pending before the page reloads (a save already running is waited for, not skipped). Gives up after maxMs.
+async function flushAll(maxMs = 4000) {
+  const t0 = Date.now(); clearTimeout(STORE.timer);
+  while (Date.now() - t0 < maxMs) {
+    if (STORE.busy) { await new Promise(r => setTimeout(r, 80)); continue; }
+    if (!STORE.dirty.size) return true;
+    await flush();
+  }
+  return !STORE.dirty.size;
+}
+let SWITCHING = false;
 function setGame(g) {
-  if (g === GAME) return;
-  flush();
+  if (g === GAME || SWITCHING) return; SWITCHING = true;
   let ok = false; try { localStorage.setItem("terra-game", g); ok = localStorage.getItem("terra-game") === g; } catch {}
   const u = new URL(location.href); if (ok) u.searchParams.delete("game"); else u.searchParams.set("game", g);
-  setTimeout(() => location.replace(u.toString()), 300);
+  if (STORE.dirty.size || STORE.busy) banner("Saving your progress...");
+  Promise.all([flushAll(), new Promise(r => setTimeout(r, 150))]).finally(() => location.replace(u.toString()));
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {}; XP_ALL = entries;
@@ -1772,7 +1783,7 @@ function nextCard(focus, reviewsOnly = false) {
   }
   if (reviewsOnly) {   // reviews only: no new cards, but a review you fail (Again) comes back while it relearns
     let rlNow = null, rlSoon = null;
-    for (const n of pool) { const r = REC[G.answers[n].id]; if (!r || r[5] < 0 || !(r[4] > 0)) continue;
+    for (const n of pool) { const r = REC[G.answers[n].id]; if (!r || r[5] < 0) continue;   // every learning card that's due counts as a review (it's in the due number too)
       if (r[0] <= now) { if (rlNow == null || r[0] < REC[G.answers[rlNow].id][0]) rlNow = n; }
       else if (r[0] <= now + 20 * MIN && (rlSoon == null || r[0] < REC[G.answers[rlSoon].id][0])) rlSoon = n; }
     return rlNow ?? rev ?? rlSoon;
