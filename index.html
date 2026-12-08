@@ -896,6 +896,9 @@ svg.ragamap .thl{fill:var(--tc);font:800 16px Inter,system-ui;letter-spacing:.18
 .rllaunch.start .rlli{color:#3fcf8e;background:color-mix(in srgb,#3fcf8e 16%,transparent);font:800 17px var(--serif)}.rllaunch .gx-pb{margin-top:6px;--rc:#3fcf8e}
 .tappable .rgw-n{cursor:pointer}.rgw .rgw-n{cursor:pointer}
 @media (max-width:700px){.rlthrow{grid-template-columns:repeat(3,1fr)}}
+.fsbtn{width:26px;height:26px;padding:0;display:inline-grid;place-items:center;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;opacity:.7;transition:opacity .2s,color .2s,border-color .2s}
+.fsbtn:hover,.fsbtn.on{opacity:1;color:var(--ink);border-color:var(--dim)}.fsbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fsbtn.no{opacity:.3;cursor:not-allowed}.fsbtn[hidden]{display:none}
 </style>
 
 <div id="app">
@@ -912,7 +915,7 @@ svg.ragamap .thl{fill:var(--tc);font:800 16px Inter,system-ui;letter-spacing:.18
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz"><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="toggleAdd" title="Add-ons: focus timer and focus flights"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add-ons</span></button><div class="addpop" id="addpop" hidden><div class="kick">Add-ons</div><button class="tnav addbtn" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><div class="mut tiny" style="margin-top:6px">Study timers and focus flights, for when you want them.</div></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz"><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="toggleAdd" title="Add-ons: focus timer and focus flights"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add-ons</span></button><div class="addpop" id="addpop" hidden><div class="kick">Add-ons</div><button class="tnav addbtn" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><div class="mut tiny" style="margin-top:6px">Study timers and focus flights, for when you want them.</div></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -1002,6 +1005,21 @@ const curTheme = () => { try { return JSON.parse(localStorage.getItem(TH_LS) || 
 const CT_LS = "terra-custom-themes", TH_DEF = ["default", "#0c1219", "#e8c15a", "#8798aa", "#18232f", "#e8edf2", "#ef5b5b", "#ff4d5e"];
 let CUSTOM = (() => { try { const c = JSON.parse(localStorage.getItem(CT_LS) || "[]"); return Array.isArray(c) ? c : []; } catch { return []; } })();
 let SETTAB = "profile", TB = null;
+// ---- full screen: a tiny toggle in the top bar (hidden where the browser can't do it, e.g. iPhone)
+const FS_ICON = {in: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', out: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function toggleFs() {
+  const d = document.documentElement;
+  try {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); p?.catch?.(() => fsUnavailable()); }
+  } catch { fsUnavailable(); }
+}
+function fsUnavailable() { const b = $("#navFs"); if (b) { b.title = "Full screen isn't allowed here"; b.classList.add("no"); } }
+function fsSync() { const b = $("#navFs"); if (!b) return; const on = !!fsEl(); b.classList.toggle("on", on); b.title = on ? "Exit full screen" : "Full screen"; b.querySelector("svg").innerHTML = on ? FS_ICON.out : FS_ICON.in; }
+document.addEventListener("fullscreenchange", fsSync); document.addEventListener("webkitfullscreenchange", fsSync);
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) document.addEventListener("DOMContentLoaded", () => { const b = $("#navFs"); if (b) b.hidden = true; });
+setTimeout(() => { if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { const b = $("#navFs"); if (b) b.hidden = true; } }, 0);
 function openSet(t) { SETTAB = t || SETTAB; $("#setv").hidden = false; $("#navSet").classList.add("on"); renderSet(); }
 function closeSet() { if (TB?.dirty) restoreTheme(); TB = null; $("#setv").hidden = true; $("#navSet").classList.remove("on"); }
 const openTheme = () => openSet("theme"), closeTheme = closeSet;
@@ -4665,6 +4683,7 @@ function xpCopy() {
   const t = `Expedition (${xpTopicName(XP.topic)}) ${XP.date}: ${h.score} leagues\n` + h.ans.map((a, i) => `${i + 1}. ${a ? XP_TIERS[a.t][0] : "Lost at sea"}`).join("\n");
   navigator.clipboard?.writeText(t).then(() => toastF("Copied."), () => toastF("Couldn't copy."));
 }
+Object.assign(ACT, {toggleFs});
 Object.assign(ACT, {
   lbxTopic: k => { LBX.topic = k; renderLB(); }, lbxTab: k => { LBX.tab = k; renderLB(); }, lbxOpen: () => { XPTOPIC = LBX.topic; closeLB(); openXP(); },
   xpNote, xpPast, xpToday: () => openXP(), xpDist, xpFilt: k => { XPFILT = k; try { localStorage.setItem("terra-exp-filter", k); } catch {} document.querySelectorAll(".xpfilt button").forEach(b => b.classList.toggle("on", b.dataset.arg === k)); },
