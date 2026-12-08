@@ -899,6 +899,10 @@ svg.ragamap .thl{fill:var(--tc);font:800 16px Inter,system-ui;letter-spacing:.18
 .fsbtn{width:26px;height:26px;padding:0;display:inline-grid;place-items:center;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;opacity:.7;transition:opacity .2s,color .2s,border-color .2s}
 .fsbtn:hover,.fsbtn.on{opacity:1;color:var(--ink);border-color:var(--dim)}.fsbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fsbtn.no{opacity:.3;cursor:not-allowed}.fsbtn[hidden]{display:none}
+.revnext{position:relative;overflow:hidden;margin-top:12px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sc) 50%,var(--line));background:color-mix(in srgb,var(--sc) 10%,var(--panel2));text-align:left;animation:hxUp .35s both}
+.revnext b{display:block;font:800 19px var(--serif);margin:2px 0}.revnext small{font-size:12.5px;color:var(--mut)}.revnext .kick{color:var(--sc)}.revnext .btns{margin-top:10px}
+.revnext.done{--sc:#3fcf8e;text-align:center}.revbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--sc);transform-origin:left;animation:revbar 3s linear forwards}
+@keyframes revbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 </style>
 
 <div id="app">
@@ -2085,7 +2089,7 @@ function startStudy(focus, reviewsOnly = false) {
   nextStudy();
 }
 function endStudy() {
-  study = null; ring(null); svg.classList.remove("play"); $("#legend").hidden = false; $("#prompt").hidden = true;
+  revNextStop(); study = null; ring(null); svg.classList.remove("play"); $("#legend").hidden = false; $("#prompt").hidden = true;
   setTabs(); paint(); flyTo(WORLD); flush(); render();
 }
 function undoGrade() {
@@ -2115,6 +2119,24 @@ function showStudy(n) {
   }
   render();
 }
+// ---- reviews carry on across decks: when a reviews-only session runs dry, go to the next deck that has reviews due (most due first)
+let REVNEXT = null;   // {g, n, name, left, t}
+function revNextDeck() {
+  return SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && d.g !== GAME && !ARCHIVED.has(d.g))).map(d => ({g: d.g, name: d.name, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n)[0] || null;
+}
+function revNextHTML() {
+  if (study?.stayed) { const nx = revNextDeck(); return nx ? `<div class="revnext" style="--sc:${DECKCOL[nx.g] || "var(--accent)"}"><div><span class="kick">Next reviews</span><b>${esc(nx.name)}</b><small>${fmt(nx.n)} due</small></div><div class="btns"><button class="btn" data-do="revNextGoTo" data-arg="${nx.g}">Go to next reviews</button></div></div>` : ""; }
+  if (!REVNEXT) {
+    const nx = revNextDeck();
+    if (!nx) return `<div class="revnext done"><b>Every review is done.</b><small class="mut">Nothing is due in any deck. Nice.</small></div>`;
+    REVNEXT = {...nx, left: 3, t: setInterval(() => { if (!REVNEXT || !study) return revNextStop(); REVNEXT.left--; if (REVNEXT.left <= 0) return revNextGo(); const e = $("#revnextc"); if (e) e.textContent = REVNEXT.left; }, 1000)};
+  }
+  const x = REVNEXT;
+  return `<div class="revnext" style="--sc:${DECKCOL[x.g] || "var(--accent)"}"><div><span class="kick">Next reviews</span><b>${esc(x.name)}</b><small>${fmt(x.n)} due · moving in <span id="revnextc">${x.left}</span>s</small></div>
+    <div class="btns"><button class="btn" data-do="revNextGo">Go now</button><button class="btn sec" data-do="revNextStop">Stay here</button></div><i class="revbar" style="animation-duration:${x.left}s"></i></div>`;
+}
+function revNextStop() { if (REVNEXT?.t) clearInterval(REVNEXT.t); const had = !!REVNEXT; REVNEXT = null; if (had) { $(".revnext")?.remove(); } }
+function revNextGo() { const x = REVNEXT; revNextStop(); if (!x) return; try { sessionStorage.setItem("terra-in", "1"); sessionStorage.setItem("terra-auto", "rev"); } catch {} flush(); setGame(x.g); }
 function renderStudy() {
   const s = study;
   if (s.n == null) {
@@ -2122,6 +2144,7 @@ function renderStudy() {
     $("#pane").innerHTML = (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard"><div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
       <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : RAGAG && rgUnlocked() && !c.newAvail ? "New ragas unlock as you finish lessons." : "Nothing else is due right now."}</div>
       ${RAGAG && rgUnlocked() && !c.newAvail ? (() => { const nx = RG_LESSONS.find(l => !rgPath().done.includes(l.id)); return nx ? `<div class="btns" style="justify-content:center"><button class="btn" data-do="rgOpenLesson" data-arg="${nx.id}">Lesson ${RG_LESSONS.indexOf(nx) + 1}: ${esc(nx.title)}</button></div>` : ""; })() : ""}
+      ${s.reviewsOnly ? revNextHTML() : ""}
       <div class="btns" style="justify-content:center">${c.newAvail && !c.newLeft && !s.reviewsOnly ? `<button class="btn" data-do="moreNext">10 more new</button>` : ""}<button class="btn sec" data-do="endStudy">Back to the map</button></div></div>`;
     return;
   }
@@ -4683,6 +4706,8 @@ function xpCopy() {
   const t = `Expedition (${xpTopicName(XP.topic)}) ${XP.date}: ${h.score} leagues\n` + h.ans.map((a, i) => `${i + 1}. ${a ? XP_TIERS[a.t][0] : "Lost at sea"}`).join("\n");
   navigator.clipboard?.writeText(t).then(() => toastF("Copied."), () => toastF("Couldn't copy."));
 }
+Object.assign(ACT, {revNextGo, revNextStop: () => { revNextStop(); if (study) study.stayed = true; render(); },
+  revNextGoTo: g => { try { sessionStorage.setItem("terra-in", "1"); sessionStorage.setItem("terra-auto", "rev"); } catch {} flush(); setGame(g); }});
 Object.assign(ACT, {toggleFs});
 Object.assign(ACT, {
   lbxTopic: k => { LBX.topic = k; renderLB(); }, lbxTab: k => { LBX.tab = k; renderLB(); }, lbxOpen: () => { XPTOPIC = LBX.topic; closeLB(); openXP(); },
