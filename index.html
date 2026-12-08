@@ -865,6 +865,36 @@ svg.ragamap .thl{fill:var(--tc);font:800 16px Inter,system-ui;letter-spacing:.18
 .rlfc b{font:800 17px var(--serif)}.rlfc p{margin:6px 0;font-size:13.5px}
 @media (max-width:860px){.rlgrid,.rlpicks{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.rgw-p,.rgw-o,.rgw-n.on .rgw-dot,.rlmd,.rlfc{animation:none !important;stroke-dashoffset:0}}
+
+/* ---- ragas: lessons, ear training, beginner card */
+.rgopts2{font-size:12px;color:var(--mut);margin-top:10px;text-align:center}.rgopts2 a{color:var(--mut)}.rgopts2 a:hover,.rgopts2 a.on{color:#e66fff}
+.rghelp{margin-top:10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#4fb3e8 8%,transparent);border:1px solid color-mix(in srgb,#4fb3e8 30%,var(--line));text-align:left;font-size:13px;animation:hxUp .3s both}
+.rghelp ul{margin:6px 0 0;padding-left:18px}.rghelp li{margin:3px 0}
+.rglike{margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--panel) 70%,transparent);text-align:left;font-size:13px}.rglike .kick{display:block;margin-bottom:2px;color:var(--rgc,#e66fff)}
+.rltabs.sm button{padding:6px 12px;font-size:12px}
+.rgpath{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.rgles{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left;animation:hxUp .45s both;animation-delay:var(--d);transition:transform .2s,border-color .2s}
+.rgles:hover:not(:disabled){transform:translateX(3px);border-color:#e66fff}.rgles:disabled{opacity:.45;cursor:default}
+.rgles>div{flex:1}.rgles b{display:block;font:800 16px var(--serif)}.rgles small{font-size:12px;color:var(--mut)}.rgles em{display:block;font-style:normal;font-size:11.5px;color:#e66fff;margin-top:3px}
+.rglnum{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--line);color:var(--mut)}
+.rgles.done .rglnum{background:var(--good,#3fcf8e);border-color:var(--good,#3fcf8e);color:#0b1118}.rgles.next{border-color:#e66fff;box-shadow:0 10px 30px rgba(230,111,255,.15)}.rgles.next .rglnum{border-color:#e66fff;color:#e66fff;animation:hxPulse 2.4s infinite}
+.rglock{opacity:.6}
+.rglesson{max-width:720px;margin-top:12px;padding:20px 22px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 80%,transparent);animation:hxUp .4s both}
+.rglesson h2{font:800 28px var(--serif);margin:4px 0 10px}.rglesson p{font-size:14.5px;line-height:1.55}.rglesson .rgw{max-width:300px}
+.rgsays{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.rgsay{padding:7px 12px;border-radius:99px;border:1px solid color-mix(in srgb,#e66fff 40%,var(--line));background:color-mix(in srgb,#e66fff 8%,transparent);color:var(--ink);cursor:pointer;font:600 12.5px var(--sans,Inter)}
+.rgsay:hover{background:color-mix(in srgb,#e66fff 18%,transparent)}
+.rlthrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}.rlthrow>div{text-align:center;font-size:12px}.rlthrow .rgw{max-width:110px}
+.rgex{margin-top:10px}.rgexq{font:700 20px/1.35 var(--serif);margin-bottom:6px}
+.rgopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rgopts button{flex:1 1 120px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:700 14px var(--sans,Inter);transition:all .15s}
+.rgopts button:hover:not(:disabled){border-color:#e66fff;transform:translateY(-1px)}.rgopts button.ok{background:color-mix(in srgb,var(--good,#3fcf8e) 22%,var(--panel));border-color:var(--good,#3fcf8e)}
+.rgopts button.no{background:color-mix(in srgb,var(--bad,#ff5d73) 18%,var(--panel));border-color:var(--bad,#ff5d73)}.rgopts button:disabled{cursor:default}
+.rgexr{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;animation:hxUp .3s both}.rgexr.ok{background:color-mix(in srgb,var(--good,#3fcf8e) 12%,transparent)}.rgexr.no{background:color-mix(in srgb,var(--bad,#ff5d73) 10%,transparent)}
+.rgdone{text-align:center}
+.rllaunch.start{border-color:color-mix(in srgb,#3fcf8e 45%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,#3fcf8e 12%,var(--panel2)),color-mix(in srgb,#e66fff 8%,var(--panel2)))}
+.rllaunch.start .rlli{color:#3fcf8e;background:color-mix(in srgb,#3fcf8e 16%,transparent);font:800 17px var(--serif)}.rllaunch .gx-pb{margin-top:6px;--rc:#3fcf8e}
+.tappable .rgw-n{cursor:pointer}.rgw .rgw-n{cursor:pointer}
+@media (max-width:700px){.rlthrow{grid-template-columns:repeat(3,1fr)}}
 </style>
 
 <div id="app">
@@ -1688,7 +1718,8 @@ function newQueue(focus) {
   const cs = focus != null ? [focus] : campaignOrder();
   const out = [];
   for (const ci of cs) {
-    const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !out.includes(n)).sort((x, y) => G.answers[y].p - G.answers[x].p);
+    const ul = RAGAG ? rgUnlocked() : null;
+    const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !out.includes(n) && (!ul || ul.has(G.answers[n].n))).sort((x, y) => G.answers[y].p - G.answers[x].p);
     out.push(...ns);
     if (out.length > 600) break;
   }
@@ -1992,6 +2023,8 @@ function renderStudyHome() {
   <div class="card"><div class="kick">Today's study</div><h3>${esc(label)}</h3>
     <div class="counts" style="margin-top:12px"><div><b class="c-new">${c.newLeft}</b><span>new</span></div><div><b class="c-lrn">${c.lrn}</b><span>learning</span></div><div><b class="c-due">${c.due}</b><span>review</span></div></div>
     <div class="btns"><button class="btn wide" id="go" ${c.newLeft + c.lrn + c.due ? "" : "disabled style='opacity:.5'"}>${c.newLeft + c.lrn + c.due ? "Start studying" : "All done for now"}</button></div>
+    ${RAGAG && (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)); return !p.all && nx; })() ? (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)), i = RG_LESSONS.indexOf(nx);
+      return `<button class="rllaunch start" data-do="rgOpenLesson" data-arg="${nx.id}"><span class="rlli">${i + 1}</span><div><b>${i ? "Next lesson" : "Start here"}: ${esc(nx.title)}</b><small>${p.done.length} of ${RG_LESSONS.length} lessons · new ragas unlock as you go</small><i class="gx-pb"><i style="width:${100 * p.done.length / RG_LESSONS.length}%"></i></i></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })() : ""}
     ${RAGAG ? `<button class="rllaunch" data-do="openRL"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>Explore, compare, the raga clock, build a raga by ear</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
     ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
@@ -2067,7 +2100,8 @@ function renderStudy() {
   if (s.n == null) {
     const c = counts(s.focus);
     $("#pane").innerHTML = (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard"><div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
-      <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : "Nothing else is due right now."}</div>
+      <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : RAGAG && rgUnlocked() && !c.newAvail ? "New ragas unlock as you finish lessons." : "Nothing else is due right now."}</div>
+      ${RAGAG && rgUnlocked() && !c.newAvail ? (() => { const nx = RG_LESSONS.find(l => !rgPath().done.includes(l.id)); return nx ? `<div class="btns" style="justify-content:center"><button class="btn" data-do="rgOpenLesson" data-arg="${nx.id}">Lesson ${RG_LESSONS.indexOf(nx) + 1}: ${esc(nx.title)}</button></div>` : ""; })() : ""}
       <div class="btns" style="justify-content:center">${c.newAvail && !c.newLeft && !s.reviewsOnly ? `<button class="btn" data-do="moreNext">10 more new</button>` : ""}<button class="btn sec" data-do="endStudy">Back to the map</button></div></div>`;
     return;
   }
@@ -4748,7 +4782,7 @@ function rgWest(k) {   // Western name of note k with Sa = RGKEY; komal notes sp
   return (RG_KOMAL.has(k) ? RG_FLAT : k === RG_TIVRA ? RG_SHARP : sharpKey ? RG_SHARP : RG_FLAT)[pc];
 }
 const rgLabel = k => `<span class="rgk ${rgKind(k)}">${RG_KOMAL.has(k) ? "komal " : k === RG_TIVRA ? "tivra " : ""}${RG_IND[k]}</span>`;
-const rgTokLabel = t => { const k = ((rgTokSemi(t) % 12) + 12) % 12; return `<span class="rgtok ${rgKind(k)}${t.includes(".") ? " lo" : ""}${t.includes("'") ? " hi" : ""}" data-k="${k}"><b>${RG_IND[k]}</b><small>${rgWest(k)}</small></span>`; };
+const rgTokLabel = t => { const k = ((rgTokSemi(t) % 12) + 12) % 12; const wf = rgWestFirst(); return `<span class="rgtok ${wf ? "" : rgKind(k)}${t.includes(".") ? " lo" : ""}${t.includes("'") ? " hi" : ""}" data-k="${k}"><b>${wf ? rgWest(k) : RG_IND[k]}</b><small>${wf ? RG_IND[k] : rgWest(k)}</small></span>`; };
 
 // ---- the wheel (SVG). opts: {size, cmp: notesB, colB, playing, build: Set, reveal}
 function rgWheel(rg, o = {}) {
@@ -4768,10 +4802,10 @@ function rgWheel(rg, o = {}) {
     const cls = ["rgw-n", on ? "on" : "", B && on && !inB ? "onlyA" : "", B && inB && !on ? "onlyB" : "", B && on && inB ? "both" : "", k === 0 ? "sa" : "",
       o.reveal ? (o.reveal.ok.has(k) ? "ok" : o.reveal.miss.has(k) ? "miss" : o.reveal.extra.has(k) ? "extra" : "") : ""].join(" ");
     h += `<g class="${cls}" data-k="${k}" style="--d:${(k * 45)}ms">`;
-    if (k === vadi && !o.build) h += `<circle class="rgw-vadi" cx="${x}" cy="${y}" r="${S * .058}"/>`;
-    if (k === sam && !o.build) h += `<circle class="rgw-sam" cx="${x}" cy="${y}" r="${S * .052}"/>`;
+    if (k === vadi && !o.build && !o.simple) h += `<circle class="rgw-vadi" cx="${x}" cy="${y}" r="${S * .058}"/>`;
+    if (k === sam && !o.build && !o.simple) h += `<circle class="rgw-sam" cx="${x}" cy="${y}" r="${S * .052}"/>`;
     h += `<circle class="rgw-dot" cx="${x}" cy="${y}" r="${S * (k === 0 ? .036 : .03)}"/>
-      <text class="rgw-l ${rgKind(k)}" x="${lx}" y="${ly - S * .012}">${RG_IND[k]}</text><text class="rgw-w" x="${lx}" y="${ly + S * .045}">${rgWest(k)}</text></g>`;
+      <text class="rgw-l ${rgWestFirst() ? "" : rgKind(k)}" x="${lx}" y="${ly - S * .012}">${rgWestFirst() ? rgWest(k) : RG_IND[k]}</text><text class="rgw-w" x="${lx}" y="${ly + S * .045}">${rgWestFirst() ? RG_IND[k] : rgWest(k)}</text></g>`;
   }
   h += `<circle class="rgw-head" cx="${C}" cy="${C - R}" r="${S * .05}" opacity="0"/>`;
   if (rg && o.centre !== false) h += `<text class="rgw-c" x="${C}" y="${C + 5}">${o.centre || ""}</text>`;
@@ -4855,14 +4889,25 @@ const rgStrip = toks => `<div class="rgstrip">${toks.map(rgTokLabel).join("")}</
 
 // ---- the study card
 function rgCard(a, shown) {
-  const r = a.rg, th = G.thaats?.[r.thaat];
-  return `<div class="rgcard" style="--rgc:${th?.col || "#e66fff"}">
-    ${rgWheel(r, {size: 280, col: th?.col, centre: shown ? a.n : "?"})}
+  const r = a.rg, th = G.thaats?.[r.thaat], full = rgFull(), col = th?.col || "#e66fff";
+  const after = shown ? `<div class="rgmood"><b>${esc(r.mood)}</b><span>${esc(r.char)}</span></div>
+      <div class="rglike"><span class="kick">Sounds like</span>${esc(r.like)}${r.song ? `<div class="mut tiny" style="margin-top:4px">Hear it in: <i>${esc(r.song)}</i></div>` : ""}</div>
+      <div class="btns" style="justify-content:center;margin-top:8px"><button class="btn sec" data-do="openRL" data-arg="${esc(a.n)}">Open in the Raga Lab</button></div>` : "";
+  const help = RGHELP ? `<div class="rghelp"><b>Reading the wheel</b><ul><li>The top of the circle is <b>Sa</b>, home. Notes get higher going clockwise.</li><li><b>Lit dots</b> are the notes this raga uses; the shape joins them.</li>
+      <li><u>Underlined</u> names are <b>komal</b> (flat); <i>italic</i> Ma is <b>tivra</b> (sharp).</li><li>The small grey names are the Western notes when Sa = ${RG_KEYS[RGKEY]}.</li>${full ? `<li>The <span class="rgvk">gold ring</span> is the vadi, the note the raga leans on; the dashed ring is its partner, the samvadi.</li>` : ""}</ul></div>` : "";
+  const opts = `<div class="rgopts2"><a href="#" data-do="rgHelp">${RGHELP ? "Hide the guide" : "What am I looking at?"}</a> · <a href="#" data-do="rgNames" data-arg="${rgWestFirst() ? "ind" : "west"}">${rgWestFirst() ? "Indian names first" : "Western names first"}</a> · <a href="#" data-do="rgFullCard" data-arg="${full ? "0" : "1"}">${full ? "Simpler card" : "Full card"}</a></div>`;
+  if (!full) return `<div class="rgcard" style="--rgc:${col}">${rgWheel(r, {size: 280, col, centre: shown ? a.n : "?", simple: true})}
+    <div class="rgctl"><button class="btn" data-do="rgPlay" data-arg="both">&#9654; Play</button><button class="btn sec rgdr ${RA.drone ? "on" : ""}" data-do="rgDrone">Tanpura</button>${rgKeySel()}</div>
+    <div class="mut tiny">${esc(r.time)}${RGNOTES ? "" : ` · <a href="#" data-do="rgShowNotes">show the notes</a>`}</div>
+    ${RGNOTES ? `<div class="rgrow"><span class="kick">Up</span>${rgStrip(r.aro)}</div><div class="rgrow"><span class="kick">Down</span>${rgStrip(r.ava)}</div>` : ""}
+    ${help}${opts}${after}</div>`;
+  return `<div class="rgcard" style="--rgc:${col}">
+    ${rgWheel(r, {size: 280, col, centre: shown ? a.n : "?"})}
     <div class="rgctl"><button class="btn sec" data-do="rgPlay" data-arg="aro">&#9654; Ascending</button><button class="btn sec" data-do="rgPlay" data-arg="ava">&#9654; Descending</button>
       <button class="btn sec rgdr ${RA.drone ? "on" : ""}" data-do="rgDrone">Tanpura</button>${rgKeySel()}</div>
     <div class="rgrow"><span class="kick">Up</span>${rgStrip(r.aro)}</div><div class="rgrow"><span class="kick">Down</span>${rgStrip(r.ava)}</div>
-    <div class="mut tiny" style="margin-top:6px">${esc(r.time)}${r.vadi ? ` · <span class="rgvk">&#9679;</span> vadi ${RG_IND[RG_SEMI[r.vadi]]} · <span class="rgsk">&#9675;</span> samvadi ${RG_IND[RG_SEMI[r.sam]]}` : ""}</div>
-    ${shown ? `<div class="rgmood"><b>${esc(r.mood)}</b><span>${esc(r.char)}</span></div><button class="btn sec" data-do="openRL" data-arg="${esc(a.n)}" style="margin-top:8px">Open in the Raga Lab</button>` : ""}
+    <div class="mut tiny" style="margin-top:6px">${esc(r.time)}${r.vadi ? ` · <span class="rgvk">&#9679;</span> vadi ${rgName(RG_SEMI[r.vadi])} · <span class="rgsk">&#9675;</span> samvadi ${rgName(RG_SEMI[r.sam])}` : ""}</div>
+    ${help}${opts}${after}
   </div>`;
 }
 
@@ -4885,12 +4930,14 @@ const RL_FEEL = [
 async function openRL(name) {
   if (play) return; const D = await rlData();
   if (name && D.answers.some(x => x.n === name)) RL.a = name;
+  if (!RL.seen) { RL.seen = true; const p = rgPath(); RL.tab = name ? "explore" : (p.done.includes("l7") || p.all ? "explore" : "start"); }
+  else if (name) RL.tab = "explore";
   RL.open = true; $("#rlview").hidden = false; renderRL();
 }
 function closeRL() { RL.open = false; RA.seq++; raDrone(false); $("#rlview").hidden = true; }
 async function renderRL() {
   const D = await rlData(), by = n => D.answers.find(x => x.n === n), A = by(RL.a), B = by(RL.b), th = t => D.thaats[t]?.col || "#e66fff";
-  const tabs = [["explore", "Explore"], ["compare", "Compare"], ["mood", "Mood map"], ["build", "Build it"], ["feel", "Notes and feelings"]];
+  const tabs = [["start", "Start here"], ["ear", "Ear training"], ["explore", "Explore"], ["compare", "Compare"], ["mood", "Raga clock"], ["build", "Build it"], ["feel", "Notes and feelings"]];
   const pick = (cur, act) => `<div class="rlpick">${D.countries.map(g => `<div class="rlth"><span style="color:${g.col}">${esc(g.name)}</span>${g.a.map(i => D.answers[i].n).map(n => `<button class="${n === cur ? "on" : ""}" style="--tc:${g.col}" data-do="${act}" data-arg="${esc(n)}">${esc(n)}</button>`).join("")}</div>`).join("")}</div>`;
   let body = "";
   if (RL.tab === "explore") {
@@ -4938,16 +4985,20 @@ async function renderRL() {
       <div class="rlinfo"><div class="kick">Build it</div><h2>${esc(T.n)}</h2><p class="mut">Tap the notes this raga uses (Sa is given). ${esc(T.rg.thaat)} thaat · ${esc(T.rg.time)}.</p>
         ${ok ? `<div class="rlres ${rev.miss.size + rev.extra.size ? "" : "good"}">${rev.miss.size + rev.extra.size ? `<b>${rev.ok.size} of ${T.rg.notes.length} right.</b> ${rev.miss.size ? `Missing: ${[...rev.miss].map(rgLabel).join(", ")}. ` : ""}${rev.extra.size ? `Not in it: ${[...rev.extra].map(rgLabel).join(", ")}.` : ""}` : "<b>Perfect.</b> Every note right."}</div>
           <div class="rgrow"><span class="kick">Up</span>${rgStrip(T.rg.aro)}</div><button class="btn sec" data-do="rlPlay" data-arg="aro" style="margin-top:8px">&#9654; Hear ${esc(T.n)}</button>` : ""}</div></div>`;
-  } else {
+  } else if (RL.tab === "start") body = rgLessonsHTML(D);
+  else if (RL.tab === "ear") body = rgEarHTML(D);
+  else {
     body = `<div class="rlfeel">${RL_FEEL.map(([n, ex, d], i) => `<div class="rlfc" style="--d:${i * 60}ms"><b>${esc(n)}</b><p>${esc(d)}</p><small class="mut">Hear it in ${esc(ex)}</small></div>`).join("")}</div>
       <p class="mut tiny" style="margin-top:14px">These are tendencies, not rules: a raga's feeling also comes from its phrases, its emphasis and the time it is sung.</p>`;
   }
-  $("#rlin").innerHTML = `<div class="lbhead"><div><div class="kick">Music · Hindustani</div><h2>Raga Lab</h2></div><button class="lbx" data-do="closeRL" aria-label="Close">&times;</button></div>
+  const P2 = rgPath();
+  $("#rlin").innerHTML = `<div class="lbhead"><div><div class="kick">Music · Hindustani</div><h2>Raga Lab</h2>
+      <div class="rgopts2" style="text-align:left;margin-top:4px">Names: <a href="#" data-do="rgNames" data-arg="ind" class="${P2.names !== "west" ? "on" : ""}">Indian first</a> / <a href="#" data-do="rgNames" data-arg="west" class="${P2.names === "west" ? "on" : ""}">Western first</a> · ${P2.done.length} of ${RG_LESSONS.length} lessons done</div></div><button class="lbx" data-do="closeRL" aria-label="Close">&times;</button></div>
     <div class="rltabs">${tabs.map(([k, n]) => `<button class="${k === RL.tab ? "on" : ""}" data-do="rlTab" data-arg="${k}">${n}</button>`).join("")}</div><div class="rlbody">${body}</div>`;
   if (RL.tab === "build") $("#rlstage .rgw")?.addEventListener("click", e => { if (RL.checked) return; const g = e.target.closest(".rgw-n"); if (!g) return; const k = +g.dataset.k; if (k === 0) return; RL.built.has(k) ? RL.built.delete(k) : RL.built.add(k); renderRL(); });
 }
 Object.assign(ACT, {
-  rgPlay: w => { const a = G.answers[study?.n ?? -1]; if (a?.rg) rgPlayIn(".rgcard", w === "ava" ? a.rg.ava : a.rg.aro); },
+  rgPlay: w => { const a = G.answers[study?.n ?? -1]; if (a?.rg) rgPlayIn(".rgcard", w === "ava" ? a.rg.ava : w === "both" ? [...a.rg.aro, ...a.rg.ava.slice(1)] : a.rg.aro); },
   rgDrone: () => raDrone(!RA.drone),
   openRL: n => openRL(n), closeRL,
   rlTab: t => { RL.tab = t; RA.seq++; renderRL(); },
@@ -4961,6 +5012,138 @@ Object.assign(ACT, {
   rlPlayBuilt: () => { const ks = [...RL.built].sort((a, b) => a - b), map = Object.fromEntries(Object.entries(RG_SEMI).map(([t, k]) => [k, t])); rgPlayIn("#rlstage", [...ks.map(k => map[k]), "S'"]); },
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && RL.open) { closeRL(); e.stopImmediatePropagation(); } }, true);
+
+/* ---- RAGAS: the gentle path in. Lessons (Start here), ear training, beginner card, Western-first names.
+   Progress: localStorage "terra-raga-path" {done:[lessonIds], full:null|bool, names:"ind"|"west", all:bool}, mirrored to the deck profile (S.rgl) in the raga deck. */
+const RG_TOK = ["S", "r", "R", "g", "G", "m", "M", "P", "d", "D", "n", "N"];
+function rgPath() {
+  let a = {}; try { a = JSON.parse(localStorage.getItem("terra-raga-path") || "{}"); } catch {}
+  const b = (typeof RAGAG !== "undefined" && RAGAG && S?.rgl) || {};
+  return {done: [...new Set([...(a.done || []), ...(b.done || [])])], full: a.full ?? b.full ?? null, names: a.names || b.names || "ind", all: !!(a.all || b.all)};
+}
+function rgPathSave(p) { try { localStorage.setItem("terra-raga-path", JSON.stringify(p)); } catch {} if (RAGAG && S) { S.rgl = p; markDirty("profile"); } }
+const rgFull = () => { const p = rgPath(); return p.full ?? p.done.includes("l6"); };
+const rgWestFirst = () => rgPath().names === "west";
+const RG_LESSONS = [
+  {id: "l1", title: "Home: Sa and the drone", sub: "Hear the note everything comes back to", unlock: [], ex: ["isSa", 4]},
+  {id: "l2", title: "The seven notes", sub: "Sa Re Ga Ma Pa Dha Ni, or do re mi", unlock: ["Bilawal"], ex: ["updown", 4]},
+  {id: "l3", title: "Your first raga: Bhupali", sub: "Five notes, and a raga is born", unlock: ["Bhupali", "Durga"], ex: ["samediff", 4, ["Bhupali", "Durga", "Bilawal"]]},
+  {id: "l4", title: "Flat notes: komal", sub: "Lower one note and the mood changes", unlock: ["Kafi", "Shivranjani"], ex: ["brightdark", 4, ["Bilawal", "Bhupali", "Durga", "Kafi", "Bhairavi", "Shivranjani", "Asavari", "Malkauns", "Yaman"]]},
+  {id: "l5", title: "The sharp Ma: tivra", sub: "Raise Ma and everything lifts", unlock: ["Yaman", "Bihag", "Hamsadhwani"], ex: ["whichnote", 3]},
+  {id: "l6", title: "Families of ragas: thaats", sub: "Ten parent scales, one note apart", unlock: ["Khamaj", "Desh", "Bhimpalasi", "Bageshree", "Asavari", "Jaunpuri", "Bhairavi", "Malkauns", "Kedar", "Shuddh Kalyan", "Deshkar", "Hindol", "Brindavani Sarang", "Miyan ki Malhar", "Darbari Kanada"], ex: ["oddone", 3]},
+  {id: "l7", title: "Time and mood", sub: "Dawn ragas, dusk ragas and the note a raga leans on", unlock: ["*"], ex: ["timeofday", 4]},
+];
+function rgUnlocked() {   // null = everything
+  const p = rgPath(); if (p.all || p.done.includes("l7")) return null;
+  return new Set(RG_LESSONS.filter(l => p.done.includes(l.id)).flatMap(l => l.unlock));
+}
+// what each lesson teaches, with inline play buttons (data-do="rgSay" plays tokens)
+const say = (label, toks) => `<button class="rgsay" data-do="rgSay" data-arg="${toks.join(" ")}">&#9654; ${label}</button>`;
+function rgLessonBody(L, D) {
+  const by = n => D.answers.find(x => x.n === n)?.rg, thW = t => ({notes: D.thaats[t].notes, aro: [], ava: []});
+  if (L.id === "l1") return `<p>Indian classical music is always heard against a <b>drone</b>, the tanpura, quietly playing <b>Sa</b> (home) and <b>Pa</b> (its fifth). Every other note gets its feeling from how it sits against Sa.</p>
+    <div class="rgsays">${say("The tanpura", ["P.", "S", "S", ".S"].map(x => x === "P." ? ".P" : x))}${say("Sa, home", ["S"])}${say("Sa, then Pa", ["S", "P"])}${say("Sa to Sa (an octave)", ["S", "S'"])}</div>
+    <p class="mut">Turn the tanpura on below and leave it running while you practise: it makes every note easier to place.</p>`;
+  if (L.id === "l2") return `<p>The seven notes are <b>Sa Re Ga Ma Pa Dha Ni</b>, the same as do re mi fa sol la ti. On the wheel, Sa sits at the top and the notes go round clockwise as they get higher. <b>Tap any note on the wheel to hear it.</b></p>
+    ${rgWheel(thW("Bilawal"), {size: 280, col: "#f2c94c", centre: "tap a note", cls: "tappable"})}<div class="rgsays">${say("All seven going up", ["S", "R", "G", "m", "P", "D", "N", "S'"])}${say("Coming down", ["S'", "N", "D", "P", "m", "G", "R", "S"])}</div>`;
+  if (L.id === "l3") { const r = by("Bhupali"); return `<p>A <b>raga</b> is a set of notes plus a way of moving through them that creates a mood. <b>Bhupali</b> uses just five notes: Sa Re Ga Pa Dha. ${esc(r.like)}</p>
+    ${rgWheel(r, {size: 280, col: "#ffd479", centre: "Bhupali", simple: true})}<div class="rgsays">${say("Bhupali going up", r.aro)}${say("Coming down", r.ava)}${say("Durga, a cousin", by("Durga").aro)}</div>
+    <p class="mut">Notice the shape: missing notes leave gaps in the wheel. Durga swaps Ga for Ma, and the whole feel changes.</p>`; }
+  if (L.id === "l4") return `<p>A note can be lowered by a small step. Indian music calls it <b>komal</b> (soft), shown underlined. Lowering just Ga turns a sunny scale sad.</p>
+    <div class="rgsays">${say("Sa, Ga", ["S", "G"])}${say("Sa, komal Ga", ["S", "g"])}${say("Bright: Bilawal", by("Bilawal").aro)}${say("Darker: Kafi (komal Ga and Ni)", by("Kafi").aro)}${say("Darkest: Bhairavi (all four komal)", by("Bhairavi").aro)}</div>
+    <p class="mut">Re, Ga, Dha and Ni can all be komal. The more komal notes, the darker the raga feels.</p>`;
+  if (L.id === "l5") return `<p>Only Ma goes the other way: it can be <b>raised</b>, called <b>tivra</b> (sharp), shown in italics. That one change gives Yaman its glow.</p>
+    <div class="rgsays">${say("Sa, Ma", ["S", "m"])}${say("Sa, tivra Ma", ["S", "M"])}${say("Bilawal", by("Bilawal").aro)}${say("Yaman (tivra Ma)", by("Yaman").aro)}</div>
+    ${rgWheel(by("Yaman"), {size: 260, col: "#ffd479", cmp: D.thaats.Bilawal.notes, colB: "#4fb3e8", centre: "Yaman vs Bilawal", simple: true})}<p class="mut">On the wheel: the gold shape is Yaman, the dashed blue one is Bilawal. They differ in exactly one note.</p>`;
+  if (L.id === "l6") return `<p>Ragas come in families called <b>thaats</b>: ten parent scales. Neighbouring thaats differ by just one note, so they form a ring on the deck's map.</p>
+    <div class="rlthrow">${["Bilawal", "Kalyan", "Khamaj", "Kafi", "Asavari", "Bhairavi"].map(t => `<div>${rgWheel(thW(t), {size: 120, col: D.thaats[t].col, centre: false, simple: true})}<b style="color:${D.thaats[t].col}">${t}</b></div>`).join("")}</div>
+    <p class="mut">Bright families (Bilawal, Kalyan, Khamaj) use mostly natural notes; shaded ones (Kafi, Asavari, Bhairavi) add komal notes; the komal Re family (Bhairav, Poorvi, Marwa, Todi) has the most exotic colours.</p>`;
+  return `<p>Every raga traditionally belongs to a <b>time of day</b>: dark, devotional ragas at dawn; bright ones by day; restless tivra-Ma ragas at sunset; deep ones at midnight. Each also <b>leans on one note</b>, its <b>vadi</b>, shown with a gold ring, with a partner note, the <b>samvadi</b>.</p>
+    <div class="rgsays">${say("Dawn: Bhairav", by("Bhairav").aro)}${say("Evening: Yaman", by("Yaman").aro)}${say("Midnight: Malkauns", by("Malkauns").aro)}</div>
+    ${rgWheel(by("Bhairav"), {size: 240, col: "#c77dff", centre: "Bhairav"})}<p class="mut">After this lesson every raga unlocks and the cards show the full detail.</p>`;
+}
+// ---- exercises: each returns {q, plays:[[label,tokens]], auto: tokens, opts, ans, explain}
+const rgPick = a => a[Math.floor(Math.random() * a.length)];
+function rgExercise(kind, D, pool) {
+  const by = n => D.answers.find(x => x.n === n), all = D.answers;
+  if (kind === "isSa") { const same = Math.random() < .45, other = rgPick(["R", "G", "m", "P", "D", "N", "S'"]); const t = same ? "S" : other;
+    return {q: "You hear Sa, then another note. Is the second note Sa again?", plays: [["Play", ["S", t]]], opts: ["Yes, Sa", "No"], ans: same ? "Yes, Sa" : "No", explain: same ? "Both were Sa." : `The second note was ${RG_IND[((rgTokSemi(t) % 12) + 12) % 12]}${t === "S'" ? " (Sa, an octave up: close! It counts as Sa in a higher octave)" : ""}.`, fix: t === "S'" ? "Yes, Sa" : null}; }
+  if (kind === "updown") { const up = Math.random() < .5, r = by("Bilawal").rg;
+    return {q: "Is this scale going up or coming down?", plays: [["Play", up ? ["S", "R", "G", "m", "P", "D", "N", "S'"] : ["S'", "N", "D", "P", "m", "G", "R", "S"]]], opts: ["Going up", "Coming down"], ans: up ? "Going up" : "Coming down", explain: up ? "Going up (aroha) climbs from Sa to the Sa above." : "Coming down (avaroha) falls from the upper Sa home."}; }
+  if (kind === "samediff") { const P = (pool || all.map(x => x.n)).map(by), A = rgPick(P), same = Math.random() < .45, B = same ? A : rgPick(P.filter(x => x.rg.notes.join() !== A.rg.notes.join()));
+    return {q: "Two ragas play one after the other. Same raga, or different?", plays: [["First", A.rg.aro], ["Second", B.rg.aro]], auto: [...A.rg.aro, ...B.rg.aro], opts: ["Same", "Different"], ans: same ? "Same" : "Different", explain: same ? `Both were ${A.n}.` : `${A.n}, then ${B.n}.`}; }
+  if (kind === "brightdark") { const P = (pool || all.map(x => x.n)).map(by).filter(x => x.rg.bright >= 3 || x.rg.bright <= 0), r = rgPick(P), bright = r.rg.bright >= 3;
+    return {q: "Does this raga sound bright or dark?", plays: [["Play", [...r.rg.aro, ...r.rg.ava.slice(1)]]], opts: ["Bright", "Dark"], ans: bright ? "Bright" : "Dark", explain: `${r.n}: ${bright ? "mostly natural or raised notes" : "komal (flat) notes"}. ${r.rg.mood}.`}; }
+  if (kind === "whichnote") { const pairs = [["Bilawal", "Kalyan"], ["Bilawal", "Khamaj"], ["Khamaj", "Kafi"], ["Kafi", "Asavari"], ["Asavari", "Bhairavi"]], [a, b] = rgPick(pairs);
+    const A = D.thaats[a].notes, B = D.thaats[b].notes, ch = A.find(k => !B.includes(k)), sc = ns => [...ns.map(k => RG_TOK[k]), "S'"];
+    return {q: `The ${a} scale, then the ${b} scale. Which note of ${a} changed?`, plays: [[a, sc(A)], [b, sc(B)]], auto: [...sc(A), ...sc(B)], opts: A.filter(k => k).map(k => rgName(k)), ans: rgName(ch), explain: `${rgName(ch)} became ${rgName(B.find(k => !A.includes(k)))}.`}; }
+  if (kind === "oddone") { const br = all.filter(x => x.rg.bright >= 3), dk = all.filter(x => x.rg.bright <= -1), odd = Math.random() < .5;
+    const two = odd ? [rgPick(br), rgPick(br)] : [rgPick(dk), rgPick(dk)], one = odd ? rgPick(dk) : rgPick(br), set = [...two, one].sort(() => Math.random() - .5);
+    return {q: "Three ragas. Which one is the odd one out?", plays: set.map((x, i) => [`Raga ${i + 1}`, x.rg.aro]), opts: ["Raga 1", "Raga 2", "Raga 3"], ans: `Raga ${set.indexOf(one) + 1}`, explain: `${set.map(x => x.n).join(", ")}: ${one.n} is the ${odd ? "dark" : "bright"} one.`}; }
+  const P = all.filter(x => (x.rg.hour >= 4 && x.rg.hour <= 11) || (x.rg.hour >= 17 && x.rg.hour <= 23)), r = rgPick(P), m = r.rg.hour <= 11;
+  return {q: "Morning raga or evening raga?", plays: [["Play", [...r.rg.aro, ...r.rg.ava.slice(1)]]], opts: ["Morning", "Evening"], ans: m ? "Morning" : "Evening", explain: `${r.n}: ${r.rg.time}. ${r.rg.mood}.`};
+}
+const rgName = k => `${RG_KOMAL.has(k) ? "komal " : k === RG_TIVRA ? "tivra " : ""}${RG_IND[k]}`;
+const RGX = {cur: null, streak: 0, right: 0, done: 0, kind: "samediff"};   // ear-training state (lab tab + lessons)
+function rgExHTML(x, picked) {
+  return `<div class="rgex"><div class="rgexq">${esc(x.q)}</div><div class="rgsays">${x.plays.map(([l, t], i) => `<button class="rgsay" data-do="rgExPlay" data-arg="${i}">&#9654; ${esc(l)}</button>`).join("")}</div>
+    <div class="rgopts">${x.opts.map(o => `<button class="${picked ? (o === x.ans || o === x.fix ? "ok" : o === picked ? "no" : "") : ""}" data-do="rgExPick" data-arg="${esc(o)}" ${picked ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+    ${picked ? `<div class="rgexr ${picked === x.ans || picked === x.fix ? "ok" : "no"}"><b>${picked === x.ans || picked === x.fix ? "Right!" : "Not this time."}</b> ${esc(x.explain)}</div>` : ""}</div>`;
+}
+Object.assign(ACT, {
+  rgSay: t => { const root = (RL.open && $("#rlin .rglesson")) || $(".rgcard") || document.body; rgPlayIn(root, t.split(" ")); },
+  rgExPlay: i => { const x = RGX.cur; if (x) raPlay(x.plays[+i][1]); },
+  rgExPick: o => { const x = RGX.cur; if (!x || RGX.picked) return; RGX.picked = o; RGX.done++; const ok = o === x.ans || o === x.fix; if (ok) { RGX.right++; RGX.streak++; } else RGX.streak = 0; renderRL(); },
+  rgExNext: () => { RGX.picked = null; RGX.cur = null; renderRL(); },
+  rgExKind: k => { RGX.kind = k; RGX.cur = null; RGX.picked = null; RGX.streak = 0; renderRL(); },
+  rgOpenLesson: id => { openRL().then(() => { RL.tab = "start"; RL.lesson = id; RL.lessonStep = "learn"; renderRL(); }); },
+  rgLesson: id => { RL.lesson = id; RGX.cur = null; RGX.picked = null; RGX.done = 0; RGX.right = 0; RL.lessonStep = "learn"; renderRL(); },
+  rgLessonPractise: () => { RL.lessonStep = "practise"; RGX.cur = null; RGX.picked = null; RGX.done = 0; RGX.right = 0; renderRL(); },
+  rgLessonsHome: () => { RL.lesson = null; renderRL(); },
+  rgUnlockAll: () => { const p = rgPath(); p.all = true; rgPathSave(p); renderRL(); if (study) render(); },
+  rgFullCard: v => { const p = rgPath(); p.full = v === "1"; rgPathSave(p); render(); if (RL.open) renderRL(); },
+  rgNames: v => { const p = rgPath(); p.names = v; rgPathSave(p); render(); if (RL.open) renderRL(); },
+  rgHelp: () => { RGHELP = !RGHELP; render(); },
+  rgShowNotes: () => { RGNOTES = !RGNOTES; render(); },
+  rgStudyNow: () => { closeRL(); if (GAME !== "raga") { try { sessionStorage.setItem("terra-auto", "new"); } catch {} setGame("raga"); } else { hideOverlays(); startStudy(null); } },
+});
+var RGHELP = false, RGNOTES = false;
+function rgLessonsHTML(D) {
+  const p = rgPath(), L = RG_LESSONS.find(x => x.id === RL.lesson);
+  if (!L) {
+    const next = RG_LESSONS.find(x => !p.done.includes(x.id));
+    return `<div class="rgpath">${RG_LESSONS.map((l, i) => { const done = p.done.includes(l.id), open = done || l === next || p.all;
+        return `<button class="rgles ${done ? "done" : ""} ${l === next ? "next" : ""}" ${open ? `data-do="rgLesson" data-arg="${l.id}"` : "disabled"} style="--d:${i * 60}ms">
+          <span class="rglnum">${done ? "&#10003;" : i + 1}</span><div><b>${esc(l.title)}</b><small>${esc(l.sub)}</small>${l.unlock.length ? `<em>${l.unlock[0] === "*" ? "Unlocks every raga" : `Unlocks ${l.unlock.length > 3 ? `${l.unlock.length} ragas` : l.unlock.join(", ")}`}</em>` : ""}</div>${open ? "" : `<span class="rglock">&#128274;</span>`}</button>`; }).join("")}</div>
+      <div class="mut tiny" style="margin-top:12px">${p.all || p.done.includes("l7") ? "Every raga is unlocked." : `New raga cards come only from lessons you've finished. <a href="#" data-do="rgUnlockAll">Skip the path and unlock everything</a>`}</div>`;
+  }
+  const n = L.ex[1];
+  if (RL.lessonStep === "learn") return `<button class="btn sec" data-do="rgLessonsHome">&larr; All lessons</button><div class="rglesson"><div class="kick">Lesson ${RG_LESSONS.indexOf(L) + 1} of ${RG_LESSONS.length}</div><h2>${esc(L.title)}</h2>
+      ${rgLessonBody(L, D)}<div class="rgctl" style="justify-content:flex-start"><button class="btn sec rgdr ${RA.drone ? "on" : ""}" data-do="rgDrone">Tanpura</button>${rgKeySel()}</div>
+      <button class="btn" data-do="rgLessonPractise" style="margin-top:10px">Practise (${n} questions) &rarr;</button></div>`;
+  if (RGX.done >= n && RGX.picked == null) {   // finished the practice
+    const pass = RGX.right >= Math.ceil(n * .6);
+    if (pass && !p.done.includes(L.id)) { p.done.push(L.id); rgPathSave(p); }
+    const un = L.unlock[0] === "*" ? "every raga" : L.unlock.join(", ");
+    return `<div class="rglesson rgdone"><svg class="pqcheck" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+      <h2>${pass ? "Lesson complete!" : "Nearly there"}</h2><p>${RGX.right} of ${n} right.${pass ? (L.unlock.length ? ` Unlocked: <b>${esc(un)}</b>.` : "") : " Get 60% to pass: have another go."}</p>
+      <div class="btns" style="justify-content:center">${pass && L.unlock.length ? `<button class="btn" data-do="rgStudyNow">Study them now</button>` : ""}${!pass ? `<button class="btn" data-do="rgLessonPractise">Try again</button>` : ""}
+        ${pass && RG_LESSONS[RG_LESSONS.indexOf(L) + 1] ? `<button class="btn ${L.unlock.length ? "sec" : ""}" data-do="rgLesson" data-arg="${RG_LESSONS[RG_LESSONS.indexOf(L) + 1].id}">Next lesson &rarr;</button>` : ""}<button class="btn sec" data-do="rgLessonsHome">All lessons</button></div></div>`;
+  }
+  if (!RGX.cur) { RGX.cur = rgExercise(L.ex[0], D, L.ex[2]); const x0 = RGX.cur; setTimeout(() => { if (RGX.cur === x0) raPlay(x0.auto || x0.plays[0][1]); }, 250); }
+  return `<button class="btn sec" data-do="rgLesson" data-arg="${L.id}">&larr; Back to the lesson</button><div class="rglesson"><div class="kick">${esc(L.title)} · question ${Math.min(RGX.done + (RGX.picked ? 0 : 1), n)} of ${n}</div>
+    <div class="pqprog" style="--sc:#e66fff"><i style="width:${100 * RGX.done / n}%"></i></div>${rgExHTML(RGX.cur, RGX.picked)}
+    ${RGX.picked ? `<button class="btn" data-do="rgExNext" style="margin-top:12px">${RGX.done >= n ? "See result" : "Next"} &rarr;</button>` : ""}</div>`;
+}
+function rgEarHTML(D) {
+  const kinds = [["samediff", "Same or different?"], ["brightdark", "Bright or dark?"], ["whichnote", "Which note changed?"], ["oddone", "Odd one out"], ["timeofday", "Morning or evening?"]];
+  if (!RGX.cur) { RGX.cur = rgExercise(RGX.kind, D); const x0 = RGX.cur; setTimeout(() => { if (RGX.cur === x0) raPlay(x0.auto || x0.plays[0][1]); }, 250); }
+  return `<div class="rltabs sm">${kinds.map(([k, n]) => `<button class="${k === RGX.kind ? "on" : ""}" data-do="rgExKind" data-arg="${k}">${n}</button>`).join("")}</div>
+    <div class="rglesson"><div class="mut tiny">${RGX.right} right of ${RGX.done}${RGX.streak > 1 ? ` · streak ${RGX.streak}` : ""} · <span class="rgctl" style="display:inline-flex;margin:0"><button class="btn sec rgdr ${RA.drone ? "on" : ""}" data-do="rgDrone">Tanpura</button>${rgKeySel()}</span></div>
+    ${rgExHTML(RGX.cur, RGX.picked)}${RGX.picked ? `<button class="btn" data-do="rgExNext" style="margin-top:12px">Next &rarr;</button>` : ""}</div>`;
+}
+// tapping a note on any wheel (not the build-it one) plays it
+document.addEventListener("click", e => { const g = e.target.closest?.(".rgw:not(.buildable) .rgw-n"); if (!g) return; const k = +g.dataset.k; raPlay([RG_TOK[k]]); rgAnimate(g.closest(".rgw"), k); setTimeout(() => rgAnimate(g.closest(".rgw"), null), 600); });
 
 /* ================================================================== PUB QUIZ: daily quiz, endless play, short themed quizzes, reviews.
    Bank: pubquiz.json {quizzes:[{id,cat,title,blurb,items:[[q,a,alts,fact?]]}], bare:[{id,cat,q,a,alts,d,mc}]}.
