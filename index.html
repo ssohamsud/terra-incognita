@@ -594,6 +594,28 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .qwins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .qwin{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--sc);background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left;transition:transform .15s}
 .qwin:hover{transform:translateY(-2px);border-color:var(--sc)}.qwin b{font-size:14px}.qwin small{font-size:11.5px;color:var(--mut)}.qwin em{font-style:normal;font-size:12px;font-weight:700;color:var(--sc);margin-top:3px}
+#pqview{position:absolute;inset:0;z-index:45;overflow-y:auto;background:radial-gradient(900px 420px at 80% -10%,color-mix(in srgb,#ffb347 10%,transparent),transparent 60%),var(--bg,#0b1118)}
+#pqview .lbin{max-width:900px}
+.pqhome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:16px;border:1px solid color-mix(in srgb,#ffb347 45%,var(--line));background:color-mix(in srgb,#ffb347 8%,var(--panel2));color:var(--ink);cursor:pointer;text-align:left;transition:transform .15s}
+.pqhome:hover{transform:translateY(-2px)}.pqhome b{display:block;font:800 19px var(--serif);margin:2px 0}.pqhome small{color:var(--mut);font-size:12.5px}.pqhome em{font-style:normal;font-weight:700;color:#ffb347;white-space:nowrap}
+.pqtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:6px}
+.pqbig{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left}
+.pqbig b{font:800 22px var(--serif)}.pqbig small{color:var(--mut);font-size:12px}.pqbig:hover:not(:disabled){border-color:#ffb347}.pqbig:disabled{opacity:.55;cursor:default}
+.pqcats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}.pqcats button{padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:12.5px}
+.pqcats button:hover{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
+.pqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pqz{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:13px 14px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--sc);background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left}
+.pqz:hover{border-color:var(--sc)}.pqz b{font-size:14px}.pqz small{font-size:11.5px;color:var(--mut)}.pqz em{font-style:normal;font-size:12px;font-weight:700;color:var(--sc);margin-top:2px}
+.pqz.full{background:color-mix(in srgb,var(--sc) 10%,var(--panel2))}.pqz.full em::after{content:" · aced"}
+.pqcard{max-width:640px;margin:10px auto 0;padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);text-align:center}
+.pqprog{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:6px}.pqprog i{display:block;height:100%;background:var(--sc)}
+.pqcat{display:inline-block;margin:12px 0 6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
+.pqq{font:700 23px/1.35 var(--serif);margin:6px 0 16px}.pqcard .type{width:100%;max-width:440px;margin:0 auto 10px;display:block;text-align:center}
+.pqmc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 auto 12px;max-width:460px}.pqmc button{padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
+.pqmc button:hover{border-color:var(--sc)}
+.pqv{font-weight:800;font-size:15px}.pqv.ok{color:var(--good,#3fcf8e)}.pqv.no{color:var(--bad,#ff5d73)}.pqa{font:800 26px var(--serif);margin:4px 0}
+.pqscore{font:800 54px var(--serif)}.pqscore span{font-size:26px;color:var(--mut)}
+.pqmiss{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);text-align:left;font-size:13px}.pqmiss b{white-space:nowrap}
 </style>
 
 <div id="app">
@@ -631,6 +653,7 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
       <div class="setmain" id="setmain"></div><button class="lbx setx" data-do="closeSet" aria-label="Close">&times;</button></div></div>
     <div id="lbview" hidden><div class="lbin" id="lbin"></div></div>
     <div id="xpview" hidden><div class="lbin" id="xpin"></div></div>
+    <div id="pqview" hidden><div class="lbin" id="pqin"></div></div>
     <div id="homeview" hidden><div class="lbin" id="homein"></div></div>
     <div id="libview" hidden><div class="lbin" id="libin"></div></div>
     <div id="pbview" hidden><div class="lbin" id="pbin"></div></div>
@@ -922,7 +945,7 @@ function setGame(g) {
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {}; XP_ALL = entries;
-  for (const [k, v] of entries) { if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvc]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
+  for (const [k, v] of entries) { if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_pub") { PUBDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvc]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
 const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp"}[GAME];
@@ -1073,9 +1096,9 @@ var LBX = {topic: "mix", tab: "all"};
 // Overall board: every player's total across all decks (sum of the per-deck xp columns that exist), their global rank and where it comes from
 var GLB = null;
 const LBCOLS = [["world", "", "Subdivisions"], ["cur", "cur_", "Currencies"], ["cap", "cap_", "Capitals"], ["flag", "flag_", "Flags"], ["city", "city_", "Cities"],
-  ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"]];
+  ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"], ["pub", "pub_", "Pub quiz"]];
 const DECKCOL = {world: "#4f9de8", cur: "#e8c15a", cap: "#c77dff", flag: "#ff5d73", city: "#ff9f43", riv: "#2ed3c6", mtn: "#9aa8bc", pop: "#6ee07a",
-  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2"};
+  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2", pub: "#ffb347"};
 // a deck-coloured bar (biggest first) + a key that names every segment, so the colours always match the labels
 function deckBarHTML(parts, unit) {   // parts: [[deckKey, name, value]]
   const ps = parts.filter(p => p[2] > 0).sort((x, y) => y[2] - x[2]), tot = ps.reduce((t, p) => t + p[2], 0) || 1;
@@ -1671,7 +1694,7 @@ function ring(n, view) {
 
 /* ================================================================== header + panes */
 function render() {
-  if (HOMEOPEN) { renderCore(); hudGlobal(); return; }
+  if (HOMEOPEN || PQOPEN) { renderCore(); hudGlobal(); return; }
   renderCore();
 }
 function renderCore() {
@@ -4429,6 +4452,224 @@ Object.assign(ACT, {
 document.addEventListener("click", e => { const p = $("#addpop"); if (p && !p.hidden && !e.target.closest(".addwrap")) p.hidden = true; else if (p && !p.hidden && e.target.closest(".addpop .tnav")) p.hidden = true; });
 
 
+/* ================================================================== PUB QUIZ: daily quiz, endless play, short themed quizzes, reviews.
+   Bank: pubquiz.json {quizzes:[{id,cat,title,blurb,items:[[q,a,alts,fact?]]}], bare:[{id,cat,q,a,alts,d,mc}]}.
+   Progress doc "x_pub" {xp, seen{key:1}, cards{key:[due, ivl days, reps, lapses]}, best{quizId:score}, daily{date:{score,n,done,ans}}, right, wrong}.
+   A miss becomes a review card (back in 10 min, then 1, 2.5x... days); "Remember this" keeps one you got right. Every correct answer earns XP that counts
+   towards the global level. */
+var PUBDOC = null, PUB = null, PQ = null, PQOPEN = false, PQB = null;
+const PUB_LS = "terra-pub";
+const PQ_CATS = ["General", "Myth & Legend", "Books", "Film & TV", "Music", "Sport", "Science", "Nature", "History", "Geography", "Food & Drink", "Art", "Words & Numbers", "Business"];
+const PQ_COL = {"General": "#9aa8bc", "Myth & Legend": "#c77dff", "Books": "#e8a35a", "Film & TV": "#ff5d73", "Music": "#ff8fd0", "Sport": "#6ee07a", "Science": "#2ed3c6",
+  "Nature": "#a6d96a", "History": "#e8c15a", "Geography": "#4f9de8", "Food & Drink": "#ff9f43", "Art": "#e66fff", "Words & Numbers": "#8ec5ff", "Business": "#dfe7f2"};
+function pubLoad() {
+  if (PUB) return PUB;
+  let loc = null; try { loc = JSON.parse(localStorage.getItem(PUB_LS) || "null"); } catch {}
+  const a = PUBDOC || {}, b = loc || {};
+  PUB = (a.xp || 0) >= (b.xp || 0) ? a : b;   // the further-along copy wins
+  PUB = {xp: 0, seen: {}, cards: {}, best: {}, daily: {}, bad: {}, right: 0, wrong: 0, ...PUB};
+  return PUB;
+}
+let PUBT = null;
+function pubSave() {
+  try { localStorage.setItem(PUB_LS, JSON.stringify(PUB)); } catch {}
+  clearTimeout(PUBT);
+  PUBT = setTimeout(async () => {
+    const body = JSON.parse(JSON.stringify(PUB));
+    try {
+      if (STORE.mode === "supa") { await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: "x_pub", data: body, updated_at: new Date().toISOString()});
+        safeUpsert("leaderboard", {user_id: STORE.uid, username: STORE.username, pub_xp: Math.round(PUB.xp), pub_known: pubKnown(), pub_mastered: pubMastered()}); }
+      else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/x_pub`).set(body);
+    } catch {}
+  }, 1500);
+}
+const pubKnown = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 1).length + Object.keys(PUB?.seen || {}).length - Object.keys(PUB?.cards || {}).length;
+const pubMastered = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 21).length;
+const pubDue = () => { const now = Date.now(); return Object.values(pubLoad().cards).filter(c => c[0] <= now).length; };
+async function pubBank() {
+  if (PQB) return PQB;
+  const j = await (await fetch("pubquiz.json")).json();
+  const items = {};
+  j.bare.forEach(b => items[b.id] = {k: b.id, cat: b.cat, q: b.q, a: b.a, alts: b.alts || [], mc: b.mc, d: b.d});
+  j.quizzes.forEach(z => z.items.forEach((it, i) => items[`${z.id}.${i}`] = {k: `${z.id}.${i}`, cat: z.cat, q: it[0], a: it[1], alts: it[2] || [], fact: it[3], quiz: z.title, qid: z.id, d: 2}));
+  PQB = {...j, items, keys: Object.keys(items)};
+  return PQB;
+}
+
+/* ---- answer checking: forgiving about case, accents, punctuation, "the", small typos and surnames */
+const pqNorm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/^\s*(the|a|an)\s+/, "")
+  .replace(/[^a-z0-9]+/g, " ").trim();
+function pqLev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let p = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
+}
+function pqMatch(it, typed) {
+  const t = pqNorm(typed); if (!t) return false;
+  const forms = [it.a, ...(it.alts || [])].map(pqNorm).filter(Boolean);
+  for (const f of forms) {
+    if (t === f || t.replace(/ /g, "") === f.replace(/ /g, "")) return true;
+    if (/\d/.test(f) || /\d/.test(t)) continue;   // numbers must be exact
+    const tol = f.length <= 4 ? 0 : f.length <= 8 ? 1 : 2;
+    if (tol && pqLev(t, f) <= tol) return true;
+  }
+  // a person's surname is enough ("Dickens" for Charles Dickens), when the answer looks like a name
+  const w = it.a.trim().split(/\s+/);
+  if (w.length >= 2 && w.length <= 4 && w.every(x => /^[A-ZÀ-Ý]/.test(x) || /^(de|da|van|von|der|la|le|al)$/.test(x))) {
+    const last = pqNorm(w[w.length - 1]); if (last.length >= 4 && (t === last || pqLev(t, last) <= (last.length >= 6 ? 1 : 0))) return true;
+  }
+  return false;
+}
+
+/* ---- XP + review scheduling */
+const pqXP = (it, how) => how === "rev" ? 5 : Math.round((it.d === 3 ? 14 : it.d === 1 ? 8 : 10) * (how === "mc" ? .5 : 1));
+function pqRecord(it, right, how) {
+  const P = pubLoad(), now = Date.now(), c = P.cards[it.k];
+  P.seen[it.k] = 1;
+  let gain = 0;
+  if (right) { P.right++; gain = pqXP(it, c && how !== "mc" ? "rev" : how); P.xp += gain; }
+  else P.wrong++;
+  if (c) {   // a review card: grow or reset its interval
+    if (right) { c[1] = c[1] ? Math.round(c[1] * 2.5 * 10) / 10 : 1; c[2]++; c[0] = now + c[1] * 864e5; }
+    else { c[1] = 0; c[3]++; c[0] = now + 10 * 60e3; }
+  } else if (!right) P.cards[it.k] = [now + 10 * 60e3, 0, 0, 1];
+  pubSave(); return gain;
+}
+function pqKeep(k) { const P = pubLoad(); if (!P.cards[k]) { P.cards[k] = [Date.now() + 864e5, 1, 1, 0]; pubSave(); } }
+
+/* ---- sessions: PQ = {mode: endless|daily|quiz|review, list:[keys], i, it, done, right, how, typed, res:[[k,right]], cat, qid} */
+function pqDaily(B, day) {
+  const r = xpRng("pub:" + day), bare = B.bare.filter(b => b.d <= 2), hard = B.bare.filter(b => b.d === 3), out = [];
+  const take = (arr, n) => { for (let j = 0; j < n && arr.length; j++) { const x = arr[Math.floor(r() * arr.length)]; if (!out.includes(x.id)) out.push(x.id); else j--; } };
+  take(bare, 6); take(hard, 1);
+  const zs = [...B.quizzes].sort(() => r() - .5).slice(0, 3);
+  zs.forEach(z => out.push(`${z.id}.${Math.floor(r() * z.items.length)}`));
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+function pqNextEndless() {
+  const B = PQB, P = pubLoad(), cat = PQ.cat;
+  let pool = B.keys.filter(k => !P.seen[k] && !P.bad[k] && (!cat || B.items[k].cat === cat) && !PQ.list.includes(k));
+  if (!pool.length) pool = B.keys.filter(k => !P.bad[k] && (!cat || B.items[k].cat === cat) && !PQ.list.includes(k));
+  const due = pubDueKeys().filter(k => !PQ.list.slice(-5).includes(k));
+  const k = due.length && Math.random() < .25 ? due[0] : pool[Math.floor(Math.random() * pool.length)];   // a due review now and then
+  PQ.list.push(k); return k;
+}
+const pubDueKeys = () => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && PQB?.items[k]).sort((a, b) => a[1][0] - b[1][0]).map(([k]) => k); };
+
+async function openPQ(tab) {
+  if (play || study) return;
+  closeLB?.(); closeLib?.(); closePB?.(); if (XPOPEN) closeXP();
+  if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
+  PQOPEN = true; $("#pqview").hidden = false; pubLoad();
+  $("#pqin").innerHTML = `<div class="mut" style="padding:40px;text-align:center">Pouring the pints...</div>`;
+  try { await pubBank(); } catch { $("#pqin").innerHTML = `<div class="mut" style="padding:40px;text-align:center">Couldn't load the questions.</div>`; return; }
+  PQ = {tab: tab || PQ?.tab || "home"}; render(); renderPQ();
+}
+function closePQ() { PQOPEN = false; PQ = null; $("#pqview").hidden = true; render(); }
+function pqStart(mode, arg) {
+  const B = PQB, P = pubLoad();
+  PQ = {tab: mode, mode, list: [], i: 0, right: 0, res: [], cat: mode === "endless" ? (arg || null) : null};
+  if (mode === "daily") { const d = xpToday(); PQ.day = d; PQ.list = pqDaily(B, d); }
+  if (mode === "quiz") { const z = B.quizzes.find(x => x.id === arg); PQ.qid = arg; PQ.list = z.items.map((_, i) => `${z.id}.${i}`).sort(() => Math.random() - .5); }
+  if (mode === "review") PQ.list = pubDueKeys().slice(0, 30);
+  if (mode === "endless") pqNextEndless();
+  if (!PQ.list.length) { PQ = {tab: "home"}; renderPQ(); return; }
+  pqShow();
+}
+function pqShow() { PQ.it = PQB.items[PQ.list[PQ.i]]; PQ.wasCard = !!pubLoad().cards[PQ.it.k]; PQ.done = false; PQ.how = "type"; PQ.typed = ""; renderPQ(); setTimeout(() => $("#pqans")?.focus(), 30); }
+function pqAnswer(typed, how) {
+  if (PQ.done) return;
+  const it = PQ.it; PQ.typed = typed; PQ.how = how || PQ.how; PQ.done = true;
+  PQ.right = typed != null && pqMatch(it, typed);
+  PQ.res.push([it.k, PQ.right, typed]); PQ.gain = pqRecord(it, PQ.right, PQ.how);
+  renderPQ();
+}
+function pqOverride() {   // "I was right": flip a wrong verdict
+  if (!PQ.done || PQ.right) return;
+  const P = pubLoad(), it = PQ.it, c = P.cards[it.k];
+  PQ.right = true; PQ.res[PQ.res.length - 1][1] = true; P.wrong = Math.max(0, P.wrong - 1); P.right++; PQ.gain = pqXP(it, PQ.how); P.xp += PQ.gain;
+  if (c && c[2] === 0 && c[3] === 1) delete P.cards[it.k]; else if (c) { c[1] = Math.max(1, c[1]); c[3] = Math.max(0, c[3] - 1); c[0] = Date.now() + c[1] * 864e5; }
+  pubSave(); renderPQ();
+}
+function pqNext() {
+  if (!PQ?.done) return;
+  if (PQ.mode === "endless") { PQ.i++; pqNextEndless(); return pqShow(); }
+  if (PQ.i + 1 < PQ.list.length) { PQ.i++; return pqShow(); }
+  // finished a fixed set
+  const P = pubLoad(), score = PQ.res.filter(r => r[1]).length, n = PQ.list.length;
+  if (PQ.mode === "daily") { if (!P.daily[PQ.day]) { P.daily[PQ.day] = {score, n, ans: PQ.res.map(r => [r[0], r[1] ? 1 : 0])}; P.xp += 25; } }
+  if (PQ.mode === "quiz") { const old = P.best[PQ.qid] || 0; if (score > old) P.best[PQ.qid] = score; if (score === n && old < n) P.xp += 20; }
+  pubSave(); PQ.end = {score, n}; renderPQ();
+}
+
+function renderPQ() {
+  const P = pubLoad(), B = PQB, el = $("#pqin"); if (!el || !PQ) return;
+  try { hudGlobal(); } catch {}
+  const due = pubDue(), today = P.daily[xpToday()];
+  const head = `<div class="lbhead"><div><div class="kick">Pub Quiz</div><h2>${PQ.mode && !PQ.end ? esc(PQ.mode === "quiz" ? B.quizzes.find(z => z.id === PQ.qid).title : PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : PQ.cat || "Endless") : "Pub Quiz"}</h2>
+      <div class="mut tiny" style="margin-top:4px">${fmt(P.xp)} XP · ${fmt(P.right)} right · ${due} review${due === 1 ? "" : "s"} due</div></div>
+      <div class="row" style="gap:8px">${PQ.mode ? `<button class="btn sec" data-do="pqHome">Menu</button>` : ""}<button class="lbx" data-do="closePQ" aria-label="Close">&times;</button></div></div>`;
+  if (PQ.end) {
+    const miss = PQ.res.filter(r => !r[1]);
+    el.innerHTML = head + `<div class="pqcard pqend"><div class="kick">${PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : "Quiz"} done</div>
+      <div class="pqscore">${PQ.end.score}<span>/${PQ.end.n}</span></div>
+      ${miss.length ? `<div class="mut" style="margin:8px 0 6px">Saved for review:</div>${miss.map(r => { const it = B.items[r[0]]; return `<div class="pqmiss"><span>${esc(it.q)}</span><b>${esc(it.a)}</b></div>`; }).join("")}` : `<div class="mut" style="margin-top:8px">A perfect round.</div>`}
+      <div class="btns" style="justify-content:center;margin-top:16px">${PQ.mode === "quiz" ? `<button class="btn sec" data-do="pqGo" data-arg="quiz:${PQ.qid}">Try again</button>` : ""}<button class="btn" data-do="pqGo" data-arg="endless">Keep going: endless</button><button class="btn sec" data-do="pqHome">Menu</button></div></div>`;
+    return;
+  }
+  if (!PQ.mode) {   // menu
+    const cats = PQ_CATS.filter(c => B.quizzes.some(z => z.cat === c));
+    const quizTile = z => { const b = P.best[z.id] || 0, n = z.items.length; return `<button class="pqz ${b === n ? "full" : ""}" style="--sc:${PQ_COL[z.cat]}" data-do="pqGo" data-arg="quiz:${z.id}"><b>${esc(z.title)}</b><small>${esc(z.blurb)}</small><em>${b ? `${b}/${n}` : `${n} questions`} · ~${Math.max(2, Math.round(n * .4))} min</em></button>`; };
+    const qcat = PQ.qcat || "All";
+    el.innerHTML = head + `<div class="pqtop">
+        <button class="pqbig" data-do="pqGo" data-arg="daily" ${today ? "disabled" : ""}><span class="kick">Today's quiz</span><b>${today ? `${today.score}/${today.n}` : "10 questions"}</b><small>${today ? "Done for today. New one at midnight" : "Same questions for everyone today · +25 XP"}</small></button>
+        <button class="pqbig" data-do="pqGo" data-arg="endless"><span class="kick">Endless</span><b>Keep playing</b><small>${fmt(B.keys.length - Object.keys(P.seen).length)} questions you haven't seen</small></button>
+        <button class="pqbig" data-do="pqGo" data-arg="review" ${due ? "" : "disabled"}><span class="kick">Reviews</span><b>${due} due</b><small>${due ? "The ones you missed, back for another go" : "Nothing due. Misses come back here"}</small></button></div>
+      <div class="pqcats"><span class="mut tiny">Endless by topic:</span>${PQ_CATS.filter(c => B.keys.some(k => B.items[k].cat === c)).map(c => `<button style="--sc:${PQ_COL[c]}" data-do="pqGo" data-arg="endless:${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <div class="hmh" style="margin:22px 0 8px"><span>Short quizzes</span><span class="mut tiny" style="text-transform:none;letter-spacing:0">${B.quizzes.filter(z => (P.best[z.id] || 0) === z.items.length).length} of ${B.quizzes.length} aced</span></div>
+      <div class="libtabs">${["All", ...cats].map(c => `<button class="${c === qcat ? "on" : ""}" style="--sc:${PQ_COL[c] || "var(--accent)"}" data-do="pqCat" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <div class="pqgrid">${B.quizzes.filter(z => qcat === "All" || z.cat === qcat).map(quizTile).join("")}</div>
+      <div class="mut tiny" style="margin-top:18px;text-align:center">${esc(B.credit)}</div>`;
+    return;
+  }
+  const it = PQ.it, n = PQ.mode === "endless" ? null : PQ.list.length, c = P.cards[it.k];
+  const prog = n ? `<div class="pqprog"><i style="width:${100 * PQ.i / n}%"></i></div><div class="mut tiny">${PQ.i + 1} of ${n}</div>` : `<div class="mut tiny">${PQ.res.filter(r => r[1]).length} right this session · ${PQ.res.length} played</div>`;
+  const verdict = !PQ.done ? "" : `<div class="pqv ${PQ.right ? "ok" : "no"}">${PQ.right ? `Right! +${PQ.gain || 0} XP` : PQ.typed ? "Not quite" : "The answer"}</div>
+    <div class="pqa">${esc(it.a)}</div>${PQ.typed && !PQ.right ? `<div class="mut tiny">You said: ${esc(PQ.typed)}</div>` : ""}${it.fact ? `<div class="mut" style="margin-top:6px">${esc(it.fact)}</div>` : ""}
+    ${!PQ.right ? `<div class="mut tiny" style="margin-top:6px">Saved to your reviews.</div>` : ""}
+    <div class="btns" style="justify-content:center;margin-top:12px">${!PQ.right && PQ.typed ? `<button class="btn sec" data-do="pqOverride">I was right</button>` : ""}${PQ.right && !P.cards[it.k] ? `<button class="btn sec" data-do="pqKeepIt">Remember this</button>` : ""}<button class="btn" data-do="pqNext" id="pqnext">Next &rarr;</button></div>
+    ${it.k[0] === "b" ? `<div style="margin-top:10px"><a href="#" class="mut tiny" data-do="pqBad">Bad question? Never show it again</a></div>` : ""}`;
+  const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
+  el.innerHTML = head + `<div class="pqcard" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${prog}
+      <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
+      <div class="pqq">${esc(it.q)}</div>
+      ${PQ.done ? verdict : `${choices}<input id="pqans" class="type" placeholder="Type your answer, Enter to submit" autocomplete="off" spellcheck="false">
+        <div class="btns" style="justify-content:center"><button class="btn" data-do="pqSubmit">Answer</button>${it.mc && PQ.how !== "mc" ? `<button class="btn sec" data-do="pqChoices">Show choices (half XP)</button>` : ""}<button class="btn sec" data-do="pqSkip">Don't know</button></div>`}
+    </div>`;
+  if (PQ.done) setTimeout(() => $("#pqnext")?.focus(), 30);
+  else { const inp = $("#pqans"); if (inp) inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) pqAnswer(inp.value); } }; }
+}
+document.addEventListener("keydown", e => {   // Enter = next, Escape = menu/close, while the pub quiz is open
+  if (!PQOPEN) return;
+  if (e.key === "Escape") { e.stopImmediatePropagation(); if (PQ?.mode && !PQ.end) { PQ = {tab: "home"}; renderPQ(); } else closePQ(); return; }
+  if (e.key === "Enter" && PQ?.done && document.activeElement?.id !== "pqnext") { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) pqNext(); }
+}, true);
+Object.assign(ACT, {
+  openPQ: () => openPQ(), closePQ,
+  pqHome: () => { PQ = {tab: "home", qcat: PQ?.qcat}; renderPQ(); },
+  pqCat: c => { PQ.qcat = c; renderPQ(); },
+  pqGo: v => { const [m, ...rest] = v.split(":"); pqStart(m, rest.join(":") || null); },
+  pqSubmit: () => pqAnswer($("#pqans")?.value || ""),
+  pqSkip: () => pqAnswer(null),
+  pqChoices: () => { PQ.how = "mc"; renderPQ(); },
+  pqPick: m => pqAnswer(m, "mc"),
+  pqNext, pqOverride,
+  pqBad: () => { const P = pubLoad(), k = PQ.it.k; P.bad[k] = 1; delete P.cards[k]; pubSave(); pqNext(); },
+  pqKeepIt: () => { pqKeep(PQ.it.k); renderPQ(); },
+});
+
 /* ================================================================== Home: pick what to study, with a GLOBAL level across every deck */
 const DECK_ICON = {
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5 7h14M5 17h14"/>',
@@ -4465,6 +4706,7 @@ function globalStats() {
     known += d.st.known;
     xp += d.g === GAME ? xpBreakdown().total : (d.st.xpT ?? (d.st.seen ? xpFor(d.st.level) : 0));
   }
+  try { xp += pubLoad().xp || 0; } catch {}
   const L = glevelOf(xp), lo = gxpFor(L), hi = gxpFor(L + 1);
   return {decks, xp: Math.round(xp), known, L, f: (xp - lo) / (hi - lo), toNext: Math.round(hi - xp), rank: grankOf(L), next: GRANKS.find(r => r[0] > L)};
 }
@@ -4496,29 +4738,6 @@ function homeDecks(g) {   // pinned decks, or (until you pin some) the decks you
   if (pins) return pins.map(k => g.decks.find(d => d.g === k)).filter(Boolean);
   return g.decks.filter(d => d.st.seen).sort((a, b) => b.st.known - a.st.known).slice(0, 4);
 }
-// Quick wins: bite-sized groups (5-30 cards) you haven't finished, ~15 minutes each. quick.json = {deck: [[groupIdx, name, size, tier]]}
-var QUICK = null;
-function loadQuick() { if (QUICK) return; QUICK = {}; fetch("quick.json").then(r => r.json()).then(j => { QUICK = j; if (HOMEOPEN) renderHome(); }).catch(() => {}); }
-function quickWins(g, k = 3) {
-  if (!QUICK) return [];
-  const started = new Set(g.decks.filter(d => d.st.seen).map(d => d.g)), cand = [];
-  for (const d of g.decks) {
-    const docs = d.g === GAME ? null : deckDocs(d.g);
-    for (const [i, name, n, tier] of QUICK[d.g] || []) {
-      let known = 0, seen = 0;
-      if (d.g === GAME) { for (const x of G.countries[i]?.a || []) { const r = REC[G.answers[x].id]; if (r) { seen++; if (r[5] < 0) known++; } } }
-      else for (const r of Object.values(docs["c" + i]?.cards || {})) { if (!r) continue; seen++; if (r[5] < 0) known++; }
-      const left = n - known; if (left <= 0) continue;
-      // in-progress groups first, then decks you've started, then easier tiers and smaller groups
-      cand.push({d, i, name, n, left, score: (seen ? 0 : 100) + (started.has(d.g) ? 0 : 40) + tier * 8 + left});
-    }
-  }
-  cand.sort((a, b) => a.score - b.score);
-  const day = +dayKey().replace(/\D/g, "") || 0, top = cand.slice(0, 18), out = [], used = new Set();
-  for (let j = 0; j < top.length && out.length < k; j++) { const c = top[(j + day) % top.length]; if (used.has(c.d.g)) continue; used.add(c.d.g); out.push(c); }
-  return out;
-}
-const quickMin = left => Math.max(3, Math.round(left * 0.7));
 function quickStart(i) {
   const need = newQueue(i).length, c = counts(i);
   if (need > c.newLeft) { const d = dayKey(); S.extra[d] = (S.extra[d] || 0) + (need - c.newLeft); markDirty("profile"); }
@@ -4528,7 +4747,6 @@ function renderHome() {
   const g = globalStats(), icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
   const due = g.decks.map(d => ({d, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n), totDue = due.reduce((t, x) => t + x.n, 0);
   const mine = homeDecks(g), pinned = !!PINS.get();
-  loadQuick(); const qw = quickWins(g);
   const tiles = mine.map(d => { const pct = d.st.known / d.st.total, n = deckDue(d.g);
     return `<button class="htile ${d.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[d.g] || d.sec.col}" data-do="homeGo" data-arg="${d.g}" title="${esc(d.lat || d.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(d.g)}</span><b>${esc(d.name)}</b><small>${n ? `<span class="hdue">${fmt(n)} due</span>` : d.st.known ? `${Math.round(pct * 100)}%` : "Start"}</small></button>`; }).join("");
   $("#homein").innerHTML = `<div class="hmin">
@@ -4537,8 +4755,8 @@ function renderHome() {
     <button class="hgo" data-do="studyToday">${totDue ? `Study today<small>${fmt(totDue)} due${due.length > 1 ? ` across ${due.length} decks · starting with ${esc(due[0].d.name)}` : ` in ${esc(due[0].d.name)}`}</small>` : `Learn something new<small>Nothing due · new cards in ${esc((mine[0] || g.decks[0]).name)}</small>`}</button>
     <div class="hmh"><span>Your decks</span><a href="#" data-do="openLib">${pinned ? "Edit pins" : "Pin decks"}</a></div>
     ${mine.length ? `<div class="hgrid">${tiles}</div>` : `<div class="mut" style="text-align:center;padding:14px">Pick a deck from the library to begin.</div>`}
-    ${qw.length ? `<div class="hmh"><span>Quick wins</span><span class="mut tiny" style="letter-spacing:0;text-transform:none">about 15 minutes or less</span></div>
-    <div class="qwins">${qw.map(c => `<button class="qwin" style="--sc:${DECKCOL[c.d.g] || c.d.sec.col}" data-do="quickGo" data-arg="${c.d.g}:${c.i}"><b>${esc(c.name)}</b><small>${esc(c.d.name)} · ${c.left < c.n ? `${c.left} of ${c.n} left` : `${c.n} cards`}</small><em>~${quickMin(c.left)} min</em></button>`).join("")}</div>` : ""}
+    ${(() => { const P = pubLoad(), t = P.daily[xpToday()], d = pubDue(); return `<button class="pqhome" data-do="openPQ"><div><span class="kick">Pub Quiz</span><b>${t ? `Today's quiz: ${t.score}/${t.n}` : "Today's quiz is ready"}</b>
+      <small>Endless questions, ${PQB ? PQB.quizzes.length : "60"}+ short quizzes${d ? ` · <span class="hdue">${d} review${d === 1 ? "" : "s"} due</span>` : ""}</small></div><em>${fmt(P.xp)} XP &rarr;</em></button>`; })()}
     <div class="hlinks"><button class="btn sec" data-do="openXP">Today's Expedition</button><button class="btn sec" data-do="openLib">Browse all decks</button></div>
   </div>`;
 }
@@ -4552,8 +4770,6 @@ Object.assign(ACT, {
     if (tgt === GAME) { closeHome(); startStudy(null, mode === "rev"); }
     else { try { sessionStorage.setItem("terra-auto", mode); } catch {} setGame(tgt); }
   },
-  quickGo: v => { const [g, i] = v.split(":"); try { sessionStorage.setItem("terra-in", "1"); } catch {}
-    if (g === GAME) { closeHome(); quickStart(+i); } else { try { sessionStorage.setItem("terra-auto", "q" + i); } catch {} setGame(g); } },
   pinDeck: g => { const st = globalStats(); let p = PINS.get() || homeDecks(st).map(d => d.g); p = p.includes(g) ? p.filter(x => x !== g) : [...p, g]; PINS.set(p); if (!$("#libview").hidden) renderLib(); if (HOMEOPEN) renderHome(); },
 });
 

@@ -71,6 +71,9 @@ alter table public.leaderboard
   add column if not exists sp_known int not null default 0,
   add column if not exists sp_mastered int not null default 0,
   add column if not exists sp_map text,
+  add column if not exists pub_xp int not null default 0,
+  add column if not exists pub_known int not null default 0,
+  add column if not exists pub_mastered int not null default 0,
   add column if not exists theme jsonb;
 
 -- 2. TODAY'S FOCUS board (cards revised per deck today, focus minutes)
