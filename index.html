@@ -4564,6 +4564,8 @@ const SECTIONS = [
   {id: "sci", name: "Science", col: "#3fcf8e", blurb: "From the periodic table to the night sky", icon: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>', decks: [
     {g: "elem", name: "The elements", lat: "Elementa Incognita", sub: "All 118"}, {g: "astra", name: "Constellations", lat: "Astra Incognita", sub: "All 88, in the real night sky"},
     {g: "sp", name: "Space", lat: "Caelum Incognitum", sub: "Planets, moons, spacecraft, stars"}, {g: "sci", name: "Scientists", lat: "Sapientes Incogniti", sub: "88 scientists on a timeline"}]},
+  {id: "music", name: "Music", col: "#e66fff", blurb: "Scales, sounds and the stories behind them", icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', decks: [
+    {soon: "Indian ragas", lat: "Ragas Incogniti"}, {soon: "Instruments", lat: "Instrumenta Incognita"}, {soon: "Composers", lat: "Compositores Incogniti"}]},
 ];
 const DECK_N = {world: 4299, cur: 196, tube: 507, elem: 118, cap: 245, flag: 255, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
@@ -5051,6 +5053,7 @@ function gxLandsSpec() {
     {id: "travel", name: "Travel", kind: "sec", col: sec("travel").col, lat: 38, lon: 96, r: 21, regions: decks(sec("travel")), seed: 23},
     {id: "hist", name: "History & Politics", kind: "sec", col: sec("hist").col, lat: -16, lon: 172, r: 27, regions: decks(sec("hist")), seed: 37},
     {id: "sci", name: "Science", kind: "sec", col: sec("sci").col, lat: 8, lon: -98, r: 25, regions: decks(sec("sci")), seed: 41},
+    {id: "music", name: "Music", kind: "sec", col: sec("music").col, lat: 56, lon: -164, r: 19, regions: decks(sec("music")), seed: 89},
     {id: "pub", name: "Pub Quiz", kind: "pub", col: "#ffb347", lat: -38, lon: 64, r: 17, regions: pqCats.map(c => ({key: "pq:" + c, name: c, cat: c, col: PQ_COL[c] || "#ffb347"})), seed: 53},
     {id: "exp", name: "Expedition", kind: "exp", col: "#b07cff", lat: 52, lon: -36, r: 11, regions: [{key: "exp", name: "Today's Expedition", col: "#b07cff"}], seed: 67},
     {id: "rev", name: "Reviews", kind: "rev", col: "#e8c15a", lat: -44, lon: -58, r: 11, regions: [{key: "rev", name: "Reviews", col: "#e8c15a"}], seed: 79},
