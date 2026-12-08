@@ -591,6 +591,9 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .libtabs button span{opacity:.6;margin-left:3px}.libtabs button.on{color:var(--ink);border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
 #libview{z-index:44}
 .ldeck>div:nth-child(2){padding-right:52px}
+.qwins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.qwin{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--sc);background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left;transition:transform .15s}
+.qwin:hover{transform:translateY(-2px);border-color:var(--sc)}.qwin b{font-size:14px}.qwin small{font-size:11.5px;color:var(--mut)}.qwin em{font-style:normal;font-size:12px;font-weight:700;color:var(--sc);margin-top:3px}
 </style>
 
 <div id="app">
@@ -4493,10 +4496,39 @@ function homeDecks(g) {   // pinned decks, or (until you pin some) the decks you
   if (pins) return pins.map(k => g.decks.find(d => d.g === k)).filter(Boolean);
   return g.decks.filter(d => d.st.seen).sort((a, b) => b.st.known - a.st.known).slice(0, 4);
 }
+// Quick wins: bite-sized groups (5-30 cards) you haven't finished, ~15 minutes each. quick.json = {deck: [[groupIdx, name, size, tier]]}
+var QUICK = null;
+function loadQuick() { if (QUICK) return; QUICK = {}; fetch("quick.json").then(r => r.json()).then(j => { QUICK = j; if (HOMEOPEN) renderHome(); }).catch(() => {}); }
+function quickWins(g, k = 3) {
+  if (!QUICK) return [];
+  const started = new Set(g.decks.filter(d => d.st.seen).map(d => d.g)), cand = [];
+  for (const d of g.decks) {
+    const docs = d.g === GAME ? null : deckDocs(d.g);
+    for (const [i, name, n, tier] of QUICK[d.g] || []) {
+      let known = 0, seen = 0;
+      if (d.g === GAME) { for (const x of G.countries[i]?.a || []) { const r = REC[G.answers[x].id]; if (r) { seen++; if (r[5] < 0) known++; } } }
+      else for (const r of Object.values(docs["c" + i]?.cards || {})) { if (!r) continue; seen++; if (r[5] < 0) known++; }
+      const left = n - known; if (left <= 0) continue;
+      // in-progress groups first, then decks you've started, then easier tiers and smaller groups
+      cand.push({d, i, name, n, left, score: (seen ? 0 : 100) + (started.has(d.g) ? 0 : 40) + tier * 8 + left});
+    }
+  }
+  cand.sort((a, b) => a.score - b.score);
+  const day = +dayKey().replace(/\D/g, "") || 0, top = cand.slice(0, 18), out = [], used = new Set();
+  for (let j = 0; j < top.length && out.length < k; j++) { const c = top[(j + day) % top.length]; if (used.has(c.d.g)) continue; used.add(c.d.g); out.push(c); }
+  return out;
+}
+const quickMin = left => Math.max(3, Math.round(left * 0.7));
+function quickStart(i) {
+  const need = newQueue(i).length, c = counts(i);
+  if (need > c.newLeft) { const d = dayKey(); S.extra[d] = (S.extra[d] || 0) + (need - c.newLeft); markDirty("profile"); }
+  startStudy(i);
+}
 function renderHome() {
   const g = globalStats(), icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
   const due = g.decks.map(d => ({d, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n), totDue = due.reduce((t, x) => t + x.n, 0);
   const mine = homeDecks(g), pinned = !!PINS.get();
+  loadQuick(); const qw = quickWins(g);
   const tiles = mine.map(d => { const pct = d.st.known / d.st.total, n = deckDue(d.g);
     return `<button class="htile ${d.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[d.g] || d.sec.col}" data-do="homeGo" data-arg="${d.g}" title="${esc(d.lat || d.name)}"><span class="hring" style="--p:${(pct * 100).toFixed(1)}">${icon(d.g)}</span><b>${esc(d.name)}</b><small>${n ? `<span class="hdue">${fmt(n)} due</span>` : d.st.known ? `${Math.round(pct * 100)}%` : "Start"}</small></button>`; }).join("");
   $("#homein").innerHTML = `<div class="hmin">
@@ -4505,6 +4537,8 @@ function renderHome() {
     <button class="hgo" data-do="studyToday">${totDue ? `Study today<small>${fmt(totDue)} due${due.length > 1 ? ` across ${due.length} decks · starting with ${esc(due[0].d.name)}` : ` in ${esc(due[0].d.name)}`}</small>` : `Learn something new<small>Nothing due · new cards in ${esc((mine[0] || g.decks[0]).name)}</small>`}</button>
     <div class="hmh"><span>Your decks</span><a href="#" data-do="openLib">${pinned ? "Edit pins" : "Pin decks"}</a></div>
     ${mine.length ? `<div class="hgrid">${tiles}</div>` : `<div class="mut" style="text-align:center;padding:14px">Pick a deck from the library to begin.</div>`}
+    ${qw.length ? `<div class="hmh"><span>Quick wins</span><span class="mut tiny" style="letter-spacing:0;text-transform:none">about 15 minutes or less</span></div>
+    <div class="qwins">${qw.map(c => `<button class="qwin" style="--sc:${DECKCOL[c.d.g] || c.d.sec.col}" data-do="quickGo" data-arg="${c.d.g}:${c.i}"><b>${esc(c.name)}</b><small>${esc(c.d.name)} · ${c.left < c.n ? `${c.left} of ${c.n} left` : `${c.n} cards`}</small><em>~${quickMin(c.left)} min</em></button>`).join("")}</div>` : ""}
     <div class="hlinks"><button class="btn sec" data-do="openXP">Today's Expedition</button><button class="btn sec" data-do="openLib">Browse all decks</button></div>
   </div>`;
 }
@@ -4518,6 +4552,8 @@ Object.assign(ACT, {
     if (tgt === GAME) { closeHome(); startStudy(null, mode === "rev"); }
     else { try { sessionStorage.setItem("terra-auto", mode); } catch {} setGame(tgt); }
   },
+  quickGo: v => { const [g, i] = v.split(":"); try { sessionStorage.setItem("terra-in", "1"); } catch {}
+    if (g === GAME) { closeHome(); quickStart(+i); } else { try { sessionStorage.setItem("terra-auto", "q" + i); } catch {} setGame(g); } },
   pinDeck: g => { const st = globalStats(); let p = PINS.get() || homeDecks(st).map(d => d.g); p = p.includes(g) ? p.filter(x => x !== g) : [...p, g]; PINS.set(p); if (!$("#libview").hidden) renderLib(); if (HOMEOPEN) renderHome(); },
 });
 
@@ -4552,7 +4588,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   G = g; compile(); if (G.world) WORLD = G.world; buildAch();
   setTimeout(() => { let inside = false; try { inside = sessionStorage.getItem("terra-in") === "1" || new URLSearchParams(location.search).has("game"); } catch {} if (!inside) openHome();
     let auto = null; try { auto = sessionStorage.getItem("terra-auto"); sessionStorage.removeItem("terra-auto"); } catch {}
-    if (auto) setTimeout(() => { try { if (!play && !study) startStudy(null, auto === "rev"); } catch {} }, 700); }, 0);
+    if (auto) setTimeout(() => { try { if (!play && !study) { if (auto[0] === "q") quickStart(+auto.slice(1)); else startStudy(null, auto === "rev"); } } catch {} }, 700); }, 0);
   $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandName").textContent = T.brand; $("#brandSub").textContent = T.sub; document.title = T.brand;
   $("#modeSel").value = GAME; $("#modeSel").onchange = e => setGame(e.target.value);
   S = docs.profile || {};
