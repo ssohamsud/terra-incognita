@@ -766,6 +766,16 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .pqseg button{padding:10px;border-radius:12px;border:0;background:transparent;color:var(--mut);cursor:pointer;font:800 15px var(--serif);transition:background .2s,color .2s}
 .pqseg button small{display:block;font:500 11px var(--sans,Inter);margin-top:2px;opacity:.75}.pqseg button.on{background:color-mix(in srgb,#ffb347 16%,var(--panel));color:var(--ink)}
 .pqctx{font-size:13px;color:var(--mut);font-style:italic;max-width:560px;margin:4px auto 0;line-height:1.45}
+.pqrev{width:100%;display:flex;align-items:center;gap:14px;margin:6px 0 4px;padding:14px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--panel2));color:var(--ink);cursor:pointer;text-align:left}
+.pqrev b{font:800 18px var(--serif)}.pqrev>span:nth-of-type(1){flex:1;color:var(--mut);font-size:13px}.pqrev .hx-arrow{width:40px;height:40px;color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);animation:none}
+.pqlvrow{display:flex;align-items:center;gap:12px;margin:4px 0 14px;flex-wrap:wrap}
+.pqtopics{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.pqt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 16px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left;
+  overflow:hidden;animation:hxUp .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 35ms);transition:transform .2s,border-color .2s,box-shadow .2s}
+.pqt::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--sc,#ffb347)}
+.pqt:hover{transform:translateY(-2px);border-color:var(--sc,#ffb347);box-shadow:0 12px 30px color-mix(in srgb,var(--sc,#ffb347) 16%,transparent)}
+.pqt b{font:800 17px var(--serif)}.pqt small{font-size:12px;color:var(--mut)}.pqt .gx-pb{width:100%;--rc:var(--sc,#ffb347)}
+.pqt .pqti{display:none}.pqt.all{--sc:#ffb347;background:color-mix(in srgb,#ffb347 9%,var(--panel2))}.pqt.none{opacity:.55}
 </style>
 
 <div id="app">
@@ -4707,6 +4717,7 @@ function pqRecord(it, right, how) {
   let gain = 0;
   if (right) { P.right++; gain = pqXP(it, c && how !== "mc" ? "rev" : how); P.xp += gain; }
   else P.wrong++;
+  const cs = (P.cs ||= {})[it.cat] ||= [0, 0]; cs[1]++; if (right) cs[0]++;
   if (c) {   // a review card: grow or reset its interval
     if (right) { c[1] = c[1] ? Math.round(c[1] * 2.5 * 10) / 10 : 1; c[2]++; c[0] = now + c[1] * 864e5; }
     else { c[1] = 0; c[3]++; c[0] = now + 10 * 60e3; }
@@ -4730,6 +4741,7 @@ function pqNextEndless() {
   const ok = k => { const it = B.items[k]; return !P.bad[k] && (!cat || it.cat === cat) && (PQ.lvl ? it.d === PQ.lvl && !it.list : !it.list || !PQLVL) && !PQ.list.includes(k); };
   let pool = B.keys.filter(k => !P.seen[k] && ok(k));
   if (!pool.length) pool = B.keys.filter(ok);
+  if (!pool.length && PQ.lvl) { PQ.lvl = 0; return pqNextEndless(); }   // nothing at that level in this topic: use every level
   const due = pubDueKeys().filter(k => !PQ.list.slice(-5).includes(k));
   const k = due.length && Math.random() < .25 ? due[0] : pool[Math.floor(Math.random() * pool.length)];   // a due review now and then
   PQ.list.push(k); return k;
@@ -4805,7 +4817,7 @@ function pqNextQuiz(after) {   // the next set you haven't finished: same topic 
 }
 const pqQuizDue = id => { const now = Date.now(), C = pubLoad().cards; return (PQB.set[id]?.keys || []).filter(k => C[k] && C[k][0] <= now).length; };
 var PQLVL = (() => { try { return +localStorage.getItem("terra-pq-lvl") || 0; } catch { return 0; } })();
-var PQS = (() => { try { return JSON.parse(localStorage.getItem("terra-pq-view") || "null"); } catch { return null; } })() || {tab: "rounds", cat: "General", lvl: 1, lcat: "All"};
+var PQS = (() => { try { return JSON.parse(localStorage.getItem("terra-pq-view") || "null"); } catch { return null; } })() || {tab: "topics", lcat: "All"};
 const pqSaveView = () => { try { localStorage.setItem("terra-pq-view", JSON.stringify(PQS)); localStorage.setItem("terra-pq-lvl", String(PQLVL)); } catch {} };
 function pqCelebrate() {   // check mark draws, score counts up, confetti burst
   const box = $(".pqend"); if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -4850,33 +4862,41 @@ function renderPQ() {
     setTimeout(() => $(".pqend .btn")?.focus(), 50);
     return;
   }
-  if (!PQ.mode) {   // menu: endless + reviews, then Pub rounds (real questions) or Lists to learn (written for the site)
-    const lv = B.lv, isR = PQS.tab === "rounds";
-    const rcats = PQ_CATS.filter(c => B.sets.some(x => x.kind === "round" && x.cat === c)); if (!rcats.includes(PQS.cat)) PQS.cat = rcats[0];
-    const rl = [1, 2, 3, 4].filter(d => B.sets.some(x => x.kind === "round" && x.cat === PQS.cat && x.d === d)); if (!rl.includes(PQS.lvl)) PQS.lvl = rl[0];
-    const lcats = ["All", ...PQ_CATS.filter(c => B.quizzes.some(z => z.cat === c))];
-    const view = isR ? B.sets.filter(x => x.kind === "round" && x.cat === PQS.cat && x.d === PQS.lvl) : B.sets.filter(x => x.kind === "list" && (PQS.lcat === "All" || x.cat === PQS.lcat));
-    const tile = z => { const b = P.best[z.id] || 0, n = z.keys.length, done = pqDone(z.id), ace = b >= n, due = pqQuizDue(z.id);
-      return `<button class="pqz ${done ? "done" : ""} ${ace ? "full" : ""} ${PQJUST === z.id ? "just" : ""}" style="--sc:${PQ_COL[z.cat] || "#9aa8bc"}" data-do="pqGo" data-arg="quiz:${z.id}">
-        ${done ? `<span class="pqbadge">${ace ? "&#9733; Aced" : "&#10003; Done"}</span>` : ""}<b>${esc(z.kind === "round" ? `Round ${z.n}` : z.title)}</b><small>${esc(z.blurb)}</small>
-        <em>${done ? `Best ${b}/${n}` : `${n} questions · ~${Math.max(2, Math.round(n * .45))} min`}${due ? ` · <span class="hdue">${due} to review</span>` : ""}</em></button>`; };
-    const nDone = view.filter(z => pqDone(z.id)).length, nAce = view.filter(z => pqAced(z.id, z.keys.length)).length;
-    const upNext = (() => { const pool = view.filter(z => !pqDone(z.id)); if (!pool.length) return null; if (PQJUST) { const n = pqNextQuiz(PQJUST); if (n && pool.includes(n)) return n; } return pool[0]; })();
-    const chips = (arr, cur, act, lab = x => x, col = x => PQ_COL[x] || "var(--accent)") => `<div class="libtabs">${arr.map(c => `<button class="${c === cur ? "on" : ""}" style="--sc:${col(c)}" data-do="${act}" data-arg="${esc(String(c))}">${esc(lab(c))}</button>`).join("")}</div>`;
-    const real = B.keys.filter(k => !B.items[k].list).length;
-    el.innerHTML = head + `<div class="pqtop">
-        <div class="pqbig pqend2"><span class="kick">Endless</span><b>Keep playing</b><small>${fmt(real)} real pub and quiz bowl questions${PQLVL ? ` · ${esc(lv[PQLVL])} only` : ""}</small>
-          <div class="pqlv">${[0, 1, 2, 3, 4].map(d => `<button class="${d === PQLVL ? "on" : ""}" data-do="pqLvl" data-arg="${d}">${d ? esc(lv[d]) : "Mixed"}</button>`).join("")}</div>
-          <button class="btn" data-do="pqGo" data-arg="endless" style="margin-top:10px">Play</button></div>
-        <button class="pqbig" data-do="pqGo" data-arg="review" ${due ? "" : "disabled"}><span class="kick">Reviews</span><b>${due} due</b><small>${due ? "The ones you missed, back for another go" : "Nothing due. Misses come back here"}</small></button></div>
-      <div class="pqcats"><span class="mut tiny">Endless by topic:</span>${PQ_CATS.filter(c => B.keys.some(k => B.items[k].cat === c && !B.items[k].list)).map(c => `<button style="--sc:${PQ_COL[c]}" data-do="pqGo" data-arg="endless:${esc(c)}">${esc(c)}</button>`).join("")}</div>
-      <div class="pqseg"><button class="${isR ? "on" : ""}" data-do="pqTab" data-arg="rounds">Pub rounds<small>real quiz questions</small></button><button class="${!isR ? "on" : ""}" data-do="pqTab" data-arg="lists">Lists to learn<small>themed lists we wrote</small></button></div>
-      ${isR ? chips(rcats, PQS.cat, "pqRCat") + chips(rl, PQS.lvl, "pqRLvl", d => lv[d], d => ["", "#3fcf8e", "#e8c15a", "#ff7a90", "#c77dff"][d]) : chips(lcats, PQS.lcat, "pqCat")}
-      <div class="hmh" style="margin:14px 0 8px"><span>${isR ? `${esc(PQS.cat)} · ${esc(lv[PQS.lvl])}` : PQS.lcat === "All" ? "All lists" : esc(PQS.lcat)}</span><span class="mut tiny" style="text-transform:none;letter-spacing:0">${nDone} of ${view.length} completed · ${nAce} aced</span></div>
-      <div class="pqprog2"><i style="width:${(100 * nDone / Math.max(1, view.length)).toFixed(1)}%"></i></div>
-      ${upNext ? `<button class="pqnext" style="--sc:${PQ_COL[upNext.cat] || "#9aa8bc"}" data-do="pqGo" data-arg="quiz:${upNext.id}"><div><span class="kick">Up next</span><b>${esc(upNext.title)}</b><small>${esc(upNext.blurb)}</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`
-        : `<div class="pqnext all"><b>Everything here is done.</b><small class="mut">Go back for perfect scores, or try another topic or level.</small></div>`}
-      <div class="pqgrid">${view.map(tile).join("")}</div>
+  if (!PQ.mode) {   // menu: pick a level, then a topic to practise endlessly (or everything); Lists to learn underneath
+    const lv = B.lv, isT = PQS.tab !== "lists", real = k => !B.items[k].list;
+    const inLvl = k => !PQLVL || B.items[k].d === PQLVL;
+    const topics = PQ_CATS.map(c => { const ks = B.keys.filter(k => real(k) && B.items[k].cat === c); if (!ks.length) return null;
+      const lk = ks.filter(inLvl), seen = lk.filter(k => P.seen[k]).length, cs = P.cs?.[c] || [0, 0], d = ks.filter(k => P.cards[k] && P.cards[k][0] <= Date.now()).length;
+      return {c, n: lk.length, all: ks.length, seen, acc: cs[1] ? Math.round(100 * cs[0] / cs[1]) : null, d}; }).filter(Boolean);
+    const allN = B.keys.filter(k => real(k) && inLvl(k)).length, allSeen = B.keys.filter(k => real(k) && inLvl(k) && P.seen[k]).length;
+    let body;
+    if (isT) body = `<div class="pqlvrow"><span class="mut tiny">Level</span><div class="pqlv">${[0, 1, 2, 3, 4].map(d => `<button class="${d === PQLVL ? "on" : ""}" data-do="pqLvl" data-arg="${d}">${d ? esc(lv[d]) : "All levels"}</button>`).join("")}</div></div>
+      <div class="pqtopics">
+        <button class="pqt all" data-do="pqGo" data-arg="endless"><span class="pqti">&#9733;</span><b>Everything</b><small>${fmt(allN)} questions · ${fmt(allSeen)} seen</small><i class="gx-pb"><i style="width:${(100 * allSeen / Math.max(1, allN)).toFixed(1)}%"></i></i></button>
+        ${topics.map((t, i) => `<button class="pqt ${t.n ? "" : "none"}" style="--sc:${PQ_COL[t.c] || "#9aa8bc"};--i:${i}" data-do="pqGo" data-arg="endless:${esc(t.c)}" title="${t.n ? "" : `No ${esc(lv[PQLVL])} questions here: plays every level`}">
+          <span class="pqti"></span><b>${esc(t.c)}</b><small>${t.n ? `${fmt(t.n)} questions` : `${fmt(t.all)} at other levels`}${t.acc != null ? ` · ${t.acc}% right` : ""}${t.d ? ` · <span class="hdue">${t.d} due</span>` : ""}</small>
+          <i class="gx-pb"><i style="width:${(100 * t.seen / Math.max(1, t.n)).toFixed(1)}%"></i></i></button>`).join("")}
+      </div>
+      <div class="mut tiny" style="margin-top:10px">Each topic is endless: new questions first, and anything you miss comes back a few questions later.</div>`;
+    else {
+      const lcats = ["All", ...PQ_CATS.filter(c => B.quizzes.some(z => z.cat === c))];
+      const view = B.sets.filter(x => x.kind === "list" && (PQS.lcat === "All" || x.cat === PQS.lcat));
+      const tile = z => { const bst = P.best[z.id] || 0, n = z.keys.length, done = pqDone(z.id), ace = bst >= n, due = pqQuizDue(z.id);
+        return `<button class="pqz ${done ? "done" : ""} ${ace ? "full" : ""} ${PQJUST === z.id ? "just" : ""}" style="--sc:${PQ_COL[z.cat] || "#9aa8bc"}" data-do="pqGo" data-arg="quiz:${z.id}">
+          ${done ? `<span class="pqbadge">${ace ? "&#9733; Aced" : "&#10003; Done"}</span>` : ""}<b>${esc(z.title)}</b><small>${esc(z.blurb)}</small>
+          <em>${done ? `Best ${bst}/${n}` : `${n} questions · ~${Math.max(2, Math.round(n * .45))} min`}${due ? ` · <span class="hdue">${due} to review</span>` : ""}</em></button>`; };
+      const nDone = view.filter(z => pqDone(z.id)).length, nAce = view.filter(z => pqAced(z.id, z.keys.length)).length;
+      const upNext = (() => { const pool = view.filter(z => !pqDone(z.id)); if (!pool.length) return null; if (PQJUST) { const n = pqNextQuiz(PQJUST); if (n && pool.includes(n)) return n; } return pool[0]; })();
+      body = `<div class="libtabs">${lcats.map(c => `<button class="${c === PQS.lcat ? "on" : ""}" style="--sc:${PQ_COL[c] || "var(--accent)"}" data-do="pqCat" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+        <div class="hmh" style="margin:10px 0 8px"><span>${PQS.lcat === "All" ? "All lists" : esc(PQS.lcat)}</span><span class="mut tiny" style="text-transform:none;letter-spacing:0">${nDone} of ${view.length} completed · ${nAce} aced</span></div>
+        <div class="pqprog2"><i style="width:${(100 * nDone / Math.max(1, view.length)).toFixed(1)}%"></i></div>
+        ${upNext ? `<button class="pqnext" style="--sc:${PQ_COL[upNext.cat] || "#9aa8bc"}" data-do="pqGo" data-arg="quiz:${upNext.id}"><div><span class="kick">Up next</span><b>${esc(upNext.title)}</b><small>${esc(upNext.blurb)}</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`
+          : `<div class="pqnext all"><b>Every list is done.</b><small class="mut">Go back for perfect scores.</small></div>`}
+        <div class="pqgrid">${view.map(tile).join("")}</div>`;
+    }
+    el.innerHTML = head + `${due ? `<button class="pqrev" data-do="pqGo" data-arg="review"><b>${due} to review</b><span>Questions you missed, back for another go</span><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
+      <div class="pqseg"><button class="${isT ? "on" : ""}" data-do="pqTab" data-arg="topics">Practise by topic<small>real pub and quiz bowl questions</small></button><button class="${!isT ? "on" : ""}" data-do="pqTab" data-arg="lists">Lists to learn<small>themed lists we wrote</small></button></div>
+      ${body}
       <div class="mut tiny" style="margin-top:18px;text-align:center">${esc(B.credit)}</div>`;
     return;
   }
@@ -4907,7 +4927,7 @@ Object.assign(ACT, {
   openPQ: () => openPQ(), closePQ,
   pqHome: () => { PQ = {tab: "home", qcat: PQ?.qcat}; renderPQ(); setTimeout(() => { PQJUST = null; }, 100); },
   pqCat: c => { PQS.lcat = c; pqSaveView(); renderPQ(); },
-  pqTab: t => { PQS.tab = t; pqSaveView(); renderPQ(); },
+  pqTab: t => { PQS.tab = t === "lists" ? "lists" : "topics"; pqSaveView(); renderPQ(); },
   pqRCat: c => { PQS.cat = c; pqSaveView(); renderPQ(); },
   pqRLvl: d => { PQS.lvl = +d; pqSaveView(); renderPQ(); },
   pqLvl: d => { PQLVL = +d; pqSaveView(); renderPQ(); },
