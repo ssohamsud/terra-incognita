@@ -1157,7 +1157,8 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
 const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga"];
-const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) ? l : "world"; } catch { return "world"; } })();
+const ARCHIVED = new Set(["raga"]);   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
+const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : "world"; } catch { return "world"; } })();
 const TUBE = GAME === "tube", ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
 const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
 const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_"}[GAME];   // leaderboard column prefix
@@ -1472,7 +1473,7 @@ function docBody(id) {
   if (id === "log") return LOG;
   if (id[0] === "n") return {notes: notesOf(+id.slice(1))};
   const ci = +id.slice(1), cards = {};
-  for (const n of OWN[ci]) { const q = G.answers[n].id; if (REC[q]) cards[q] = REC[q]; }
+  for (const n of OWN[ci] || []) { const q = G.answers[n].id; if (REC[q]) cards[q] = REC[q]; }
   return {cards};
 }
 function allProgress() {
@@ -1515,7 +1516,7 @@ function banner(t) { const b = $("#banner"); b.hidden = !t; if (t) b.textContent
 function notesOf(ci) {
   const out = {}, c = G.countries[ci];
   if (NOTES["C" + ci]) out["C" + ci] = NOTES["C" + ci];
-  for (const n of OWN[ci]) { const q = G.answers[n].id; if (NOTES[q]) out[q] = NOTES[q]; }
+  for (const n of OWN[ci] || []) { const q = G.answers[n].id; if (NOTES[q]) out[q] = NOTES[q]; }
   return out;
 }
 const QIDX = {}; function qIndex(q) { if (!Object.keys(QIDX).length) G.answers.forEach((a, n) => QIDX[a.id] = n); return QIDX[q]; }
@@ -4693,7 +4694,7 @@ const SECTIONS = [
     {g: "elem", name: "The elements", lat: "Elementa Incognita", sub: "All 118"}, {g: "astra", name: "Constellations", lat: "Astra Incognita", sub: "All 88, in the real night sky"},
     {g: "sp", name: "Space", lat: "Caelum Incognitum", sub: "Planets, moons, spacecraft, stars"}, {g: "sci", name: "Scientists", lat: "Sapientes Incogniti", sub: "88 scientists on a timeline"}]},
   {id: "music", name: "Music", col: "#e66fff", blurb: "Scales, sounds and the stories behind them", icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', decks: [
-    {g: "raga", name: "Indian ragas", lat: "Ragas Incogniti", sub: "34 Hindustani ragas on the 12-note wheel"}, {soon: "Instruments", lat: "Instrumenta Incognita"}, {soon: "Composers", lat: "Compositores Incogniti"}]},
+    {soon: "Composers", lat: "Compositores Incogniti"}, {soon: "Instruments", lat: "Instrumenta Incognita"}]},   // archived: {g: "raga", name: "Indian ragas", lat: "Ragas Incogniti", sub: "34 Hindustani ragas on the 12-note wheel"}
 ];
 const DECK_N = {world: 4299, cur: 196, tube: 507, elem: 118, cap: 245, flag: 255, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
@@ -4705,10 +4706,17 @@ function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, 
   if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvci]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
   try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga"}[g]) || "{}"); } catch { return {}; }
 }
+// Every saved card of a deck, ONE record per card. Old saves can hold the same card in two docs (the Tube moved from areas to lines);
+// counting raw docs double-counted those, and stale copies stayed "due" forever. Same rule as loading: keep the copy with the most reviews.
+function deckCards(g) {
+  const out = {};
+  for (const [k, d] of Object.entries(deckDocs(g))) if (/^c\d+$/.test(k)) for (const [q, r] of Object.entries(d?.cards || {})) { if (r && (!out[q] || r[3] > out[q][3])) out[q] = r; }
+  return out;
+}
 function deckStats(g) {
   const docs = deckDocs(g), S2 = docs.profile || {};
   let seen = 0, known = 0, mast = 0;
-  for (const [k, d] of Object.entries(docs)) if (/^c\d+$/.test(k)) for (const r of Object.values(d?.cards || {})) { if (!r) continue; seen++; if (r[5] < 0) { known++; if (r[1] >= 21) mast++; } }
+  for (const r of Object.values(deckCards(g))) { seen++; if (r[5] < 0) { known++; if (r[1] >= 21) mast++; } }
   const medals = Object.values(S2.medals || {}).reduce((t, m) => t + (m?.r?.medal ? 1 : 0) + (m?.l?.medal ? 1 : 0), 0);
   return {seen, known, mast, total: DECK_N[g] || 1, level: S2.level || 1, xpT: S2.xpT, medals, runs: (S2.runs || []).filter(r => r.found != null).map(r => ({...r, g}))};
 }
@@ -5527,7 +5535,7 @@ const PINS = { get() { try { return JSON.parse(localStorage.getItem("terra-pins"
 function deckDue(g) {   // cards to review today (+ learning cards due within 20 min) for any deck
   if (g === GAME) { try { const c = counts(null); return c.due + c.lrn; } catch { return 0; } }
   const now = Date.now(), end = dayStart(1); let n = 0;
-  for (const [k, d] of Object.entries(deckDocs(g))) if (/^c\d+$/.test(k)) for (const r of Object.values(d?.cards || {})) { if (!r) continue; if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < end) n++; }
+  for (const r of Object.values(deckCards(g))) if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < end) n++;
   return n;
 }
 function homeDecks(g) {   // pinned decks, or (until you pin some) the decks you've started, biggest first
@@ -5723,7 +5731,7 @@ function gxPanelHTML(L) {
   const head = (kick, title, sub) => `<button class="gx-x" data-do="gxClose" aria-label="Close">&times;</button><div class="kick">${kick}</div><h2>${esc(title)}</h2>${sub ? `<p class="mut">${sub}</p>` : ""}`;
   if (L.kind === "sec") {
     const sc = SECTIONS.find(s => s.id === L.id), ready = sc.decks.filter(d => d.g), known = ready.reduce((t, d) => t + deckStats(d.g).known, 0);
-    return head("Continent", L.name, esc(sc.blurb) + ` · ${fmt(known)} known`) + (L.id === "music" ? `<button class="rllaunch" data-do="openRL" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>See, hear and compare ragas on the 12-note wheel</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + `<div class="gx-list">${sc.decks.map((d, i) => {
+    return head("Continent", L.name, esc(sc.blurb) + ` · ${fmt(known)} known`) + (L.id === "music" && !ARCHIVED.has("raga") ? `<button class="rllaunch" data-do="openRL" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>See, hear and compare ragas on the 12-note wheel</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + `<div class="gx-list">${sc.decks.map((d, i) => {
       if (!d.g) return `<div class="gx-row soon" style="--i:${i}"><span class="gx-ri">${icon("soon")}</span><div><b>${esc(d.soon)}</b><small>Uncharted</small></div></div>`;
       const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total), n = deckDue(d.g);
       return `<button class="gx-row" style="--i:${i};--rc:${DECKCOL[d.g] || L.col}" data-do="homeGo" data-arg="${d.g}" data-hreg="${d.g}"><span class="gx-ri">${icon(d.g)}</span>
