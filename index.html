@@ -1068,6 +1068,7 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .hdbuddy .buddy{width:18px;height:27px}
 @media (prefers-reduced-motion:reduce){.buddy{animation:none!important}}
 
+.rgsec{margin:12px 0 4px;padding:10px 10px 4px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel2) 60%,transparent)}.rghead{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;margin-bottom:6px}.rghead .seg,.rghead>div:last-child{grid-column:1/-1}.rghead .ct{font-size:12px;color:var(--mut)}
 /* music: rest here, traveller */
 .tnav.mus{position:relative}.tnav.mus .meq{display:none;position:absolute;right:3px;bottom:3px}.tnav.mus.on{color:var(--accent);border-color:var(--accent)}.tnav.mus.on .meq{display:flex}
 .meq{display:inline-flex;gap:1.5px;align-items:flex-end;height:9px}.meq b{width:2px;background:currentColor;border-radius:1px;animation:meq .9s ease-in-out infinite alternate}
@@ -1088,9 +1089,9 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .mctl{display:flex;gap:8px;margin-top:12px}.mctl .btn{min-width:46px}
 .mvol{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--mut)}.mvol input{flex:1;accent-color:var(--mc)}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
-.mtrack{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
-.mtrack:hover{transform:translateY(-1px);border-color:var(--mc)}.mtrack.cur{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,var(--panel2))}
-.mtrack .mdot{width:8px;height:8px;border-radius:50%;background:var(--mc);margin-bottom:4px}.mtrack .meq{position:absolute;right:10px;top:10px;color:var(--mc)}
+.mutrack{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
+.mutrack:hover{transform:translateY(-1px);border-color:var(--mc)}.mutrack.cur{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,var(--panel2))}
+.mutrack .mdot{width:8px;height:8px;border-radius:50%;background:var(--mc);margin-bottom:4px}.mutrack .meq{position:absolute;right:10px;top:10px;color:var(--mc)}
 @media (prefers-reduced-motion:reduce){.meq b,.mfire i,.mstars,.buddy.msit{animation:none!important}}
 /* run stage (explorer acts out timed runs) */
 .pstage{position:relative;height:74px;margin:10px 0 4px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 80%,var(--bg));--run:6s}
@@ -2034,8 +2035,9 @@ const conquestXP = c => 50 + 5 * c.a.length * tierMul(c.tier);
 let AROUND = null;
 let ALLDECK = null;   // "Whole deck": every card in the deck as one group (focus "*")
 const allDeck = () => ALLDECK ||= {name: "Whole deck", col: "var(--accent)", v: true, tier: 0, a: G.answers.map((_, n) => n)};
-const grp = f => f === "*" ? allDeck() : f === "A" ? AROUND : G.countries[f];
-const ownGrp = (f, n, c) => f != null && f !== "*" && grp(f).a.includes(n) ? grp(f) : c;   // group to outline while a card is asked
+const isReg = f => typeof f === "string" && f[0] === "R";   // focus "R<r>" = a world region (G.regs, from game/regions.py)
+const grp = f => f === "*" ? allDeck() : f === "A" ? AROUND : isReg(f) ? G.regs[+f.slice(1)] : G.countries[f];
+const ownGrp = (f, n, c) => f != null && f !== "*" && !isReg(f) && grp(f).a.includes(n) ? grp(f) : c;   // group to outline while a card is asked
 function setAround(n, k) {
   const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   const d = m => { const q = G.answers[m].b; return Math.hypot((q[0] + q[2]) / 2 - cx, (q[1] + q[3]) / 2 - cy); };
@@ -2066,6 +2068,7 @@ function xpBreakdown() {
     medals += medalXP(m.r?.medal || 0, c.tier) + medalXP(m.l?.medal || 0, c.tier);
   }
   G.conts.forEach(k => { medals += medalXP(S.medals["@" + k.name]?.r?.medal || 0, 6); });
+  (G.regs || []).forEach(r => { medals += medalXP(S.medals["@" + r.name]?.r?.medal || 0, 5); });
   const ach = Object.keys(S.ach).reduce((t, id) => t + (ACH.find(a => a.id === id)?.xp || 0), 0);
   const quests = Object.values(S.quests).reduce((t, q) => t + Object.keys(q).reduce((u, k) => u + (QUESTS.find(x => x.id === k)?.xp || 0), 0), 0);
   const tour = (S.tour.best || 0) * 2, effort = S.effortXP || 0;
@@ -2096,7 +2099,8 @@ function streak() {
 
 /* ================================================================== study queue */
 const curCont = () => Math.min(S.settings.cont ?? (GAME === "world" ? 3 : 0), G.conts.length - 1);   // Soham starts with Europe
-const contCountries = k => G.countries.map((c, i) => [i, c]).filter(([, c]) => c.cont === k).map(([i]) => i);
+const contCountries = k => k >= 100 ? [...G.regs[k - 100].cs] : G.countries.map((c, i) => [i, c]).filter(([, c]) => c.cont === k).map(([i]) => i);
+const ckObj = k => k >= 100 ? {...G.regs[k - 100], tier: 5} : G.conts[k];   // recall over a continent (k) or a region (100 + r)
 function contStats(k) {
   const K = [0, 0, 0, 0, 0], seen = new Set();
   for (const i of contCountries(k)) for (const n of G.countries[i].a) if (!seen.has(n)) { seen.add(n); K[st[n]]++; }
@@ -2107,12 +2111,16 @@ function campaignOrder() {
   return G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, c, s]) => c.cont === curCont() && !s.done)
     .sort((a, b) => a[1].tier - b[1].tier || b[2].frac - a[2].frac || a[1].a.length - b[1].a.length).map(x => x[0]);
 }
+function regOrder(r) {
+  return G.regs[r].cs.map(i => [i, G.countries[i], countryStats(G.countries[i])]).filter(([, , s]) => !s.done)
+    .sort((a, b) => a[1].tier - b[1].tier || b[2].frac - a[2].frac || a[1].a.length - b[1].a.length).map(x => x[0]);
+}
 function wholeOrder() {   // whole deck: every unfinished group, easiest first, half-done groups before fresh ones
   return G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, , s]) => !s.done)
     .sort((a, b) => a[1].tier - b[1].tier || b[2].frac - a[2].frac || a[1].a.length - b[1].a.length).map(x => x[0]);
 }
 function newQueue(focus) {
-  const cs = focus === "*" ? wholeOrder() : focus != null ? [focus] : campaignOrder();
+  const cs = focus === "*" ? wholeOrder() : isReg(focus) ? regOrder(+focus.slice(1)) : focus != null ? [focus] : campaignOrder();
   const out = [], seen = new Set(), ul = RAGAG ? rgUnlocked() : null;
   for (const ci of cs) {
     const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !seen.has(n) && (!ul || ul.has(G.answers[n].n))).sort((x, y) => G.answers[y].p - G.answers[x].p);
@@ -2406,7 +2414,8 @@ function renderStudyHome() {
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
   const label = focus != null ? grp(focus).name : G.conts[K].name;
-  const opts = [`<option value="">${T.Cont}: ${esc(G.conts[K].name)}</option>`, `<option value="*" ${focus === "*" ? "selected" : ""}>Whole deck: everything, no daily limit</option>`].concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
+  const opts = [`<option value="">${T.Cont}: ${esc(G.conts[K].name)}</option>`, `<option value="*" ${focus === "*" ? "selected" : ""}>Whole deck: everything, no daily limit</option>`].concat((G.regs || []).map((r, ri) => [r, ri]).sort((a, b) => (a[0].cont === K ? 0 : 1) - (b[0].cont === K ? 0 : 1) || a[0].cont - b[0].cont)
+    .map(([r, ri]) => `<option value="R${ri}" ${focus === "R" + ri ? "selected" : ""}>Region: ${esc(r.name)} (${r.a.length})</option>`)).concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
     .map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} (${G.tiers[cc.tier]})</option>`))
     .concat(AROUND ? [`<option value="A" ${focus === "A" ? "selected" : ""}>${esc(AROUND.name)} (${AROUND.a.length})</option>`] : []).join("");
   const goalDone = c.newLeft === 0 && c.newAvail > 0;
@@ -2437,7 +2446,7 @@ function renderStudyHome() {
   $("#revgo").onclick = () => startStudy(null, true);
   if ($("#allgo")) $("#allgo").onclick = () => { S.settings.focus = "*"; markDirty("profile"); startStudy("*"); };
   $("#contpick").onchange = e => ACT.setCont(e.target.value);
-  $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "A" || v === "*" ? v : +v; markDirty("profile"); render(); if (v === "A" && AROUND) flyTo(AROUND.view); };
+  $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "A" || v === "*" || v[0] === "R" ? v : +v; if (v[0] === "R") flyTo(G.regs[+v.slice(1)].view); markDirty("profile"); render(); if (v === "A" && AROUND) flyTo(AROUND.view); };
   if (TUBE) {
     const ks = [10, 20, 30, 50], k0 = AROUND?.k || 20;
     $("#go").closest(".card").insertAdjacentHTML("afterend", `<div class="card"><div class="kick">Learn around a station</div>
@@ -2622,7 +2631,19 @@ function renderCampaign() {
         <div class="btns" style="margin-top:8px">${ti === curCont() ? `<span class="mut tiny">This is your current ${T.cont}.</span>` : `<button class="btn sec" data-do="setCont" data-arg="${ti}">Make this my current ${T.cont}</button>`}
         <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="${BONEG ? "https://en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton" : MUSG ? "https://en.wikipedia.org/wiki/List_of_skeletal_muscles_of_the_human_body" : RAGAG ? "https://en.wikipedia.org/wiki/Thaat" : SPG ? "https://science.nasa.gov/solar-system/" : EVG ? "https://en.wikipedia.org/wiki/Timelines_of_world_history" : LMG ? "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites" : SCIG ? "https://en.wikipedia.org/wiki/Timeline_of_scientific_discoveries" : PMG ? "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom" : APTG ? "https://ourairports.com/" : PRESG ? "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States" : ASTG ? "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations" : POPG ? "https://www.jetpunk.com/user-quizzes/234778/all-countries-by-population-with-a-map" : MTNG ? "https://www.jetpunk.com/quizzes/huge-list-of-famous-mountains" : RIVG ? "https://www.jetpunk.com/user-quizzes/273021/100-rivers-on-a-world-map" : CITYG ? "https://www.jetpunk.com/user-quizzes/6121/100-biggest-cities-on-an-empty-map" : FLAGG ? "https://flagpedia.net/quiz" : CAPG ? "https://www.jetpunk.com/user-quizzes/214711/249-countries-of-the-world-according-to-iso-capitals" : CUR ? "https://www.jetpunk.com/user-quizzes/281771/world-currencies-quiz-with-map" : ELEM ? "https://www.jetpunk.com/quizzes/name-the-elements" : TUBE ? "https://www.jetpunk.com/user-quizzes/30249/london-tube-map" : "https://www.google.com/search?q=" + encodeURIComponent("jetpunk first-level subdivisions of " + ct.name + " map quiz")}">${GAME !== "world" ? "Open the JetPunk quiz" : "Find the JetPunk quiz"}</a></div></div>`;
       cs.sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
-      h += `<div class="clist">` + cs.map(([i, c, s]) => {
+      const crow = ([i, c, s]) => { const m = S.medals[c.name] || {};
+        return `<div class="crow ${s.done ? "done" : ""}" data-do="selectCountry" data-arg="${i}" data-hc="${i}">
+          <span class="nm"><span class="dot" style="width:8px;height:8px;margin-right:7px;background:${colOf(c)}"></span>${esc(c.name)}</span>${segBar(s.k, s.total)}<span class="n">${s.known}/${s.total}</span>
+          <span class="meds"><i class="med m${m.r?.medal || 0}" title="Recall"></i><i class="med m${m.l?.medal || 0}" title="Locate"></i></span></div>`; };
+      if (G.regs) {
+        h += G.regs.map((r, ri) => [r, ri]).filter(([r]) => r.cont === ti).map(([r, ri]) => {
+          const rs = contStats(100 + ri), rm = S.medals["@" + r.name]?.r, rc = cs.filter(([i]) => G.countries[i].reg === ri);
+          return `<div class="rgsec"><div class="rghead"><b>${esc(r.name)}</b><span class="ct">${fmt(rs.known)}/${fmt(rs.total)}</span>${segBar(rs.k, rs.total)}</div>
+            ${medalRow(r.name + " Recall", `Type all ${fmt(rs.total)}${rm?.time ? ` · fastest ${fmtTime(rm.time)}` : ""}`, rm, 100 + ri, "startRecallCont")}
+            <div class="btns" style="margin:6px 0 4px"><button class="btn sec" data-do="studyReg" data-arg="${ri}">Learn ${esc(r.name)}</button></div>
+            <div class="clist">${rc.map(crow).join("")}</div></div>`;
+        }).join("");
+      } else h += `<div class="clist">` + cs.map(([i, c, s]) => {
         const m = S.medals[c.name] || {};
         return `<div class="crow ${s.done ? "done" : ""}" data-do="selectCountry" data-arg="${i}" data-hc="${i}">
           <span class="nm"><span class="dot" style="width:8px;height:8px;margin-right:7px;background:${colOf(c)}"></span>${esc(c.name)}</span>${segBar(s.k, s.total)}<span class="n">${s.known}/${s.total}</span>
@@ -2725,7 +2746,7 @@ function runHistoryHTML() {
 }
 function backfillRuns() {   // runs from before 6 Dec only kept their %: rebuild found/total and give the effort XP they'd have earned (once)
   if (S.bf1) return; S.bf1 = 1;
-  const size = c => c?.[0] === "@" ? G.answers.filter(a => G.conts[G.countries[a.c].cont]?.name === c.slice(1)).length : G.countries.find(x => x.name === c)?.a.length;
+  const size = c => c?.[0] === "@" ? (G.regs?.find(r => r.name === c.slice(1))?.a.length ?? G.answers.filter(a => G.conts[G.countries[a.c].cont]?.name === c.slice(1)).length) : G.countries.find(x => x.name === c)?.a.length;
   const best = {};
   for (const r of S.runs) {
     if (r.found != null || !r.c || (r.mode !== "recall" && r.mode !== "locate")) continue;
@@ -2845,7 +2866,7 @@ function startRecall(i) {
   enterPlay({mode: "recall", ci: i, pool: new Set(c.a), found: new Set(), secs: 0, last: ""});
 }
 function startRecallCont(k) {
-  sel = null; flyTo(G.conts[k].view);
+  sel = null; flyTo(ckObj(k).view);
   const pool = new Set(contCountries(k).flatMap(i => G.countries[i].a));
   enterPlay({mode: "recall", ci: null, ck: k, pool, found: new Set(), secs: 0, last: ""});
 }
@@ -2867,7 +2888,7 @@ function startLocate(i) {
 }
 function renderPlay() {
   const p = play, c = p.ci !== null ? G.countries[p.ci] : null, tot = p.pool.size;
-  const title = p.mode === "tour" ? T.tour : p.ck != null ? `${esc(G.conts[p.ck].name)} · Recall` : `${esc(c.name)} · ${p.mode === "recall" ? "Recall" : "Locate"}`;
+  const title = p.mode === "tour" ? T.tour : p.ck != null ? `${esc(ckObj(p.ck).name)} · Recall` : `${esc(c.name)} · ${p.mode === "recall" ? "Recall" : "Locate"}`;
   if (p.mode === "locate") {
     $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div>${stageHTML()}<div class="row" style="justify-content:space-between;margin-top:6px">
       <div class="timer" id="ptimer">0:00</div><div style="text-align:right"><div class="big">${p.first}<span class="mut" style="font-size:15px"> / ${p.k}</span></div><div class="mut tiny">first-try hits</div></div></div>
@@ -2880,7 +2901,7 @@ function renderPlay() {
   $("#pane").innerHTML = `<div class="card qcard"><div class="kick">${title}</div>${stageHTML()}<div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
-    <input class="type" id="ptype" placeholder="${BONEG ? "Type a bone" : MUSG ? "Type a muscle" : RAGAG ? "Type a raga" : SPG ? "Type a name" : EVG ? "Type the year" : LMG ? "Type a landmark" : SCIG ? "Type a scientist" : PMG ? "Type a prime minister" : APTG ? "Type the city" : PRESG ? "Type a president" : ASTG ? "Type a constellation" : POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
+    <input class="type" id="ptype" placeholder="${BONEG ? "Type a bone" : MUSG ? "Type a muscle" : RAGAG ? "Type a raga" : SPG ? "Type a name" : EVG ? "Type the year" : LMG ? "Type a landmark" : SCIG ? "Type a scientist" : PMG ? "Type a prime minister" : APTG ? "Type the city" : PRESG ? "Type a president" : ASTG ? "Type a constellation" : POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : ckObj(p.ck).name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
     <div class="last" id="plast">${esc(p.last)}</div>
     <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
     ${p.ci == null ? `<div class="card"><div class="kick">${T.groupsName || (TUBE ? "By line" : "By group")}</div><div class="pgroups" id="pgroups">${pgroupsHTML()}</div></div>` : ""}
@@ -2966,7 +2987,7 @@ function finish() {
     improved = score > (S.tour.best || 0);
     if (improved) { gained = (score - (S.tour.best || 0)) * 2; S.tour = {best: score, at: dayKey()}; }
   } else {
-    const c = p.ck != null ? {name: "@" + G.conts[p.ck].name, tier: 6} : G.countries[p.ci], key = p.mode === "recall" ? "r" : "l";
+    const c = p.ck != null ? {name: "@" + ckObj(p.ck).name, tier: ckObj(p.ck).tier ?? 6} : G.countries[p.ci], key = p.mode === "recall" ? "r" : "l";
     const rec = (S.medals[c.name] ||= {})[key];
     const fast = key === "r" && pct >= 100 && (!rec?.time || secs < rec.time);   // stopwatch: fastest full clear
     p.newTime = fast; p.prevTime = rec?.time;
@@ -2975,12 +2996,12 @@ function finish() {
       S.medals[c.name][key] = {best: Math.max(pct, rec?.best || 0), medal: Math.max(medal, rec?.medal || 0), at: dayKey(), ...(key === "r" ? {time: fast ? secs : rec?.time} : {})}; }
   }
   // effort XP: 1 per answer found (first-try for Locate), only beyond today's best run on the same group, so repeats can't be farmed
-  const gkey = (p.ck != null ? "@" + G.conts[p.ck].name : p.ci !== null ? G.countries[p.ci].name : "tour") + "|" + p.mode;
+  const gkey = (p.ck != null ? "@" + ckObj(p.ck).name : p.ci !== null ? G.countries[p.ci].name : "tour") + "|" + p.mode;
   if (S.effortDay?.day !== dayKey()) S.effortDay = {day: dayKey(), best: {}};
   const effort = p.mode === "tour" ? 0 : Math.max(0, score - (S.effortDay.best[gkey] || 0));
   if (effort) { S.effortDay.best[gkey] = score; S.effortXP = (S.effortXP || 0) + effort; }
   const known = [...p.pool].filter(n => st[n] === 2 || st[n] === 3), slipped = known.filter(n => !p.found.has(n));
-  S.runs.push({day: dayKey(), at: Date.now(), mode: p.mode, c: p.ck != null ? "@" + G.conts[p.ck].name : p.ci !== null ? G.countries[p.ci].name : null, pct: +pct.toFixed(1),
+  S.runs.push({day: dayKey(), at: Date.now(), mode: p.mode, c: p.ck != null ? "@" + ckObj(p.ck).name : p.ci !== null ? G.countries[p.ci].name : null, pct: +pct.toFixed(1),
     improved: improved && (p.mode === "tour" || gained > 0), found: score, tot, secs, known: known.length, xp: Math.max(0, gained) + effort, w: slipped.map(n => G.answers[n].id)});
   S.runs = S.runs.slice(-200); S.runs.forEach((r, i) => { if (i < S.runs.length - 40) delete r.w; });   // keep the wrong lists for the last 40 runs
   p.effort = effort; p.known = known.length; p.slipped = slipped;
@@ -2992,7 +3013,7 @@ function finish() {
     + (rest.length ? `<div class="kick" style="margin:12px 0 6px">Not learned yet · ${rest.length}</div>${rest.slice(0, 400).map(chip).join("")}` : "");
   p.missCount = missed.length;
   if (medal !== 3 && pct >= 100) confetti();
-  $("#mbox").innerHTML = `${finishScene(pct, improved && (p.mode === "tour" || gained > 0 || p.newTime), medal)}<div class="kick">${p.mode === "tour" ? T.tour : p.ck != null ? esc(G.conts[p.ck].name) + " · Recall" : esc(G.countries[p.ci].name) + " · " + (p.mode === "recall" ? "Recall" : "Locate")}</div>
+  $("#mbox").innerHTML = `${finishScene(pct, improved && (p.mode === "tour" || gained > 0 || p.newTime), medal)}<div class="kick">${p.mode === "tour" ? T.tour : p.ck != null ? esc(ckObj(p.ck).name) + " · Recall" : esc(G.countries[p.ci].name) + " · " + (p.mode === "recall" ? "Recall" : "Locate")}</div>
     <div class="medal-big m${p.mode === "tour" ? 0 : medal}">${Math.round(pct)}%</div>
     <h3 style="font-family:var(--serif);margin:0 0 4px;font-size:24px">${p.mode === "tour" ? `${fmt(score)} of ${fmt(tot)}` : medal ? MED[medal] + " medal" : "No medal yet"}</h3>
     ${p.mode === "recall" ? `<div class="big" style="margin:2px 0 6px">${fmtTime(secs)}</div>` : ""}
@@ -4171,6 +4192,7 @@ const ACT = {
   startRecall: i => startRecall(+i), toggleTier: t => toggleTier(+t), overseas: i => flyTo(G.countries[+i].full),
   studyCountry: i => { S.settings.focus = +i; markDirty("profile"); startStudy(+i); },
   startRecallCont: k => startRecallCont(+k),
+  studyReg: r => { S.settings.focus = "R" + r; markDirty("profile"); startStudy("R" + r); },
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
   game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderLB(); loadRanks(); }, lbMode: m => { LBMODE = m; lbSort = LBKOF(m) + "xp"; LB = null; renderLB(); loadRanks(); },
   openPm: () => { if (play || study) return; hideOverlays(); unpeek(); tab = "pomo"; setTabs(); render(); },
@@ -7135,7 +7157,7 @@ function musHTML() {
       <div class="mnow"><div class="kick">${MX.playing ? "Now playing" : "Rest here, traveller"}</div><h3>${esc(tr.name)}</h3><div class="mut">${esc(tr.sub)}</div>
       <div class="mctl"><button class="btn sec" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="btn sec" data-do="musNext" aria-label="Next">&#9654;&#9654;</button></div>
       <label class="mvol">Volume <input type="range" id="musvol" min="0" max="1" step=".01" value="${MU.vol}"></label></div></div>
-    <div class="mlist">${TRACKS.map((t, i) => `<button class="mtrack ${i === MU.t ? "cur" : ""} ${i === MU.t && MX.playing ? "play" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}">
+    <div class="mlist">${TRACKS.map((t, i) => `<button class="mutrack ${i === MU.t ? "cur" : ""} ${i === MU.t && MX.playing ? "play" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}">
       <span class="mdot"></span><b>${esc(t.name)}</b><span class="mut tiny">${esc(t.sub)}</span>${i === MU.t && MX.playing ? `<i class="meq"><b></b><b></b><b></b></i>` : ""}</button>`).join("")}</div>
     <div class="mut tiny" style="margin-top:12px">Every track is played live by your browser, so it never loops the same way twice. It remembers your track and volume. Switching decks reloads the page, so the music picks up again on your next click. The music icon in the top bar plays and pauses it.</div>`;
 }
