@@ -957,6 +957,25 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .shitem.lock .shpic{filter:grayscale(1) brightness(.45)}.shitem.lock{opacity:.8}
 .shtag{font:11px var(--pxlab);color:var(--mut);padding:8px 0 0}.shtag.on{color:var(--good)}
 .shitem .pxbtn{align-self:flex-start;margin-top:4px}
+/* leaderboard: podium + slim rows */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:560px;margin:4px auto 10px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.podav{width:88px;height:88px;border-radius:12px;overflow:hidden;line-height:0;box-shadow:0 0 0 2px var(--line);image-rendering:pixelated}
+.pod.p1 .podav{width:112px;height:112px;box-shadow:0 0 0 2px var(--gold),0 0 22px color-mix(in srgb,var(--gold) 35%,transparent)}
+.podav svg{width:100%;height:100%}
+.podname{font-weight:700;margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podrank{font:12px var(--pxlab,var(--sans));letter-spacing:.04em;margin-top:2px}
+.podstep{margin-top:8px;width:100%;border-radius:10px 10px 0 0;background:var(--panel2);border:1px solid var(--line);border-bottom:none;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center}
+.podstep span{font:28px/1 var(--pxfont,var(--sans));color:var(--mut)}.pod.p1 .podstep span{color:var(--gold)}.pod.p2 .podstep span{color:var(--silver)}.pod.p3 .podstep span{color:var(--bronze)}
+.podstep b{font-variant-numeric:tabular-nums;margin-top:2px}.podstep small{color:var(--mut);font-size:10px;letter-spacing:.1em}
+.pod.p1 .podstep{min-height:112px}.pod.p2 .podstep{min-height:86px}.pod.p3 .podstep{min-height:68px}
+.lbsel{margin-top:8px;width:100%;padding:8px 10px;border-radius:10px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font:inherit}
+.pod.me .podname{color:var(--accent)}
+.glrow{padding:7px 4px;gap:10px}.glrow .glav{width:20px;height:30px}
+.glname{display:flex;gap:8px;align-items:baseline;min-width:0}.glname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glname span{font:11px var(--pxlab,var(--sans));letter-spacing:.04em}
+.glrow .glbar{height:4px;margin:5px 0 0}.glrow .glxp b{font-size:15px}
+.lbwho{display:inline-flex;align-items:center;gap:7px}.lbav{width:14px;height:21px;line-height:0;flex:none}.lbav svg{width:100%;height:100%}
+.lbhead{align-items:center}
 /* the little explorer */
 .buddy{display:inline-block;width:20px;height:30px;line-height:0;pointer-events:none;transform-origin:50% 100%}
 .buddy svg{width:100%;height:100%;image-rendering:pixelated;display:block}
@@ -1466,7 +1485,8 @@ async function pushAllDecks() {
     row[k + "xp"] = xp; row[k + "known"] = d.known; row[k + "mastered"] = d.mast;
     if (!k) row.level = levelOf(xp);
   }
-  if (Object.keys(row).length > 2) await safeUpsert("leaderboard", row);
+  try { row.avatar = shLoad().eq; } catch {}
+  await safeUpsert("leaderboard", row);
 }
 /* ---------------- other players' maps (Ranks -> click a name) */
 let PEEK = null;
@@ -1543,15 +1563,24 @@ async function loadGlobalLB() {
     const xp = parts.reduce((t, p) => t + p[2], 0), L = glevelOf(xp); return {r, parts, xp, L, rank: grankOf(L)}; }).filter(x => x.xp > 0).sort((a, b) => b.xp - a.xp);
   if (LBOPEN) renderLB();
 }
+// every player's explorer, from the overall board (default kit until they've saved one)
+const avOf = uid => (Array.isArray(GLB) && GLB.find(x => x.r.user_id === uid)?.r.avatar) || DEF_EQ;
+const miniAv = uid => `<span class="lbav">${avatarSVG(avOf(uid), false, "avs")}</span>`;
 function globalLBHTML() {
   if (STORE.mode !== "supa") return "";
-  const head = `<div class="card glb"><div class="row" style="justify-content:space-between;align-items:baseline"><div class="kick">Overall · every deck</div><span class="mut tiny">Global level from all your XP</span></div>`;
-  if (!GLB) return head + `<div class="mut" style="margin-top:8px">Loading...</div></div>`;
-  if (GLB.error) return head + `<div class="mut" style="margin-top:8px">Couldn't load: ${esc(GLB.error)}</div></div>`;
-  return head + GLB.map((x, i) => `<div class="glrow ${x.r.user_id === STORE.uid ? "me" : ""}"><span class="glpos">${i + 1}</span>${x.r.avatar ? `<span class="glav">${avatarSVG(x.r.avatar, false, "avs")}</span>` : ""}${emblem(x.L, x.rank[2])}
-      <div class="glmain"><div><b>${esc(x.r.username || "?")}</b> <span style="color:${x.rank[2]};font-weight:800">${x.rank[1]}</span> <span class="mut tiny">level ${x.L}</span></div>
-        ${deckBarHTML(x.parts, "XP")}</div>
-      <span class="glxp"><b>${fmt(x.xp)}</b><span class="mut tiny">XP</span></span></div>`).join("") + `</div>`;
+  if (!GLB) return `<div class="card glb"><div class="mut">Loading...</div></div>`;
+  if (GLB.error) return `<div class="card glb"><div class="mut">Couldn't load: ${esc(GLB.error)}</div></div>`;
+  const me = x => x.r.user_id === STORE.uid ? "me" : "";
+  const top = GLB.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
+  const podium = `<div class="podium">${order.map(i => { const x = top[i]; return `<div class="pod p${i + 1} ${me(x)}">
+      <div class="podav">${avatarSVG(x.r.avatar || DEF_EQ, true, "avs")}</div>
+      <div class="podname">${esc(x.r.username || "?")}</div><div class="podrank" style="color:${x.rank[2]}">${x.rank[1]}</div>
+      <div class="podstep"><span>${i + 1}</span><b>${fmt(x.xp)}</b><small>XP</small></div></div>`; }).join("")}</div>`;
+  const rows = GLB.slice(3).map((x, i) => `<div class="glrow ${me(x)}"><span class="glpos">${i + 4}</span><span class="glav">${avatarSVG(x.r.avatar || DEF_EQ, false, "avs")}</span>
+      <div class="glmain"><div class="glname"><b>${esc(x.r.username || "?")}</b><span style="color:${x.rank[2]}">${x.rank[1]}</span></div>
+        <div class="glbar">${x.parts.slice().sort((p, q) => q[2] - p[2]).map(([g, n, v]) => `<i style="flex:${v};background:${DECKCOL[g] || "#888"}" title="${esc(n)}: ${fmt(v)} XP"></i>`).join("")}</div></div>
+      <span class="glxp"><b>${fmt(x.xp)}</b></span></div>`).join("");
+  return `<div class="card glb">${podium}${rows}</div>`;
 }   // the Expedition card on the main leaderboard
 function openLB() {
   if (play || study) return;
@@ -1563,14 +1592,14 @@ function openLB() {
 }
 function closeLB() { LBOPEN = false; FPEEK = null; $("#lbview").hidden = true; $("#navLb").classList.remove("on"); }
 function renderLB() {
-  let h = `<div class="lbhead"><div><div class="kick">${new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"})}</div><h2>Leaderboard</h2>
-      ${STORE.mode === "supa" ? `<div class="mut tiny" style="margin-top:4px">You: <b>${esc(STORE.username)}</b> · <a href="#" data-do="signOut" style="color:var(--mut)">Sign out</a></div>` : ""}</div>
-    <button class="lbx" data-do="closeLB" aria-label="Close">&times;</button></div>`;
+  let h = `<div class="lbhead"><h2>Leaderboard</h2><div class="row" style="gap:12px">${STORE.mode === "supa" ? `<span class="mut tiny">${esc(STORE.username)} · <a href="#" data-do="signOut" style="color:var(--mut)">sign out</a></span>` : ""}
+    <button class="lbx" data-do="closeLB" aria-label="Close">&times;</button></div></div>`;
   if (STORE.mode !== "supa") {
     $("#lbin").innerHTML = h + `<div class="card"><div class="mut">The leaderboard is on the shared version of the game, where you sign in with a username.</div>
       <div class="btns"><a class="btn" href="https://ssohamsud.github.io/terra-incognita/" target="_blank" rel="noopener">Open the shared version</a></div></div>`;
     return;
   }
+  setTimeout(() => { const sel = $("#lbModeSel"); if (sel) sel.onchange = () => ACT.lbMode(sel.value); }, 0);
   $("#lbin").innerHTML = h + globalLBHTML() + `<div class="lbcols"><div>${renderFocusBoard()}</div><div>${ranksModeHTML()}${xpBoardHTML({topic: LBX.topic, day: xpDayKey(LBX.topic, xpToday()), tab: LBX.tab, lb: true})}</div></div>`;
 }
 function renderRanks() {   // the side pane only shows a player's map now (opened from the leaderboard)
@@ -1581,14 +1610,14 @@ function ranksModeHTML() {
   const k = LBKOF(LBMODE), here = LBMODE === GAME;
   const cols = k ? [[k + "xp", "XP"], [k + "known", ITEMSOF[LBMODE]], [k + "mastered", "Fortified"]] : [["xp", "XP"], ["known", "Regions"], ["mastered", "Fortified"], ["streak", "Streak"]];
   let h = `<div class="card"><div class="kick">All-time</div>
-    <div class="seg">${MODES.map(([m, l]) => `<button data-do="lbMode" data-arg="${m}" class="${m === LBMODE ? "on" : ""}">${l}</button>`).join("")}</div>
-    <div class="seg" style="margin-top:6px">${cols.map(([c, l]) => `<button data-do="lbSort" data-arg="${c}" class="${c === lbSort ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    <select class="lbsel" id="lbModeSel" aria-label="Deck">${MODES.map(([m, l]) => `<option value="${m}" ${m === LBMODE ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <div class="seg" style="margin-top:8px">${cols.map(([c, l]) => `<button data-do="lbSort" data-arg="${c}" class="${c === lbSort ? "on" : ""}">${l}</button>`).join("")}</div>`;
   if (!LB) h += `<div class="mut" style="margin-top:12px">Loading...</div>`;
   else if (LB.error && k && LB.error.includes(k)) h += `<div class="mut" style="margin-top:12px">This leaderboard needs a database update first.</div>`;
   else if (LB.error) h += `<div class="mut" style="margin-top:12px">Couldn't load the leaderboard: ${esc(LB.error)}</div>`;
   else h += `<table class="lb"><tr><th>#</th><th>Player</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join("")}</tr>
-    ${LB.map((r, i) => `<tr class="${here ? "pk " : ""}${r.user_id === STORE.uid ? "me" : ""}" ${here ? `data-do="peek" data-arg="${esc(r.user_id)}"` : ""}><td>${i + 1}</td><td>${here ? `<u>${esc(r.username)}</u>` : esc(r.username)}${k ? "" : ` <span class="mut tiny">Lv ${r.level}</span>`}</td>${cols.map(([c]) => `<td class="n">${fmt(r[c] || 0)}</td>`).join("")}</tr>`).join("")}</table>
-    ${LB.length ? `<div class="mut tiny" style="margin-top:8px">${here ? "Click a player to see their map." : "Switch Mode to " + esc(MODES.find(x => x[0] === LBMODE)[1]) + " to see their maps."}</div>` : `<div class="mut" style="margin-top:10px">No one yet. Study a card to get on the board.</div>`}`;
+    ${LB.map((r, i) => `<tr class="${here ? "pk " : ""}${r.user_id === STORE.uid ? "me" : ""}" ${here ? `data-do="peek" data-arg="${esc(r.user_id)}"` : ""}><td>${i + 1}</td><td><span class="lbwho">${miniAv(r.user_id)}${esc(r.username)}</span></td>${cols.map(([c]) => `<td class="n">${fmt(r[c] || 0)}</td>`).join("")}</tr>`).join("")}</table>
+    ${LB.length ? (here ? `<div class="mut tiny" style="margin-top:8px">Click a player to see their map.</div>` : "") : `<div class="mut" style="margin-top:10px">No one yet.</div>`}`;
   return h + `</div>`;
 }
 
@@ -3840,8 +3869,8 @@ function renderFocusBoard() {
   }
   h += `<div class="card"><div class="kick">Today's focus</div>
     <div style="overflow-x:auto"><table class="lb"><tr><th>#</th><th>Player</th><th class="n">Focus</th><th class="n">Outside</th><th class="n">Flights</th>${MODES.map(([, l]) => `<th class="n">${l}</th>`).join("")}</tr>
-    ${rows.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="fpeek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><u>${esc(r.username)}</u></td><td class="n"><b>${fmt(focusTotal(r))}m</b></td><td class="n">${r.ext_min || 0}m</td><td class="n">${r.flight_min || 0}m</td>${MODES.map(([k]) => `<td class="n">${r[k] || 0}</td>`).join("")}</tr>`).join("")}</table></div>
-    ${rows.length ? `<div class="mut tiny" style="margin-top:8px">Focus = outside study + flights + time revising here. Mode columns = cards revised today. Click a player to see their day.</div>` : `<div class="mut" style="margin-top:10px">Nobody yet today. Revise a card or log some study.</div>`}</div>`;
+    ${rows.map((r, i) => `<tr class="pk ${r.user_id === STORE.uid ? "me" : ""}" data-do="fpeek" data-arg="${esc(r.user_id)}"><td>${i + 1}</td><td><span class="lbwho">${miniAv(r.user_id)}${esc(r.username)}</span></td><td class="n"><b>${fmt(focusTotal(r))}m</b></td><td class="n">${r.ext_min || 0}m</td><td class="n">${r.flight_min || 0}m</td>${MODES.map(([k]) => `<td class="n">${r[k] || 0}</td>`).join("")}</tr>`).join("")}</table></div>
+    ${rows.length ? "" : `<div class="mut" style="margin-top:10px">Nobody yet today. Revise a card or log some study.</div>`}</div>`;
   return h + extCard;
 }
 
