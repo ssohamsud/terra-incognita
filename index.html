@@ -1678,7 +1678,10 @@ const medalXP = (m, t) => [0, 25, 50, 100][m] * tierMul(t);
 const conquestXP = c => 50 + 5 * c.a.length * tierMul(c.tier);
 /* ---- "Around a station" (tube): a study group of the stations nearest one you pick; focus = "A" */
 let AROUND = null;
-const grp = f => f === "A" ? AROUND : G.countries[f];
+let ALLDECK = null;   // "Whole deck": every card in the deck as one group (focus "*")
+const allDeck = () => ALLDECK ||= {name: "Whole deck", col: "var(--accent)", v: true, tier: 0, a: G.answers.map((_, n) => n)};
+const grp = f => f === "*" ? allDeck() : f === "A" ? AROUND : G.countries[f];
+const ownGrp = (f, n, c) => f != null && f !== "*" && grp(f).a.includes(n) ? grp(f) : c;   // group to outline while a card is asked
 function setAround(n, k) {
   const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   const d = m => { const q = G.answers[m].b; return Math.hypot((q[0] + q[2]) / 2 - cx, (q[1] + q[3]) / 2 - cy); };
@@ -1749,14 +1752,17 @@ function campaignOrder() {
   return G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, c, s]) => c.cont === curCont() && !s.done)
     .sort((a, b) => a[1].tier - b[1].tier || b[2].frac - a[2].frac || a[1].a.length - b[1].a.length).map(x => x[0]);
 }
+function wholeOrder() {   // whole deck: every unfinished group, easiest first, half-done groups before fresh ones
+  return G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, , s]) => !s.done)
+    .sort((a, b) => a[1].tier - b[1].tier || b[2].frac - a[2].frac || a[1].a.length - b[1].a.length).map(x => x[0]);
+}
 function newQueue(focus) {
-  const cs = focus != null ? [focus] : campaignOrder();
-  const out = [];
+  const cs = focus === "*" ? wholeOrder() : focus != null ? [focus] : campaignOrder();
+  const out = [], seen = new Set(), ul = RAGAG ? rgUnlocked() : null;
   for (const ci of cs) {
-    const ul = RAGAG ? rgUnlocked() : null;
-    const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !out.includes(n) && (!ul || ul.has(G.answers[n].n))).sort((x, y) => G.answers[y].p - G.answers[x].p);
-    out.push(...ns);
-    if (out.length > 600) break;
+    const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !seen.has(n) && (!ul || ul.has(G.answers[n].n))).sort((x, y) => G.answers[y].p - G.answers[x].p);
+    ns.forEach(n => seen.add(n)); out.push(...ns);
+    if (out.length > 600 && focus !== "*") break;
   }
   return out;
 }
@@ -1768,7 +1774,7 @@ function counts(focus) {
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
   const left = Math.max(0, S.settings.goal + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
-  return {lrn, due, newLeft: Math.min(left, newAvail), newAvail};
+  return {lrn, due, newLeft: focus === "*" ? newAvail : Math.min(left, newAvail), newAvail};   // whole deck: no daily new-card limit, keep going
 }
 function nextCard(focus, reviewsOnly = false) {
   const now = Date.now(), endDay = dayStart(1);
@@ -2043,7 +2049,7 @@ function renderStudyHome() {
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
   const label = focus != null ? grp(focus).name : G.conts[K].name;
-  const opts = [`<option value="">${T.Cont}: ${esc(G.conts[K].name)}</option>`].concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
+  const opts = [`<option value="">${T.Cont}: ${esc(G.conts[K].name)}</option>`, `<option value="*" ${focus === "*" ? "selected" : ""}>Whole deck: everything, no daily limit</option>`].concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
     .map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} (${G.tiers[cc.tier]})</option>`))
     .concat(AROUND ? [`<option value="A" ${focus === "A" ? "selected" : ""}>${esc(AROUND.name)} (${AROUND.a.length})</option>`] : []).join("");
   const goalDone = c.newLeft === 0 && c.newAvail > 0;
@@ -2061,6 +2067,7 @@ function renderStudyHome() {
     ${RAGAG && (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)); return !p.all && nx; })() ? (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)), i = RG_LESSONS.indexOf(nx);
       return `<button class="rllaunch start" data-do="rgOpenLesson" data-arg="${nx.id}"><span class="rlli">${i + 1}</span><div><b>${i ? "Next lesson" : "Start here"}: ${esc(nx.title)}</b><small>${p.done.length} of ${RG_LESSONS.length} lessons · new ragas unlock as you go</small><i class="gx-pb"><i style="width:${100 * p.done.length / RG_LESSONS.length}%"></i></i></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })() : ""}
     ${RAGAG ? `<button class="rllaunch" data-do="openRL"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>Explore, compare, the raga clock, build a raga by ear</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
+    ${focus !== "*" ? (() => { const w = counts("*"), left = w.newAvail + w.lrn + w.due; return `<div class="btns"><button class="btn sec wide" id="allgo" ${left ? "" : "disabled style='opacity:.5'"} title="Every card in this deck in one go: reviews first, then every new card, no daily limit">${left ? `Study the whole deck (${fmt(left)} left)` : "Whole deck done"}</button></div>`; })() : ""}
     ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
@@ -2071,8 +2078,9 @@ function renderStudyHome() {
     <div class="btns"><button class="btn sec" data-do="selectCountry" data-arg="${nxt}">View</button><button class="btn sec" data-do="startRecall" data-arg="${nxt}">Recall</button><button class="btn sec" data-do="startLocate" data-arg="${nxt}">Locate</button></div></div>`; })() : ""}`;
   $("#go").onclick = () => startStudy(focus);
   $("#revgo").onclick = () => startStudy(null, true);
+  if ($("#allgo")) $("#allgo").onclick = () => { S.settings.focus = "*"; markDirty("profile"); startStudy("*"); };
   $("#contpick").onchange = e => ACT.setCont(e.target.value);
-  $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "A" ? "A" : +v; markDirty("profile"); render(); if (v === "A" && AROUND) flyTo(AROUND.view); };
+  $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "A" || v === "*" ? v : +v; markDirty("profile"); render(); if (v === "A" && AROUND) flyTo(AROUND.view); };
   if (TUBE) {
     const ks = [10, 20, 30, 50], k0 = AROUND?.k || 20;
     $("#go").closest(".card").insertAdjacentHTML("afterend", `<div class="card"><div class="kick">Learn around a station</div>
@@ -2124,7 +2132,7 @@ function showStudy(n) {
   if (LBLD) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
   if (FLAGG || POPG || APTG || LMG || EVG || RAGAG) { ring(null); flyTo(WORLD, 500); }   // flags: don't give the country away before you answer
   else {
-    (study.focus != null && grp(study.focus).a.includes(n) ? grp(study.focus) : c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
+    ownGrp(study.focus, n, c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
     EL[n].forEach(e => e.classList.add("ask"));
     ring(n, view); flyTo(view, 500);
   }
@@ -2160,7 +2168,7 @@ function renderStudy() {
     return;
   }
   const a = G.answers[s.n], c = G.countries[a.c], r = REC[a.id], cn = counts(s.focus);
-  const cc = s.focus != null && grp(s.focus).a.includes(s.n) ? grp(s.focus) : c;
+  const cc = ownGrp(s.focus, s.n, c);
   const isNew = !r;
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div${s.reviewsOnly ? ' style="opacity:.45" title="New cards are paused while you do reviews"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>${s.reviewsOnly ? "new (paused)" : "new"}</span></div><div><b class="c-lrn">${cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
