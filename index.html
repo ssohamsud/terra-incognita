@@ -987,6 +987,52 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .whochip{display:inline-block;font-size:12px;padding:3px 8px;margin:0 6px 6px 0;border-radius:8px;border:1px solid var(--rc);color:var(--ink)}
 .whoshelf{display:flex;flex-wrap:wrap;gap:6px}.whoshelf span{width:32px;height:32px;display:grid;place-items:center;background:var(--panel2);border-radius:6px;line-height:0}.whoshelf svg{width:26px;height:26px}
 .pod,.glrow{cursor:pointer}.lbav{cursor:pointer;pointer-events:auto}
+/* pub quiz pint */
+.pqhd{display:flex;align-items:center;gap:14px}
+.pqpint{width:42px;height:60px;flex:none;overflow:visible}
+.pqrim{fill:none;stroke:var(--ink);stroke-opacity:.75;stroke-width:1.4;stroke-linejoin:round}
+.pqshine{stroke:#fff;stroke-opacity:.22;stroke-width:1.2;stroke-linecap:round}
+.pqlv{transform:translateY(calc((1 - var(--lv)) * 44px));transition:transform 1s cubic-bezier(.3,.9,.3,1)}
+.pqpint.pour .pqlv{transition-duration:1.6s;transition-delay:.25s}
+.pqfoam{fill:#fff6e2;animation:pqwave 3.2s linear infinite}
+@keyframes pqwave{to{transform:translateX(20px)}}
+.pqbub circle{fill:#fff4d6;opacity:0;animation:pqbub 3.4s ease-in infinite}
+@keyframes pqbub{0%{transform:translateY(0);opacity:0}15%{opacity:.7}85%{opacity:.5}100%{transform:translateY(-40px);opacity:0}}
+.pqstream{fill:#e9a23e;opacity:0;transform-origin:20px -6px}
+.pqpint.pour .pqstream{animation:pqpour 1.9s ease-out both}
+@keyframes pqpour{0%{opacity:1;transform:scaleY(0)}12%{opacity:1;transform:scaleY(1)}75%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.15)}}
+.pqpint{transform-origin:50% 95%}
+.pqpint.ok{animation:pqclink .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pqclink{0%{transform:rotate(0)}30%{transform:rotate(-12deg) translateY(-3px)}60%{transform:rotate(4deg)}100%{transform:none}}
+.pqspark{fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round;opacity:0}
+.pqpint.ok .pqspark{animation:pqspark .7s .15s ease-out}
+@keyframes pqspark{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:scale(1.15) translate(1px,-1px)}}
+.pqpint.no{animation:pqwob .5s ease}
+@keyframes pqwob{0%,100%{transform:none}20%{transform:rotate(5deg)}45%{transform:rotate(-4deg)}70%{transform:rotate(2deg)}}
+.pqcard.in{animation:pqin .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes pqin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.pqv.ok{animation:pqin .3s ease}
+@media (prefers-reduced-motion:reduce){.pqpint,.pqpint *,.pqcard.in{animation:none!important;transition:none!important}}
+#rnview{position:fixed;inset:0;z-index:85;background:rgba(5,8,14,.6);display:grid;place-items:center;padding:20px;backdrop-filter:blur(3px)}
+.rncard .type{width:100%;margin:0}
+.rnbtn{vertical-align:middle;width:28px;height:28px;margin-left:6px;border-radius:8px;border:1px solid var(--line);background:transparent;display:inline-grid;place-items:center;opacity:.6}
+.rnbtn:hover{opacity:1;border-color:var(--accent)}.rnbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* in-flight cabin */
+.cabin{position:relative;height:96px;margin-top:14px;border-radius:14px;overflow:hidden;background:linear-gradient(#6fb3ea,#bfe1f7)}
+.cabin.dawn{background:linear-gradient(#f3a76b,#f8d9a8)}.cabin.dusk{background:linear-gradient(#5b4b8a,#e58a6a)}.cabin.night{background:linear-gradient(#0b1230,#26305a)}
+.cabsky{position:absolute;inset:0}
+.cabin .cl{position:absolute;left:0;width:70px;height:18px;border-radius:20px;background:#fff;opacity:.85;filter:blur(1.5px);transform:translateX(110%) scale(var(--s));animation:cabcl var(--d) linear var(--del) infinite}
+.cabin .cl::before{content:"";position:absolute;left:16px;top:-9px;width:30px;height:22px;border-radius:50%;background:inherit}
+.cabin.night .cl{opacity:.16}.cabin.dusk .cl{background:#ffd9c9;opacity:.7}
+@keyframes cabcl{from{left:105%}to{left:-25%}}
+.cmoon{position:absolute;right:14%;top:12%;width:14px;height:14px;border-radius:50%;background:#f4efd8;box-shadow:0 0 12px #f4efd8}
+.fuse{position:absolute;left:-4%;right:-4%;top:30px;height:44px;border-radius:22px;background:linear-gradient(#ffffff,#d9e0e8 70%,#b9c3cf);box-shadow:0 6px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:22px;animation:cabbob 4s ease-in-out infinite}
+.fuse::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:3px;background:var(--accent);opacity:.8}
+.pw{width:22px;height:28px;border-radius:9px;background:linear-gradient(#26364d,#3d5270);box-shadow:inset 0 0 0 2px #9aa6b4,inset 0 3px 6px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.pw.me{background:linear-gradient(#f2e6cf,#d8c6a4)}.pw.me svg{position:absolute;left:3px;top:4px;width:16px;height:24px;image-rendering:pixelated}
+@keyframes cabbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.cabin.still .cl,.cabin.still .fuse{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.cabin .cl,.fuse{animation:none}}
 /* the little explorer */
 .buddy{display:inline-block;width:20px;height:30px;line-height:0;pointer-events:none;transform-origin:50% 100%}
 .buddy svg{width:100%;height:100%;image-rendering:pixelated;display:block}
@@ -1228,7 +1274,7 @@ function profileHTML() {
   const tile = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
   return `<div class="kick">Profile</div><div class="pfhead" style="margin-top:10px"><div class="pfav">${esc((name[0] || "?").toUpperCase())}</div>
       <div><div style="font:800 24px var(--serif)">${esc(name)}</div><div class="mut tiny">${STORE.mode === "supa" ? "Signed in, progress saved to your account" : STORE.mode === "db" ? "Saved to your claude.ai account" : "Saved in this browser only"}</div>
-      ${STORE.mode === "supa" ? `<div class="btns" style="margin-top:8px"><button class="btn sec" data-do="signOut">Sign out</button></div>` : ""}</div></div>
+      ${STORE.mode === "supa" ? `<div class="btns" style="margin-top:8px"><button class="btn sec" data-do="openRename">Change username</button><button class="btn sec" data-do="signOut">Sign out</button></div>` : ""}</div></div>
     <div class="btns"><button class="btn sec" data-do="pbFromSet">Open your profile board</button></div>
     <div class="kick" style="margin-top:20px">${esc(T.brand)}</div>
     <div class="pfgrid">${tile($("#lvlNum")?.textContent || 1, "level")}${tile(esc($("#rank")?.textContent || ""), "rank")}${tile($("#hKnown")?.textContent || 0, esc($("#hKnownOf")?.textContent || "known"))}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
@@ -1593,6 +1639,43 @@ function openWho(uid) {
     ${tro.length ? `<div class="whosec"><span class="pxl">Trophies</span><div class="whoshelf">${tro.map(id => `<span title="${esc(SHOPI[id][2])}">${avatarSVG({hat: "hat0", coat: "coat0", gear: "", pet: "", ...{[SHOPI[id][1]]: id}}, false, "avs")}</span>`).join("")}</div></div>` : ""}
     <div class="whosec"><span class="pxl">Cabinet · ${arts.length}</span>${arts.length ? `<div class="whoshelf">${arts.map(id => `<span title="${esc(ARTI[id].name)}">${artefactSVG(id)}</span>`).join("")}</div>` : `<div class="mut tiny">Empty so far.</div>`}</div>
   </div>`;
+}
+function openRename() {
+  if (STORE.mode !== "supa") return;
+  let el = $("#rnview"); if (!el) { el = document.createElement("div"); el.id = "rnview"; document.body.appendChild(el); el.onclick = e => { if (e.target === el) el.hidden = true; }; }
+  el.hidden = false;
+  el.innerHTML = `<div class="whocard rncard"><button class="lbx" data-do="closeRename" aria-label="Close">&times;</button><div class="kick">Change username</div>
+    <div class="mut tiny" style="margin:6px 0 12px">You'll sign in with the new name from now on. Your progress, XP and Aurei stay the same.</div>
+    <input class="type" id="rnin" value="${esc(STORE.username)}" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="mut tiny" id="rnerr" style="min-height:18px;margin-top:6px"></div>
+    <div class="btns"><button class="btn" data-do="doRename">Save</button><button class="btn sec" data-do="closeRename">Cancel</button></div></div>`;
+  const i = $("#rnin"); i.focus(); i.select(); i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); doRename(); } if (e.key === "Escape") el.hidden = true; };
+}
+async function doRename() {
+  const i = $("#rnin"), err = t => { const e = $("#rnerr"); if (e) { e.textContent = t; e.style.color = "var(--bad)"; } }, u = i.value.trim(), old = STORE.username;
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) return err("3-20 letters, numbers or _.");
+  if (u === old) { $("#rnview").hidden = true; return; }
+  const sb = STORE.sb; $("#rnerr").style.color = "var(--mut)"; $("#rnerr").textContent = "Saving...";
+  try {
+    const {data: taken} = await sb.from("leaderboard").select("user_id").ilike("username", u).limit(5);
+    if ((taken || []).some(r => r.user_id !== STORE.uid)) return err("That username is taken.");
+    const sameLogin = u.toLowerCase() === old.toLowerCase();
+    const {data, error} = await sb.auth.updateUser(sameLogin ? {data: {username: u}} : {email: nameToEmail(u), data: {username: u}});
+    if (error) return err(/already|registered|exists/i.test(error.message) ? "That username is taken." : error.message);
+    const loginOk = sameLogin || data?.user?.email === nameToEmail(u);
+    STORE.username = u;
+    const me = STORE.uid;
+    await Promise.allSettled([
+      safeUpsert("leaderboard", {user_id: me, username: u}),
+      sb.from("focus_day").update({username: u}).eq("user_id", me),
+      sb.from("expedition").update({username: u}).eq("user_id", me),
+      sb.from("challenges").update({from_name: u}).eq("from_id", me),
+      sb.from("challenges").update({to_name: u}).eq("to_id", me)]);
+    $("#rnview").hidden = true;
+    shFlash(loginOk ? `You're now ${u}` : `Shown as ${u} (sign in still uses ${old})`);
+    if (!$("#pbview")?.hidden) renderPB(); if ($("#setv") && !$("#setv").hidden) try { openSet(); } catch {}
+    GLB = null; if (LBOPEN) loadGlobalLB();
+  } catch (e) { err(String(e?.message || e)); }
 }
 function closeWho() { const el = $("#whoview"); if (el) el.hidden = true; }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#whoview") && !$("#whoview").hidden) { e.stopPropagation(); closeWho(); } }, true);
@@ -3068,6 +3151,14 @@ function startTrip(from, to, cat) {
   try { localStorage.setItem(TRIP_LS, JSON.stringify(FTRIP)); } catch {}
   drawFlights(); flyToBox(gcPts(FTRIP.a, FTRIP.b, 16).map(p => proj(...p)), 60); render();
 }
+// the side of the plane from outside: your explorer looks out of a porthole while clouds drift past (sky follows the time of day)
+function cabinHTML(still) {
+  const h = new Date().getHours(), sky = h >= 21 || h < 5 ? "night" : h < 8 ? "dawn" : h >= 18 ? "dusk" : "day";
+  const eq = {...buddyEq(), bg: "", gear: "prop_ticket"};
+  const cl = [[18, 0, 1], [26, -9, .7], [22, -15, .85], [30, -4, .55], [20, -20, .65]].map(([d, del, sc], i) => `<i class="cl" style="--d:${d}s;--del:${del}s;--s:${sc};top:${[8, 54, 26, 66, 40][i]}%"></i>`).join("");
+  return `<div class="cabin ${sky} ${still ? "still" : ""}" aria-hidden="true"><div class="cabsky">${sky === "night" ? `<b class="cmoon"></b>` : ""}${cl}</div>
+    <div class="fuse"><span class="pw"></span><span class="pw me">${avatarSVG(eq, false, "avs")}</span><span class="pw"></span><span class="pw"></span><span class="pw"></span></div></div>`;
+}
 function tripLeft() { if (FTRIP?.pomo) return FTRIP.min * 60e3 - pomoFocusMs(); return FTRIP ? FTRIP.t0 + FTRIP.min * 60e3 - Date.now() : 0; }
 function tripTick() {
   if (!FTRIP || !FDATA) return;
@@ -3201,6 +3292,7 @@ function bookCard() {
     const t = FTRIP;
     return `<div class="card bpass"><div class="row" style="justify-content:space-between"><div class="kick">Boarding pass · Focus session</div><span class="mut tiny">${fmt(t.km)} km</span></div>
       <div class="row bp"><div><b>${esc(t.from[1])}</b><span>${esc(t.from[3] || t.from[2])}</span></div><div class="bpl"><i></i></div><div style="text-align:right"><b>${esc(t.to[1])}</b><span>${esc(t.to[3] || t.to[2])}</span></div></div>
+      ${cabinHTML(!!(t.pomo && POMO?.paused != null))}
       <div class="bar" style="margin-top:14px"><i id="tripbar" style="width:0;background:var(--accent)"></i></div><div id="tripclock" class="tclock">--:--</div>
       <div class="mut tiny" style="text-align:center">Focus time left. The plane waits on the ground during breaks.</div>
       <div class="btns" style="justify-content:center"><button class="btn sec" data-do="openPm">Open the focus timer</button></div></div>`;
@@ -3209,6 +3301,7 @@ function bookCard() {
     const t = FTRIP, done = tripLeft() <= 0;
     return `<div class="card bpass"><div class="row" style="justify-content:space-between"><div class="kick">Boarding pass · ${esc(t.cat)}</div><span class="mut tiny">${fmt(t.km)} km</span></div>
       <div class="row bp"><div><b>${esc(t.from[1])}</b><span>${esc(t.from[3] || t.from[2])}</span></div><div class="bpl"><i></i></div><div style="text-align:right"><b>${esc(t.to[1])}</b><span>${esc(t.to[3] || t.to[2])}</span></div></div>
+      ${cabinHTML(!!(t.pomo && POMO?.paused != null))}
       <div class="bar" style="margin-top:14px"><i id="tripbar" style="width:0;background:var(--accent)"></i></div>
       <div id="tripclock" class="tclock">--:--</div>
       <div class="mut tiny" style="text-align:center">${done ? "You've landed. Log it to keep the flight." : (isChill(t.cat) ? "Chill flight: enjoy it. It won't count as focus time." : "Stay on task until you land. The minutes count as focus time.")}${t.ch ? " This is a challenge leg: it only counts if you fly all of it." : ""}</div>
@@ -5007,7 +5100,7 @@ function renderPB() {
   const runs = decks.flatMap(d => d.st.runs.map(r => ({...r, deck: d.name, col: d.sec.col}))).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 10);
   const byTopic = XP_TOPICS.map(([k, n, c]) => { const v = xs.filter(([key]) => key.startsWith(k + "@")).map(([, x]) => x); return {n, c, days: v.length, best: v.length ? Math.max(...v.map(x => x.score || 0)) : 0, sum: v.reduce((t, x) => t + (x.score || 0), 0)}; }).filter(t => t.days);
   const tile = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
-  $("#pbin").innerHTML = `<div class="lbhead"><div><div class="kick">Profile board</div><h2>${esc(name)}</h2></div><button class="lbx" data-do="closePB" aria-label="Close">&times;</button></div>
+  $("#pbin").innerHTML = `<div class="lbhead"><div><div class="kick">Profile board</div><h2>${esc(name)}${STORE.mode === "supa" ? ` <button class="rnbtn" data-do="openRename" title="Change username" aria-label="Change username"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>` : ""}</h2></div><button class="lbx" data-do="closePB" aria-label="Close">&times;</button></div>
     <div class="pbhero"><button class="pfav pxav" data-do="openShop" title="Dress your explorer at the Outpost">${avatarSVG(shLoad().eq, true, "avs")}</button>
       <div style="flex:1;min-width:200px"><div style="font:800 26px var(--serif)">${fmt(tot)} things known</div><div class="mut">${fmt(mast)} fortified · ${started} of ${decks.length} decks started · ${STORE.mode === "supa" ? "saved to your account" : STORE.mode === "db" ? "saved to claude.ai" : "saved in this browser"}</div>
         <div style="margin-top:10px;max-width:560px">${deckBarHTML(decks.map(d => [d.g, d.name, d.st.known]), "known")}</div></div>
@@ -5539,7 +5632,8 @@ async function openPQ(tab) {
   PQ = {tab: tab || PQ?.tab || "home"}; render(); renderPQ();
 }
 function pqHide() { PQOPEN = false; PQ = null; $("#pqview").hidden = true; }
-function closePQ() { const back = PQFROMHOME; pqHide(); if (back) openHome(); else render(); }
+function pqPourReset() { PQPINT = null; }
+function closePQ() { pqPourReset(); const back = PQFROMHOME; pqHide(); if (back) openHome(); else render(); }
 var PQFROMHOME = false;
 function hideOverlays() { try { closeWho(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
   closeLB(); closeLib(); closePB(); closeShop(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide(); if (typeof RL !== "undefined" && RL.open) closeRL();
@@ -5631,12 +5725,41 @@ function pqFinish() {
   pubSave(); PQ.end = {score, n, first, aced, best}; renderPQ(); pqCelebrate();
 }
 
-function renderPQ() {
+// a line-drawn pint: fills as you go (a round of 10 in endless, the set's progress in a quiz), pours in when you open the pub quiz,
+// clinks on a right answer and wobbles on a wrong one. Rendered at the previous level, then eased to the new one.
+var PQPINT = null;
+function pqPint(lv, st) {
+  const from = PQPINT == null ? 0 : PQPINT, pour = PQPINT == null;
+  const bub = [[13, 0], [19, 1.1], [24, .5], [16, 1.7], [27, 2.3], [21, 2.9]].map(([x, d], i) => `<circle cx="${x}" cy="50" r="${i % 3 ? .9 : 1.3}" style="animation-delay:${d}s"/>`).join("");
+  return `<svg class="pqpint ${pour ? "pour" : ""} ${st}" data-lv="${lv.toFixed(3)}" style="--lv:${from}" viewBox="0 0 40 58" aria-hidden="true">
+    <defs><linearGradient id="pqbeer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6bd4e"/><stop offset="1" stop-color="#c9741f"/></linearGradient>
+      <clipPath id="pqglass"><path d="M7.6 6.5h24.8l-2.9 43.2q-.1 2-2 2H12.5q-1.9 0-2-2z"/></clipPath></defs>
+    <rect class="pqstream" x="19" y="-6" width="2" height="54" rx="1"/>
+    <g clip-path="url(#pqglass)"><g class="pqlv">
+      <rect x="0" y="9" width="40" height="50" fill="url(#pqbeer)"/>
+      <g class="pqbub">${bub}</g>
+      <path class="pqfoam" d="M-40 9q5-3 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0V3H-40z"/>
+    </g></g>
+    <path class="pqshine" d="M10.5 10l2.2 36"/>
+    <path class="pqrim" d="M6 5h28l-3 44.8q-.2 3.2-3.4 3.2H12.4q-3.2 0-3.4-3.2z"/>
+    <g class="pqspark"><path d="M36 4l2-2M37.5 9h3M33 0v-2.5"/></g>
+  </svg>`;
+}
+function pqPintGo() {
+  const p = $("#pqin .pqpint"); if (!p) return; const lv = +p.dataset.lv;
+  requestAnimationFrame(() => requestAnimationFrame(() => { p.style.setProperty("--lv", lv); }));
+  PQPINT = lv;
+}
+function renderPQ() { renderPQ0(); pqPintGo(); }
+function renderPQ0() {
   const P = pubLoad(), B = PQB, el = $("#pqin"); if (!el || !PQ) return;
   try { hudGlobal(); } catch {}
   const due = pubDue(), today = P.daily[xpToday()];
-  const head = `<div class="lbhead"><div><div class="kick">Pub Quiz</div><h2>${PQ.mode && !PQ.end ? esc(PQ.mode === "quiz" ? B.set[PQ.qid].title : PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : PQ.cat || "Endless") : "Pub Quiz"}</h2>
-      <div class="mut tiny" style="margin-top:4px">${fmt(P.xp)} XP · ${fmt(P.right)} right · ${due} review${due === 1 ? "" : "s"} due</div></div>
+  const r10 = PQ.res ? PQ.res.filter(r => r[1]).length : 0;
+  const lv = PQ.end ? 1 : !PQ.mode ? .82 : PQ.mode !== "endless" && PQ.list?.length ? Math.max(.08, Math.min(1, (PQ.ptr - (PQ.done ? 0 : 1)) / PQ.list.length)) : r10 ? ((r10 - 1) % 10 + 1) / 10 : .08;
+  const pst = PQ.end ? "ok" : PQ.done ? (PQ.right ? "ok" : "no") : "";
+  const head = `<div class="lbhead"><div class="pqhd">${pqPint(lv, pst)}<div><div class="kick">Pub Quiz</div><h2>${PQ.mode && !PQ.end ? esc(PQ.mode === "quiz" ? B.set[PQ.qid].title : PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : PQ.cat || "Endless") : "Pub Quiz"}</h2>
+      <div class="mut tiny" style="margin-top:4px">${fmt(P.xp)} XP · ${fmt(P.right)} right · ${due} review${due === 1 ? "" : "s"} due</div></div></div>
       <div class="row" style="gap:8px">${PQ.mode ? `<button class="btn sec" data-do="pqHome">Menu</button>` : ""}<button class="lbx" data-do="closePQ" aria-label="Close">&times;</button></div></div>`;
   if (PQ.end) {
     const miss = PQ.list.filter(k => PQ.first[k] === false), E = PQ.end, isQ = PQ.mode === "quiz", nx = isQ ? pqNextQuiz(PQ.qid) : null;
@@ -5700,7 +5823,7 @@ function renderPQ() {
     ${!it.list ? `<div style="margin-top:10px"><a href="#" class="mut tiny" data-do="pqBad">Bad question? Never show it again</a></div>` : ""}`;
   if (it.mco && !PQ.done) PQ.how = "mc";
   const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
-  el.innerHTML = head + `<div class="pqcard" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${buddy(!PQ.done ? "idle" : PQ.right ? "ok" : "no", "qb", !PQ.done ? "" : PQ.right ? buddyLine(BUDDY_OK) : buddyLine(BUDDY_NO), "pub")}${prog}
+  el.innerHTML = head + `<div class="pqcard ${PQ.done ? "" : "in"}" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${buddy(!PQ.done ? "idle" : PQ.right ? "ok" : "no", "qb", !PQ.done ? "" : PQ.right ? buddyLine(BUDDY_OK) : buddyLine(BUDDY_NO), "pub")}${prog}
       <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.isRetry ? " · again" : PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
       ${it.ctx ? `<div class="pqctx">${esc(it.ctx)}</div>` : ""}<div class="pqq">${esc(it.q)}</div>
       ${PQ.done ? verdict : it.mco ? `${choices}<div class="btns" style="justify-content:center"><button class="btn sec" data-do="pqSkip">Don't know</button></div>` : `${choices}<input id="pqans" class="type" placeholder="Type your answer, Enter to submit" autocomplete="off" spellcheck="false">
@@ -6192,8 +6315,8 @@ function shSave() {
   }, 1200);
 }
 // one-off gifts on top of earned Aurei (by account; "@owner" = the artifact's owner)
-const AU_GIFTS = {snomwan: 100000, "@owner": 100000};
-const auGift = () => STORE.mode === "supa" ? AU_GIFTS[STORE.username] || 0 : STORE.mode === "db" && STORE.owner ? AU_GIFTS["@owner"] : 0;
+const AU_GIFTS = {"f9f0f853-8062-4c6f-963f-35a7db12bb02": 100000, "@owner": 100000};   // by account id (survives a username change)
+const auGift = () => STORE.mode === "supa" ? AU_GIFTS[STORE.uid] || 0 : STORE.mode === "db" && STORE.owner ? AU_GIFTS["@owner"] : 0;
 function wallet() { const g = globalStats(), sh = shLoad(), earned = aureiEarned(g.L) + auGift(); return {g, L: g.L, earned, spent: sh.spent || 0, bal: Math.max(0, earned - (sh.spent || 0))}; }
 const itemOwned = id => !!shLoad().own[id];
 function canBuy(it, w) { return it[3] > 0 && !itemOwned(it[0]) && w.L >= it[4] && w.bal >= it[3]; }
@@ -6299,7 +6422,7 @@ function lvShow(o) {
   requestAnimationFrame(step); setTimeout(() => { if (el.isConnected) el.textContent = fmt(Math.round(o.amt)); }, dur + 300);
 }
 Object.assign(ACT, {
-  openShop: () => openShop(), closeShop, who: uid => openWho(uid), closeWho, shTab: k => { SHTAB = k; SHTRY = null; renderShop(); }, shBuy: buyItem, shArt: buyArtefact, shEquip: id => equip(SHOPI[id][1], id),
+  openShop: () => openShop(), closeShop, who: uid => openWho(uid), closeWho, openRename, doRename, closeRename: () => { const e = $("#rnview"); if (e) e.hidden = true; }, shTab: k => { SHTAB = k; SHTRY = null; renderShop(); }, shBuy: buyItem, shArt: buyArtefact, shEquip: id => equip(SHOPI[id][1], id),
   shTry: id => { if (id && SHOPI[id] && shLoad().eq[SHOPI[id][1]] === id) id = ""; SHTRY = id || null; renderShop(); },
   shLook: a => { const [k, i] = a.split(":"); shLoad().eq[k] = +i; shSave(); renderShop(); },
   lvClose: () => { $("#lvlup").hidden = true; }, lvShop: () => { $("#lvlup").hidden = true; openShop(); }});
