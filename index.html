@@ -1599,7 +1599,7 @@ async function loadStore() {
   let uid = null;
   try { uid = user ? await user.id() : null; } catch {}
   if (db && uid) {
-    STORE.db = db; STORE.uid = uid; STORE.mode = "db";
+    STORE.db = db; STORE.uid = uid; STORE.mode = "db"; try { STORE.owner = !!(await user?.isOwner?.()); } catch {}
     const slow = setTimeout(() => banner("Still connecting to your saved progress..."), 10000);
     try {
       const snap = await db.collection(`data/users/${uid}`).get();
@@ -6095,7 +6095,10 @@ function shSave() {
     } catch {}
   }, 1200);
 }
-function wallet() { const g = globalStats(), sh = shLoad(), earned = aureiEarned(g.L); return {g, L: g.L, earned, spent: sh.spent || 0, bal: Math.max(0, earned - (sh.spent || 0))}; }
+// one-off gifts on top of earned Aurei (by account; "@owner" = the artifact's owner)
+const AU_GIFTS = {snomwan: 100000, "@owner": 100000};
+const auGift = () => STORE.mode === "supa" ? AU_GIFTS[STORE.username] || 0 : STORE.mode === "db" && STORE.owner ? AU_GIFTS["@owner"] : 0;
+function wallet() { const g = globalStats(), sh = shLoad(), earned = aureiEarned(g.L) + auGift(); return {g, L: g.L, earned, spent: sh.spent || 0, bal: Math.max(0, earned - (sh.spent || 0))}; }
 const itemOwned = id => !!shLoad().own[id];
 function canBuy(it, w) { return !itemOwned(it[0]) && w.L >= it[4] && w.bal >= it[3]; }
 function buyItem(id) {
