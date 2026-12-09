@@ -957,6 +957,32 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .shitem.lock .shpic{filter:grayscale(1) brightness(.45)}.shitem.lock{opacity:.8}
 .shtag{font:11px var(--pxlab);color:var(--mut);padding:8px 0 0}.shtag.on{color:var(--good)}
 .shitem .pxbtn{align-self:flex-start;margin-top:4px}
+/* the little explorer */
+.buddy{display:inline-block;width:20px;height:30px;line-height:0;pointer-events:none;transform-origin:50% 100%}
+.buddy svg{width:100%;height:100%;image-rendering:pixelated;display:block}
+.buddy.qb{position:absolute;right:14px;top:-26px;z-index:2}
+.qcard,.pqcard{position:relative}
+.buddy.idle{animation:bdIdle 2.4s steps(2) infinite}
+.buddy.ok,.buddy.hop1{animation:bdHop .55s cubic-bezier(.3,1.6,.5,1) 2}
+.buddy.no{animation:bdNo .45s ease;filter:saturate(.6)}
+.buddy.cheer{animation:bdHop .6s cubic-bezier(.3,1.6,.5,1) infinite}
+.buddy.run{animation:bdRun .5s steps(2) infinite}
+.buddy[data-tip]::after{content:attr(data-tip);position:absolute;right:24px;top:-6px;white-space:nowrap;font:11px var(--pxlab,var(--sans));padding:3px 7px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--ink);line-height:1.2;animation:bdTip 2.4s ease forwards}
+@keyframes bdIdle{0%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes bdHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) scaleY(1.05)}70%{transform:translateY(0) scaleY(.92)}}
+@keyframes bdNo{0%,100%{transform:none}25%{transform:translateX(-3px) rotate(-6deg)}75%{transform:translateX(3px) rotate(6deg)}}
+@keyframes bdRun{0%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
+@keyframes bdTip{0%{opacity:0;transform:translateY(4px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+.hdbuddy{width:18px;height:27px;margin-right:2px;align-self:flex-end;cursor:pointer;pointer-events:auto}
+.hdbuddy .buddy{width:18px;height:27px}
+@media (prefers-reduced-motion:reduce){.buddy{animation:none!important}}
+.pgroups{max-height:340px;overflow:auto;padding-right:4px}
+.pgr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:0 0 8px;font-size:12.5px;align-items:baseline}
+.pgr .bar{grid-column:1/-1;height:6px;margin:0}
+.pgr .pgc{font-variant-numeric:tabular-nums;font-weight:600}
+.pgr.done{opacity:.6}.pgr.done .pgn{color:var(--good)}
+.pgr.hot .pgn{animation:pgHot .9s ease}
+@keyframes pgHot{0%{color:var(--good);transform:translateX(3px)}100%{transform:none}}
 .shnote{padding:10px 14px;font-size:13px;margin-bottom:12px;color:var(--mut)}
 .shrow{display:flex;align-items:center;gap:10px;margin:12px 0}.shrow .pxl{width:60px;font-size:12px;color:var(--mut)}
 .swatch{width:34px;height:34px;border:3px solid var(--bg);outline:2px solid var(--line);cursor:pointer}.swatch.on{outline:3px solid var(--accent)}
@@ -995,7 +1021,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
     <div class="brand"><button class="logo" id="brandName" data-do="logoHome" title="Home" aria-label="Incognita: home"><span class="lgm" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><clipPath id="lgc"><circle cx="20" cy="20" r="15"/></clipPath></defs><circle class="lgo" cx="20" cy="20" r="15"/><g clip-path="url(#lgc)"><g class="lgspin"><ellipse cx="20" cy="20" rx="6" ry="15"/><ellipse cx="20" cy="20" rx="12" ry="15"/><path d="M20 5v30"/><ellipse cx="44" cy="20" rx="6" ry="15"/><ellipse cx="44" cy="20" rx="12" ry="15"/><path d="M44 5v30"/></g><path d="M5 14h30M5 26h30M5 20h30" class="lglat"/></g><circle class="lgr" cx="20" cy="20" r="18.5"/><circle class="lgsat" cx="20" cy="1.5" r="1.6"/></svg></span><span class="lgw">Incognita</span></button><small id="brandSub">World subdivisions campaign</small>
       <button class="deckbtn" id="deckBtn" data-do="deckDD" title="Switch deck"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
       <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="raga">Ragas · Hindustani ragas</option><option value="sp">Caelum · Space</option></select></label></div>
-    <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
+    <div class="lvl"><span class="hdbuddy" id="hdBuddy" data-do="openShop" title="Your explorer (the Outpost)"></span><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
     <div class="hstats">
@@ -2115,7 +2141,7 @@ function render() {
 }
 function renderCore() {
   const xp = xpBreakdown(), L = levelOf(xp.total), lo = xpFor(L), hi = xpFor(L + 1), f = (xp.total - lo) / (hi - lo);
-  $("#lvlNum").textContent = L; $("#lvlBadge").style.setProperty("--p", (f * 100).toFixed(1) + "%");
+  buddyHud(); $("#lvlNum").textContent = L; $("#lvlBadge").style.setProperty("--p", (f * 100).toFixed(1) + "%");
   $("#rank").textContent = rankOf(L); $("#xpTotal").textContent = fmt(xp.total) + " XP";
   $("#xpBar").style.width = (f * 100).toFixed(1) + "%"; $("#xpNext").textContent = `${fmt(hi - xp.total)} XP to level ${L + 1}`;
   $("#hKnown").textContent = fmt(st.filter(s => s === 2 || s === 3).length); $("#rank").style.color = "";
@@ -2248,7 +2274,7 @@ function renderStudy() {
   const s = study;
   if (s.n == null) {
     const c = counts(s.focus);
-    $("#pane").innerHTML = (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard"><div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
+    $("#pane").innerHTML = (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard">${buddy("cheer", "qb", "All done!")}<div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
       <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : RAGAG && rgUnlocked() && !c.newAvail ? "New ragas unlock as you finish lessons." : "Nothing else is due right now."}</div>
       ${RAGAG && rgUnlocked() && !c.newAvail ? (() => { const nx = RG_LESSONS.find(l => !rgPath().done.includes(l.id)); return nx ? `<div class="btns" style="justify-content:center"><button class="btn" data-do="rgOpenLesson" data-arg="${nx.id}">Lesson ${RG_LESSONS.indexOf(nx) + 1}: ${esc(nx.title)}</button></div>` : ""; })() : ""}
       ${s.reviewsOnly ? revNextHTML() : ""}
@@ -2260,7 +2286,7 @@ function renderStudy() {
   const isNew = !r;
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div${s.reviewsOnly ? ' style="opacity:.45" title="New cards are paused while you do reviews"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>${s.reviewsOnly ? "new (paused)" : "new"}</span></div><div><b class="c-lrn">${cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
-    <div class="card qcard"><div class="kick" style="color:${colOf(cc)}">${LBLD ? "" : FLAGG && !s.shown ? "Flag" : RAGAG && !s.shown ? "Raga" : (POPG || APTG || LMG) && !s.shown ? esc(a.cont) : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
+    <div class="card qcard">${buddy(!s.shown ? "idle" : s.typed === true ? "ok" : s.typed === false ? "no" : "idle", "qb", !s.shown ? "" : s.typed === true ? buddyLine(BUDDY_OK) : s.typed === false ? buddyLine(BUDDY_NO) : "")}<div class="kick" style="color:${colOf(cc)}">${LBLD ? "" : FLAGG && !s.shown ? "Flag" : RAGAG && !s.shown ? "Raga" : (POPG || APTG || LMG) && !s.shown ? esc(a.cont) : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
       ${APTG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">which city does it serve? · ${esc(a.cont)}</div>` : POPG ? `<div class="popq">${esc(a.q)}</div><div class="mut">people · which country in ${esc(a.cont)}?</div>` : `<div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : `Name this ${esc(a.t.toLowerCase())}`}</div>`}${FLAGG ? flagImg(a.code) : ""}${LMG ? lmImg(a.code) : ""}${RAGAG ? rgCard(a, s.shown) : ""}${PORTG && (!SCIG || s.shown) ? presImg(a.code) : ""}`;
   if (!s.shown) {
     h += `<input class="type" id="ans" placeholder="Type the name, or leave blank" autocomplete="off" spellcheck="false" style="margin-top:14px">
@@ -2607,12 +2633,13 @@ function renderPlay() {
     return;
   }
   const names = [...p.found].map(n => G.answers[n]).sort((a, b) => a.n.localeCompare(b.n));
-  $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
+  $("#pane").innerHTML = `<div class="card qcard">${buddy("run", "qb")}<div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
     <input class="type" id="ptype" placeholder="${RAGAG ? "Type a raga" : SPG ? "Type a name" : EVG ? "Type the year" : LMG ? "Type a landmark" : SCIG ? "Type a scientist" : PMG ? "Type a prime minister" : APTG ? "Type the city" : PRESG ? "Type a president" : ASTG ? "Type a constellation" : POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
     <div class="last" id="plast">${esc(p.last)}</div>
     <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
+    ${p.ci == null ? `<div class="card"><div class="kick">${T.groupsName || (TUBE ? "By line" : "By group")}</div><div class="pgroups" id="pgroups">${pgroupsHTML()}</div></div>` : ""}
     <div class="card"><div class="kick">Found</div><div class="found" id="pfound">${names.slice(-300).map(a => `<span class="chip">${esc(a.n)}</span>`).join("")}</div></div>`;
   const inp = $("#ptype"); inp.focus({preventScroll: true}); inp.oninput = () => typed(inp);
   inp.onkeydown = e => {   // Enter on a wrong guess: shake and clear, like a miss
@@ -2634,8 +2661,25 @@ function typed(inp) {
   $("#pscore").innerHTML = `${fmt(p.found.size)}<span class="mut" style="font-size:15px"> / ${fmt(p.pool.size)}</span>`;
   $("#pbar").style.width = (100 * p.found.size / p.pool.size) + "%";
   $("#plast").textContent = p.last;
+  const bq = $("#pane .buddy"); if (bq) { bq.classList.remove("hop1"); void bq.offsetWidth; bq.classList.add("hop1"); }
   $("#pfound").insertAdjacentHTML("beforeend", hits.map(n => `<span class="chip">${esc(G.answers[n].n)}</span>`).join(""));
+  if (p.ci == null && $("#pgroups")) { const el = $("#pgroups"), y = el.scrollTop; el.innerHTML = pgroupsHTML(hits); el.scrollTop = y; }
   if (p.found.size === p.pool.size) finish();
+}
+// Full recall runs: a progress bar per group (continent, Tube line...) with found / total
+function pgroupsHTML(fresh) {
+  const p = play, by = new Map(), hot = new Set();
+  for (const n of p.pool) for (const g of (G.answers[n].ls || [G.answers[n].c])) {
+    if (!by.has(g)) by.set(g, [0, 0]); const r = by.get(g); r[1]++; if (p.found.has(n)) r[0]++;
+  }
+  (fresh || []).forEach(n => (G.answers[n].ls || [G.answers[n].c]).forEach(g => hot.add(g)));
+  const rows = [...by].map(([g, [f, t]]) => ({g, f, t, c: G.countries[g]}));
+  const rank = r => r.f === r.t ? 2 : r.f ? 0 : 1;
+  rows.sort((a, b) => rank(a) - rank(b) || (b.f / b.t) - (a.f / a.t) || a.c.name.localeCompare(b.c.name));
+  const done = rows.filter(r => r.f === r.t).length;
+  return `<div class="mut tiny" style="margin-bottom:6px">${done} of ${rows.length} complete</div>` + rows.map(r => `<div class="pgr ${r.f === r.t ? "done" : ""} ${hot.has(r.g) ? "hot" : ""}">
+    <span class="pgn">${r.f === r.t ? "&#10003; " : ""}${esc(r.c.name)}</span><span class="pgc">${fmt(r.f)}<span class="mut">/${fmt(r.t)}</span></span>
+    <div class="bar"><i style="width:${100 * r.f / r.t}%;background:${colOf(r.c)}"></i></div></div>`).join("");
 }
 function showPrompt(extra) {
   const p = play, a = G.answers[p.order[p.k]];
@@ -5538,7 +5582,7 @@ function renderPQ() {
   if (PQ.end) {
     const miss = PQ.list.filter(k => PQ.first[k] === false), E = PQ.end, isQ = PQ.mode === "quiz", nx = isQ ? pqNextQuiz(PQ.qid) : null;
     const title = !isQ ? "Reviews done" : E.score === E.n ? "Aced it!" : E.first ? "Quiz complete!" : "Done again!";
-    el.innerHTML = head + `<div class="pqcard pqend">
+    el.innerHTML = head + `<div class="pqcard pqend">${buddy("cheer", "qb", "Cheers!")}
       <svg class="pqcheck" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
       <div class="pqendt">${title}</div>
       <div class="pqscore"><b data-n="${E.score}">0</b><span>/${E.n}</span></div>
@@ -5597,7 +5641,7 @@ function renderPQ() {
     ${!it.list ? `<div style="margin-top:10px"><a href="#" class="mut tiny" data-do="pqBad">Bad question? Never show it again</a></div>` : ""}`;
   if (it.mco && !PQ.done) PQ.how = "mc";
   const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
-  el.innerHTML = head + `<div class="pqcard" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${prog}
+  el.innerHTML = head + `<div class="pqcard" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${buddy(!PQ.done ? "idle" : PQ.right ? "ok" : "no", "qb", !PQ.done ? "" : PQ.right ? buddyLine(BUDDY_OK) : buddyLine(BUDDY_NO))}${prog}
       <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.isRetry ? " · again" : PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
       ${it.ctx ? `<div class="pqctx">${esc(it.ctx)}</div>` : ""}<div class="pqq">${esc(it.q)}</div>
       ${PQ.done ? verdict : it.mco ? `${choices}<div class="btns" style="justify-content:center"><button class="btn sec" data-do="pqSkip">Don't know</button></div>` : `${choices}<input id="pqans" class="type" placeholder="Type your answer, Enter to submit" autocomplete="off" spellcheck="false">
@@ -5728,7 +5772,7 @@ const HAIRS = ["#2a1d17", "#5a3a22", "#a8692f", "#d9b25a", "#b8b8c4", "#c0392b"]
 const BODY = ["................", "................", "................", "......KKKK......", ".....KRRRRK.....", "....KRRRRRRK....", "....KRSSSSRK....", "....KSKSSKSK....",
   "....KSSSSSSK....", "....KsSSSSsK....", ".....KssssK.....", "......KSSK......", "....KKWCCWKK....", "...KCCWTTWCCK...", "..KCCCCTTCCCCK..", "..KCcCCTTCCcCK..",
   "..KCcCCTTCCcCK..", "..KCcCCTTCCcCK..", "..KSKCCTTCCKSK..", "....KCCCCCCK....", "....KPPPPPPK....", "....KPPKKPPK....", "...KBBBKKBBBK...", "...KKKKKKKKKK..."];
-const RAR = {c: ["Common", "#9aa8bc"], r: ["Rare", "#4fb3e8"], e: ["Epic", "#c77dff"], l: ["Legendary", "#ffc845"]};
+const RAR = {c: ["Common", "#9aa8bc"], r: ["Rare", "#4fb3e8"], e: ["Epic", "#c77dff"], l: ["Legendary", "#ffc845"], x: ["Limited", "#ff5d73"]};
 // item: [id, slot, name, price, minLevel, rarity, blurb, data]   (levels run 1..126; Omniscient at 126)
 const HAT = (rows, pal) => ({rows, pal});
 const COAT = (C, c, T) => ({C, c, T});
@@ -5806,6 +5850,7 @@ const SHOP = [
   ["pet0", "pet", "No companion", 0, 1, "c", "Just you and the horizon.", null],
   ["cat", "pet", "Ship's cat", 220, 4, "c", "Keeps the maps free of mice.", HAT(["K.....K.", "KK...KK.", "KFKKKFK.", "KFEFEFK.", "KFFpFFK.", ".KFFFK.K", ".KFFFFKK", ".KKKKKK."], {F: "#9aa3ad", E: "#2a2233", p: "#e88a9a"})],
   ["dog", "pet", "Trail dog", 260, 7, "c", "Fetches capitals.", HAT(["........", "KBKKKBK.", "KBFFFBK.", "KFEFEFK.", "KFFNFFK.", ".KFWFK.K", ".KFFFFKK", ".KKKKKK."], {B: "#6b4428", F: "#c9955a", E: "#1b1420", N: "#1b1420", W: "#f4efe2"})],
+  ["monkey", "pet", "Monkey", 650, 20, "r", "Swings from line to line on the Tube map.", HAT([".KKKKK..", "KBBBBBK.", "SKSSSKS.", ".KESEK..", ".KSpSK.K", ".KBBBK.B", ".KBBBKB.", ".KK.KK.."], {B: "#7a4e2c", S: "#e3b48e", E: "#1b1420", p: "#c97a5a"})],
   ["frog", "pet", "Tree frog", 280, 10, "c", "Hops between continents.", HAT(["........", ".KK..KK.", "KWEKKWEK", "KGGGGGGK", "KGKKKKGK", "KGGGGGGK", ".KGKKGK.", "KG....GK"], {W: "#f4efe2", E: "#1b1420", G: "#5ad16a"})],
   ["rabbit", "pet", "Rabbit", 300, 13, "c", "Quick on the review queue.", HAT([".KK.KK..", ".KWKWK..", ".KWKWK..", "KWWWWWK.", "KWEWEWK.", "KWWpWWK.", ".KWWWK..", ".KKKKK.."], {W: "#eef1f4", E: "#1b1420", p: "#e88a9a"})],
   ["parrot", "pet", "Parrot", 500, 16, "r", "Knows every capital. Won't stop saying them.", HAT(["..KKK...", ".KRRRK..", ".KRERYK.", ".KRRRKK.", ".KRBBK..", ".KRBBK..", "..KRBK..", "..YKKY.."], {R: "#d9534f", E: "#2a2233", Y: "#f2c84b", B: "#4f9de8"})],
@@ -5838,9 +5883,32 @@ const SHOP = [
   ["volcano", "bg", "Volcano", 3400, 66, "e", "Fire under the map.", "volcano"],
   ["aurora", "bg", "Aurora", 5000, 78, "l", "The sky, rewritten.", "aurora"],
   ["space", "bg", "Orbit", 8000, 95, "l", "The whole globe, at last.", "space"],
-  ["edge", "bg", "The edge of the map", 12000, 120, "l", "Beyond here, terra incognita.", "edge"]];
+  ["edge", "bg", "The edge of the map", 12000, 120, "l", "Beyond here, terra incognita.", "edge"],
+  // ---- LIMITED collections (only in the Collections tab): [.., data, collection]
+  ["kit_india", "coat", "India kit", 1800, 10, "x", "Men in Blue.", {...COAT("#1f4fa8", "#173c80", "#ff9933"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...O........O..."], pal: {O: "#ff9933"}}, "Cricket club"],
+  ["kit_rcb", "coat", "RCB kit", 1800, 10, "x", "Ee sala cup namde.", {...COAT("#d1171b", "#a01015", "#c9a24a"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...NNNN..NNNN...", null, ".....NN..NN....."], pal: {N: "#1b1b1b"}}, "Cricket club"],
+  ["kit_pbks", "coat", "Punjab Kings kit", 1800, 10, "x", "Red and silver, roaring.", {...COAT("#dd1f2d", "#b0151f", "#d9d9d9"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, "......GG.G......"], pal: {G: "#d9b25a"}}, "Cricket club"],
+  ["kit_csk", "coat", "Chennai Super Kings kit", 1800, 10, "x", "Whistle podu.", {...COAT("#f9cd05", "#d9ad00", "#1d4fa0"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...B........B..."], pal: {B: "#1d4fa0"}}, "Cricket club"],
+  ["kit_mi", "coat", "Mumbai Indians kit", 1800, 10, "x", "Blue and gold.", {...COAT("#004ba0", "#003a7a", "#d1ab3e"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...G........G..."], pal: {G: "#d1ab3e"}}, "Cricket club"],
+  ["kit_whites", "coat", "Test whites", 1500, 8, "x", "Five days, one cup of tea at a time.", COAT("#f4efe2", "#d6cfbf", "#2b3a67"), "Cricket club"],
+  ["cr_helmet", "hat", "Batting helmet", 1400, 8, "x", "For the short ball.", HAT([null, null, ".....KKKKKK.....", "....KNNNNNNK....", "....KNNNNNNK....", "...KKKKKKKKKK...", "....KNNNNNNK....", "....M.M..M.M....", "....MMMMMMMM....", "....M.M..M.M...."], {N: "#1d2a5a", M: "#9aa3ad"}), "Cricket club"],
+  ["cr_bat", "gear", "Cricket bat", 1200, 6, "x", "Straight down the ground.", HAT(["....KK", "...KB.", "..WWK.", ".WWWK.", "WWWK..", "KKK..."], {W: "#e9d3a0", B: "#c0392b"}), "Cricket club"],
+  ["pagri", "hat", "Saffron pagri", 2200, 15, "x", "Tied fresh every morning.", HAT([null, ".......KKK......", "......KTTtK.....", ".....KTTttTK....", "....KTttTTTtK...", "...KTtTTTttTTK..", "...KttTTttTTtK..", "....KKTTTTTKK..."], {T: "#ff9933", t: "#d9771a"}), "World wardrobe"],
+  ["pagri_b", "hat", "Royal blue pagri", 2200, 15, "x", "Deep blue, neatly folded.", HAT([null, ".......KKK......", "......KTTtK.....", ".....KTTttTK....", "....KTttTTTtK...", "...KTtTTTttTTK..", "...KttTTttTTtK..", "....KKTTTTTKK..."], {T: "#2d4fb3", t: "#1d3480"}), "World wardrobe"],
+  ["gele", "hat", "Gele head wrap", 2400, 18, "x", "Tied high for a celebration.", HAT(["...KKK....KKK...", "..KGGGK..KGGGK..", "..KGgGGKKGGgGK..", "...KGGGGGGGGK...", "....KGgGGgGK....", "....KGGGGGGK...."], {G: "#c2187a", g: "#f2c84b"}), "World wardrobe"],
+  ["kufi", "hat", "Embroidered kufi", 1600, 12, "x", "Stitched by hand.", HAT([null, null, null, ".....KKKKKK.....", "....KWYWWYWK....", "....KWWWWWWK...."], {W: "#f4efe2", Y: "#c9a24a"}), "World wardrobe"],
+  ["sombrero", "hat", "Sombrero", 1800, 14, "x", "Shade for the whole expedition.", HAT([null, null, ".......KK.......", ".....KSRSSK.....", ".KKKKKSSSSKKKKK.", "KSRSRSSSSSSRSRSK"], {S: "#e6c66a", R: "#c0392b"}), "World wardrobe"],
+  ["ushanka", "hat", "Ushanka", 2000, 16, "x", "Ear flaps down below minus twenty.", HAT([null, null, ".....KKKKKK.....", "....KFFFFFFK....", "....KBBBBBBK....", "...KFFFFFFFFK...", "...KFK....KFK...", "...KFK....KFK..."], {F: "#8a6a4a", B: "#5a3a22"}), "World wardrobe"],
+  ["nonla", "hat", "Non la", 1700, 13, "x", "Palm-leaf cone for the rice terraces.", HAT([null, ".......KK.......", "......KSSK......", ".....KSsSSK.....", "...KKSSSSsSKK...", ".KKSSSSSSSSSSKK."], {S: "#e6d08a", s: "#c9b06a"}), "World wardrobe"],
+  ["kente", "coat", "Kente robe", 2600, 20, "x", "Woven gold, green and red.", {...COAT("#e8b62a", "#2d7a3a", "#c0392b"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...GRGNGRGNGR...", null, "...RGNGRGNGRG...", null, ".....GRNGR......"], pal: {G: "#2d7a3a", R: "#c0392b", N: "#1b1420"}}, "World wardrobe"],
+  ["dashiki", "coat", "Dashiki", 2200, 17, "x", "Bright, embroidered neckline.", {...COAT("#e8823a", "#c0602a", "#1b1420"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, "......Y..Y......", "......YNNY......", ".......YY......."], pal: {Y: "#f2c84b", N: "#1b1420"}}, "World wardrobe"],
+  ["shuka", "coat", "Maasai shuka", 2000, 15, "x", "Red check, bright on the savanna.", {...COAT("#c0392b", "#8a1f1a", "#1b1420"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...b..b..b..b...", null, "...b..b..b..b..."], pal: {b: "#2b3a67"}}, "World wardrobe"],
+  ["kimono", "coat", "Kimono", 2600, 22, "x", "Indigo with a red obi.", {...COAT("#2b3a67", "#1d2848", "#f4efe2"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...OOOOOOOOOO..."], pal: {O: "#c0392b"}}, "World wardrobe"],
+  ["kurta", "coat", "Festive kurta", 2000, 14, "x", "White cotton, gold thread.", COAT("#f4efe2", "#d6cfbf", "#c9a24a"), "World wardrobe"],
+];
 const SHOPI = Object.fromEntries(SHOP.map(it => [it[0], it]));
 const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
+const COLLS = [...new Set(SHOP.filter(it => it[8]).map(it => it[8]))];   // limited collections (own tab)
 /* artefacts: first one per deck (unlocked at 10%) */
 const ARTEFACTS = {
   world: ["Explorer's globe", ["..KKKK..", ".KBGGBK.", "KBBGGGBK", "KGGBBGGK", "KBGGBBBK", ".KBBGBK.", "..KKKK..", "...KK...", ".KKKKKK."], {B: "#3f7fd0", G: "#6ec46a"}],
@@ -5935,12 +6003,28 @@ function avatarGrid(eq, scene = true) {
   const coat = SHOPI[eq.coat]?.[7] || SHOPI.coat0[7];
   const pal = {K: "#1b1420", R: HAIRS[eq.hair] || HAIRS[1], S: SKINS[eq.skin] || SKINS[1], s: mixHex2(SKINS[eq.skin] || SKINS[1], "#000000", .2), W: "#f4efe2", C: coat.C, c: coat.c, T: coat.T, P: "#3b3046", B: "#4a2f22"};
   pxStamp(g, BODY, pal, ox, oy);
+  if (coat.rows) pxStamp(g, coat.rows, {...pal, ...coat.pal}, ox, oy);   // kits and robes: patterns over the coat
   const hat = SHOPI[eq.hat]?.[7]; if (hat) pxStamp(g, hat.rows, {...pal, ...hat.pal}, ox, oy);
   const gear = SHOPI[eq.gear]?.[7]; if (gear) pxStamp(g, gear.rows, {K: "#1b1420", ...gear.pal}, ox + 11, oy + 15);
   const pet = SHOPI[eq.pet]?.[7]; if (pet) pxStamp(g, pet.rows, {K: "#1b1420", ...pet.pal}, scene ? 1 : 0, scene ? 22 : 16);
   return g;
 }
 const avatarSVG = (eq, scene = true, cls = "avs") => pxSVG(avatarGrid(eq, scene), cls);
+// ---- the little explorer: a tiny copy of your character that pops up around the site (header, study card, recall, pub quiz, focus)
+let BUDDYC = {k: "", svg: ""};
+function buddyEq() {
+  if (SH) return SH.eq;
+  if (SHOPDOC?.eq) return SHOPDOC.eq;
+  try { return JSON.parse(localStorage.getItem("terra-shop") || "null")?.eq || DEF_EQ; } catch { return DEF_EQ; }
+}
+function buddy(mood = "idle", cls = "", tip = "") {
+  const eq = buddyEq(), k = JSON.stringify(eq);
+  if (BUDDYC.k !== k) BUDDYC = {k, svg: avatarSVG(eq, false, "avs")};
+  return `<span class="buddy ${mood} ${cls}" aria-hidden="true"${tip ? ` data-tip="${esc(tip)}"` : ""}>${BUDDYC.svg}</span>`;
+}
+function buddyHud() { const h = $("#hdBuddy"); if (!h) return; const k = JSON.stringify(buddyEq()); if (h.dataset.k !== k) { h.dataset.k = k; h.innerHTML = buddy("idle"); } }
+const BUDDY_OK = ["Nice!", "Got it!", "Yes!", "Easy.", "Ha!", "Onwards!"], BUDDY_NO = ["Hmm...", "Next time.", "Oof.", "Close-ish.", "Noted."];
+const buddyLine = arr => arr[Math.floor(Math.random() * arr.length)];
 /* second artefact per deck (unlocked at 50%) */
 const ARTEFACTS2 = {
   world: ["Ship in a bottle", ["........", ".KKKKKK.", "KAAWAAKK", "KAWWAAKo", "KABBBAKK", "KwwwwwKK", ".KKKKKK.", "........"], {A: "#cfe8f2", W: "#f4efe2", B: "#8a5a3b", w: "#4f9de8", o: "#c9a26a"}],
@@ -5999,7 +6083,7 @@ function shLoad() {
 }
 let SHT = null;
 function shSave() {
-  SH.v = (SH.v || 0) + 1;
+  SH.v = (SH.v || 0) + 1; setTimeout(buddyHud, 0);
   try { localStorage.setItem(SH_LS, JSON.stringify(SH)); } catch {}
   clearTimeout(SHT);
   SHT = setTimeout(async () => {
@@ -6041,11 +6125,17 @@ function openShop(tab) {
   $("#shopview").hidden = false; $("#navShop")?.classList.add("on"); renderShop();
 }
 function closeShop() { SHOPOPEN = false; const v = $("#shopview"); if (v) v.hidden = true; $("#navShop")?.classList.remove("on"); }
+function shCard(it, w, sh) { const own = itemOwned(it[0]), on = sh.eq[it[1]] === it[0], lock = w.L < it[4], rr = RAR[it[5]];
+      const pe = {...sh.eq, [it[1]]: it[0]};
+      return `<div class="shitem px ${own ? "own" : ""} ${lock ? "lock" : ""} ${SHTRY === it[0] ? "try" : ""} ${on ? "on" : ""}" style="--rc:${rr[1]}" data-do="shTry" data-arg="${it[0]}">
+        <div class="shpic">${avatarSVG(pe, it[1] === "bg")}</div><span class="shrar">${rr[0]}</span><b>${esc(it[2])}</b><small>${esc(it[6])}</small>
+        ${on ? `<span class="shtag on">Wearing</span>` : own ? `<button class="pxbtn sec" data-do="shEquip" data-arg="${it[0]}">Equip</button>`
+          : lock ? `<span class="shtag">Level ${it[4]} · ${esc(rankInfo(it[4]).full)}</span>` : `<button class="pxbtn" data-do="shBuy" data-arg="${it[0]}" ${w.bal >= it[3] ? "" : "disabled"}>${auAmt(it[3])}</button>`}</div>`; }
 function renderShop() {
   if (!SHOPOPEN) return;
   const w = wallet(), sh = shLoad(), r = rankInfo(w.L), eq = {...sh.eq, ...(SHTRY ? {[SHOPI[SHTRY][1]]: SHTRY} : {})};
   const nxt = SHOP.filter(it => it[4] > w.L).sort((a, b) => a[4] - b[4])[0];
-  const tabs = [...SLOTS, ["art", "Cabinet"], ["you", "Looks"]];
+  const tabs = [...SLOTS, ["coll", "Collections"], ["art", "Cabinet"], ["you", "Looks"]];
   let grid = "";
   if (SHTAB === "art") {
     const decks = SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && ARTEFACTS[d.g] && !ARCHIVED.has(d.g)));
@@ -6061,13 +6151,11 @@ function renderShop() {
   } else if (SHTAB === "you") {
     grid = `<div class="shnote px">Free to change any time.</div><div class="shrow"><span class="pxl">Skin</span>${SKINS.map((c, i) => `<button class="swatch ${sh.eq.skin === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="skin:${i}"></button>`).join("")}</div>
       <div class="shrow"><span class="pxl">Hair</span>${HAIRS.map((c, i) => `<button class="swatch ${sh.eq.hair === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="hair:${i}"></button>`).join("")}</div>`;
+  } else if (SHTAB === "coll") {
+    grid = `<div class="shnote px">Limited editions: cricket kits and traditional wear from around the world, kept apart from the main shop.</div>` +
+      COLLS.map(cn => `<h4 class="shsub pxl">${esc(cn)}</h4><div class="shgrid">${SHOP.filter(it => it[8] === cn).map(it => shCard(it, w, sh)).join("")}</div>`).join("");
   } else {
-    grid = `<div class="shgrid">${SHOP.filter(it => it[1] === SHTAB).map(it => { const own = itemOwned(it[0]), on = sh.eq[it[1]] === it[0], lock = w.L < it[4], rr = RAR[it[5]];
-      const pe = {...sh.eq, [it[1]]: it[0]};
-      return `<div class="shitem px ${own ? "own" : ""} ${lock ? "lock" : ""} ${SHTRY === it[0] ? "try" : ""} ${on ? "on" : ""}" style="--rc:${rr[1]}" data-do="shTry" data-arg="${it[0]}">
-        <div class="shpic">${avatarSVG(pe, it[1] === "bg")}</div><span class="shrar">${rr[0]}</span><b>${esc(it[2])}</b><small>${esc(it[6])}</small>
-        ${on ? `<span class="shtag on">Wearing</span>` : own ? `<button class="pxbtn sec" data-do="shEquip" data-arg="${it[0]}">Equip</button>`
-          : lock ? `<span class="shtag">Level ${it[4]} · ${esc(rankInfo(it[4]).full)}</span>` : `<button class="pxbtn" data-do="shBuy" data-arg="${it[0]}" ${w.bal >= it[3] ? "" : "disabled"}>${auAmt(it[3])}</button>`}</div>`; }).join("")}</div>`;
+    grid = `<div class="shgrid">${SHOP.filter(it => it[1] === SHTAB && !it[8]).map(it => shCard(it, w, sh)).join("")}</div>`;
   }
   $("#shopin").innerHTML = `<div class="shtop"><div><div class="kick pxl">The Outpost</div><h2 class="pxh">Supplies, finery and curiosities</h2></div>
       <div class="shbal px">${coinSVG("au big")}<div><b>${fmt(w.bal)}</b><small>Aurei</small></div></div><button class="lbx" data-do="closeShop" aria-label="Close">&times;</button></div>
@@ -6146,7 +6234,7 @@ function openHome() { if (play || study) return; if (PQOPEN) pqHide(); closeLB()
 function closeHome() { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); try { sessionStorage.setItem("terra-in", "1"); } catch {} render(); }
 function hudGlobal() {   // the header shows the global level while you're on the home page
   const g = globalStats();
-  $("#lvlNum").textContent = g.L; $("#lvlBadge").style.setProperty("--p", (g.f * 100).toFixed(1) + "%");
+  buddyHud(); $("#lvlNum").textContent = g.L; $("#lvlBadge").style.setProperty("--p", (g.f * 100).toFixed(1) + "%");
   $("#rank").textContent = g.rank[1]; $("#rank").style.color = g.rank[2]; $("#xpTotal").textContent = fmt(g.xp) + " XP";
   $("#xpBar").style.width = (g.f * 100).toFixed(1) + "%"; $("#xpNext").textContent = `${fmt(g.toNext)} XP to level ${g.L + 1} · all decks`;
   $("#hKnown").textContent = fmt(g.known); $("#hKnownOf").textContent = "known in total";
