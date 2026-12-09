@@ -976,6 +976,17 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .glrow .glbar{height:4px;margin:5px 0 0}.glrow .glxp b{font-size:15px}
 .lbwho{display:inline-flex;align-items:center;gap:7px}.lbav{width:14px;height:21px;line-height:0;flex:none}.lbav svg{width:100%;height:100%}
 .lbhead{align-items:center}
+/* who card */
+#whoview{position:fixed;inset:0;z-index:80;background:rgba(5,8,14,.6);display:grid;place-items:center;padding:20px;backdrop-filter:blur(3px)}
+.whocard{position:relative;width:min(380px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.whocard .lbx{position:absolute;right:12px;top:12px}
+.whostage{width:160px;height:160px;margin:4px auto 12px;border-radius:12px;overflow:hidden;line-height:0;box-shadow:0 0 0 2px var(--line)}.whostage svg{width:100%;height:100%}
+.whohead{display:flex;gap:12px;align-items:center;justify-content:center}.whohead>div{display:flex;flex-direction:column}.whohead b{font-size:18px}.whohead span{font:12px var(--pxlab,var(--sans));letter-spacing:.04em}
+.whosec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.whosec>.pxl{display:block;font-size:11px;color:var(--mut);margin-bottom:8px;letter-spacing:.08em}
+.whodeck{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.whodeck i{width:9px;height:9px;border-radius:3px}.whodeck b{margin-left:auto;font-variant-numeric:tabular-nums}
+.whochip{display:inline-block;font-size:12px;padding:3px 8px;margin:0 6px 6px 0;border-radius:8px;border:1px solid var(--rc);color:var(--ink)}
+.whoshelf{display:flex;flex-wrap:wrap;gap:6px}.whoshelf span{width:32px;height:32px;display:grid;place-items:center;background:var(--panel2);border-radius:6px;line-height:0}.whoshelf svg{width:26px;height:26px}
+.pod,.glrow{cursor:pointer}.lbav{cursor:pointer;pointer-events:auto}
 /* the little explorer */
 .buddy{display:inline-block;width:20px;height:30px;line-height:0;pointer-events:none;transform-origin:50% 100%}
 .buddy svg{width:100%;height:100%;image-rendering:pixelated;display:block}
@@ -1485,7 +1496,7 @@ async function pushAllDecks() {
     row[k + "xp"] = xp; row[k + "known"] = d.known; row[k + "mastered"] = d.mast;
     if (!k) row.level = levelOf(xp);
   }
-  try { row.avatar = shLoad().eq; } catch {}
+  try { row.avatar = avPayload(); } catch {}
   await safeUpsert("leaderboard", row);
 }
 /* ---------------- other players' maps (Ranks -> click a name) */
@@ -1561,22 +1572,41 @@ async function loadGlobalLB() {
   const {data, error} = await STORE.sb.from("leaderboard").select("*").limit(200);
   GLB = error ? {error: error.message} : (data || []).map(r => { const parts = LBCOLS.map(([g, k, n]) => [g, n, Math.round(+r[k + "xp"] || 0)]).filter(p => p[2] > 0);
     const xp = parts.reduce((t, p) => t + p[2], 0), L = glevelOf(xp); return {r, parts, xp, L, rank: grankOf(L)}; }).filter(x => x.xp > 0).sort((a, b) => b.xp - a.xp);
+  try { if (Array.isArray(GLB) && GLB.length > 1 && GLB[0].r.user_id === STORE.uid && !shLoad().own.crown) { shLoad().own.crown = 1; shSave(); shFlash("Trophy earned: Champion's crown"); } } catch {}
   if (LBOPEN) renderLB();
 }
 // every player's explorer, from the overall board (default kit until they've saved one)
 const avOf = uid => (Array.isArray(GLB) && GLB.find(x => x.r.user_id === uid)?.r.avatar) || DEF_EQ;
-const miniAv = uid => `<span class="lbav">${avatarSVG(avOf(uid), false, "avs")}</span>`;
+const miniAv = uid => `<span class="lbav" data-do="who" data-arg="${esc(uid)}" title="See their explorer">${avatarSVG(avOf(uid), false, "avs")}</span>`;
+function openWho(uid) {
+  const x = Array.isArray(GLB) && GLB.find(y => y.r.user_id === uid); if (!x) return;
+  const av = {...DEF_EQ, ...(x.r.avatar || {})}, arts = (av.arts || []).filter(id => ARTI[id]), tro = (av.tro || []).filter(id => SHOPI[id]);
+  const wear = ["hat", "coat", "gear", "pet", "bg"].map(k => SHOPI[av[k]]).filter(it => it && it[3]).map(it => `<span class="whochip" style="--rc:${RAR[it[5]][1]}">${esc(it[2])}</span>`).join("");
+  const top = x.parts.slice().sort((a, b) => b[2] - a[2]).slice(0, 3);
+  let el = $("#whoview"); if (!el) { el = document.createElement("div"); el.id = "whoview"; document.body.appendChild(el); el.onclick = e => { if (e.target === el) closeWho(); }; }
+  el.hidden = false;
+  el.innerHTML = `<div class="whocard px"><button class="lbx" data-do="closeWho" aria-label="Close">&times;</button>
+    <div class="whostage">${avatarSVG(av, true, "avs")}</div>
+    <div class="whohead">${emblem(x.L, x.rank[2])}<div><b>${esc(x.r.username || "?")}</b><span style="color:${x.rank[2]}">${esc(x.rank[1])}</span><small class="mut">Level ${x.L} · ${fmt(x.xp)} XP${GLB.indexOf(x) < 3 ? ` · #${GLB.indexOf(x) + 1}` : ""}</small></div></div>
+    ${top.length ? `<div class="whosec"><span class="pxl">Best decks</span>${top.map(([g, n, v]) => `<div class="whodeck"><i style="background:${DECKCOL[g] || "#888"}"></i>${esc(n)}<b>${fmt(v)}</b></div>`).join("")}</div>` : ""}
+    ${wear ? `<div class="whosec"><span class="pxl">Wearing</span><div>${wear}</div></div>` : ""}
+    ${tro.length ? `<div class="whosec"><span class="pxl">Trophies</span><div class="whoshelf">${tro.map(id => `<span title="${esc(SHOPI[id][2])}">${avatarSVG({hat: "hat0", coat: "coat0", gear: "", pet: "", ...{[SHOPI[id][1]]: id}}, false, "avs")}</span>`).join("")}</div></div>` : ""}
+    <div class="whosec"><span class="pxl">Cabinet · ${arts.length}</span>${arts.length ? `<div class="whoshelf">${arts.map(id => `<span title="${esc(ARTI[id].name)}">${artefactSVG(id)}</span>`).join("")}</div>` : `<div class="mut tiny">Empty so far.</div>`}</div>
+  </div>`;
+}
+function closeWho() { const el = $("#whoview"); if (el) el.hidden = true; }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#whoview") && !$("#whoview").hidden) { e.stopPropagation(); closeWho(); } }, true);
 function globalLBHTML() {
   if (STORE.mode !== "supa") return "";
   if (!GLB) return `<div class="card glb"><div class="mut">Loading...</div></div>`;
   if (GLB.error) return `<div class="card glb"><div class="mut">Couldn't load: ${esc(GLB.error)}</div></div>`;
   const me = x => x.r.user_id === STORE.uid ? "me" : "";
   const top = GLB.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
-  const podium = `<div class="podium">${order.map(i => { const x = top[i]; return `<div class="pod p${i + 1} ${me(x)}">
+  const podium = `<div class="podium">${order.map(i => { const x = top[i]; return `<div class="pod p${i + 1} ${me(x)}" data-do="who" data-arg="${esc(x.r.user_id)}">
       <div class="podav">${avatarSVG(x.r.avatar || DEF_EQ, true, "avs")}</div>
       <div class="podname">${esc(x.r.username || "?")}</div><div class="podrank" style="color:${x.rank[2]}">${x.rank[1]}</div>
       <div class="podstep"><span>${i + 1}</span><b>${fmt(x.xp)}</b><small>XP</small></div></div>`; }).join("")}</div>`;
-  const rows = GLB.slice(3).map((x, i) => `<div class="glrow ${me(x)}"><span class="glpos">${i + 4}</span><span class="glav">${avatarSVG(x.r.avatar || DEF_EQ, false, "avs")}</span>
+  const rows = GLB.slice(3).map((x, i) => `<div class="glrow ${me(x)}" data-do="who" data-arg="${esc(x.r.user_id)}"><span class="glpos">${i + 4}</span><span class="glav">${avatarSVG(x.r.avatar || DEF_EQ, false, "avs")}</span>
       <div class="glmain"><div class="glname"><b>${esc(x.r.username || "?")}</b><span style="color:${x.rank[2]}">${x.rank[1]}</span></div>
         <div class="glbar">${x.parts.slice().sort((p, q) => q[2] - p[2]).map(([g, n, v]) => `<i style="flex:${v};background:${DECKCOL[g] || "#888"}" title="${esc(n)}: ${fmt(v)} XP"></i>`).join("")}</div></div>
       <span class="glxp"><b>${fmt(x.xp)}</b></span></div>`).join("");
@@ -5511,7 +5541,7 @@ async function openPQ(tab) {
 function pqHide() { PQOPEN = false; PQ = null; $("#pqview").hidden = true; }
 function closePQ() { const back = PQFROMHOME; pqHide(); if (back) openHome(); else render(); }
 var PQFROMHOME = false;
-function hideOverlays() {   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
+function hideOverlays() { try { closeWho(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
   closeLB(); closeLib(); closePB(); closeShop(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide(); if (typeof RL !== "undefined" && RL.open) closeRL();
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
@@ -5611,7 +5641,7 @@ function renderPQ() {
   if (PQ.end) {
     const miss = PQ.list.filter(k => PQ.first[k] === false), E = PQ.end, isQ = PQ.mode === "quiz", nx = isQ ? pqNextQuiz(PQ.qid) : null;
     const title = !isQ ? "Reviews done" : E.score === E.n ? "Aced it!" : E.first ? "Quiz complete!" : "Done again!";
-    el.innerHTML = head + `<div class="pqcard pqend">${buddy("cheer", "qb", "Cheers!")}
+    el.innerHTML = head + `<div class="pqcard pqend">${buddy("cheer", "qb", "Cheers!", "pub")}
       <svg class="pqcheck" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
       <div class="pqendt">${title}</div>
       <div class="pqscore"><b data-n="${E.score}">0</b><span>/${E.n}</span></div>
@@ -5670,7 +5700,7 @@ function renderPQ() {
     ${!it.list ? `<div style="margin-top:10px"><a href="#" class="mut tiny" data-do="pqBad">Bad question? Never show it again</a></div>` : ""}`;
   if (it.mco && !PQ.done) PQ.how = "mc";
   const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
-  el.innerHTML = head + `<div class="pqcard" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${buddy(!PQ.done ? "idle" : PQ.right ? "ok" : "no", "qb", !PQ.done ? "" : PQ.right ? buddyLine(BUDDY_OK) : buddyLine(BUDDY_NO))}${prog}
+  el.innerHTML = head + `<div class="pqcard" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${buddy(!PQ.done ? "idle" : PQ.right ? "ok" : "no", "qb", !PQ.done ? "" : PQ.right ? buddyLine(BUDDY_OK) : buddyLine(BUDDY_NO), "pub")}${prog}
       <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.isRetry ? " · again" : PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
       ${it.ctx ? `<div class="pqctx">${esc(it.ctx)}</div>` : ""}<div class="pqq">${esc(it.q)}</div>
       ${PQ.done ? verdict : it.mco ? `${choices}<div class="btns" style="justify-content:center"><button class="btn sec" data-do="pqSkip">Don't know</button></div>` : `${choices}<input id="pqans" class="type" placeholder="Type your answer, Enter to submit" autocomplete="off" spellcheck="false">
@@ -5935,7 +5965,43 @@ const SHOP = [
   ["kimono", "coat", "Kimono", 2600, 22, "x", "Indigo with a red obi.", {...COAT("#2b3a67", "#1d2848", "#f4efe2"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...OOOOOOOOOO..."], pal: {O: "#c0392b"}}, "World wardrobe"],
   ["kurta", "coat", "Festive kurta", 2000, 14, "x", "White cotton, gold thread.", COAT("#f4efe2", "#d6cfbf", "#c9a24a"), "World wardrobe"],
 ];
+// ---- trophies: can't be bought, only earned (EARN[id] = [what you must do, progress fn -> [have, need]])
+const EARN_N = (g, n) => () => { let st; try { st = deckStats(g); } catch { st = {known: 0}; } return [st.known, n]; };
+const EARN = {
+  laurel: ["Know 1,000 cards across every deck", () => { try { return [globalStats().known, 1000]; } catch { return [0, 1000]; } }],
+  roundel: ["Know 250 Tube stations", EARN_N("tube", 250)],
+  goggles: ["Know all 118 elements", EARN_N("elem", 118)],
+  owl: ["Know 500 world subdivisions", EARN_N("world", 500)],
+  pint: ["Get 500 pub quiz answers right", () => { try { return [pubLoad().right || 0, 500]; } catch { return [0, 500]; } }],
+  sash: ["Know 2,500 cards across every deck", () => { try { return [globalStats().known, 2500]; } catch { return [0, 2500]; } }],
+  crown: ["Be number 1 on the overall leaderboard", () => [shLoad().own.crown ? 1 : 0, 1]],
+};
+SHOP.push(
+  ["laurel", "hat", "Golden laurel", -1, 1, "l", "Worn by those who know a thousand things.", HAT([null, null, null, "....GG....GG....", "...GgK....KgG...", "...Gg......gG...", "....G......G...."], {G: "#e8c15a", g: "#a8862a"}), "Earned"],
+  ["roundel", "hat", "Roundel cap", -1, 1, "l", "Mind the gap.", HAT([null, null, ".....KKKKKK.....", "....KBBRRBBK....", "....KbbbbbbK....", "....KBBRRBBK....", "...KKKKKKKKKKK.."], {B: "#1f2a6b", R: "#dc241f", b: "#2f62d8"}), "Earned"],
+  ["goggles", "hat", "Lab goggles", -1, 1, "l", "Safety first, then the lanthanides.", HAT([null, null, null, null, null, null, "...KKKKKKKKKK...", "...KgGgKKgGgK..."], {g: "#9fe6ff", G: "#e8fbff"}), "Earned"],
+  ["crown", "hat", "Champion's crown", -1, 1, "l", "Top of the whole board, even if only for a day.", HAT([null, "....Y..YY..Y....", "....YY.YY.YY....", "....YRYYYYBY....", "....KYYYYYYK...."], {Y: "#f2c84b", R: "#d9534f", B: "#4fb3e8"}), "Earned"],
+  ["sash", "coat", "Order of the Atlas", -1, 1, "l", "A sash for 2,500 things known.", {...COAT("#3b2a6b", "#2a1d4f", "#f2c84b"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, "....G.......", ".....G......", "......G.....", ".......G....", "........G..."], pal: {G: "#f2c84b"}}, "Earned"],
+  ["pint", "gear", "Golden pint", -1, 1, "l", "The pub quiz champion's glass.", HAT(["WWWW...", "YYYYKK.", "YyYYK.K", "YYyYK.K", "YYYYKK.", "KKKK..."], {W: "#fffbe8", Y: "#e8b53a", y: "#fff2a8"}), "Earned"],
+  ["owl", "pet", "Atlas owl", -1, 1, "l", "Has memorised every province, and judges you.", HAT([".K....K.", "KBK..KBK", "KBBBBBBK", "KWEBBEWK", "KBBYYBBK", ".KBbbBK.", ".KBbbBK.", "..KYKY.."], {B: "#8a6a45", b: "#c9a77a", W: "#f4efe2", E: "#1b1420", Y: "#e8a23a"}), "Earned"],
+);
 const SHOPI = Object.fromEntries(SHOP.map(it => [it[0], it]));
+// ---- props the little explorer holds while you study a deck (hidden gear, never sold)
+const PROPS = {
+  card: [["KKKKKK", "KbbbbK", "KbWWbK", "KbbbbK", "KKKKKK"], {b: "#1e74c7", W: "#f4efe2"}],
+  flask: [["..KK..", "..WK..", ".KggK.", "KggggK", "KggggK", ".KKKK."], {W: "#f4efe2", g: "#7fe07a"}],
+  flag: [["KRRRR", "KRWRR", "KRRRR", "K....", "K....", "K...."], {R: "#d9534f", W: "#f4efe2"}],
+  map: [["KKKKKK", "KYgYYK", "KYYbYK", "KgYYYK", "KKKKKK"], {Y: "#e8d6a0", g: "#6fae5a", b: "#4f9de8"}],
+  coin: [[".KKKK.", "KYYYYK", "KYyyYK", "KYYYYK", ".KKKK."], {Y: "#e8c15a", y: "#fff2a8"}],
+  star: [["..Y..", ".YYY.", "YYYYY", ".YYY.", "Y...Y"], {Y: "#ffe27a"}],
+  book: [["KKKKK", "KRWRK", "KRWRK", "KRWRK", "KKKKK"], {R: "#8a2a2a", W: "#f4efe2"}],
+  ticket: [["KKKKKK", "KWWbWK", "KWWWWK", "KKKKKK"], {W: "#f4efe2", b: "#4f9de8"}],
+  camera: [[".KK...", "KKKKKK", "KGWWGK", "KGKKGK", "KKKKKK"], {G: "#5b6b7c", W: "#cfe8ff"}],
+  pint: [["WWWW...", "YYYYKK.", "YYYYK.K", "YYYYK.K", "YYYYKK.", "KKKK..."], {W: "#fffbe8", Y: "#d9932a"}],
+};
+const PROPOF = {tube: "card", elem: "flask", flag: "flag", world: "map", cap: "map", city: "map", riv: "map", mtn: "map", pop: "map", cur: "coin",
+  astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", pub: "pint"};
+for (const [k, [rows, pal]] of Object.entries(PROPS)) SHOPI["prop_" + k] = ["prop_" + k, "gear", k, 0, 1, "c", "", HAT(rows, pal)];
 const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
 const COLLS = [...new Set(SHOP.filter(it => it[8]).map(it => it[8]))];   // limited collections (own tab)
 /* artefacts: first one per deck (unlocked at 10%) */
@@ -6046,8 +6112,8 @@ function buddyEq() {
   if (SHOPDOC?.eq) return SHOPDOC.eq;
   try { return JSON.parse(localStorage.getItem("terra-shop") || "null")?.eq || DEF_EQ; } catch { return DEF_EQ; }
 }
-function buddy(mood = "idle", cls = "", tip = "") {
-  const eq = buddyEq(), k = JSON.stringify(eq);
+function buddy(mood = "idle", cls = "", tip = "", ctx) {
+  const pk = PROPOF[ctx ?? (cls === "qb" ? GAME : "")], eq = pk ? {...buddyEq(), gear: "prop_" + pk} : buddyEq(), k = JSON.stringify(eq);
   if (BUDDYC.k !== k) BUDDYC = {k, svg: avatarSVG(eq, false, "avs")};
   return `<span class="buddy ${mood} ${cls}" aria-hidden="true"${tip ? ` data-tip="${esc(tip)}"` : ""}>${BUDDYC.svg}</span>`;
 }
@@ -6111,6 +6177,7 @@ function shLoad() {
   return SH;
 }
 let SHT = null;
+function avPayload() { const sh = shLoad(); return {...sh.eq, arts: ART.filter(a => sh.own["art_" + a.id]).map(a => a.id), tro: Object.keys(EARN).filter(k => sh.own[k])}; }
 function shSave() {
   SH.v = (SH.v || 0) + 1; setTimeout(buddyHud, 0);
   try { localStorage.setItem(SH_LS, JSON.stringify(SH)); } catch {}
@@ -6119,7 +6186,7 @@ function shSave() {
     const body = JSON.parse(JSON.stringify(SH));
     try {
       if (STORE.mode === "supa") { await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: "x_shop", data: body, updated_at: new Date().toISOString()});
-        safeUpsert("leaderboard", {user_id: STORE.uid, username: STORE.username, avatar: body.eq}); }
+        safeUpsert("leaderboard", {user_id: STORE.uid, username: STORE.username, avatar: avPayload()}); }
       else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/x_shop`).set(body);
     } catch {}
   }, 1200);
@@ -6129,7 +6196,7 @@ const AU_GIFTS = {snomwan: 100000, "@owner": 100000};
 const auGift = () => STORE.mode === "supa" ? AU_GIFTS[STORE.username] || 0 : STORE.mode === "db" && STORE.owner ? AU_GIFTS["@owner"] : 0;
 function wallet() { const g = globalStats(), sh = shLoad(), earned = aureiEarned(g.L) + auGift(); return {g, L: g.L, earned, spent: sh.spent || 0, bal: Math.max(0, earned - (sh.spent || 0))}; }
 const itemOwned = id => !!shLoad().own[id];
-function canBuy(it, w) { return !itemOwned(it[0]) && w.L >= it[4] && w.bal >= it[3]; }
+function canBuy(it, w) { return it[3] > 0 && !itemOwned(it[0]) && w.L >= it[4] && w.bal >= it[3]; }
 function buyItem(id) {
   const it = SHOPI[id], w = wallet(); if (!it || !canBuy(it, w)) return;
   SH.spent += it[3]; SH.own[id] = 1; SH.eq[it[1]] = id; SH.log.push([Date.now(), id, it[3]]); if (SH.log.length > 200) SH.log.shift();
@@ -6162,6 +6229,7 @@ function shCard(it, w, sh) { const own = itemOwned(it[0]), on = sh.eq[it[1]] ===
       return `<div class="shitem px ${own ? "own" : ""} ${lock ? "lock" : ""} ${SHTRY === it[0] ? "try" : ""} ${on ? "on" : ""}" style="--rc:${rr[1]}" data-do="shTry" data-arg="${it[0]}">
         <div class="shpic">${avatarSVG(pe, it[1] === "bg")}</div><span class="shrar">${rr[0]}</span><b>${esc(it[2])}</b><small>${esc(it[6])}</small>
         ${on ? `<span class="shtag on">Wearing</span>` : own ? `<button class="pxbtn sec" data-do="shEquip" data-arg="${it[0]}">Equip</button>`
+          : EARN[it[0]] ? (() => { const [h, n] = EARN[it[0]][1](); return `<span class="shtag">${esc(EARN[it[0]][0])}</span><i class="shprog"><i style="width:${(100 * Math.min(1, h / n)).toFixed(1)}%"></i></i><span class="shtag">${fmt(Math.min(h, n))} / ${fmt(n)}</span>`; })()
           : lock ? `<span class="shtag">Level ${it[4]} · ${esc(rankInfo(it[4]).full)}</span>` : `<button class="pxbtn" data-do="shBuy" data-arg="${it[0]}" ${w.bal >= it[3] ? "" : "disabled"}>${auAmt(it[3])}</button>`}</div>`; }
 function renderShop() {
   if (!SHOPOPEN) return;
@@ -6184,8 +6252,8 @@ function renderShop() {
     grid = `<div class="shnote px">Free to change any time.</div><div class="shrow"><span class="pxl">Skin</span>${SKINS.map((c, i) => `<button class="swatch ${sh.eq.skin === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="skin:${i}"></button>`).join("")}</div>
       <div class="shrow"><span class="pxl">Hair</span>${HAIRS.map((c, i) => `<button class="swatch ${sh.eq.hair === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="hair:${i}"></button>`).join("")}</div>`;
   } else if (SHTAB === "coll") {
-    grid = `<div class="shnote px">Limited editions: cricket kits and traditional wear from around the world, kept apart from the main shop.</div>` +
-      COLLS.map(cn => `<h4 class="shsub pxl">${esc(cn)}</h4><div class="shgrid">${SHOP.filter(it => it[8] === cn).map(it => shCard(it, w, sh)).join("")}</div>`).join("");
+    grid = `<div class="shnote px">Limited editions and trophies. Trophies can't be bought: earn them and they're yours.</div>` +
+      COLLS.slice().sort((a, b) => (b === "Earned") - (a === "Earned")).map(cn => `<h4 class="shsub pxl">${esc(cn)}</h4><div class="shgrid">${SHOP.filter(it => it[8] === cn).map(it => shCard(it, w, sh)).join("")}</div>`).join("");
   } else {
     grid = `<div class="shgrid">${SHOP.filter(it => it[1] === SHTAB && !it[8]).map(it => shCard(it, w, sh)).join("")}</div>`;
   }
@@ -6207,6 +6275,7 @@ function lvCheck() {
   const sh = shLoad();
   if (sh.seenL == null) { sh.seenL = w.L; sh.lv2 = 1; shSave(); lvShow({first: true, L: w.L, amt: w.earned}); return; }
   if (!sh.lv2) { sh.lv2 = 1; sh.seenL = w.L; shSave(); lvShow({grew: true, L: w.L, amt: w.bal}); return; }   // one-off: the 125-level ladder replaced the 45-level one
+  for (const id in EARN) if (!sh.own[id]) { let h = 0, n = 1; try { [h, n] = EARN[id][1](); } catch {} if (h >= n) { sh.own[id] = 1; shSave(); shFlash(`Trophy earned: ${SHOPI[id][2]}`); } }
   if (w.L > sh.seenL) { const from = sh.seenL, amt = aureiEarned(w.L) - aureiEarned(from), newRank = rankInfo(w.L).i > rankInfo(from).i; sh.seenL = w.L; shSave();
     if (newRank || w.L - from >= 5) lvShow({L: w.L, from, amt, newRank});   // the full ceremony for a new rank; a small banner for each division
     else lvToast(w.L, amt); }
@@ -6230,7 +6299,7 @@ function lvShow(o) {
   requestAnimationFrame(step); setTimeout(() => { if (el.isConnected) el.textContent = fmt(Math.round(o.amt)); }, dur + 300);
 }
 Object.assign(ACT, {
-  openShop: () => openShop(), closeShop, shTab: k => { SHTAB = k; SHTRY = null; renderShop(); }, shBuy: buyItem, shArt: buyArtefact, shEquip: id => equip(SHOPI[id][1], id),
+  openShop: () => openShop(), closeShop, who: uid => openWho(uid), closeWho, shTab: k => { SHTAB = k; SHTRY = null; renderShop(); }, shBuy: buyItem, shArt: buyArtefact, shEquip: id => equip(SHOPI[id][1], id),
   shTry: id => { if (id && SHOPI[id] && shLoad().eq[SHOPI[id][1]] === id) id = ""; SHTRY = id || null; renderShop(); },
   shLook: a => { const [k, i] = a.split(":"); shLoad().eq[k] = +i; shSave(); renderShop(); },
   lvClose: () => { $("#lvlup").hidden = true; }, lvShop: () => { $("#lvlup").hidden = true; openShop(); }});
@@ -6444,7 +6513,22 @@ function gxFrame(now) {
       }
     }
   }
+  gxBuddy(ctx, now, dpr, la);
   if (ti >= 1 && GX.intro) { GX.intro = 0; document.querySelector(".gx")?.classList.add("ready"); }
+}
+function gxBuddy(ctx, now, dpr, la) {
+  if (la <= 0) return;
+  const eq = buddyEq(), key = JSON.stringify(eq) + GAME;
+  if (GX.bk !== key) { GX.bk = key; const img = new Image(), pk = PROPOF[GAME];
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(avatarSVG(pk ? {...eq, gear: "prop_" + pk} : eq, false, "").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="96" '));
+    GX.bimg = img; }
+  const reg = GX.lands.flatMap(L => L.regions.map(r => [L, r])).find(([, r]) => r.g === GAME); if (!reg || !GX.bimg.complete) return;
+  const [x, y, z] = gxProject(reg[1].at); if (z < .3) return;
+  const h = 30 * dpr * (.7 + .3 * z), w = h * 2 / 3, bob = Math.abs(Math.sin(now / 420)) * 3 * dpr;
+  ctx.globalAlpha = la * Math.min(1, (z - .3) * 3);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x, y - 9 * dpr, w * .38, 2.5 * dpr, 0, 0, 7); ctx.fill();
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(GX.bimg, x - w / 2, y - 9 * dpr - h - bob, w, h); ctx.imageSmoothingEnabled = true;
+  ctx.globalAlpha = 1;
 }
 // readable globe text: white letters on a soft dark halo, so names stay clear over any dots in any theme
 function gxText(t, x, y, a, col, dpr) {
