@@ -160,4 +160,7 @@ create policy "own update" on public.expedition for update to authenticated usin
 grant select, insert, update on public.expedition to authenticated;
 
 -- 5. Make the API see the new columns straight away
+-- 9 Dec: the explorer you dress at the Outpost (shown on the overall leaderboard)
+alter table public.leaderboard add column if not exists avatar jsonb;
+
 notify pgrst, 'reload schema';
