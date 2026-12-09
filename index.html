@@ -253,6 +253,19 @@ body.athome .tabs,body.athome #legend{visibility:hidden}
 #world.tube.play .miss{fill:var(--bad);fill-opacity:.45}
 #world.tube .sel{stroke:#233488;stroke-width:1px}
 #world.tube .hov{stroke:#233488 !important}
+/* Tube map follows the theme (9 Dec): paper, ink, white casings and the black Northern line take theme colours; line colours stay TfL's */
+#world.tube:not(.elem) .sea{fill:var(--bg)}
+#world.tube:not(.elem) text,#world.tube:not(.elem) tspan{fill:var(--ink)!important}
+#world.tube:not(.elem) .c14{fill:var(--bg)}#world.tube:not(.elem) .c113{fill:var(--ink)}
+#world.tube:not(.elem) .c104,#world.tube:not(.elem) .c36,#world.tube:not(.elem) .c38,#world.tube:not(.elem) .c44,#world.tube:not(.elem) [stroke="#fff"]{stroke:var(--bg)}
+#world.tube:not(.elem) .c92,#world.tube:not(.elem) .c93{stroke:var(--ink)}#world.tube:not(.elem) .c128{fill:var(--ink)}
+#world.tube:not(.elem) .c75,#world.tube:not(.elem) .c78,#world.tube:not(.elem) .c81{stroke:color-mix(in srgb,var(--ink) 14%,var(--bg))}#world.tube:not(.elem) .c146{fill:color-mix(in srgb,var(--ink) 14%,var(--bg))}
+#world.tube:not(.elem) [fill="#d4ecfb"]{fill:color-mix(in srgb,#4f9de8 28%,var(--bg))}
+#world.tube:not(.elem) .r.s0{fill:color-mix(in srgb,var(--ink) 22%,var(--bg))}
+#world.tube:not(.elem).play .r{fill:color-mix(in srgb,var(--ink) 10%,var(--bg))}
+#world.tube:not(.elem).play .tgt{fill:color-mix(in srgb,var(--ink) 22%,var(--bg))}#world.tube:not(.elem).play .cty{fill:color-mix(in srgb,var(--accent) 35%,var(--bg))}
+#world.tube:not(.elem).play .ask{stroke:var(--ink)}
+#world.tube:not(.elem) .sel,#world.tube:not(.elem) .hov{stroke:var(--accent)!important}
 /* periodic table follows the theme (was a fixed light sheet) */
 #world.elem .sea{fill:var(--bg)}
 #world.elem .r{stroke:var(--line);stroke-width:.25;fill-opacity:.6}
@@ -1329,7 +1342,7 @@ async function flushAll(maxMs = 4000) {
 }
 let SWITCHING = false;
 function setGame(g) {
-  if (g === GAME || SWITCHING) return; SWITCHING = true;
+  if (g === GAME) { leaveAddon(); return; } if (SWITCHING) return; SWITCHING = true;
   let ok = false; try { localStorage.setItem("terra-game", g); ok = localStorage.getItem("terra-game") === g; } catch {}
   const u = new URL(location.href); if (ok) u.searchParams.delete("game"); else u.searchParams.set("game", g);
   if (STORE.dirty.size || STORE.busy) banner("Saving your progress...");
@@ -2804,6 +2817,9 @@ async function loadFlightData() {
     FDATA = d;
   })();
 }
+function leaveAddon() {   // picking a deck (even the one you're on) always takes you back to its map, out of Flights / Focus
+  if (play || study) return; if (tab === "flights" || tab === "pomo") { tab = "study"; setTabs(); render(); }
+}
 function fmode(on) {
   on = !!on && !!FDATA;
   if (on === FMODE) return;
@@ -3805,7 +3821,7 @@ const ACT = {
   frBoth: uid => { const r = frGet(uid); if (!r) return; const a = r.theme.auto || {}; TAUTO = {on: true, from: a.from || "07:00", to: a.to || "19:00", day: frAdopt(a.day || r.theme.cur), night: frAdopt(a.night || r.theme.cur)}; saveTAuto(); autoTheme(); drawAuto(); drawThemes(); toastF(`Copied ${r.username}'s day and night themes, with their times.`); },
   taSet: k => { TAUTO[k] = curThemeObj(); saveTAuto(); drawAuto(); toastF(`${k === "day" ? "Day" : "Night"} theme set to ${TAUTO[k].name === "default" ? "Terra (default)" : TAUTO[k].name}.`); },
   setTab: k => { SETTAB = k; renderSet(); }, tbSave: () => tbSave(), tbReset: () => { restoreTheme(); TB = null; renderSet(); }, delTheme: n => delTheme(n),
-  openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; hideOverlays(); unpeek(); tab = "flights"; setTabs(); render(); }, backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
+  openLB: () => openLB(), closeLB: () => closeLB(), openFl: () => { if (play || study) return; hideOverlays(); unpeek(); tab = tab === "flights" ? "study" : "flights"; setTabs(); render(); },   // the Flights icon toggles flight mode backup: () => backupProgress(), restore: () => restoreProgress(), countryNote: () => { study.cnote = true; render(); $(`textarea[data-note^="C"]`)?.focus(); },
   runOpen: i => runOpen(i), setRunTime: i => setRunTime(i), toStats: () => { RUNVIEW = null; tab = "stats"; setTabs(); render(); }, noteFly: n => { const a = G.answers[+n]; flyTo(windowFor(+n)); EL[+n].forEach(e => e.classList.add("ask")); setTimeout(() => EL[+n].forEach(e => e.classList.remove("ask")), 2500); },
   peek: u => peek(u), unpeek: () => { unpeek(); flyTo(WORLD); tab = "study"; setTabs(); render(); openLB(); }, peekFly: i => flyTo(G.countries[+i].view),
   purp: k => setPurpose(k), fpane: k => { FPANE = k; if (k === "race" && CHVIEW !== "new") CHVIEW = "list"; render(); }, ffly: i => focusFlight(+i), fimport: () => importFlights(), fdown: () => downloadFlights(), fremove: () => removeFlights(),
@@ -4907,7 +4923,7 @@ function renderPB() {
 Object.assign(ACT, {
   openLib, closeLib, openPB, closePB,
   libSec: id => { LIBSEC = id; try { localStorage.setItem("terra-libsec", id); } catch {} renderLib(); },
-  pbFromSet: () => { closeSet(); openPB(); }, libGo: g => { if (g === GAME) { closeLib(); closePB(); return; } setGame(g); },
+  pbFromSet: () => { closeSet(); openPB(); }, libGo: g => { if (g === GAME) { closeLib(); closePB(); leaveAddon(); return; } setGame(g); },
   toggleAdd: () => { const p = $("#addpop"); p.hidden = !p.hidden; },
 });
 document.addEventListener("click", e => { const p = $("#addpop"); if (p && !p.hidden && !e.target.closest(".addwrap")) p.hidden = true; else if (p && !p.hidden && e.target.closest(".addpop .tnav")) p.hidden = true; });
@@ -6460,8 +6476,8 @@ Object.assign(ACT, {
   logoHome: () => { if (play) return; if (study) endStudy(); try { sessionStorage.removeItem("terra-intro"); } catch {} GX.sel = null; GX.focus = null; hideOverlays(); openHome(); },   // the logo replays the welcome animation
   ddHome: () => { $("#deckdd").hidden = true; openHome(); },
   ddLib: () => { $("#deckdd").hidden = true; openLib(); },
-  ddGo: g => { $("#deckdd").hidden = true; try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { hideOverlays(); render(); } else setGame(g); },
-  homeGo: g => { try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) closeHome(); else setGame(g); },
+  ddGo: g => { $("#deckdd").hidden = true; try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { hideOverlays(); leaveAddon(); render(); } else setGame(g); },
+  homeGo: g => { try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { closeHome(); leaveAddon(); } else setGame(g); },
   studyToday: () => {   // go to the deck with most due (reviews only); if nothing's due, learn new cards in your first deck
     const g = globalStats(), due = g.decks.map(d => ({g: d.g, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
     const tgt = due[0]?.g || (homeDecks(g)[0] || g.decks[0]).g, mode = due.length ? "rev" : "new";
