@@ -1067,6 +1067,60 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .hdbuddy{width:18px;height:27px;margin-right:2px;align-self:flex-end;cursor:pointer;pointer-events:auto}
 .hdbuddy .buddy{width:18px;height:27px}
 @media (prefers-reduced-motion:reduce){.buddy{animation:none!important}}
+/* run stage (explorer acts out timed runs) */
+.pstage{position:relative;height:74px;margin:10px 0 4px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 80%,var(--bg));--run:6s}
+.pstage .psbg{position:absolute;inset:0;border-radius:12px;overflow:hidden}
+.pstage .psbg i{position:absolute;inset:0;animation:psScroll var(--run) linear infinite}
+@keyframes psScroll{from{background-position-x:0,0,0}to{background-position-x:-240px,-120px,-480px}}
+.pstage.m-sprint{--run:1.6s}.pstage.m-sit .psbg i,.pstage.m-sleep .psbg i{animation-play-state:paused}.pstage.m-sweat{--run:2.6s}
+.st-trail .psbg i{background-image:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 30%,transparent) 0 8px,transparent 8px 16px),radial-gradient(60px 26px at 60px 74px,color-mix(in srgb,#4caf6a 28%,transparent) 98%,transparent),radial-gradient(90px 34px at 200px 80px,color-mix(in srgb,#4caf6a 18%,transparent) 98%,transparent);background-size:16px 2px,240px 100%,480px 100%;background-repeat:repeat-x;background-position-y:60px,0,0}
+.st-rail .psbg i{background-image:linear-gradient(color-mix(in srgb,var(--ink) 40%,transparent),color-mix(in srgb,var(--ink) 40%,transparent)),repeating-linear-gradient(90deg,#6b4a2f 0 4px,transparent 4px 12px),linear-gradient(color-mix(in srgb,var(--ink) 40%,transparent),color-mix(in srgb,var(--ink) 40%,transparent));background-size:100% 2px,12px 6px,100% 2px;background-repeat:repeat-x;background-position-y:58px,59px,64px}
+.st-river .psbg i{background-image:radial-gradient(10px 4px at 10px 2px,transparent 70%,color-mix(in srgb,#7fc4ff 55%,transparent) 72% 98%,transparent),linear-gradient(color-mix(in srgb,#2b6cb0 45%,transparent),color-mix(in srgb,#2b6cb0 45%,transparent)),radial-gradient(10px 4px at 10px 2px,transparent 70%,color-mix(in srgb,#7fc4ff 35%,transparent) 72% 98%,transparent);background-size:20px 6px,100% 20px,30px 6px;background-repeat:repeat-x;background-position-y:52px,56px,64px}
+.st-lab .psbg i{animation:none;background-image:linear-gradient(#6b4a2f,#6b4a2f),repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 1px,transparent 1px 18px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 1px,transparent 1px 18px);background-size:100% 8px,100% 100%,100% 100%;background-repeat:no-repeat;background-position-y:60px,0,0}
+.st-space{background:#070b1a}.st-space .psbg i{background-image:radial-gradient(1.2px 1.2px at 20px 14px,#fff 98%,transparent),radial-gradient(1px 1px at 70px 50px,#cfe0ff 98%,transparent),radial-gradient(1.5px 1.5px at 150px 30px,#fff 98%,transparent);background-size:240px 100%,120px 100%,480px 100%}
+.st-climb .psbg i{animation:none;background:color-mix(in srgb,#8a94a6 35%,transparent);clip-path:polygon(0 100%,100% 100%,100% 22%,0 92%)}
+.pstage .psgoal{position:absolute;right:8px;bottom:14px;line-height:0;opacity:.85}.st-climb .psgoal{bottom:56px}
+.pstage .psmarks{position:absolute;inset:0;pointer-events:none}
+.pstage .psm{position:absolute;bottom:14px;left:calc(14px + (100% - 64px) * var(--x));line-height:0;transform:translateX(-50%)}
+.st-climb .psm{bottom:calc(7px + 50px * var(--x))}.st-river .psm{bottom:16px}.st-space .psm{bottom:auto;top:calc(10px + 30px * var(--x))}
+.pstage .psm.new{animation:psPlant .5s cubic-bezier(.3,1.6,.5,1)}@keyframes psPlant{from{transform:translateX(-50%) scale(0);opacity:0}}
+.st-lab .psm.new::after{content:"";position:absolute;left:2px;top:-6px;width:3px;height:3px;border-radius:50%;background:#7cf0b4;animation:psBub .9s ease-out 2}
+@keyframes psBub{to{transform:translateY(-14px);opacity:0}}
+.pstage .pswalk{position:absolute;bottom:14px;left:calc(14px + (100% - 64px) * var(--x));transform:translateX(-50%);transition:left .6s cubic-bezier(.3,1.2,.5,1),bottom .6s;z-index:2;display:flex;flex-direction:column;align-items:center}
+.st-climb .pswalk{bottom:calc(7px + 50px * var(--x))}
+.pstage .buddy.psb{width:22px;height:33px;position:relative;z-index:1}
+.pstage .psveh{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);line-height:0;z-index:2}
+.st-rail .psveh{bottom:-6px}.st-rail .buddy.psb{margin-bottom:6px}
+.st-river .psveh{bottom:-4px;animation:psBob 1.4s ease-in-out infinite alternate}@keyframes psBob{to{transform:translateX(-50%) translateY(-2px) rotate(-2deg)}}
+.st-space .pswalk{bottom:20px}.st-space .psveh{bottom:-4px;z-index:0}.st-space .buddy.psb{margin-bottom:8px}
+.st-space .psveh::before{content:"";position:absolute;left:-12px;top:7px;width:12px;height:6px;border-radius:50% 0 0 50%;background:linear-gradient(90deg,transparent,#ffb347,#ffe680);animation:psFlame .15s steps(2) infinite}
+@keyframes psFlame{50%{width:7px;left:-7px}}
+.pstage.m-sprint .pswalk::before{content:"";position:absolute;right:100%;top:10px;width:22px;height:14px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 45%,transparent) 0 2px,transparent 2px 5px);animation:psSpeed .25s linear infinite}
+@keyframes psSpeed{50%{opacity:.4;transform:translateX(-4px)}}
+.pstage.m-sprint .buddy.psb{animation:bdRun .22s steps(2) infinite}
+.pstage.m-sit .buddy.psb,.pstage.m-sleep .buddy.psb{animation:none;transform:translateY(3px) scaleY(.84)}
+.pstage.m-sleep .buddy.psb{transform:translateY(5px) scaleY(.8) rotate(-8deg)}
+.pstage .pszz{position:absolute;left:70%;top:-8px;font:700 10px var(--pxlab,var(--sans));color:var(--mut);display:none}
+.pstage.m-sleep .pszz{display:block}.pszz,.pszz b,.pszz i{font-style:normal;animation:psZ 2.4s ease-in infinite}.pszz b{animation-delay:.8s;margin-left:2px}.pszz i{animation-delay:1.6s;margin-left:2px}
+@keyframes psZ{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
+.pstage .pssw{position:absolute;left:62%;top:2px;display:none}.pstage.m-sweat .pssw{display:block}
+.pssw i{position:absolute;width:3px;height:4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fc4ff;animation:psDrip .7s ease-in infinite}.pssw i+i{left:-14px;animation-delay:.35s}
+@keyframes psDrip{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px)}}
+.pstage.m-sweat .buddy.psb{animation:bdRun .3s steps(2) infinite}
+.pstage .pswalk.stum{animation:psStum .5s ease}@keyframes psStum{25%{transform:translateX(-50%) rotate(-14deg)}50%{transform:translateX(calc(-50% - 3px)) rotate(8deg)}100%{transform:translateX(-50%)}}
+.pstage .pstip{position:absolute;bottom:100%;margin-bottom:4px;white-space:nowrap;font:11px var(--pxlab,var(--sans));padding:3px 7px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--ink);opacity:0;pointer-events:none}
+.pstage .pstip.on{animation:bdTip 2.4s ease forwards}
+.pstage .buddy.psb.hop1{animation:bdHop .55s cubic-bezier(.3,1.6,.5,1) 1;transform:none}
+/* finish scene */
+.fscene{position:relative;height:96px;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:-4px 0 8px}
+.fscene .buddy.fsb{width:40px;height:60px;position:relative;z-index:1}
+.fs-win{height:132px}.fs-win .buddy.fsb{position:absolute;left:50%;bottom:34px;margin-left:-20px}.fs-win .fspod{line-height:0}
+.fs-pb .fstro{line-height:0;margin-bottom:22px;animation:fsLift 1s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 0 6px #ffd45a)}@keyframes fsLift{from{transform:translateY(20px) rotate(-20deg);opacity:0}}
+.fs-meh .buddy.fsb{animation:fsShrug 1.6s ease-in-out infinite}@keyframes fsShrug{0%,100%{transform:none}30%{transform:translateY(-3px) rotate(-5deg)}60%{transform:translateY(-3px) rotate(5deg)}}
+.fscene .fstip{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;font:12px var(--pxlab,var(--sans));padding:3px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);animation:fsTip .5s .3s both}
+@keyframes fsTip{from{opacity:0;transform:translate(-50%,6px)}}
+@media (prefers-reduced-motion:reduce){.pstage *,.fscene *{animation:none!important;transition:none!important}}
+
 .pgroups{max-height:340px;overflow:auto;padding-right:4px}
 .pgr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:0 0 8px;font-size:12.5px;align-items:baseline}
 .pgr .bar{grid-column:1/-1;height:6px;margin:0}
@@ -2755,6 +2809,7 @@ function exitPlay() {
 }
 function tick() {
   if (!play || play.over) return;
+  stageMood();
   const el = (performance.now() - play.t0) / 1000, t = $("#ptimer");
   if (play.secs) { const left = Math.max(0, play.secs - el); if (t) { t.textContent = fmtTime(left); t.classList.toggle("low", left < 15); } if (left <= 0) finish(); }
   else if (t) t.textContent = fmtTime(el);
@@ -2788,15 +2843,15 @@ function renderPlay() {
   const p = play, c = p.ci !== null ? G.countries[p.ci] : null, tot = p.pool.size;
   const title = p.mode === "tour" ? T.tour : p.ck != null ? `${esc(G.conts[p.ck].name)} · Recall` : `${esc(c.name)} · ${p.mode === "recall" ? "Recall" : "Locate"}`;
   if (p.mode === "locate") {
-    $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
+    $("#pane").innerHTML = `<div class="card"><div class="kick">${title}</div>${stageHTML()}<div class="row" style="justify-content:space-between;margin-top:6px">
       <div class="timer" id="ptimer">0:00</div><div style="text-align:right"><div class="big">${p.first}<span class="mut" style="font-size:15px"> / ${p.k}</span></div><div class="mut tiny">first-try hits</div></div></div>
       <div class="bar" style="margin-top:12px"><i style="width:${100 * p.k / tot}%;background:var(--good)"></i></div>
       <div class="mut tiny" style="margin-top:8px">${p.k} of ${tot} done. Three wrong clicks and the answer is shown.</div>
       <div class="btns"><button class="btn sec" data-do="finish">End</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>`;
-    return;
+    stageMove(); return;
   }
   const names = [...p.found].map(n => G.answers[n]).sort((a, b) => a.n.localeCompare(b.n));
-  $("#pane").innerHTML = `<div class="card qcard">${buddy("run", "qb")}<div class="kick">${title}</div><div class="row" style="justify-content:space-between;margin-top:6px">
+  $("#pane").innerHTML = `<div class="card qcard"><div class="kick">${title}</div>${stageHTML()}<div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
     <input class="type" id="ptype" placeholder="${BONEG ? "Type a bone" : MUSG ? "Type a muscle" : RAGAG ? "Type a raga" : SPG ? "Type a name" : EVG ? "Type the year" : LMG ? "Type a landmark" : SCIG ? "Type a scientist" : PMG ? "Type a prime minister" : APTG ? "Type the city" : PRESG ? "Type a president" : ASTG ? "Type a constellation" : POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : G.conts[p.ck].name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
@@ -2809,9 +2864,9 @@ function renderPlay() {
     if (e.key !== "Enter" || e.isComposing) return;
     e.preventDefault(); e.stopPropagation();
     if (!inp.value.trim()) return;
-    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.value = "";
+    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.value = ""; stageStumble();
   };
-  tick();
+  stageMove(); tick();
 }
 function typed(inp) {
   const p = play, v = inp.value; if (!v.trim() || p.over) return;
@@ -2824,7 +2879,7 @@ function typed(inp) {
   $("#pscore").innerHTML = `${fmt(p.found.size)}<span class="mut" style="font-size:15px"> / ${fmt(p.pool.size)}</span>`;
   $("#pbar").style.width = (100 * p.found.size / p.pool.size) + "%";
   $("#plast").textContent = p.last;
-  const bq = $("#pane .buddy"); if (bq) { bq.classList.remove("hop1"); void bq.offsetWidth; bq.classList.add("hop1"); }
+  stageHit(hits.length);
   $("#pfound").insertAdjacentHTML("beforeend", hits.map(n => `<span class="chip">${esc(G.answers[n].n)}</span>`).join(""));
   if (p.ci == null && $("#pgroups")) { const el = $("#pgroups"), y = el.scrollTop; el.innerHTML = pgroupsHTML(hits); el.scrollTop = y; }
   if (p.found.size === p.pool.size) finish();
@@ -2854,11 +2909,11 @@ function playClick(n) {
   if (p.mode !== "locate" || p.over || p.wait || !p.pool.has(n)) return;
   const target = p.order[p.k];
   if (n === target) {
-    if (p.strikes === 0) { p.first++; p.found.add(target); } else p.missed.add(target);
+    if (p.strikes === 0) { p.first++; p.found.add(target); stageHit(1, true); } else p.missed.add(target);
     EL[target].forEach(e => e.classList.add(p.strikes ? "miss" : "ok"));
     return nextLocate();
   }
-  p.strikes++;
+  p.strikes++; stageStumble();
   EL[n].forEach(e => e.classList.add("bad")); setTimeout(() => EL[n].forEach(e => e.classList.remove("bad")), 500);
   showPrompt(`That was ${esc(G.answers[n].n)}`);
   if (p.strikes >= 3) {
@@ -2910,7 +2965,8 @@ function finish() {
   p.missHtml = (p.slipped.length ? `<div class="kick" style="margin:2px 0 6px;color:var(--bad)">You know these but missed them · ${p.slipped.length}</div>${p.slipped.slice(0, 400).map(chip).join("")}` : "")
     + (rest.length ? `<div class="kick" style="margin:12px 0 6px">Not learned yet · ${rest.length}</div>${rest.slice(0, 400).map(chip).join("")}` : "");
   p.missCount = missed.length;
-  $("#mbox").innerHTML = `<div class="kick">${p.mode === "tour" ? T.tour : p.ck != null ? esc(G.conts[p.ck].name) + " · Recall" : esc(G.countries[p.ci].name) + " · " + (p.mode === "recall" ? "Recall" : "Locate")}</div>
+  if (medal !== 3 && pct >= 100) confetti();
+  $("#mbox").innerHTML = `${finishScene(pct, improved && (p.mode === "tour" || gained > 0 || p.newTime), medal)}<div class="kick">${p.mode === "tour" ? T.tour : p.ck != null ? esc(G.conts[p.ck].name) + " · Recall" : esc(G.countries[p.ci].name) + " · " + (p.mode === "recall" ? "Recall" : "Locate")}</div>
     <div class="medal-big m${p.mode === "tour" ? 0 : medal}">${Math.round(pct)}%</div>
     <h3 style="font-family:var(--serif);margin:0 0 4px;font-size:24px">${p.mode === "tour" ? `${fmt(score)} of ${fmt(tot)}` : medal ? MED[medal] + " medal" : "No medal yet"}</h3>
     ${p.mode === "recall" ? `<div class="big" style="margin:2px 0 6px">${fmtTime(secs)}</div>` : ""}
@@ -2926,6 +2982,70 @@ function closeModal(k) {
   if (k === 2) return exitPlay();
   $("#pane").innerHTML = `<div class="card"><div class="kick">Missed · ${p.missCount}</div><div class="found">${p.missHtml || "<span class='mut'>Nothing missed. Perfect run.</span>"}</div>
     <div class="btns"><button class="btn" data-do="closeModal" data-arg="1">Try again</button><button class="btn sec" data-do="exitPlay">Done</button></div></div>`;
+}
+
+
+/* ================================================================== RUN STAGE: your explorer acts out every Recall / Locate / World Tour run
+   One scene per deck: trail (walks, plants flags), rail (Tube train, stations), river (canoe), lab (bench, flasks fizz), space (rocket, stars),
+   climb (mountains: up a slope, cairns). Position = progress. Moods from pace: sprint (3+ hits in 6 s), sit (14 s idle), sleep (30 s idle),
+   sweat (timed run under 10% left), stumble (wrong guess / wrong click). Finish: podium (100%), trophy (personal best), shrug (<50%), wave. */
+const STAGE_OF = g => ({tube: "rail", riv: "river", elem: "lab", sci: "lab", sp: "space", astra: "space", mtn: "climb"})[g] || "trail";
+const STAGE_TIP = {sprint: ["On fire!", "Zoom!", "Can't stop!"], sit: ["Taking a breather...", "Thinking...", "Hmm, what else..."], sleep: ["zzz"], sweat: ["Hurry!", "Clock's ticking!"]};
+const PXS = (rows, pal, w) => { let r = ""; rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[ch]}"/>`; }));
+  return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" width="${w}" shape-rendering="crispEdges">${r}</svg>`; };
+const STAGE_MARK = {
+  trail: PXS(["K....", "KRRR.", "KRRRR", "KRR..", "K....", "K....", "K...."], {K: "#c9b49a", R: "#e0524a"}, 8),
+  rail: PXS([".KKK.", "KRRRK", "KBBBK", "KRRRK", ".KKK."], {K: "#1d2733", R: "#dc241f", B: "#1d4fa0"}, 9),
+  river: PXS(["..G..", ".GgG.", "GgGgG", ".GGG."], {G: "#4caf6a", g: "#8fd6a0"}, 9),
+  lab: PXS([".KK.", ".KK.", "KYYK", "KYYK", "KKKK"], {K: "#9fb3cf", Y: "#7cf0b4"}, 7),
+  space: PXS(["..Y..", ".YWY.", "YWWWY", ".YWY.", "..Y.."], {Y: "#ffd45a", W: "#fffbe6"}, 9),
+  climb: PXS(["..S..", ".SsS.", "SsSsS"], {S: "#b8c0ca", s: "#8a94a6"}, 9),
+};
+const STAGE_VEH = {
+  rail: PXS(["..KKKKKKKKKKKKK.", ".KRRRRRRRRRRRRRK", ".KRWWW.....WWWRK", ".KRWWW.....WWWRK", ".KRRRRRRRRRRRRRK", ".KBBBBBBBBBBBBBK", "..KKKKKKKKKKKKK.", "...KK......KK..."], {K: "#1d2733", R: "#dc241f", W: "#bfe3ff", B: "#1d4fa0"}, 44),
+  river: PXS(["K..............K", "KK............KK", ".KWWWWWWWWWWWWK.", "..KWWWWWWWWWWK..", "...KKKKKKKKKK..."], {K: "#3b2a1c", W: "#a8743f"}, 44),
+  space: PXS([".......KKKK.....", "....KKKWWWWKK...", "RR.KWWWWBBWWWK..", "RRKWWWWWBBWWWWKK", "RR.KWWWWWWWWWK..", "....KKKWWWWKK...", ".......KKKK....."], {K: "#1d2733", W: "#eef2f7", B: "#4f9de8", R: "#e0524a"}, 44),
+};
+function stageHTML() {
+  const p = play, k = p.stage ||= STAGE_OF(GAME); p.marks ||= []; p.pgShown ??= 0;
+  const veh = STAGE_VEH[k] ? `<span class="psveh">${STAGE_VEH[k]}</span>` : "";
+  return `<div class="pstage st-${k} m-${p.mood || "go"}" id="pstage"><div class="psbg"><i></i></div><div class="psgoal">${PXS(["KWKWK", "WKWKW", "KWKWK", "K....", "K....", "K...."], {K: "#1d2733", W: "#eef2f7"}, 9)}</div>
+    <div class="psmarks" id="psmarks">${p.marks.map(m => `<span class="psm" style="--x:${m}">${STAGE_MARK[k]}</span>`).join("")}</div>
+    <div class="pswalk" id="pswalk" style="--x:${p.pgShown}">${veh}${buddy("run", "psb")}<span class="pszz">z<b>z</b><i>z</i></span><span class="pssw"><i></i><i></i></span><span class="pstip" id="pstip"></span></div></div>`;
+}
+function stagePg() { const p = play; return p.mode === "locate" ? p.k / p.pool.size : p.found.size / p.pool.size; }
+function stageMove() {
+  const p = play, w = $("#pswalk"); if (!p || !w) return;
+  const pg = stagePg(); requestAnimationFrame(() => { w.style.setProperty("--x", pg); }); setTimeout(() => w.style.setProperty("--x", pg), 40); p.pgShown = pg;
+}
+function stageHit(n, keep) {
+  const p = play; if (!p) return; const now = performance.now();
+  p.lastHit = now; (p.hitT ||= []).push(...Array(n).fill(now)); p.hitT = p.hitT.filter(t => now - t < 6000);
+  const pg = stagePg(), x = +pg.toFixed(3);
+  if (!p.marks.some(m => Math.abs(m - x) < .025)) { p.marks.push(x); $("#psmarks")?.insertAdjacentHTML("beforeend", `<span class="psm new" style="--x:${x}">${STAGE_MARK[p.stage]}</span>`); }
+  const b = $("#pswalk .buddy"); if (b) { b.classList.remove("hop1"); void b.offsetWidth; b.classList.add("hop1"); }
+  if (!keep) stageMove(); stageMood();
+}
+function stageStumble() {
+  const w = $("#pswalk"); if (!w) return; w.classList.remove("stum"); void w.offsetWidth; w.classList.add("stum");
+  stageSay(buddyLine(["Oops!", "Whoa!", "Not that one.", "Nope!"]));
+}
+function stageSay(t) { const e = $("#pstip"); if (!e) return; e.textContent = t; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); }
+function stageMood() {
+  const p = play, el = $("#pstage"); if (!p || !el || p.over) return;
+  const now = performance.now(), since = now - (p.lastHit || p.t0), recent = (p.hitT || []).filter(t => now - t < 6000).length;
+  const left = p.secs ? p.secs - (now - p.t0) / 1000 : Infinity;
+  const m = p.secs && left < Math.max(10, p.secs * .1) ? "sweat" : recent >= 3 ? "sprint" : since > 30000 ? "sleep" : since > 14000 ? "sit" : "go";
+  if (m === p.mood) return;
+  el.classList.remove("m-" + (p.mood || "go")); el.classList.add("m-" + m); p.mood = m;
+  if (STAGE_TIP[m]) stageSay(buddyLine(STAGE_TIP[m]));
+}
+function finishScene(pct, pb, medal) {
+  const kind = pct >= 100 ? "win" : pb ? "pb" : pct < 50 ? "meh" : "ok";
+  const tip = {win: "Every single one!", pb: "New personal best!", meh: "¯\\_(ツ)_/¯  Next time.", ok: buddyLine(["Not bad!", "Getting there!", "Again?"])}[kind];
+  const extra = kind === "win" ? `<span class="fspod">${PXS(["..KKKKKKKKKK..", "..KYYYYYYYYK..", "..KYYYKKYYYK..", "..KYYKKKYYYK..", "..KYYYKKYYYK..", "..KYYYKKYYYK..", "..KYYKKKKYYK..", "..KYYYYYYYYK..", "KKKKKKKKKKKKKK"], {Y: "#e8c15a", K: "#8a6420"}, 56)}</span>`
+    : kind === "pb" ? `<span class="fstro">${PXS(["YY.YYYY.YY", "Y.YYYYYY.Y", "Y.YYYYYY.Y", ".YYYYYYYY.", "..YYYYYY..", "...YYYY...", "....YY....", "...YYYY...", "..KKKKKK.."], {Y: "#ffd45a", K: "#8a5a3b"}, 26)}</span>` : "";
+  return `<div class="fscene fs-${kind}"><span class="fstip">${esc(tip)}</span>${buddy(kind === "meh" ? "no" : "cheer", "fsb")}${extra}</div>`;
 }
 
 /* ================================================================== feedback */
