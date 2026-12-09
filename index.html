@@ -1067,6 +1067,31 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .hdbuddy{width:18px;height:27px;margin-right:2px;align-self:flex-end;cursor:pointer;pointer-events:auto}
 .hdbuddy .buddy{width:18px;height:27px}
 @media (prefers-reduced-motion:reduce){.buddy{animation:none!important}}
+
+/* music: rest here, traveller */
+.tnav.mus{position:relative}.tnav.mus .meq{display:none;position:absolute;right:3px;bottom:3px}.tnav.mus.on{color:var(--accent);border-color:var(--accent)}.tnav.mus.on .meq{display:flex}
+.meq{display:inline-flex;gap:1.5px;align-items:flex-end;height:9px}.meq b{width:2px;background:currentColor;border-radius:1px;animation:meq .9s ease-in-out infinite alternate}
+.meq b:nth-child(2){animation-delay:.3s}.meq b:nth-child(3){animation-delay:.6s}@keyframes meq{from{height:2px}to{height:9px}}
+.mrest{display:flex;gap:18px;align-items:center;padding:16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 16%,var(--panel2)),var(--panel2))}
+.mscene{position:relative;width:150px;height:110px;flex:none;border-radius:12px;overflow:hidden;background:radial-gradient(70px 40px at 50% 100%,color-mix(in srgb,#ff9f43 30%,transparent),transparent),linear-gradient(#0a1022,#141c34)}
+.mstars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20px 14px,#fff 98%,transparent),radial-gradient(1px 1px at 90px 30px,#cfe0ff 98%,transparent),radial-gradient(1.4px 1.4px at 130px 12px,#fff 98%,transparent),radial-gradient(1px 1px at 55px 40px,#fff 98%,transparent);animation:twinkle 3s ease-in-out infinite alternate;pointer-events:none}
+.mscene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:#1f2a1c}
+.mfire{position:absolute;left:84px;bottom:14px;width:26px;height:30px;z-index:2}
+.mfire i{position:absolute;bottom:4px;left:8px;width:10px;height:18px;border-radius:50% 50% 40% 40%;background:#ff9f43;transform-origin:50% 100%;animation:mflame .5s ease-in-out infinite alternate;filter:blur(.3px)}
+.mfire i:nth-child(2){left:3px;height:12px;background:#e0524a;animation-delay:.2s}.mfire i:nth-child(3){left:13px;height:13px;background:#ffd45a;width:7px;animation-delay:.35s}
+.mfire b{position:absolute;bottom:0;left:0;width:26px;height:5px;background:#6b4a2f;border-radius:2px}
+.mscene:not(.on) .mfire i{animation-play-state:paused;opacity:.6}
+@keyframes mflame{from{transform:scaleY(.8) skewX(-4deg)}to{transform:scaleY(1.15) skewX(5deg)}}
+.buddy.msit{position:absolute;left:44px;bottom:12px;width:30px;height:45px;z-index:2;animation:none;transform:scaleY(.86);transform-origin:50% 100%}
+.mscene.on .buddy.msit{animation:bdIdle 2.4s steps(2) infinite}
+.mnow{flex:1;min-width:0}.mnow h3{font-family:var(--serif);font-size:24px;margin:4px 0 2px}
+.mctl{display:flex;gap:8px;margin-top:12px}.mctl .btn{min-width:46px}
+.mvol{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--mut)}.mvol input{flex:1;accent-color:var(--mc)}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.mtrack{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
+.mtrack:hover{transform:translateY(-1px);border-color:var(--mc)}.mtrack.cur{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,var(--panel2))}
+.mtrack .mdot{width:8px;height:8px;border-radius:50%;background:var(--mc);margin-bottom:4px}.mtrack .meq{position:absolute;right:10px;top:10px;color:var(--mc)}
+@media (prefers-reduced-motion:reduce){.meq b,.mfire i,.mstars,.buddy.msit{animation:none!important}}
 /* run stage (explorer acts out timed runs) */
 .pstage{position:relative;height:74px;margin:10px 0 4px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 80%,var(--bg));--run:6s}
 .pstage .psbg{position:absolute;inset:0;border-radius:12px;overflow:hidden}
@@ -1175,7 +1200,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="toggleAdd" title="Add-ons: focus timer and focus flights"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add-ons</span></button><div class="addpop" id="addpop" hidden><div class="kick">Add-ons</div><button class="tnav addbtn" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><div class="mut tiny" style="margin-top:6px">Study timers and focus flights, for when you want them.</div></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="toggleAdd" title="Add-ons: focus timer and focus flights"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add-ons</span></button><div class="addpop" id="addpop" hidden><div class="kick">Add-ons</div><button class="tnav addbtn" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><div class="mut tiny" style="margin-top:6px">Study timers and focus flights, for when you want them.</div></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musToggle" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -1192,7 +1217,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Whole world">&#8962;</button></div>
     </section>
     <div id="setv" hidden><div class="setbox"><div class="setside"><div class="kick">Settings</div>
-      <button data-do="setTab" data-arg="profile">Profile</button><button data-do="setTab" data-arg="theme">Themes</button><button data-do="setTab" data-arg="build">Build a theme</button></div>
+      <button data-do="setTab" data-arg="profile">Profile</button><button data-do="setTab" data-arg="theme">Themes</button><button data-do="setTab" data-arg="build">Build a theme</button><button data-do="setTab" data-arg="music">Music</button></div>
       <div class="setmain" id="setmain"></div><button class="lbx setx" data-do="closeSet" aria-label="Close">&times;</button></div></div>
     <div id="lbview" hidden><div class="lbin" id="lbin"></div></div>
     <div id="deckdd" hidden></div>
@@ -1291,6 +1316,7 @@ async function renderSet() {
   if (SETTAB !== "build" && TB?.dirty) { restoreTheme(); TB = null; }
   const M = $("#setmain");
   if (SETTAB === "profile") { M.innerHTML = profileHTML(); return; }
+  if (SETTAB === "music") { M.innerHTML = musHTML(); musWire(); return; }
   if (SETTAB === "theme") {
     M.innerHTML = `<div class="kick">Colour scheme</div><h2 style="font-family:var(--serif);font-size:26px;margin:2px 0 10px">Themes</h2>
       <input class="type fin" id="thq" placeholder="Search ${THEMES ? THEMES.length + 1 : 188} themes (serika dark, nord, botanical...)" autocomplete="off" spellcheck="false">
@@ -6962,6 +6988,163 @@ Object.assign(ACT, {
   },
   pinDeck: g => { const st = globalStats(); let p = PINS.get() || homeDecks(st).map(d => d.g); p = p.includes(g) ? p.filter(x => x !== g) : [...p, g]; PINS.set(p); if (!$("#libview").hidden) renderLib(); if (HOMEOPEN) renderHome(); },
 });
+
+
+/* ================================================================== REST HERE, TRAVELLER: generative chill music
+   Everything is synthesised live with Web Audio (no audio files, nothing copyrighted): Karplus-Strong plucks (guitar, lute, harp, koto),
+   FM electric piano, music box, bells, warm pads, soft lo-fi drums, and ambience (campfire crackle, rain, waves, wind, vinyl).
+   Each track = {bpm, steps per bar, chord progression (MIDI), ambience, step(i, t, chord, X)}; a look-ahead scheduler plays it forever and never repeats exactly.
+   Saved in localStorage "terra-music" {on, t (track index), vol}. Browsers only allow sound after a click, so a saved "on" resumes on your first click. */
+const MUSK = "terra-music";
+let MU = (() => { try { return {on: false, t: 0, vol: .45, ...JSON.parse(localStorage.getItem(MUSK) || "{}")}; } catch { return {on: false, t: 0, vol: .45}; } })();
+const MX = {ctx: null, out: null, rev: null, bus: null, timer: null, step: 0, next: 0, amb: [], playing: false, kc: {}};
+const musSave = () => { try { localStorage.setItem(MUSK, JSON.stringify({on: MU.on, t: MU.t, vol: MU.vol})); } catch {} };
+const mHz = m => 440 * 2 ** ((m - 69) / 12);
+const mRnd = a => a[Math.floor(Math.random() * a.length)];
+function musCtx(C0) {
+  if (MX.ctx) return MX.ctx;
+  const C = C0 || new (window.AudioContext || window.webkitAudioContext)(); MX.ctx = C;
+  const comp = C.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.connect(C.destination);
+  MX.out = C.createGain(); MX.out.gain.value = MU.vol * MU.vol * 3; MX.out.connect(comp);
+  const len = C.sampleRate * 3.6, ir = C.createBuffer(2, len, C.sampleRate);   // generated hall reverb
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
+  MX.rev = C.createConvolver(); MX.rev.buffer = ir; const rg = C.createGain(); rg.gain.value = .55; MX.rev.connect(rg); rg.connect(MX.out);
+  MX.noise = C.createBuffer(1, C.sampleRate * 4, C.sampleRate); { const d = MX.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return C;
+}
+function musBus() {   // per-track bus so tracks crossfade
+  const C = MX.ctx, g = C.createGain(), dry = C.createGain(), wet = C.createGain(); g.gain.value = 0;
+  g.connect(dry); g.connect(wet); dry.connect(MX.out); wet.connect(MX.rev); wet.gain.value = .5; return {g, wet};
+}
+function ksBuf(m, bright = .5, len = 3.2) {   // Karplus-Strong string, cached per note + brightness
+  const k = m + "|" + bright; if (MX.kc[k]) return MX.kc[k];
+  const C = MX.ctx, sr = C.sampleRate, N = Math.max(2, Math.round(sr / mHz(m))), n = Math.floor(sr * len), b = C.createBuffer(1, n, sr), d = b.getChannelData(0);
+  const ring = new Float32Array(N); for (let i = 0; i < N; i++) ring[i] = (Math.random() * 2 - 1) * (.6 + .4 * bright);
+  let lp = 0; const damp = .996 - (1 - bright) * .006;
+  for (let i = 0; i < n; i++) { const j = i % N, nx = ring[(i + 1) % N]; const v = (ring[j] + nx) * .5 * damp; lp += (v - lp) * (.25 + bright * .6); d[i] = ring[j]; ring[j] = lp; }
+  return MX.kc[k] = b;
+}
+const X = {   // instruments: all take (bus, t, midi, vol)
+  pluck(B, t, m, v = .3, bright = .5, len = 3) { const C = MX.ctx, s = C.createBufferSource(), g = C.createGain(); s.buffer = ksBuf(m, bright, len);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(g); g.connect(B.g); s.start(t); s.stop(t + len); },
+  ep(B, t, m, v = .12, d = 2.6) { const C = MX.ctx, o = C.createOscillator(), mo = C.createOscillator(), mg = C.createGain(), g = C.createGain();
+    o.frequency.value = mHz(m); mo.frequency.value = mHz(m); mg.gain.setValueAtTime(mHz(m) * 1.4, t); mg.gain.exponentialRampToValueAtTime(mHz(m) * .05, t + d);
+    mo.connect(mg); mg.connect(o.frequency); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(B.g); o.start(t); mo.start(t); o.stop(t + d); mo.stop(t + d); },
+  bell(B, t, m, v = .08, d = 5) { const C = MX.ctx; [[1, 1], [2.76, .35], [5.4, .12]].forEach(([r, a]) => { const o = C.createOscillator(), g = C.createGain();
+    o.frequency.value = mHz(m) * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .005); g.gain.exponentialRampToValueAtTime(.0005, t + d / r ** .5);
+    o.connect(g); g.connect(B.g); o.start(t); o.stop(t + d); }); },
+  box(B, t, m, v = .07) { const C = MX.ctx; [[1, 1], [4, .25]].forEach(([r, a]) => { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = mHz(m) * r;
+    g.gain.setValueAtTime(v * a, t); g.gain.exponentialRampToValueAtTime(.0005, t + 1.6 / r); o.connect(g); g.connect(B.g); o.start(t); o.stop(t + 1.7); }); },
+  pad(B, t, ms, v = .035, d = 4, cut = 900) { const C = MX.ctx, f = C.createBiquadFilter(), g = C.createGain(); f.type = "lowpass"; f.frequency.value = cut; f.Q.value = .5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .35); g.gain.setValueAtTime(v, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d * 1.15);
+    f.connect(g); g.connect(B.g);
+    ms.forEach(m => [-6, 6].forEach(dt => { const o = C.createOscillator(); o.type = "triangle"; o.frequency.value = mHz(m); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + d * 1.2); })); },
+  bass(B, t, m, v = .14, d = 1.2) { const C = MX.ctx, o = C.createOscillator(), g = C.createGain(); o.frequency.value = mHz(m);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(B.g); o.start(t); o.stop(t + d); },
+  kick(B, t, v = .32) { const C = MX.ctx, o = C.createOscillator(), g = C.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g); g.connect(B.g); o.start(t); o.stop(t + .4); },
+  noiseHit(B, t, v, d, type, freq, q = 1) { const C = MX.ctx, s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = MX.noise;
+    f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+    s.connect(f); f.connect(g); g.connect(B.g); s.start(t, Math.random() * 3); s.stop(t + d + .02); },
+  hat(B, t, v = .025) { X.noiseHit(B, t, v, .05, "highpass", 7000); },
+  snare(B, t, v = .05) { X.noiseHit(B, t, v, .18, "bandpass", 1800, .7); },
+  crackle(B, t, n = 3) { for (let i = 0; i < n; i++) { const tt = t + Math.random() * .5; X.noiseHit(B, tt, .02 + Math.random() * .05, .012 + Math.random() * .02, "bandpass", 1500 + Math.random() * 3500, 2); } },
+  drop(B, t, n = 2) { for (let i = 0; i < n; i++) X.noiseHit(B, t + Math.random() * .5, .015 + Math.random() * .02, .03, "bandpass", 2500 + Math.random() * 3000, 6); },
+};
+function musAmb(B, kind) {   // looping ambience beds
+  const C = MX.ctx, s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = MX.noise; s.loop = true;
+  const cfg = {fire: ["lowpass", 260, .05], rain: ["highpass", 1800, .035], waves: ["lowpass", 500, .07], wind: ["bandpass", 600, .04], vinyl: ["highpass", 4000, .008], hum: ["lowpass", 120, .05]}[kind];
+  f.type = cfg[0]; f.frequency.value = cfg[1]; g.gain.value = cfg[2]; s.connect(f); f.connect(g); g.connect(B.g); s.start();
+  if (kind === "waves" || kind === "wind") { const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = kind === "waves" ? .09 : .05; lg.gain.value = kind === "waves" ? .06 : 300;
+    l.connect(lg); lg.connect(kind === "waves" ? g.gain : f.frequency); l.start(); MX.amb.push(l); }
+  MX.amb.push(s); return s;
+}
+// chord helpers (MIDI): voicings written out so every progression sounds warm
+const CH = (...n) => n;
+const SC = {dor: [62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81], pen: [62, 64, 67, 69, 71, 74, 76, 79, 81, 83], insen: [62, 63, 67, 69, 72, 74, 75, 79, 81, 84], maj: [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79]};
+let mel = 5; const walk = sc => { mel = Math.max(0, Math.min(sc.length - 1, mel + mRnd([-2, -1, -1, 1, 1, 2, 0]))); return sc[mel]; };
+const TRACKS = [
+  {name: "Bonfire Rest", lv: 1.3, sub: "Campfire guitar under the stars", col: "#ff9f43", bpm: 62, steps: 6, amb: ["fire"],
+    prog: [CH(50, 57, 62, 65, 69), CH(46, 53, 58, 62, 69), CH(53, 57, 60, 65, 69), CH(48, 55, 60, 64, 67)],
+    step(i, t, c, B) { const s = i % 6; X.pluck(B, t, c[[0, 2, 3, 4, 3, 2][s]] + (s === 3 ? 12 : 0), s ? .16 : .26, .45);
+      if (!s) X.pad(B, t, c.slice(1, 4), .022, 6, 700); if (s === 4 && Math.random() < .45) X.pluck(B, t, walk(SC.dor) + 12, .1, .7); X.crackle(B, t, 2); }},
+  {name: "Lantern Lofi", lv: 0.9, sub: "Rainy window, warm keys, slow beat", col: "#b07cff", bpm: 74, steps: 8, amb: ["vinyl", "rain"], swing: .14,
+    prog: [CH(55, 62, 65, 69, 72), CH(48, 58, 62, 64, 67), CH(53, 60, 64, 67, 69), CH(50, 60, 62, 65, 69)],
+    step(i, t, c, B) { const s = i % 8; if (!s) { c.slice(1).forEach((m, k) => X.ep(B, t + k * .012, m, .055, 3.2)); X.bass(B, t, c[0] - 12, .16, 1.4); }
+      if (s === 5) c.slice(2, 4).forEach(m => X.ep(B, t, m + 12, .03, 1.2)); if (s === 0 || s === 5) X.kick(B, t, .26); if (s === 4) X.snare(B, t, .045);
+      X.hat(B, t, s % 2 ? .012 : .02); if (s === 6 && Math.random() < .4) X.ep(B, t, walk(SC.dor) + 12, .035, 1.6); if (Math.random() < .3) X.drop(B, t, 1); }},
+  {name: "Northern Lights", lv: 0.65, sub: "Slow pads and glass bells", col: "#4fd1c5", bpm: 48, steps: 4, amb: ["wind"],
+    prog: [CH(45, 57, 64, 69, 71), CH(41, 57, 60, 65, 69), CH(48, 55, 62, 64, 67), CH(43, 55, 59, 62, 69)],
+    step(i, t, c, B) { const s = i % 4; if (!s) { X.pad(B, t, c.slice(1), .03, 7, 1100); X.bass(B, t, c[0], .08, 4); }
+      if (Math.random() < .5) X.bell(B, t + Math.random() * .3, walk(SC.pen) + 12, .045, 6); }},
+  {name: "Rain at the Inn", lv: 1, sub: "A music box by the window", col: "#7fc4ff", bpm: 84, steps: 8, amb: ["rain"],
+    prog: [CH(48, 60, 64, 67), CH(45, 60, 64, 69), CH(41, 60, 65, 69), CH(43, 59, 62, 67)],
+    step(i, t, c, B) { const s = i % 8; if (!s) { X.pad(B, t, c.slice(1), .02, 3.4, 800); X.bass(B, t, c[0], .08, 2); }
+      const pat = [3, 2, 1, 2, 3, 1, 2, 1]; X.box(B, t, c[pat[s]] + 12, s % 2 ? .04 : .06); if (s % 4 === 3 && Math.random() < .5) X.box(B, t + .15, walk(SC.maj) + 12, .035); X.drop(B, t, 3); }},
+  {name: "Tavern Hearth", lv: 2, sub: "A lute by the fire, late evening", col: "#e8c15a", bpm: 96, steps: 6, amb: ["fire", "hum"],
+    prog: [CH(45, 57, 60, 64), CH(43, 55, 59, 62), CH(41, 57, 60, 65), CH(40, 56, 59, 64)],
+    step(i, t, c, B) { const s = i % 6; if (!s) X.pluck(B, t, c[0], .3, .35);
+      if (s === 2 || s === 4) c.slice(1).forEach((m, k) => X.pluck(B, t + k * .018, m, .12, .55, 2));
+      if ((s === 1 || s === 3 || s === 5) && Math.random() < .55) X.pluck(B, t, walk(SC.dor) + 7, .11, .6, 2); X.crackle(B, t, 1); }},
+  {name: "Tidepool", lv: 1.6, sub: "Harp and waves at low tide", col: "#4f9de8", bpm: 60, steps: 8, amb: ["waves"],
+    prog: [CH(48, 55, 64, 71, 76), CH(45, 52, 60, 67, 72), CH(41, 48, 57, 64, 69), CH(43, 50, 59, 62, 67)],
+    step(i, t, c, B) { const s = i % 8, up = [0, 1, 2, 3, 4, 3, 2, 1][s]; X.pluck(B, t, c[up] + (up > 2 ? 0 : 12), .14, .3, 3.5); if (!s) X.pad(B, t, c.slice(2), .018, 5, 600); }},
+  {name: "Shrine in the Mist", lv: 2.4, sub: "Koto and temple bells, mountain air", col: "#ff6f91", bpm: 56, steps: 8, amb: ["wind"],
+    prog: [CH(38, 50, 57, 62), CH(39, 51, 58, 63), CH(36, 48, 55, 60), CH(38, 50, 57, 62)],
+    step(i, t, c, B) { const s = i % 8; if (!s) X.pluck(B, t, c[0], .2, .25, 4);
+      if ([0, 3, 5].includes(s) || Math.random() < .2) X.pluck(B, t, walk(SC.insen), .15, .8, 2.5); if (i % 32 === 16) X.bell(B, t, 74, .05, 8); }},
+  {name: "Starfield", lv: 0.7, sub: "Deep drones and distant signals", col: "#9fb3ff", bpm: 40, steps: 4, amb: ["hum"],
+    prog: [CH(38, 45, 57, 62, 64), CH(36, 43, 55, 62, 64)],
+    step(i, t, c, B) { const s = i % 4; if (!s) X.pad(B, t, c, .028, 9, 700); if (Math.random() < .35) X.bell(B, t, walk(SC.pen) + 12, .03, 9); }},
+];
+function musSched() {
+  const C = MX.ctx, tr = TRACKS[MU.t], dt = 60 / tr.bpm / 2;   // steps are eighths
+  while (MX.next < C.currentTime + .6) {
+    const bar = Math.floor(MX.step / tr.steps), chord = tr.prog[bar % tr.prog.length];
+    const sw = tr.swing && MX.step % 2 ? dt * tr.swing : 0;
+    try { tr.step(MX.step, MX.next + sw, chord, MX.bus); } catch {}
+    MX.step++; MX.next += dt;
+  }
+}
+function musStop(fade = 1.5) {
+  clearInterval(MX.timer); MX.timer = null; MX.playing = false;
+  if (MX.bus && MX.ctx) { const g = MX.bus.g.gain, t = MX.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade);
+    const old = MX.amb; MX.amb = []; setTimeout(() => old.forEach(n => { try { n.stop(); } catch {} }), fade * 1000 + 200); }
+  musUI();
+}
+function musPlay(t) {
+  if (t != null) MU.t = (t + TRACKS.length) % TRACKS.length;
+  const C = musCtx(); C.resume?.();
+  if (MX.playing) musStop(1.2);
+  MX.bus = musBus(); const g = MX.bus.g.gain; g.setValueAtTime(0, C.currentTime); g.linearRampToValueAtTime(TRACKS[MU.t].lv || 1, C.currentTime + 2.5);
+  TRACKS[MU.t].amb.forEach(k => musAmb(MX.bus, k));
+  MX.step = 0; MX.next = C.currentTime + .1; mel = 5; MX.playing = true; MU.on = true; musSave();
+  musSched(); MX.timer = setInterval(musSched, 120); musUI();
+}
+function musToggle() { if (MX.playing) { MU.on = false; musSave(); musStop(); } else musPlay(); }
+function musVol(v) { MU.vol = +v; musSave(); if (MX.out) MX.out.gain.setTargetAtTime(MU.vol * MU.vol * 3, MX.ctx.currentTime, .05); }
+function musUI() {
+  const b = $("#navMus"); if (b) { b.classList.toggle("on", MX.playing); b.title = MX.playing ? `Playing: ${TRACKS[MU.t].name} (click to pause)` : "Rest here, traveller (music)"; }
+  if (!$("#setv")?.hidden && SETTAB === "music") { const M = $("#setmain"); if (M) { M.innerHTML = musHTML(); musWire(); } }
+}
+const FIRE = `<span class="mfire"><i></i><i></i><i></i><b></b></span>`;
+function musHTML() {
+  const tr = TRACKS[MU.t];
+  return `<div class="mrest" style="--mc:${tr.col}"><div class="mscene ${MX.playing ? "on" : ""}">${FIRE}${buddy("idle", "msit")}<div class="mstars"></div></div>
+      <div class="mnow"><div class="kick">${MX.playing ? "Now playing" : "Rest here, traveller"}</div><h3>${esc(tr.name)}</h3><div class="mut">${esc(tr.sub)}</div>
+      <div class="mctl"><button class="btn sec" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="btn sec" data-do="musNext" aria-label="Next">&#9654;&#9654;</button></div>
+      <label class="mvol">Volume <input type="range" id="musvol" min="0" max="1" step=".01" value="${MU.vol}"></label></div></div>
+    <div class="mlist">${TRACKS.map((t, i) => `<button class="mtrack ${i === MU.t ? "cur" : ""} ${i === MU.t && MX.playing ? "play" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}">
+      <span class="mdot"></span><b>${esc(t.name)}</b><span class="mut tiny">${esc(t.sub)}</span>${i === MU.t && MX.playing ? `<i class="meq"><b></b><b></b><b></b></i>` : ""}</button>`).join("")}</div>
+    <div class="mut tiny" style="margin-top:12px">Every track is played live by your browser, so it never loops the same way twice. It remembers your track and volume. Switching decks reloads the page, so the music picks up again on your next click. The music icon in the top bar plays and pauses it.</div>`;
+}
+function musWire() { const r = $("#musvol"); if (r) r.oninput = () => musVol(r.value); }
+Object.assign(ACT, {musToggle: () => musToggle(), musPick: i => musPlay(+i), musNext: () => musPlay(MU.t + 1), musPrev: () => musPlay(MU.t - 1)});
+// browsers block sound until a click: if music was on last time, start it on the first click anywhere
+if (MU.on) { const go = e => { if (e.target.closest?.('[data-do="musToggle"],[data-do="musPick"]')) return; document.removeEventListener("pointerdown", go, true); if (!MX.playing) musPlay(); };
+  document.addEventListener("pointerdown", go, true); }
+setTimeout(musUI, 0);
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-do]"); if (!b) return;
