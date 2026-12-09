@@ -939,7 +939,7 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .shitem{position:relative;padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;border-color:color-mix(in srgb,var(--rc) 55%,var(--bg));transition:transform .12s steps(2)}
 .shitem:hover{transform:translateY(-3px)}.shitem.try{outline:3px solid var(--accent);outline-offset:-6px}.shitem.on{border-color:var(--rc)}
 .shitem b{font:400 20px var(--pxfont)}.shitem small{color:var(--mut);font-size:12px;line-height:1.35;min-height:32px}
-.shpic{line-height:0;background:#000;margin-bottom:6px}.shpic svg{width:100%;height:auto;aspect-ratio:1}.shpic.art{background:color-mix(in srgb,var(--rc) 12%,var(--panel2));padding:14px}
+.shpic{line-height:0;background:#000;margin-bottom:6px}.shpic svg{width:100%;height:auto;aspect-ratio:1}.shpic.art{background:color-mix(in srgb,var(--rc) 12%,var(--panel2));padding:26px 34px}
 .shrar{position:absolute;top:14px;left:14px;font:9px var(--pxlab);color:#000;background:var(--rc);padding:2px 5px}
 .shitem.lock .shpic{filter:grayscale(1) brightness(.45)}.shitem.lock{opacity:.8}
 .shtag{font:11px var(--pxlab);color:var(--mut);padding:8px 0 0}.shtag.on{color:var(--good)}
@@ -951,6 +951,13 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .shflash{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:95;padding:12px 18px;display:flex;gap:14px;align-items:center;font:400 20px var(--pxfont);animation:shfl 2.2s steps(8) both}
 @keyframes shfl{0%{opacity:0;transform:translate(-50%,16px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 @media (max-width:900px){.shmain{grid-template-columns:1fr}.shleft{position:static}}
+.shsub{margin:20px 0 10px;font-size:13px;color:var(--mut)}
+.shprog{display:block;height:6px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:6px}.shprog i{display:block;height:100%;background:var(--rc)}
+svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filter:brightness(1) drop-shadow(0 0 0 #ffd45a)}50%{filter:brightness(1.25) drop-shadow(0 0 3px #ffd45a)}}
+.cab .shelf{grid-template-columns:repeat(9,1fr)}.cabslot svg{width:34px;height:34px}
+.lvtoast{position:fixed;right:18px;bottom:22px;z-index:95;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;cursor:pointer;border-color:var(--ec);animation:lvt 4.2s steps(10) both}
+.lvtoast .emb{width:44px;height:44px}.lvtoast small{display:block;font-size:10px;color:var(--mut)}.lvtoast b{font:400 22px var(--pxfont)}.lvtamt{font:400 20px var(--pxfont);color:#f2c84b}
+@keyframes lvt{0%{opacity:0;transform:translateX(30px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
 /* level-up ceremony */
 #lvlup{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(5,4,10,.72);animation:tin .2s both}#lvlup[hidden]{display:none}
 .lvbox{position:relative;overflow:hidden;width:min(440px,92vw);padding:26px 24px 22px;text-align:center;border-color:var(--ec);animation:lvpop .5s steps(6) both}
@@ -4886,7 +4893,7 @@ function renderPB() {
       <div style="flex:1;min-width:200px"><div style="font:800 26px var(--serif)">${fmt(tot)} things known</div><div class="mut">${fmt(mast)} fortified · ${started} of ${decks.length} decks started · ${STORE.mode === "supa" ? "saved to your account" : STORE.mode === "db" ? "saved to claude.ai" : "saved in this browser"}</div>
         <div style="margin-top:10px;max-width:560px">${deckBarHTML(decks.map(d => [d.g, d.name, d.st.known]), "known")}</div></div>
       <div class="btns"><button class="btn" data-do="openHome">Home</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
-    ${(() => { const g = globalStats(); return `<div class="ladder">${GRANKS.map(([lv, n, c]) => `<div class="lad ${g.L >= lv ? "got" : ""} ${g.rank[3] === n ? "now" : ""}" style="--ec:${c}" title="${n} · levels ${lv}${lv < 46 ? "-" + (lv + 2) : "+"}">${emblem(lv, c)}<span>${g.rank[3] === n ? esc(g.rank[1]) : n}</span></div>`).join("")}</div>`; })()}
+    ${(() => { const g = globalStats(); return `<div class="ladder">${GRANKS.map(([lv, n, c]) => `<div class="lad ${g.L >= lv ? "got" : ""} ${g.rank[3] === n ? "now" : ""}" style="--ec:${c}" title="${n} · levels ${lv}${lv < OMNI ? "-" + (lv + NDIV - 1) : "+"}">${emblem(lv, c)}<span>${g.rank[3] === n ? esc(g.rank[1]) : n}</span></div>`).join("")}</div>`; })()}
     <div class="pbtiles">${tile(fmt(tot), "known")}${tile(fmt(mast), "fortified")}${tile(decks.reduce((t, d) => t + d.st.medals, 0), "medals")}${tile(fmt(lg), "expedition leagues")}${tile(inc, "Incognita finds")}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
     <div class="pbcols"><div>${SECTIONS.map(sc => { const ds = decks.filter(d => d.sec === sc); return `<div class="libsec" style="--sc:${sc.col}"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(sc.name)}</h3><span class="mut tiny">${sc.decks.length - ds.length} coming</span></div>
         ${ds.length ? `<div class="libgrid">${ds.map(d => { const pct = Math.round(100 * d.st.known / d.st.total); return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
@@ -5634,10 +5641,12 @@ const DECK_ICON = {
    so the balance is derived: earned(L) - spent. That makes back pay for old accounts automatic and impossible to double count.
    Shop doc "x_shop" {v, spent, own{id:1}, eq{skin,hair,hat,coat,gear,pet,bg}, seenL, log[]} (progress table / db doc / localStorage "terra-shop").
    Everything is pixel art drawn as SVG rects (crisp edges), in the Pixelify Sans / Silkscreen fonts. */
-const AU_LVL = l => 20 + 8 * l;                 // Aurei for reaching level l
-const AU_RANK = i => 100 * i;                    // bonus for reaching rank i (division I), i = 1..15
+const NDIV = 5, NRANK = 25, OMNI = NRANK * NDIV + 1;   // 25 ranks x 5 divisions (I-V), one level each; level 126+ = Omniscient
+const AU_LVL = l => 30 + 10 * Math.min(l, OMNI);     // Aurei for reaching level l (levels past Omniscient keep paying)
+const AU_RANK = i => 300 * i;                         // bonus for reaching rank i (its division I), i = 1..25
+const rankUpAt = l => (l - 1) % NDIV === 0 && l <= OMNI;
 function aureiEarned(L) {
-  let t = 0; for (let l = 2; l <= L; l++) { t += AU_LVL(l); if ((l - 1) % 3 === 0) t += AU_RANK(Math.min(15, (l - 1) / 3)); }
+  let t = 0; for (let l = 2; l <= L; l++) { t += AU_LVL(l); if (rankUpAt(l)) t += AU_RANK((l - 1) / NDIV); }
   return t;
 }
 /* ---------------- pixel renderer */
@@ -5658,11 +5667,13 @@ const AU_COIN = ["...KKKKKK...", "..KGGGGGGK..", ".KGhhGGGGgK.", "KGhGgggggGgK",
 const AU_PAL = {K: "#5a3a12", G: "#f2c84b", g: "#b98523", h: "#fff1b0"};
 const coinSVG = (cls = "au") => pxSVG(pxRows(AU_COIN, AU_PAL), cls);
 const auAmt = (n, big) => `<span class="aum ${big ? "big" : ""}">${coinSVG("au")}<b>${fmt(Math.round(n))}</b></span>`;
-/* ---------------- ranks: 15 ranks x 3 divisions (I, II, III), one level each; level 46+ = Omniscient */
-const ROMAN = ["I", "II", "III"];
-const GRANK_LIST = [["Wanderer", "#8aa0b8"], ["Drifter", "#9fb3cf"], ["Deckhand", "#a3c48f"], ["Scout", "#3fcf8e"], ["Pathfinder", "#2ec4b6"],
-  ["Surveyor", "#3fb8d8"], ["Cartographer", "#4fb3e8"], ["Navigator", "#6d8bff"], ["Voyager", "#8b7bff"], ["Explorer", "#b07bff"],
-  ["Chronicler", "#d36cf0"], ["Loremaster", "#ff6fa8"], ["Polymath", "#ff8a4c"], ["Sage", "#ffb347"], ["Oracle", "#ffd45a"]];
+/* ---------------- ranks: 25 ranks x 5 divisions (I-V), one level each; level 126+ = Omniscient */
+const ROMAN = ["I", "II", "III", "IV", "V"];
+const GRANK_LIST = [["Wanderer", "#8aa0b8"], ["Drifter", "#97abc4"], ["Stowaway", "#a3b8cf"], ["Deckhand", "#a3c48f"], ["Lookout", "#7fcf8a"],
+  ["Scout", "#3fcf8e"], ["Tracker", "#2ec9a6"], ["Pathfinder", "#2ec4b6"], ["Ranger", "#30bcc8"], ["Surveyor", "#3fb8d8"],
+  ["Cartographer", "#4fb3e8"], ["Navigator", "#5c9ff2"], ["Helmsman", "#6d8bff"], ["Voyager", "#8b7bff"], ["Explorer", "#a37bff"],
+  ["Pioneer", "#b07bff"], ["Chronicler", "#c474f6"], ["Archivist", "#d36cf0"], ["Scholar", "#e66fd6"], ["Loremaster", "#ff6fa8"],
+  ["Polymath", "#ff7d7a"], ["Savant", "#ff8a4c"], ["Sage", "#ffa040"], ["Luminary", "#ffbe45"], ["Oracle", "#ffd45a"]];
 /* ---------------- pixel emblems: shape by rank tier, colour by rank, division pips */
 const EMB_MASK = {
   badge: [".....oooooo.....", "...oohhhhffoo...", "..ohhffffffddo..", ".ohfiiiiiiiifdo.", ".ohiiiiiiiiiido.", "ohfiiiiiiiiiifdo", "ohiiiiiiiiiiiido", "ofiiiiiiiiiiiido",
@@ -5675,19 +5686,24 @@ const EMB_MASK = {
     "odfiiiiiiiiiifdo", ".odfiiiiiiiifdo.", "..odfiiiiiifdo..", "...odfiiiifdo...", "....odfiifdo....", ".....odffdo.....", "......oddo......", ".......oo......."]};
 const mixHex2 = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 function rankInfo(L) {
-  const i = Math.min(15, Math.floor((L - 1) / 3));
-  if (i >= 15) return {i: 15, name: "Omniscient", full: "Omniscient", div: 0, col: "#ffffff", start: 46};
-  const [n, col] = GRANK_LIST[i], div = (L - 1) % 3;
-  return {i, name: n, full: `${n} ${ROMAN[div]}`, div: div + 1, col, start: 1 + 3 * i};
+  const i = Math.min(NRANK, Math.floor((L - 1) / NDIV));
+  if (i >= NRANK) return {i: NRANK, name: "Omniscient", full: L > OMNI ? `Omniscient +${L - OMNI}` : "Omniscient", div: 0, col: "#ffffff", start: OMNI};
+  const [n, col] = GRANK_LIST[i], div = (L - 1) % NDIV;
+  return {i, name: n, full: `${n} ${ROMAN[div]}`, div: div + 1, col, start: 1 + NDIV * i};
 }
 function pxEmblemSVG(L) {
-  const r = rankInfo(L), tier = r.i >= 15 ? 5 : Math.floor(r.i / 3);
-  const mask = EMB_MASK[["badge", "shield", "shield", "badge", "crown", "diamond"][tier]], col = r.i >= 15 ? "#cfd8ff" : r.col;
+  const r = rankInfo(L), tier = r.i >= NRANK ? 5 : Math.floor(r.i / 5);
+  const mask = EMB_MASK[["badge", "shield", "shield", "badge", "crown", "diamond"][tier]], col = r.i >= NRANK ? "#cfd8ff" : r.col;
   const gold = tier === 2 || tier === 3 || tier === 4;
   const pal = {o: gold ? "#7a5414" : mixHex2(col, "#000000", .62), f: col, h: mixHex2(col, "#ffffff", .5), d: mixHex2(col, "#000000", .32), i: "#141020", g: "#f2c84b"};
   const g = pxRows(mask, pal);
   if (gold) for (const [x, y] of tier === 3 ? [[7, 0], [8, 0], [0, 7], [15, 7], [7, 15], [8, 15]] : [[1, 0], [14, 0], [3, 0], [12, 0]]) if (g[y]) g[y][x] = "#f2c84b";
-  if (r.div) for (let k = 0; k < r.div; k++) { const x = 7 - (r.div - 1) + 2 * k; g[12 - (tier === 4 ? 0 : 1)][x] = "#f2c84b"; }
+  if (r.div) {   // division pips on the lowest inner row wide enough for them
+    const n = r.div, inner = y => mask[y] ? [...mask[y]].filter(c => c === "i").length : 0; let row = -1, gap = 2;
+    for (let y = 13; y >= 11 && row < 0; y--) if (inner(y) >= 2 * n - 1) row = y;
+    if (row < 0) { gap = 1; for (let y = 13; y >= 11 && row < 0; y--) if (inner(y) >= n) row = y; }
+    if (row >= 0) { const x0 = Math.floor(8 - (gap * (n - 1) + 1) / 2); for (let k = 0; k < n; k++) g[row][x0 + gap * k] = gap === 1 && k % 2 ? "#b98523" : "#f2c84b"; }
+  }
   return pxSVG(g);
 }
 /* ---------------- the explorer */
@@ -5697,50 +5713,119 @@ const BODY = ["................", "................", "................", ".....
   "....KSSSSSSK....", "....KsSSSSsK....", ".....KssssK.....", "......KSSK......", "....KKWCCWKK....", "...KCCWTTWCCK...", "..KCCCCTTCCCCK..", "..KCcCCTTCCcCK..",
   "..KCcCCTTCCcCK..", "..KCcCCTTCCcCK..", "..KSKCCTTCCKSK..", "....KCCCCCCK....", "....KPPPPPPK....", "....KPPKKPPK....", "...KBBBKKBBBK...", "...KKKKKKKKKK..."];
 const RAR = {c: ["Common", "#9aa8bc"], r: ["Rare", "#4fb3e8"], e: ["Epic", "#c77dff"], l: ["Legendary", "#ffc845"]};
-// item: [id, slot, name, price, minLevel, rarity, blurb, data]
+// item: [id, slot, name, price, minLevel, rarity, blurb, data]   (levels run 1..126; Omniscient at 126)
+const HAT = (rows, pal) => ({rows, pal});
+const COAT = (C, c, T) => ({C, c, T});
 const SHOP = [
+  // ---- hats
   ["hat0", "hat", "Bare head", 0, 1, "c", "Wind in your hair.", null],
-  ["pith", "hat", "Pith helmet", 0, 1, "c", "Standard issue for the first expedition.", {rows: [null, "......KKKK......", ".....KAAAAK.....", "....KAAAAAaK....", "...KAAAAAAAaK...", "..KKaaaaaaaaKK.."], pal: {A: "#d9c48f", a: "#a8915c"}}],
-  ["tricorne", "hat", "Tricorne", 220, 3, "c", "For charting coastlines in style.", {rows: [null, null, ".......KK.......", "....KKKNNKKK....", "..KKNNNNNNNNKK..", ".KGGGGGGGGGGGGK."], pal: {N: "#2a2233", G: "#e8c15a"}}],
-  ["captain", "hat", "Captain's cap", 300, 5, "r", "The bridge is yours.", {rows: [null, null, ".....KKKKKK.....", "....KWWWWWWK....", "....KUUGGUUK....", "...KKKKKKKKKK..."], pal: {W: "#f4efe2", U: "#2b3a67", G: "#e8c15a"}}],
-  ["aviator", "hat", "Aviator cap", 450, 8, "r", "Leather, brass, and a long way down.", {rows: [null, null, "......KKKK......", ".....KLLLLK.....", "....KLLLLLLK....", "....KGOGGOGK....", "....KlSSSSlK...."], pal: {L: "#7a4e2c", l: "#4a2f1c", O: "#7fd1e8", G: "#c9a24a"}}],
-  ["astro", "hat", "Astronomer's hat", 700, 12, "e", "Stitched with the constellations you know.", {rows: [".......KK.......", "......KVYK......", "......KVVK......", ".....KVYVvK.....", "....KVVVVVvK....", "..KKVVVYVVVvKK.."], pal: {V: "#4b2a7a", v: "#2e1a4d", Y: "#ffe680"}}],
-  ["laurel", "hat", "Laurel wreath", 1200, 15, "e", "Worn by those the Senate honours.", {rows: [null, null, null, ".....GKKKKG.....", "....GgRRRRgG....", "...GgRRRRRRgG...", "...G.RSSSSR.G..."], pal: {G: "#7fbf5a", g: "#4f8a3a"}}],
-  ["crown", "hat", "Golden crown", 3000, 25, "l", "Every map is yours to rule.", {rows: [null, "....K..KK..K....", "....KGKGGKGK....", "....KGGGGGGK....", "....KGgrrgGK....", "....KggggggK...."], pal: {G: "#f2c84b", g: "#b98523", r: "#d9534f"}}],
-  ["halo", "hat", "Halo of the Omniscient", 6000, 40, "l", "Nothing left uncharted.", {rows: [".....YYYYYY.....", "....Y......Y....", ".....YYYYYY....."], pal: {Y: "#fff3b0"}}],
-  ["coat0", "coat", "Traveller's jacket", 0, 1, "c", "Worn in, never worn out.", {C: "#8a5a3b", c: "#6b4428", T: "#d9c48f"}],
-  ["ranger", "coat", "Ranger's cloak", 150, 1, "c", "Green as the jungle it came from.", {C: "#3f6b3a", c: "#2d4f2a", T: "#8a5a3b"}],
-  ["naval", "coat", "Naval coat", 300, 5, "r", "Brass buttons, salt-stiff wool.", {C: "#2b3a67", c: "#1d2848", T: "#e8c15a"}],
-  ["parka", "coat", "Arctic parka", 400, 8, "r", "Rated for the far south.", {C: "#d8dde6", c: "#a9b3c2", T: "#8a5a3b"}],
-  ["scholar", "coat", "Scholar's robe", 650, 10, "e", "Ink stains from a thousand maps.", {C: "#7a2433", c: "#561824", T: "#e8c15a"}],
-  ["toga", "coat", "Senator's toga", 1100, 15, "e", "Purple trim, paid in Aurei.", {C: "#f4efe2", c: "#d6cfbf", T: "#7b3fa0"}],
-  ["gilded", "coat", "Gilded admiral", 2800, 25, "l", "For the admiral of every sea.", {C: "#e8c15a", c: "#a8782a", T: "#f4efe2"}],
+  ["pith", "hat", "Pith helmet", 0, 1, "c", "Standard issue for the first expedition.", HAT([null, "......KKKK......", ".....KAAAAK.....", "....KAAAAAaK....", "...KAAAAAAAaK...", "..KKaaaaaaaaKK.."], {A: "#d9c48f", a: "#a8915c"})],
+  ["beanie", "hat", "Woolly beanie", 150, 3, "c", "Knitted for long nights of revision.", HAT([null, null, "......KWWK......", ".....KRRRRK.....", "....KRRRRRRK....", "....KWWWWWWK...."], {R: "#c0392b", W: "#f4efe2"})],
+  ["bandana", "hat", "Pirate bandana", 180, 5, "c", "Charts stolen, not borrowed.", HAT([null, null, null, "......KKKK......", ".....KRWRRK.....", "....KRRRRWRKK..."], {R: "#c0392b", W: "#f4efe2"})],
+  ["straw", "hat", "Straw hat", 200, 7, "c", "For island hopping.", HAT([null, null, "......KKKK......", ".....KYYYYK.....", ".....KRRRRK.....", "..KKYYYYYYYYKK.."], {Y: "#e6c66a", R: "#c0392b"})],
+  ["tricorne", "hat", "Tricorne", 260, 9, "c", "For charting coastlines in style.", HAT([null, null, ".......KK.......", "....KKKNNKKK....", "..KKNNNNNNNNKK..", ".KGGGGGGGGGGGGK."], {N: "#2a2233", G: "#e8c15a"})],
+  ["fez", "hat", "Fez", 300, 11, "c", "Tassel included.", HAT([null, null, "......KKKK......", "......KRRKY.....", "......KRRK.Y....", ".....KRRRRK....."], {R: "#b3261e", Y: "#1b1420"})],
+  ["party", "hat", "Party hat", 320, 13, "c", "Every level is a celebration.", HAT([".......Y........", ".......KK.......", "......KPBK......", "......KBPK......", ".....KPBPBK.....", "....KBPBPBPK...."], {P: "#ff6fa8", B: "#4fb3e8", Y: "#ffd45a"})],
+  ["captain", "hat", "Captain's cap", 450, 15, "r", "The bridge is yours.", HAT([null, null, ".....KKKKKK.....", "....KWWWWWWK....", "....KUUGGUUK....", "...KKKKKKKKKK..."], {W: "#f4efe2", U: "#2b3a67", G: "#e8c15a"})],
+  ["cowboy", "hat", "Ranger's stetson", 520, 18, "r", "Rides out at dawn.", HAT([null, "......KKKK......", ".....KBBBBK.....", ".....KBbbBK.....", ".KKKKKKKKKKKKKK.", "KBBBBBBBBBBBBBBK"], {B: "#8a5a3b", b: "#6b4428"})],
+  ["chef", "hat", "Chef's toque", 560, 20, "r", "Cooks up a mean pub quiz.", HAT([".....KKKKKK.....", "....KWWWWWWK....", "....KWWWWWWK....", ".....KWWWWK.....", ".....KWWWWK.....", "....KKKKKKKK...."], {W: "#f4efe2"})],
+  ["aviator", "hat", "Aviator cap", 650, 23, "r", "Leather, brass, and a long way down.", HAT([null, null, "......KKKK......", ".....KLLLLK.....", "....KLLLLLLK....", "....KGOGGOGK....", "....KlSSSSlK...."], {L: "#7a4e2c", l: "#4a2f1c", O: "#7fd1e8", G: "#c9a24a"})],
+  ["headphones", "hat", "Headphones", 700, 26, "r", "Lo-fi beats to learn capitals to.", HAT([null, null, null, ".....KNNNNK.....", "....N......N....", "...N........N...", "...N........N...", "..KBB......BBK..", "..KBB......BBK.."], {N: "#2a2233", B: "#4fb3e8"})],
+  ["tophat", "hat", "Top hat", 800, 29, "r", "For the Royal Geographical Society.", HAT([".....KKKKKK.....", ".....KNNNNK.....", ".....KNNNNK.....", ".....KRRRRK.....", "...KKKKKKKKKK..."], {N: "#1d1a24", R: "#7a2433"})],
+  ["hood", "hat", "Wanderer's hood", 900, 32, "r", "Nobody knows where you'll turn up next.", HAT([null, null, "......KKKK......", ".....KHHHHK.....", "....KHHHHHHK....", "...KHHHHHHHHK...", "...KHK....KHK...", "...KHK....KHK...", "...KHK....KHK...", "...KHHK..KHHK..."], {H: "#2d4f2a"})],
+  ["flowers", "hat", "Flower crown", 1000, 35, "r", "Picked on the slopes of every mountain.", HAT([null, null, null, null, ".....GPGYG......", "....PGYGPGR....."], {P: "#ff8fd0", Y: "#ffd45a", G: "#5aa84a", R: "#e8452c"})],
+  ["astro", "hat", "Astronomer's hat", 1500, 40, "e", "Stitched with the constellations you know.", HAT([".......KK.......", "......KVYK......", "......KVVK......", ".....KVYVvK.....", "....KVVVVVvK....", "..KKVVVYVVVvKK.."], {V: "#4b2a7a", v: "#2e1a4d", Y: "#ffe680"})],
+  ["mortar", "hat", "Mortarboard", 1700, 44, "e", "First-class honours in everything.", HAT([null, null, "..KKKKKKKKKKKK..", ".KNNNNNNNNNNNNK.", "..KKKKNNKKKKY...", "....KNNNNNNKY..."], {N: "#1d1a24", Y: "#ffd45a"})],
+  ["viking", "hat", "Horned helm", 2000, 48, "e", "For sailing to Vinland.", HAT([null, ".W............W.", ".WW...KKKK...WW.", "..WWKMMMMMMKWW..", "....KMMMMMMK....", "....KMmmmmMK...."], {W: "#efe3c8", M: "#9aa3ad", m: "#6b7380"})],
+  ["laurel", "hat", "Laurel wreath", 2400, 52, "e", "Worn by those the Senate honours.", HAT([null, null, null, ".....GKKKKG.....", "....GgRRRRgG....", "...GgRRRRRRgG...", "...G.RSSSSR.G..."], {G: "#7fbf5a", g: "#4f8a3a"})],
+  ["tiara", "hat", "Silver tiara", 2800, 57, "e", "A gem for every continent.", HAT([null, null, null, ".......B........", ".....SSSSSS....."], {S: "#dfe7f2", B: "#4fb3e8"})],
+  ["knight", "hat", "Knight's helm", 3300, 62, "e", "Sworn to defend the realm of trivia.", HAT([".......RR.......", "......RRK.......", ".....KKKKKK.....", "....KMMMMMMK....", "....KMMMMMMK....", "....KMMMMMMK....", "....KMMMMMMK....", "....KKKKKKKK....", "....KMMMMMMK....", "....KMmmmmMK...."], {M: "#b8c0ca", m: "#7d8794", R: "#c0392b"})],
+  ["crown", "hat", "Golden crown", 6000, 75, "l", "Every map is yours to rule.", HAT([null, "....K..KK..K....", "....KGKGGKGK....", "....KGGGGGGK....", "....KGgrrgGK....", "....KggggggK...."], {G: "#f2c84b", g: "#b98523", r: "#d9534f"})],
+  ["phoenix", "hat", "Phoenix crest", 8500, 90, "l", "Rises again after every lapse.", HAT([null, "......OYYO......", ".....ORYYRO.....", "....ORRYYRRO....", ".....KRRRRK....."], {O: "#ff8a4c", R: "#e8452c", Y: "#ffd45a"})],
+  ["halo", "hat", "Halo of the Omniscient", 15000, 126, "l", "Nothing left uncharted.", HAT([".....YYYYYY.....", "....Y......Y....", ".....YYYYYY....."], {Y: "#fff3b0"})],
+  // ---- coats (colour schemes)
+  ["coat0", "coat", "Traveller's jacket", 0, 1, "c", "Worn in, never worn out.", COAT("#8a5a3b", "#6b4428", "#d9c48f")],
+  ["ranger", "coat", "Ranger's cloak", 150, 2, "c", "Green as the jungle it came from.", COAT("#3f6b3a", "#2d4f2a", "#8a5a3b")],
+  ["denim", "coat", "Denim jacket", 180, 4, "c", "Road trip ready.", COAT("#4a6fa5", "#34507a", "#dfe7f2")],
+  ["desertc", "coat", "Desert coat", 220, 6, "c", "Keeps the sand out.", COAT("#d9b77a", "#b8945a", "#6b4428")],
+  ["labcoat", "coat", "Lab coat", 260, 8, "c", "For periodic table field work.", COAT("#eef1f4", "#c5ccd6", "#4fb3e8")],
+  ["hivis", "coat", "Hi-vis vest", 280, 10, "c", "Mind the gap.", COAT("#e8f04a", "#b8c034", "#ff8a4c")],
+  ["camo", "coat", "Camo jacket", 320, 12, "c", "You were never here.", COAT("#6b7a3a", "#4a5528", "#3a2a1a")],
+  ["naval", "coat", "Naval coat", 500, 15, "r", "Brass buttons, salt-stiff wool.", COAT("#2b3a67", "#1d2848", "#e8c15a")],
+  ["parka", "coat", "Arctic parka", 560, 18, "r", "Rated for the far south.", COAT("#d8dde6", "#a9b3c2", "#8a5a3b")],
+  ["crimson", "coat", "Crimson coat", 620, 21, "r", "Seen from three hills away.", COAT("#b3261e", "#7f1a15", "#ffd45a")],
+  ["royal", "coat", "Royal blue", 700, 24, "r", "By appointment.", COAT("#2d4fb3", "#1d3480", "#f2c84b")],
+  ["tux", "coat", "Tuxedo", 800, 27, "r", "Black tie for the quiz final.", COAT("#1d1a24", "#0f0d14", "#f4efe2")],
+  ["rose", "coat", "Rose jacket", 850, 30, "r", "Soft colour, sharp memory.", COAT("#e88aa8", "#b8607a", "#f4efe2")],
+  ["mint", "coat", "Mint jacket", 850, 33, "r", "Fresh as a new deck.", COAT("#7fd1b0", "#5aa88a", "#f4efe2")],
+  ["scholar", "coat", "Scholar's robe", 1400, 37, "e", "Ink stains from a thousand maps.", COAT("#7a2433", "#561824", "#e8c15a")],
+  ["autumn", "coat", "Autumn coat", 1600, 41, "e", "Leaves turning, facts sticking.", COAT("#c96a2a", "#8a4a1a", "#ffd45a")],
+  ["toga", "coat", "Senator's toga", 1900, 46, "e", "Purple trim, paid in Aurei.", COAT("#f4efe2", "#d6cfbf", "#7b3fa0")],
+  ["midnight", "coat", "Midnight coat", 2200, 51, "e", "Woven from the night sky.", COAT("#22264a", "#151833", "#9fb3ff")],
+  ["icecoat", "coat", "Glacier coat", 2600, 56, "e", "Cold to the touch, never forgets.", COAT("#bfe8f5", "#8ac0d8", "#ffffff")],
+  ["emerald", "coat", "Emerald coat", 3000, 61, "e", "Cut from the Emerald Isle.", COAT("#1f8a5a", "#156040", "#f2c84b")],
+  ["lava", "coat", "Lava coat", 3500, 67, "e", "Still warm from the volcano.", COAT("#2a1a1a", "#140d0d", "#ff6a2a")],
+  ["gilded", "coat", "Gilded admiral", 6000, 80, "l", "For the admiral of every sea.", COAT("#e8c15a", "#a8782a", "#f4efe2")],
+  ["cosmic", "coat", "Cosmic robe", 8000, 95, "l", "Stars, and the dark between them.", COAT("#4b2a7a", "#2e1a4d", "#ff6fa8")],
+  ["obsidian", "coat", "Obsidian regalia", 11000, 110, "l", "Black glass and gold thread.", COAT("#141018", "#0a080c", "#f2c84b")],
+  // ---- gear (held)
   ["gear0", "gear", "Empty hands", 0, 1, "c", "Travel light.", null],
-  ["compass", "gear", "Compass", 0, 1, "c", "Points north, mostly.", {rows: [".KKKK.", "KWWWWK", "KWWrWK", "KWrWWK", "KWWWWK", ".KKKK."], pal: {W: "#f4efe2", r: "#d9534f"}}],
-  ["lantern", "gear", "Lantern", 160, 2, "c", "For the dark corners of the map.", {rows: ["..KK..", ".KGGK.", "KGYYGK", "KYWYYK", "KGYYGK", ".KGGK."], pal: {G: "#9a7a3a", Y: "#ffd45a", W: "#fff6c8"}}],
-  ["scroll", "gear", "Map scroll", 200, 3, "c", "Here be dragons.", {rows: ["KKKKKK", "KPPPPK", "KPrPPK", "KPPPrK", "KPPPPK", "KKKKKK"], pal: {P: "#e9d8a6", r: "#c0392b"}}],
-  ["spyglass", "gear", "Spyglass", 300, 5, "r", "Land ho.", {rows: ["....KK", "...KGK", "..KBK.", ".KBK..", "KBK...", "KK...."], pal: {G: "#e8c15a", B: "#6b4428"}}],
-  ["astrolabe", "gear", "Astrolabe", 700, 12, "e", "Tells the hour from the stars.", {rows: [".KKKK.", "KGgGgK", "KgKKGK", "KGKKgK", "KgGgGK", ".KKKK."], pal: {G: "#f2c84b", g: "#b98523"}}],
-  ["sextant", "gear", "Golden sextant", 2400, 22, "l", "Measures the angle between you and everything.", {rows: ["KKKKKK", "KGGGGK", ".KGgK.", "..KGK.", "...KGK", "....KK"], pal: {G: "#f2c84b", g: "#fff1b0"}}],
+  ["compass", "gear", "Compass", 0, 1, "c", "Points north, mostly.", HAT([".KKKK.", "KWWWWK", "KWWrWK", "KWrWWK", "KWWWWK", ".KKKK."], {W: "#f4efe2", r: "#d9534f"})],
+  ["book", "gear", "Field notebook", 140, 3, "c", "Every fact you ever met.", HAT(["KKKKK.", "KRRRRK", "KRYYRK", "KRRRRK", "KRRRRK", "KKKKK."], {R: "#7a2433", Y: "#ffd45a"})],
+  ["lantern", "gear", "Lantern", 200, 6, "c", "For the dark corners of the map.", HAT(["..KK..", ".KGGK.", "KGYYGK", "KYWYYK", "KGYYGK", ".KGGK."], {G: "#9a7a3a", Y: "#ffd45a", W: "#fff6c8"})],
+  ["scroll", "gear", "Map scroll", 240, 9, "c", "Here be dragons.", HAT(["KKKKKK", "KPPPPK", "KPrPPK", "KPPPrK", "KPPPPK", "KKKKKK"], {P: "#e9d8a6", r: "#c0392b"})],
+  ["teacup", "gear", "Cup of tea", 260, 12, "c", "Essential for any British expedition.", HAT(["......", "KKKKKK", "KWBBWK", "KWWWWK", ".KWWK.", "KKKKKK"], {W: "#f4efe2", B: "#8a5a3b"})],
+  ["umbrella", "gear", "Umbrella", 300, 14, "c", "It's always raining in London.", HAT([".KKKK.", "KRRRRK", "RRRRRR", "...K..", "...K..", "..KK.."], {R: "#c0392b"})],
+  ["spyglass", "gear", "Spyglass", 500, 17, "r", "Land ho.", HAT(["....KK", "...KGK", "..KBK.", ".KBK..", "KBK...", "KK...."], {G: "#e8c15a", B: "#6b4428"})],
+  ["torch", "gear", "Torch", 560, 20, "r", "Into the caves.", HAT(["..YR..", ".YRRY.", "..KK..", "..BB..", "..BB..", "..BB.."], {Y: "#ffd45a", R: "#e8452c", B: "#6b4428"})],
+  ["magnifier", "gear", "Magnifying glass", 650, 24, "r", "For the small print on the map.", HAT([".KKK..", "KAAAK.", "KAWAK.", ".KKKK.", "....KB", ".....B"], {A: "#bfe3f5", W: "#ffffff", B: "#6b4428"})],
+  ["quill", "gear", "Quill", 720, 28, "r", "Write it down, remember it forever.", HAT(["....WK", "...WWK", "..WWK.", ".WWK..", "KK....", "K....."], {W: "#f4efe2"})],
+  ["minglobe", "gear", "Pocket globe", 900, 33, "r", "The whole world, palm-sized.", HAT([".KKKK.", "KBGGBK", "KGBBGK", ".KKKK.", "..KK..", ".KKKK."], {B: "#3f7fd0", G: "#6ec46a"})],
+  ["pickaxe", "gear", "Pickaxe", 1300, 38, "e", "Dig for the rare answers.", HAT(["KMMMMK", ".K.BK.", "...B..", "..B...", ".B....", "B....."], {M: "#9aa3ad", B: "#8a5a3b"})],
+  ["astrolabe", "gear", "Astrolabe", 1700, 43, "e", "Tells the hour from the stars.", HAT([".KKKK.", "KGgGgK", "KgKKGK", "KGKKgK", "KgGgGK", ".KKKK."], {G: "#f2c84b", g: "#b98523"})],
+  ["sword", "gear", "Cutlass", 2200, 50, "e", "For settling map disputes.", HAT([".....K", "....KS", "...KS.", "K.KS..", ".KK...", "KGK..."], {S: "#dfe7f2", G: "#e8c15a"})],
+  ["sextant", "gear", "Golden sextant", 5500, 72, "l", "Measures the angle between you and everything.", HAT(["KKKKKK", "KGGGGK", ".KGgK.", "..KGK.", "...KGK", "....KK"], {G: "#f2c84b", g: "#fff1b0"})],
+  ["starstaff", "gear", "Star staff", 9000, 100, "l", "Points at whatever you're about to learn.", HAT(["..Y...", ".YWY..", "..Y...", "..B...", "..B...", "..B..."], {Y: "#ffe680", W: "#ffffff", B: "#6b4428"})],
+  // ---- companions
   ["pet0", "pet", "No companion", 0, 1, "c", "Just you and the horizon.", null],
-  ["cat", "pet", "Ship's cat", 180, 2, "c", "Keeps the maps free of mice.", {rows: ["K.....K.", "KK...KK.", "KFKKKFK.", "KFEFEFK.", "KFFpFFK.", ".KFFFK.K", ".KFFFFKK", ".KKKKKK."], pal: {F: "#9aa3ad", E: "#2a2233", p: "#e88a9a"}}],
-  ["parrot", "pet", "Parrot", 300, 4, "r", "Knows every capital. Won't stop saying them.", {rows: ["..KKK...", ".KRRRK..", ".KRERYK.", ".KRRRKK.", ".KRBBK..", ".KRBBK..", "..KRBK..", "..YKKY.."], pal: {R: "#d9534f", E: "#2a2233", Y: "#f2c84b", B: "#4f9de8"}}],
-  ["owl", "pet", "Owl", 450, 6, "r", "Up all night revising.", {rows: [".K....K.", ".KKKKKK.", "KWWFFWWK", "KWEFFEWK", "KFFYYFFK", "KFfFFfFK", ".KFFFFK.", "..YKKY.."], pal: {W: "#f4efe2", E: "#2a2233", F: "#a0764a", f: "#7a5434", Y: "#f2c84b"}}],
-  ["fox", "pet", "Fox", 600, 8, "r", "Clever, quick, and a little smug.", {rows: ["K...K...", "KK.KK...", "KOOOK...", "OEOEOK..", "KWKWK..K", ".KOOOKOK", ".KOOOOWK", ".KK.KK.."], pal: {O: "#e8823a", E: "#2a2233", W: "#f4efe2"}}],
-  ["raven", "pet", "Raven", 800, 12, "e", "Remembers everything you forget.", {rows: ["........", "..KKK...", ".KNNEK..", ".KNNNKYY", "KNNbNK..", "KNbbNK..", ".KNNK...", "..Y.Y..."], pal: {N: "#2a2a3a", b: "#3b4a7a", E: "#ffd45a", Y: "#8a7a5a"}}],
-  ["dragon", "pet", "Baby dragon", 3500, 30, "l", "Found where the map ran out.", {rows: ["K.......", "KK..K.KK", "KDDKDKDK", "DEDDDDDK", "KDDDdDK.", ".KDddDK.", ".KDDDDKK", "..KK.KK."], pal: {D: "#3fbf6a", d: "#c9f27a", E: "#ff4d5e"}}],
+  ["cat", "pet", "Ship's cat", 220, 4, "c", "Keeps the maps free of mice.", HAT(["K.....K.", "KK...KK.", "KFKKKFK.", "KFEFEFK.", "KFFpFFK.", ".KFFFK.K", ".KFFFFKK", ".KKKKKK."], {F: "#9aa3ad", E: "#2a2233", p: "#e88a9a"})],
+  ["dog", "pet", "Trail dog", 260, 7, "c", "Fetches capitals.", HAT(["........", "KBKKKBK.", "KBFFFBK.", "KFEFEFK.", "KFFNFFK.", ".KFWFK.K", ".KFFFFKK", ".KKKKKK."], {B: "#6b4428", F: "#c9955a", E: "#1b1420", N: "#1b1420", W: "#f4efe2"})],
+  ["frog", "pet", "Tree frog", 280, 10, "c", "Hops between continents.", HAT(["........", ".KK..KK.", "KWEKKWEK", "KGGGGGGK", "KGKKKKGK", "KGGGGGGK", ".KGKKGK.", "KG....GK"], {W: "#f4efe2", E: "#1b1420", G: "#5ad16a"})],
+  ["rabbit", "pet", "Rabbit", 300, 13, "c", "Quick on the review queue.", HAT([".KK.KK..", ".KWKWK..", ".KWKWK..", "KWWWWWK.", "KWEWEWK.", "KWWpWWK.", ".KWWWK..", ".KKKKK.."], {W: "#eef1f4", E: "#1b1420", p: "#e88a9a"})],
+  ["parrot", "pet", "Parrot", 500, 16, "r", "Knows every capital. Won't stop saying them.", HAT(["..KKK...", ".KRRRK..", ".KRERYK.", ".KRRRKK.", ".KRBBK..", ".KRBBK..", "..KRBK..", "..YKKY.."], {R: "#d9534f", E: "#2a2233", Y: "#f2c84b", B: "#4f9de8"})],
+  ["owl", "pet", "Owl", 600, 19, "r", "Up all night revising.", HAT([".K....K.", ".KKKKKK.", "KWWFFWWK", "KWEFFEWK", "KFFYYFFK", "KFfFFfFK", ".KFFFFK.", "..YKKY.."], {W: "#f4efe2", E: "#2a2233", F: "#a0764a", f: "#7a5434", Y: "#f2c84b"})],
+  ["penguin", "pet", "Penguin", 700, 22, "r", "Came back from the Arctic shelf.", HAT(["..KKKK..", ".KKKKKK.", ".KEWWEK.", ".KWYYWK.", "KKWWWWKK", ".KWWWWK.", ".KWWWWK.", ".YK..KY."], {W: "#f4efe2", E: "#1b1420", Y: "#f2a03a"})],
+  ["fox", "pet", "Fox", 800, 26, "r", "Clever, quick, and a little smug.", HAT(["K...K...", "KK.KK...", "KOOOK...", "OEOEOK..", "KWKWK..K", ".KOOOKOK", ".KOOOOWK", ".KK.KK.."], {O: "#e8823a", E: "#2a2233", W: "#f4efe2"})],
+  ["turtle", "pet", "Sea turtle", 900, 30, "r", "Slow and steady, never forgets.", HAT(["........", "........", "...KKK..", "..KGgGK.", ".KGgGgGK", "SKGgGgGK", "S.KKKKK.", ".S.S..S."], {G: "#5a8a3a", g: "#3f6b2a", S: "#9fcf7a"})],
+  ["raven", "pet", "Raven", 1500, 36, "e", "Remembers everything you forget.", HAT(["........", "..KKK...", ".KNNEK..", ".KNNNKYY", "KNNbNK..", "KNbbNK..", ".KNNK...", "..Y.Y..."], {N: "#2a2a3a", b: "#3b4a7a", E: "#ffd45a", Y: "#8a7a5a"})],
+  ["bat", "pet", "Fruit bat", 1800, 42, "e", "Hangs around the night sky backdrop.", HAT(["........", "K..KK..K", "KK.KK.KK", "KBKEEKBK", "KBBKKBBK", ".KB..BK.", "..K..K..", "........"], {B: "#5a3a6a", E: "#ff4d5e"})],
+  ["axolotl", "pet", "Axolotl", 2300, 49, "e", "Grows back whatever it forgets.", HAT(["R......R", "RK.KK.KR", ".KPPPPK.", "KPEPPEPK", "KPPPPPPK", ".KPppPK.", "..KPPKPK", "...KK.K."], {R: "#ff6fa8", P: "#ffb3cf", p: "#ff8fb8", E: "#1b1420"})],
+  ["dragon", "pet", "Baby dragon", 7000, 85, "l", "Found where the map ran out.", HAT(["K.......", "KK..K.KK", "KDDKDKDK", "DEDDDDDK", "KDDDdDK.", ".KDddDK.", ".KDDDDKK", "..KK.KK."], {D: "#3fbf6a", d: "#c9f27a", E: "#ff4d5e"})],
+  ["firebird", "pet", "Firebird", 10000, 105, "l", "Its feathers glow with every streak.", HAT(["..Y.....", ".YOY....", ".KOOK..O", "KOEOOKOR", "KOOOOOOK", ".KROORK.", "..KRRK..", "...Y.Y.."], {O: "#ff8a4c", R: "#e8452c", Y: "#ffd45a", E: "#1b1420"})],
+  ["kraken", "pet", "Baby kraken", 12000, 115, "l", "From the deepest part of the map.", HAT(["..KKKK..", ".KPPPPK.", "KPEPPEPK", "KPPPPPPK", ".KPPPPK.", "KPKPKPKP", "P.P.P.P.", ".P...P.."], {P: "#9b5ad1", E: "#ffd45a"})],
+  // ---- backdrops
   ["bg0", "bg", "Base camp", 0, 1, "c", "Where every expedition starts.", "camp"],
-  ["desert", "bg", "Desert dunes", 200, 2, "c", "Sand, sun, and something buried.", "desert"],
-  ["jungle", "bg", "Jungle", 250, 3, "c", "Every leaf a new species.", "jungle"],
-  ["arctic", "bg", "Arctic shelf", 300, 5, "r", "The quiet end of the world.", "arctic"],
-  ["seas", "bg", "High seas", 400, 7, "r", "Your ship, your heading.", "seas"],
-  ["night", "bg", "Night sky", 600, 10, "e", "Every star a constellation you know.", "night"],
-  ["city", "bg", "City lights", 700, 12, "e", "One of the hundred biggest.", "city"],
-  ["aurora", "bg", "Aurora", 1500, 20, "e", "The sky, rewritten.", "aurora"],
-  ["edge", "bg", "The edge of the map", 4000, 35, "l", "Beyond here, terra incognita.", "edge"]];
+  ["desert", "bg", "Desert dunes", 250, 5, "c", "Sand, sun, and something buried.", "desert"],
+  ["jungle", "bg", "Jungle", 300, 8, "c", "Every leaf a new species.", "jungle"],
+  ["meadow", "bg", "Rainbow meadow", 340, 11, "c", "After the storm.", "meadow"],
+  ["savanna", "bg", "Savanna", 400, 14, "c", "Golden hour on the plains.", "savanna"],
+  ["arctic", "bg", "Arctic shelf", 550, 17, "r", "The quiet end of the world.", "arctic"],
+  ["seas", "bg", "High seas", 650, 21, "r", "Your ship, your heading.", "seas"],
+  ["peaks", "bg", "Snowy peaks", 750, 25, "r", "Seven summits, one view.", "peaks"],
+  ["canyon", "bg", "Red canyon", 850, 29, "r", "Carved by a river you've learned.", "canyon"],
+  ["lighthouse", "bg", "Lighthouse", 950, 34, "r", "Guiding ships past the unknown.", "lighthouse"],
+  ["sakura", "bg", "Cherry blossom", 1600, 39, "e", "Spring in Kyoto.", "sakura"],
+  ["night", "bg", "Night sky", 1800, 45, "e", "Every star a constellation you know.", "night"],
+  ["city", "bg", "City lights", 2000, 50, "e", "One of the hundred biggest.", "city"],
+  ["library", "bg", "Great library", 2500, 55, "e", "Every book you've ever read, shelved.", "library"],
+  ["underwater", "bg", "The deep", 2900, 60, "e", "Where the kraken sleeps.", "underwater"],
+  ["volcano", "bg", "Volcano", 3400, 66, "e", "Fire under the map.", "volcano"],
+  ["aurora", "bg", "Aurora", 5000, 78, "l", "The sky, rewritten.", "aurora"],
+  ["space", "bg", "Orbit", 8000, 95, "l", "The whole globe, at last.", "space"],
+  ["edge", "bg", "The edge of the map", 12000, 120, "l", "Beyond here, terra incognita.", "edge"]];
 const SHOPI = Object.fromEntries(SHOP.map(it => [it[0], it]));
 const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
-/* artefacts: one per deck, unlocked by learning 25% of it */
+/* artefacts: first one per deck (unlocked at 10%) */
 const ARTEFACTS = {
   world: ["Explorer's globe", ["..KKKK..", ".KBGGBK.", "KBBGGGBK", "KGGBBGGK", "KBGGBBBK", ".KBBGBK.", "..KKKK..", "...KK...", ".KKKKKK."], {B: "#3f7fd0", G: "#6ec46a"}],
   cur: ["Roman aureus", ["..KKKK..", ".KGGGGK.", "KGhGGGgK", "KGGKKGgK", "KGGKKGgK", "KGGGGGgK", ".KggggK.", "..KKKK.."], {G: "#f2c84b", g: "#b98523", h: "#fff1b0"}],
@@ -5788,6 +5873,37 @@ function bgGrid(kind) {
   if (kind === "aurora") { band(0, 32, "#071226"); stars(30, 24, "#ffffff");
     for (let x = 0; x < W; x++) { const c = 8 + Math.round(4 * Math.sin(x / 5)); for (let y = c; y < c + 6; y++) put(x, y, y - c < 2 ? "#7affc4" : y - c < 4 ? "#3fcf8e" : "#7b3fa0"); }
     band(26, 32, "#dfe9f2"); }
+  if (kind === "meadow") { band(0, 32, "#9fd8f5"); band(22, 32, "#6ec46a"); band(28, 32, "#4f9a4a");
+    ["#e8452c", "#ff8a4c", "#ffd45a", "#5ad16a", "#4f9de8", "#7b3fa0"].forEach((c, k) => { for (let a = 0; a <= 40; a++) { const t = Math.PI * a / 40, R = 14 - k; put(Math.round(16 + R * Math.cos(t)), Math.round(22 - R * Math.sin(t) * .9), c); } });
+    for (let i = 0; i < 14; i++) put(Math.floor(rnd() * W), 23 + Math.floor(rnd() * 8), ["#ff8fd0", "#ffd45a", "#f4efe2"][i % 3]); }
+  if (kind === "savanna") { band(0, 10, "#f2a14a"); band(10, 18, "#f7c66a"); band(18, 23, "#f9dc8a"); band(23, 32, "#c9a24a"); band(28, 32, "#a8823a");
+    for (let y = 5; y < 10; y++) for (let x = 5; x < 10; x++) if ((x - 7) ** 2 + (y - 7) ** 2 < 6) put(x, y, "#fff1b0");
+    for (let y = 13; y < 24; y++) put(25, y, "#3a2414"); for (let x = 19; x < 31; x++) { put(x, 12, "#2d3a1a"); if (x > 20 && x < 30) put(x, 13, "#2d3a1a"); } }
+  if (kind === "peaks") { band(0, 32, "#8ac8ee"); band(26, 32, "#eef4fa");
+    for (const [cx, h, c] of [[8, 16, "#6b7a8f"], [20, 20, "#57667a"], [29, 13, "#6b7a8f"]]) for (let y = 26 - h; y < 27; y++) { const w = y - (26 - h); for (let x = cx - w; x <= cx + w; x++) put(x, y, y - (26 - h) < 4 ? "#ffffff" : x < cx ? c : mixHex2(c, "#000000", .2)); } }
+  if (kind === "canyon") { band(0, 32, "#f6c08a"); band(12, 32, "#c0562a");
+    for (let x = 0; x < W; x++) { const e = 10 + Math.round(3 * Math.sin(x / 3)); for (let y = e; y < 32; y++) put(x, y, (y - e) % 4 === 0 ? "#9a3f1e" : "#c0562a"); }
+    for (let x = 10; x < 22; x++) for (let y = 14; y < 32; y++) put(x, y, y > 28 ? "#4f9de8" : "#7a2e14"); }
+  if (kind === "lighthouse") { band(0, 18, "#3a3a6a"); band(18, 22, "#ff8a6a"); band(22, 32, "#2b4f7e"); stars(10, 14, "#ffffff");
+    for (let y = 8; y < 24; y++) for (let x = 24; x < 28; x++) put(x, y, Math.floor(y / 3) % 2 ? "#f4efe2" : "#c0392b"); for (let x = 23; x < 29; x++) put(x, 7, "#1b1420");
+    for (let x = 24; x < 28; x++) put(x, 6, "#ffd45a"); for (let x = 0; x < 23; x++) if (x % 2 === 0) put(x, 6 + Math.round((23 - x) / 8), "#ffe680"); }
+  if (kind === "sakura") { band(0, 32, "#fbe3ee"); band(24, 32, "#9fcf8a"); band(29, 32, "#7aa86a");
+    for (let y = 10; y < 26; y++) put(24, y, "#5a3a2a"); for (let i = 0; i < 70; i++) { const a = rnd() * 6.28, r = rnd() * 8; put(Math.round(24 + r * Math.cos(a)), Math.round(9 + r * Math.sin(a) * .7), rnd() > .5 ? "#ff9fc4" : "#ffc4dc"); }
+    for (let i = 0; i < 12; i++) put(Math.floor(rnd() * W), Math.floor(rnd() * 28), "#ff9fc4"); }
+  if (kind === "library") { band(0, 32, "#3a2414");
+    for (let sy = 2; sy < 28; sy += 7) { for (let x = 0; x < W; x++) put(x, sy + 6, "#6b4428"); let x = 0; while (x < W) { const w = 1 + Math.floor(rnd() * 2), h = 4 + Math.floor(rnd() * 3), c = ["#7a2433", "#2b3a67", "#3f6b3a", "#c9a24a", "#6b4428", "#4b2a7a"][Math.floor(rnd() * 6)];
+      for (let xx = x; xx < x + w; xx++) for (let y = sy + 6 - h; y < sy + 6; y++) put(xx, y, c); x += w + (rnd() > .8 ? 1 : 0); } }
+    band(29, 32, "#2a1a10"); }
+  if (kind === "underwater") { band(0, 32, "#0f3a6a"); band(0, 6, "#1f5a9a"); band(26, 32, "#c9b27a");
+    for (let i = 0; i < 16; i++) put(Math.floor(rnd() * W), Math.floor(rnd() * 24), "#7fd1e8");
+    for (const sx of [3, 6, 27]) for (let y = 16; y < 27; y++) put(sx + (y % 4 < 2 ? 0 : 1), y, "#3fbf6a");
+    for (let i = 0; i < 5; i++) put(20 + i, 10, "#ff8a4c"); put(19, 10, "#ffd45a"); }
+  if (kind === "volcano") { band(0, 32, "#2a1a2a"); band(18, 32, "#3a2420"); stars(10, 10, "#ff8a4c");
+    for (let y = 8; y < 32; y++) { const w = Math.round((y - 8) * .9); for (let x = 22 - w; x <= 22 + w; x++) put(x, y, "#4a2a20"); }
+    for (let y = 8; y < 26; y++) put(22 + (y % 3 === 0 ? 1 : 0), y, "#ff6a2a"); for (let i = 0; i < 9; i++) put(18 + Math.floor(rnd() * 9), 2 + Math.floor(rnd() * 6), "#ffd45a"); }
+  if (kind === "space") { band(0, 32, "#05060f"); stars(45, 32, "#ffffff"); stars(8, 32, "#9fb3ff");
+    for (let y = 14; y < 32; y++) for (let x = 0; x < W; x++) { const d = (x - 16) ** 2 + (y - 40) ** 2; if (d < 380) put(x, y, d > 340 ? "#7fd1e8" : (x * 7 + y * 3) % 11 < 4 ? "#5aa84a" : "#2b5f9e"); }
+    for (let y = 4; y < 9; y++) for (let x = 24; x < 29; x++) if ((x - 26) ** 2 + (y - 6) ** 2 < 6) put(x, y, "#c9874f"); }
   if (kind === "edge") { band(0, 32, "#e9d8a6"); for (let i = 0; i < 32; i += 6) for (let j = 0; j < 32; j++) { put(i, j, "#d8c48f"); put(j, i, "#d8c48f"); }
     band(20, 32, "#9cc0c8"); for (let x = 0; x < W; x++) if ((x + 2) % 5 < 2) put(x, 22 + (x % 3), "#6f9aa4");
     for (const [cx, cy] of [[4, 24], [8, 23], [12, 24]]) for (let d = -1; d <= 1; d++) put(cx + d, cy - (d ? 0 : 1), "#3f6b5a");
@@ -5809,7 +5925,50 @@ function avatarGrid(eq, scene = true) {
   return g;
 }
 const avatarSVG = (eq, scene = true, cls = "avs") => pxSVG(avatarGrid(eq, scene), cls);
-const artefactSVG = g => { const a = ARTEFACTS[g]; return a ? pxSVG(pxRows(a[1], {K: "#1b1420", ...a[2]}), "art") : ""; };
+/* second artefact per deck (unlocked at 50%) */
+const ARTEFACTS2 = {
+  world: ["Ship in a bottle", ["........", ".KKKKKK.", "KAAWAAKK", "KAWWAAKo", "KABBBAKK", "KwwwwwKK", ".KKKKKK.", "........"], {A: "#cfe8f2", W: "#f4efe2", B: "#8a5a3b", w: "#4f9de8", o: "#c9a26a"}],
+  cur: ["Old banknote", ["........", "KKKKKKKK", "KGGGGGGK", "KGgKKgGK", "KGKggKGK", "KGgKKgGK", "KGGGGGGK", "KKKKKKKK"], {G: "#8fcf8a", g: "#5a9a5a"}],
+  cap: ["Key to the city", ["........", ".KKK....", "KGGGK...", "KG.GKKKK", "KGGGGGGK", ".KKKKGKG", "......KK", "........"], {G: "#f2c84b"}],
+  flag: ["Roman standard", ["..GGG...", "...G....", ".KKKKK..", ".KRRRK..", ".KRGRK..", ".KRRRK..", "..KBK...", "...B...."], {G: "#f2c84b", R: "#c0392b", B: "#8a5a3b"}],
+  city: ["Street lamp", ["..KKKK..", ".KYYYYK.", "..KKKK..", "...KK...", "...KK...", "...KK...", "..KKKK..", ".KKKKKK."], {Y: "#ffd45a"}],
+  riv: ["Paper boat", ["........", "........", "...W....", "...WW...", "...WWW..", "WWWWWWWW", ".WWWWWW.", "bbbbbbbb"], {W: "#f4efe2", b: "#4f9de8"}],
+  mtn: ["Summit cairn", ["........", "...KK...", "..KSSK..", ".KKKKKK.", ".KSSsSK.", "KKKKKKKK", "KSSsSSsK", "KKKKKKKK"], {S: "#b8c0ca", s: "#8a94a6"}],
+  pop: ["Abacus", ["KKKKKKKK", "KRRwwRwK", "KwBBwwBK", "KYwYYwwK", "KwwGGwGK", "KRwwRRwK", "KKKKKKKK", "K......K"], {w: "#8a5a3b", R: "#d9534f", B: "#4f9de8", Y: "#ffd45a", G: "#5ad16a"}],
+  tube: ["Travel ticket", ["........", "KKKKKKKK", "KBBBBBBK", "KWWWWWWK", "KWKKWKWK", "KWWWWWWK", "KKKKKKKK", "........"], {B: "#1d4fa0", W: "#f4efe2"}],
+  apt: ["Paper plane", ["........", "......KW", ".....KWK", "...KWWK.", ".KWWWWK.", "KKKKWWK.", "...KWK..", "...KK..."], {W: "#f4efe2"}],
+  lm: ["Postcard", ["........", "KKKKKKKK", "KbbbYbbK", "KbbGbbbK", "KbGGGbbK", "KGGGGGgK", "KKKKKKKK", "........"], {b: "#7fb8e8", Y: "#ffd45a", G: "#5aa84a", g: "#3f7a3a"}],
+  pres: ["Campaign badge", ["..KKKK..", ".KRRRRK.", "KWWWWWWK", "KBYBYBBK", "KWWWWWWK", ".KRRRRK.", "..KKKK..", "...KK..."], {R: "#c0392b", W: "#f4efe2", B: "#2b3a67", Y: "#ffffff"}],
+  ukpm: ["Clock tower", ["...KK...", "...YY...", "..KYYK..", "..KWWK..", "..KWKK..", "..KYYK..", "..KYYK..", ".KKKKKK."], {Y: "#d9b25a", W: "#f4efe2"}],
+  ev: ["Sealed scroll", ["........", "KKKKKKK.", "KPPPPPKK", "KPKKPPK.", "KPPPPRK.", "KPKKPRRK", "KKKKKKK.", "........"], {P: "#e9d8a6", R: "#c0392b"}],
+  elem: ["Atom model", ["...K....", "K..K..K.", ".KBKBK..", "..KRK...", ".KBKBK..", "K..K..K.", "...K....", "........"], {B: "#4fb3e8", R: "#e8452c"}],
+  astra: ["Comet in a jar", ["..KKKK..", "..KooK..", ".KAAAAK.", "KAYAAAAK", "KAAYAAAK", "KAAAYYAK", "KAAAAAAK", ".KKKKKK."], {o: "#c9a26a", A: "#1d2550", Y: "#ffe680"}],
+  sp: ["Moon rock", ["........", "........", "..KKKK..", ".KGGgGK.", "KGgGGGgK", "KGGGgGGK", ".KKKKKK.", "........"], {G: "#9aa3ad", g: "#6b7380"}],
+  sci: ["Light bulb", ["..KKKK..", ".KYYYYK.", "KYYWYYYK", "KYWYYYYK", ".KYYYYK.", "..KGGK..", "..KGGK..", "...KK..."], {Y: "#ffe680", W: "#ffffff", G: "#9aa3ad"}]};
+/* milestone artefacts: things known across every deck, pub quiz answers */
+const ART_MILES = [
+  ["m100", "Novice's notebook", "known", 100, 300, ["........", "KKKKKKK.", "KRRRRRKW", "KRYYRRKW", "KRRRRRKW", "KRRRRRKW", "KKKKKKK.", "........"], {R: "#7a2433", Y: "#ffd45a", W: "#e9d8a6"}],
+  ["m500", "Lodestone", "known", 500, 700, ["........", "..KKKK..", ".KRRBBK.", "KRRRBBBK", "KRRRBBBK", ".KRRBBK.", "..KKKK..", "........"], {R: "#d9534f", B: "#4f9de8"}],
+  ["m1000", "Brass orrery", "known", 1000, 1500, ["...KK...", "..KYYK..", "K.KYYK.K", "KBK..KGK", ".K....K.", "...KK...", "..KGGK..", ".KKKKKK."], {Y: "#ffd45a", B: "#4f9de8", G: "#e8c15a"}],
+  ["m2500", "Golden atlas", "known", 2500, 3000, ["........", "KKKKKKK.", "KGGGGGKW", "KGgggGKW", "KGgggGKW", "KGGGGGKW", "KKKKKKK.", "........"], {G: "#f2c84b", g: "#b98523", W: "#e9d8a6"}],
+  ["m5000", "Crystal globe", "known", 5000, 6000, ["..KKKK..", ".KAAAWK.", "KAAAAAWK", "KAAAAAAK", ".KAAAAK.", "..KKKK..", "..KGGK..", ".KKKKKK."], {A: "#9ae8f2", W: "#ffffff", G: "#e8c15a"}],
+  ["m10000", "Philosopher's stone", "known", 10000, 12000, ["...KK...", "..KRRK..", ".KRWRRK.", "KRRRRRRK", ".KRRRrK.", "..KRrK..", "...KK...", "........"], {R: "#e8304a", r: "#9a1a2e", W: "#ffc0c8"}],
+  ["p50", "Pub token", "pub", 50, 300, ["..KKKK..", ".KCCCCK.", "KCcKKcCK", "KCKccKCK", "KCKccKCK", "KCcKKcCK", ".KCCCCK.", "..KKKK.."], {C: "#c9874f", c: "#8a5a2a"}],
+  ["p250", "Silver tankard", "pub", 250, 1200, ["........", "KKKKKK..", "KWWWWKK.", "KSSSSK.K", "KSSSSK.K", "KSSSSKK.", "KKKKKK..", "........"], {W: "#f4efe2", S: "#c7d0d9"}],
+  ["p1000", "Golden pint", "pub", 1000, 4000, ["KKKKKK..", "KWWWWK..", "KYYYYKKK", "KYYYYK.K", "KYYYYKKK", "KYYYYK..", ".KKKK...", "........"], {W: "#fff6e0", Y: "#f2b02e"}]];
+/* the full collection: per deck = 10% artefact (id = deck, kept from the first version), 50% artefact, gilded 100% edition; then milestones */
+const gildPal = pal => Object.fromEntries(Object.entries(pal).map(([k, c]) => { const l = lum(c); return [k, l > .75 ? "#fff3b0" : l > .5 ? "#f2c84b" : l > .3 ? "#c9952e" : "#8a5a14"]; }));
+const ART = [];
+for (const g of Object.keys(ARTEFACTS)) {
+  const [n, rows, pal] = ARTEFACTS[g], [n2, rows2, pal2] = ARTEFACTS2[g];
+  ART.push({id: g, name: n, deck: g, kind: "deck", need: .1, price: 300, rows, pal, rar: "r"},
+    {id: g + "_b", name: n2, deck: g, kind: "deck", need: .5, price: 900, rows: rows2, pal: pal2, rar: "e"},
+    {id: g + "_gold", name: "Gilded " + n.replace(/^(Roman|Explorer's|Old) /, "").toLowerCase(), deck: g, kind: "deck", need: 1, price: 2500, rows, pal: gildPal(pal), rar: "l", gild: true});
+}
+for (const [id, name, kind, need, price, rows, pal] of ART_MILES) ART.push({id, name, kind, need, price, rows, pal, rar: price >= 3000 ? "l" : price >= 1000 ? "e" : "r"});
+const ARTI = Object.fromEntries(ART.map(a => [a.id, a]));
+const artefactSVG = id => { const a = ARTI[id]; return a ? pxSVG(pxRows(a.rows, {K: a.gild ? "#5a3a12" : "#1b1420", ...a.pal}), "art" + (a.gild ? " gild" : "")) : ""; };
+
 /* ---------------- wallet / shop doc */
 var SHOPDOC = null, SH = null, SHOPOPEN = false, SHTAB = "hat", SHTRY = null, LVQ = null;
 const SH_LS = "terra-shop";
@@ -5844,12 +6003,17 @@ function buyItem(id) {
   SH.spent += it[3]; SH.own[id] = 1; SH.eq[it[1]] = id; SH.log.push([Date.now(), id, it[3]]); if (SH.log.length > 200) SH.log.shift();
   shSave(); SHTRY = null; renderShop(); shFlash(`${it[2]} is yours`, it[3]);
 }
-function buyArtefact(g) {
-  const id = "art_" + g, w = wallet(); if (itemOwned(id) || w.bal < ART_PRICE || !artUnlocked(g)) return;
-  SH.spent += ART_PRICE; SH.own[id] = 1; SH.log.push([Date.now(), id, ART_PRICE]); shSave(); renderShop(); shFlash(`${ARTEFACTS[g][0]} added to your cabinet`, ART_PRICE);
+function artProg(a, ctx) {   // [have, need] for an artefact's unlock
+  if (a.kind === "deck") { let st; try { st = deckStats(a.deck); } catch { st = {known: 0, total: 1}; } return [st.known, Math.ceil(a.need * (st.total || 1))]; }
+  if (a.kind === "known") return [(ctx || wallet()).g.known, a.need];
+  if (a.kind === "pub") { let r = 0; try { r = pubLoad().right || 0; } catch {} return [r, a.need]; }
+  return [0, 1];
 }
-const ART_PRICE = 300, ART_NEED = .25;
-function artUnlocked(g) { try { const s = deckStats(g); return s.total && s.known / s.total >= ART_NEED; } catch { return false; } }
+const artUnlocked = (a, ctx) => { const [h, n] = artProg(a, ctx); return h >= n; };
+function buyArtefact(id) {
+  const a = ARTI[id], k = "art_" + id, w = wallet(); if (!a || itemOwned(k) || w.bal < a.price || !artUnlocked(a, w)) return;
+  SH.spent += a.price; SH.own[k] = 1; SH.log.push([Date.now(), k, a.price]); shSave(); renderShop(); shFlash(`${a.name} added to your cabinet`, a.price);
+}
 function equip(slot, id) { if (!itemOwned(id)) return; shLoad().eq[slot] = id; SHTRY = null; shSave(); renderShop(); }
 function shFlash(msg, amt) {
   const el = document.createElement("div"); el.className = "shflash px"; el.innerHTML = `<b>${esc(msg)}</b>${amt ? `<span>-${auAmt(amt)}</span>` : ""}`;
@@ -5869,10 +6033,15 @@ function renderShop() {
   let grid = "";
   if (SHTAB === "art") {
     const decks = SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && ARTEFACTS[d.g] && !ARCHIVED.has(d.g)));
-    grid = `<div class="shnote px">One artefact per deck. Learn ${Math.round(ART_NEED * 100)}% of a deck to unlock its artefact, then buy it for ${auAmt(ART_PRICE)}. They sit on the shelf on your profile.</div>
-      <div class="shgrid">${decks.map(d => { const id = "art_" + d.g, own = itemOwned(id), un = artUnlocked(d.g), st = deckStats(d.g), pct = st.total ? Math.round(100 * st.known / st.total) : 0;
-        return `<div class="shitem px ${own ? "own" : ""} ${un ? "" : "lock"}" style="--rc:${RAR.e[1]}"><div class="shpic art">${artefactSVG(d.g)}</div><b>${esc(ARTEFACTS[d.g][0])}</b><small>${esc(d.name)}</small>
-          ${own ? `<span class="shtag">In your cabinet</span>` : un ? `<button class="pxbtn" data-do="shArt" data-arg="${d.g}" ${w.bal >= ART_PRICE ? "" : "disabled"}>${auAmt(ART_PRICE)}</button>` : `<span class="shtag">${pct}% of ${Math.round(ART_NEED * 100)}% learned</span>`}</div>`; }).join("")}</div>`;
+    const card = a => { const k = "art_" + a.id, own = itemOwned(k), [h, n] = artProg(a, w), un = h >= n, rr = RAR[a.rar];
+      const what = a.kind === "deck" ? `${a.need === 1 ? "Every card" : Math.round(a.need * 100) + "%"} of the deck` : a.kind === "known" ? `${fmt(a.need)} known across every deck` : `${fmt(a.need)} pub quiz answers right`;
+      return `<div class="shitem px ${own ? "own" : ""} ${un ? "" : "lock"}" style="--rc:${rr[1]}"><div class="shpic art">${artefactSVG(a.id)}</div><span class="shrar">${rr[0]}</span><b>${esc(a.name)}</b><small>${esc(what)}</small>
+        ${own ? `<span class="shtag on">In your cabinet</span>` : un ? `<button class="pxbtn" data-do="shArt" data-arg="${a.id}" ${w.bal >= a.price ? "" : "disabled"}>${auAmt(a.price)}</button>`
+          : `<span class="shtag">${fmt(Math.min(h, n))} / ${fmt(n)}</span><i class="shprog"><i style="width:${(100 * Math.min(1, h / n)).toFixed(1)}%"></i></i>`}</div>`; };
+    const nOwn = ART.filter(a => itemOwned("art_" + a.id)).length;
+    grid = `<div class="shnote px">${nOwn} of ${ART.length} collected. Each deck has three artefacts: one at 10% learned, one at 50%, and a gilded one for learning all of it. Milestones count across every deck and the pub quiz. They live on the shelf on your profile.</div>
+      <h4 class="shsub pxl">Milestones</h4><div class="shgrid">${ART.filter(a => a.kind !== "deck").map(card).join("")}</div>
+      ${decks.map(d => `<h4 class="shsub pxl" style="color:${DECKCOL[d.g] || "var(--mut)"}">${esc(d.name)}</h4><div class="shgrid">${ART.filter(a => a.deck === d.g).map(card).join("")}</div>`).join("")}`;
   } else if (SHTAB === "you") {
     grid = `<div class="shnote px">Free to change any time.</div><div class="shrow"><span class="pxl">Skin</span>${SKINS.map((c, i) => `<button class="swatch ${sh.eq.skin === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="skin:${i}"></button>`).join("")}</div>
       <div class="shrow"><span class="pxl">Hair</span>${HAIRS.map((c, i) => `<button class="swatch ${sh.eq.hair === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="hair:${i}"></button>`).join("")}</div>`;
@@ -5889,7 +6058,7 @@ function renderShop() {
     <div class="shmain"><div class="shleft"><div class="shstage px">${avatarSVG(eq, true, "avs big")}</div>
         <div class="shme px"><div class="row" style="gap:12px">${emblem(w.L, r.col)}<div><b class="pxl" style="color:${r.col}">${esc(r.full)}</b><small class="mut">Level ${w.L} · ${fmt(w.g.xp)} XP</small></div></div>
           <div class="shstat"><span>Earned</span>${auAmt(w.earned)}</div><div class="shstat"><span>Spent</span>${auAmt(w.spent)}</div>
-          <div class="shstat"><span>Next level pays</span>${auAmt(AU_LVL(w.L + 1) + ((w.L) % 3 === 0 && w.L < 46 ? AU_RANK(Math.min(15, w.L / 3)) : 0))}</div>
+          <div class="shstat"><span>Next level pays</span>${auAmt(AU_LVL(w.L + 1) + (rankUpAt(w.L + 1) ? AU_RANK(w.L / NDIV) : 0))}</div>
           ${nxt ? `<div class="shnext">Next unlock at level ${nxt[4]}: <b>${esc(nxt[2])}</b></div>` : ""}
           ${SHTRY ? `<div class="shnext">Trying on <b>${esc(SHOPI[SHTRY][2])}</b>. <a href="#" data-do="shTry" data-arg="">Take it off</a></div>` : ""}</div></div>
       <div class="shright"><div class="shtabs">${tabs.map(([k, n]) => `<button class="pxtab ${SHTAB === k ? "on" : ""}" data-do="shTab" data-arg="${k}">${n}</button>`).join("")}</div>${grid}
@@ -5900,16 +6069,24 @@ function lvCheck() {
   if (!G || play || study || document.hidden || $("#lvlup")?.hidden === false) return;
   let w; try { w = wallet(); } catch { return; }
   const sh = shLoad();
-  if (sh.seenL == null) { sh.seenL = w.L; shSave(); lvShow({first: true, L: w.L, amt: w.earned}); return; }
-  if (w.L > sh.seenL) { const from = sh.seenL, amt = aureiEarned(w.L) - aureiEarned(from), newRank = rankInfo(w.L).i > rankInfo(from).i; sh.seenL = w.L; shSave(); lvShow({L: w.L, from, amt, newRank}); }
+  if (sh.seenL == null) { sh.seenL = w.L; sh.lv2 = 1; shSave(); lvShow({first: true, L: w.L, amt: w.earned}); return; }
+  if (!sh.lv2) { sh.lv2 = 1; sh.seenL = w.L; shSave(); lvShow({grew: true, L: w.L, amt: w.bal}); return; }   // one-off: the 125-level ladder replaced the 45-level one
+  if (w.L > sh.seenL) { const from = sh.seenL, amt = aureiEarned(w.L) - aureiEarned(from), newRank = rankInfo(w.L).i > rankInfo(from).i; sh.seenL = w.L; shSave();
+    if (newRank || w.L - from >= 5) lvShow({L: w.L, from, amt, newRank});   // the full ceremony for a new rank; a small banner for each division
+    else lvToast(w.L, amt); }
+}
+function lvToast(L, amt) {
+  const r = rankInfo(L), el = document.createElement("div"); el.className = "lvtoast px"; el.style.setProperty("--ec", r.col);
+  el.innerHTML = `${emblem(L, r.col)}<div><small class="pxl">Level ${L}</small><b style="color:${r.col}">${esc(r.full)}</b></div><span class="lvtamt">+${auAmt(amt)}</span>`;
+  el.onclick = () => { el.remove(); openShop(); }; document.body.appendChild(el); setTimeout(() => el.remove(), 4200);
 }
 function lvShow(o) {
   const r = rankInfo(o.L), v = $("#lvlup");
   const coins = Array.from({length: 18}, (_, i) => `<i class="lvcoin" style="--x:${(i * 37) % 100}%;--d:${(i % 6) * .12}s;--r:${(i * 53) % 360}deg">${coinSVG("au")}</i>`).join("");
-  v.innerHTML = `<div class="lvbox px" style="--ec:${r.col}">${coins}<div class="kick pxl">${o.first ? "The Aurei have arrived" : o.newRank ? "New rank" : "Level up"}</div>
+  v.innerHTML = `<div class="lvbox px" style="--ec:${r.col}">${coins}<div class="kick pxl">${o.first ? "The Aurei have arrived" : o.grew ? "The ladder grew" : o.newRank ? "New rank" : "Level up"}</div>
     <div class="lvemb">${emblem(o.L, r.col, true)}</div><h2 class="pxh" style="color:${r.col}">${esc(r.full)}</h2><div class="mut">Level ${o.L}${o.from ? ` · up from ${o.from}` : ""}</div>
     <div class="lvamt">+<span id="lvcount">0</span> ${coinSVG("au big")}</div>
-    <div class="mut tiny">${o.first ? "Back pay for every level you've already reached. Spend it at the Outpost." : "Aurei added to your purse."}</div>
+    <div class="mut tiny">${o.first ? "Back pay for every level you've already reached. Spend it at the Outpost." : o.grew ? `There are now ${NRANK} ranks with ${NDIV} divisions each, so levels come much faster and Omniscient is level ${OMNI}. Your level and Aurei were recalculated; this is your balance.` : "Aurei added to your purse."}</div>
     <div class="btns" style="justify-content:center"><button class="pxbtn" data-do="lvShop">Visit the Outpost</button><button class="pxbtn sec" data-do="lvClose">Continue</button></div></div>`;
   v.hidden = false;
   const t0 = performance.now(), el = $("#lvcount"), dur = 1400;
@@ -5924,16 +6101,15 @@ Object.assign(ACT, {
 setInterval(lvCheck, 5000); setTimeout(lvCheck, 4000);
 /* the cabinet shelf (profile) */
 function cabinetHTML() {
-  const sh = shLoad(), decks = SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && ARTEFACTS[d.g] && !ARCHIVED.has(d.g)));
-  const n = decks.filter(d => sh.own["art_" + d.g]).length;
-  return `<div class="card cab"><div class="row" style="justify-content:space-between"><div class="kick">Cabinet of curiosities</div><span class="mut tiny">${n} of ${decks.length}</span></div>
-    <div class="shelf">${decks.map(d => sh.own["art_" + d.g] ? `<div class="cabslot" title="${esc(ARTEFACTS[d.g][0])} · ${esc(d.name)}">${artefactSVG(d.g)}</div>` : `<div class="cabslot empty" title="${esc(d.name)}: learn ${Math.round(ART_NEED * 100)}% to unlock"></div>`).join("")}</div>
+  const sh = shLoad(), live = ART.filter(a => a.kind !== "deck" || !ARCHIVED.has(a.deck)), n = live.filter(a => sh.own["art_" + a.id]).length;
+  return `<div class="card cab"><div class="row" style="justify-content:space-between"><div class="kick">Cabinet of curiosities</div><span class="mut tiny">${n} of ${live.length}</span></div>
+    <div class="shelf">${live.map(a => sh.own["art_" + a.id] ? `<div class="cabslot" title="${esc(a.name)}">${artefactSVG(a.id)}</div>` : `<div class="cabslot empty" title="${esc(a.name)}: not collected yet"></div>`).join("")}</div>
     <div class="btns"><button class="pxbtn sec" data-do="openShopArt">Visit the Outpost</button></div></div>`;
 }
 ACT.openShopArt = () => openShop("art");
 
-const GRANKS = GRANK_LIST.map(([n, c], i) => [1 + 3 * i, n, c]).concat([[46, "Omniscient", "#ffffff"]]);   // 15 ranks x divisions I-III, then Omniscient
-const gxpFor = L => Math.round(150 * Math.pow(L - 1, 1.8));
+const GRANKS = GRANK_LIST.map(([n, c], i) => [1 + NDIV * i, n, c]).concat([[OMNI, "Omniscient", "#ffffff"]]);   // 25 ranks x divisions I-V, then Omniscient
+const gxpFor = L => Math.round(10 * Math.pow(L - 1, 2.2));   // 9 Dec: gentler curve, many more levels (L32 ~ 19k XP, Omniscient L126 ~ 407k XP)
 const glevelOf = xp => { let L = 1; while (gxpFor(L + 1) <= xp) L++; return L; };
 const grankOf = L => { const r = rankInfo(L); return [r.start, r.full, r.col, r.name, r.div]; };   // [from level, "Name II", colour, base name, division]
 function globalStats() {
@@ -5947,7 +6123,7 @@ function globalStats() {
   const L = glevelOf(xp), lo = gxpFor(L), hi = gxpFor(L + 1);
   return {decks, xp: Math.round(xp), known, L, f: (xp - lo) / (hi - lo), toNext: Math.round(hi - xp), rank: grankOf(L), next: GRANKS.find(r => r[0] > L), info: rankInfo(L)};
 }
-const emblem = (L, col, big) => `<div class="emb px8 ${big ? "big" : ""} ${L >= 46 ? "prism" : ""}" style="--ec:${col}">${pxEmblemSVG(L)}<b>${L}</b></div>`;   // pixel emblem: shape by rank tier, pips = division
+const emblem = (L, col, big) => `<div class="emb px8 ${big ? "big" : ""} ${L >= OMNI ? "prism" : ""}" style="--ec:${col}">${pxEmblemSVG(L)}<b>${L}</b></div>`;   // pixel emblem: shape by rank tier, pips = division
 
 var HOMEOPEN = false;
 function openHome() { if (play || study) return; if (PQOPEN) pqHide(); closeLB(); if (XPOPEN) closeXP(); closeLib(); closePB(); HOMEOPEN = true; $("#homeview").hidden = false; document.body.classList.add("athome"); renderHome(); render(); }
