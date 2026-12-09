@@ -252,12 +252,14 @@ body.athome .tabs,body.athome #legend{visibility:hidden}
 #world.tube.play .miss{fill:var(--bad);fill-opacity:.45}
 #world.tube .sel{stroke:#233488;stroke-width:1px}
 #world.tube .hov{stroke:#233488 !important}
-#world.elem .sea{fill:#f3f1ec}
-#world.elem .r{stroke:#b9c0ca;stroke-width:.25;fill-opacity:.6}
-#world.elem .r.s0{fill:#e4e8ee;fill-opacity:1}
-#world.elem.play .r{fill:#eceff3;fill-opacity:1;stroke:#c9d0da}
-#world.elem.play .cty{fill:#c9d4e2}
-#world.elem.play .tgt{fill:#d5dce6}
+/* periodic table follows the theme (was a fixed light sheet) */
+#world.elem .sea{fill:var(--bg)}
+#world.elem .r{stroke:var(--line);stroke-width:.25;fill-opacity:.6}
+#world.elem .r.s0{fill:var(--panel2);fill-opacity:1}
+#world.elem.play .r{fill:var(--panel2);fill-opacity:1;stroke:var(--line)}
+#world.elem.play .cty{fill:color-mix(in srgb,var(--mut) 35%,var(--panel2))}
+#world.elem.play .tgt{fill:color-mix(in srgb,var(--mut) 22%,var(--panel2))}
+#world.elem .num{fill:var(--mut)} #world.elem .sym{fill:var(--ink)} #world.elem .nm{fill:var(--ink);fill-opacity:.82} #world.elem .ph{fill:var(--dim)}
 #world.elem.play .ok{fill:var(--good);fill-opacity:.55}
 #world.elem.play .miss{fill:var(--bad);fill-opacity:.5}
 .lchip{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:7px;vertical-align:middle}
