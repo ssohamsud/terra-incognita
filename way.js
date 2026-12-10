@@ -23,7 +23,7 @@ function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.
   return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 
 /* ---------------------------------------------------------------- data */
-async function getJSON(f) { if (!W.json[f]) W.json[f] = await (await fetch(f)).json(); return W.json[f]; }
+async function getJSON(f) { if (!W.json[f]) W.json[f] = await (await fetch(f + "?v=" + (window.GAMES_V || 1))).json(); return W.json[f]; }
 async function getSVG(f) { if (!W.svg[f]) W.svg[f] = (await (await fetch(f)).text()).replace(/^[\s\S]*?(<svg)/, "$1").replace(/\sid="[^"]*"/, ""); return W.svg[f]; }
 function seenIds(g) { let c = {}; try { c = deckCards(g); } catch {} return new Set(Object.keys(c)); }
 async function graph(mode) {
@@ -159,6 +159,11 @@ function me(at) {
   g.setAttribute("class", "wy-me");
 }
 function bboxOf(list) { let b = [1e9, 1e9, -1e9, -1e9]; for (const i of list) { const q = W.gr.box(i); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; } return b; }
+function keepInView(i) {   // keep the zoom; only slide the map if the place you just named is off screen
+  const vb = W.vb, P = W.P; if (i == null || !vb || !P) return; const b = W.gr.box(i), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, m = .08;
+  if (cx >= vb[0] + vb[2] * m && cx <= vb[0] + vb[2] * (1 - m) && cy >= vb[1] + vb[3] * m && cy <= vb[1] + vb[3] * (1 - m)) return;
+  setVB([cx - vb[2] / 2, cy - vb[3] / 2, vb[2], vb[3]], 350);
+}
 function fitView(first) {
   const P = W.P; if (!P || P.err) return;
   let vb;
@@ -230,7 +235,7 @@ function guess(raw) {
   // joined?
   const allowed = new Set([P.s, P.t, ...P.guesses.map(g => g.i)]), r = bfs(W.gr, P.s, allowed);
   if (r.d.has(P.t)) return win(pathTo(r.par, P.s, P.t));
-  side(); labels(); if (!P.scope) fitView(); $("#wyIn")?.focus();
+  side(); labels(); keepInView(P.guesses[P.guesses.length - 1]?.i); $("#wyIn")?.focus();   // Soham: never zoom back out on a guess
   if (P.guesses.length >= P.budget) lose();
 }
 async function walk(route) {
