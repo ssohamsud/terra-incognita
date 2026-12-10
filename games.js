@@ -166,7 +166,7 @@ function gShop() { if (GV.open) closeGames(); ACT.openShop?.(); }
 const GV = {open: false, game: null, stop: null};
 const GAMES_LIST = [
   {id: "bp", name: "Border Patrol", tag: "Spot the forged detail. Fix it. Stamp it.", decks: "Flags · Capitals · Currencies · Airport codes", col: "#e0574a", ready: true},
-  {id: "way", name: "Wayfinder", tag: "Find the shortest way across the map, one neighbour at a time.", decks: "Countries · World subdivisions · Tube", col: "#4fb3e8", src: "way.js", soon: true},
+  {id: "way", name: "Wayfinder", tag: "Find the shortest way across the map, one neighbour at a time.", decks: "Countries · World subdivisions · Tube", col: "#4fb3e8", src: "way.js"},
   {id: "dep", name: "The Forgotten Depths", tag: "Descend. Your weakest cards are the monsters.", decks: "Every deck you've started", col: "#9b6bff", src: "depths.js", soon: true},
   {id: "wat", name: "Still Waters", tag: "A quiet lake, a campfire, and fish that bite with questions.", decks: "Every deck you've started", col: "#2ed3c6", src: "waters.js", soon: true},
 ];
