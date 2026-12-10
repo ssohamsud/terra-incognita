@@ -990,6 +990,9 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
 .shitem{position:relative;padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;border-color:color-mix(in srgb,var(--rc) 55%,var(--bg));transition:transform .12s steps(2)}
 .shitem:hover{transform:translateY(-3px)}.shitem.try{outline:3px solid var(--accent);outline-offset:-6px}.shitem.on{border-color:var(--rc)}
+.wdsave{display:flex;gap:8px;margin:4px 0 14px}.wdsave input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:14px var(--sans,inherit)}
+.wdlook{--rc:var(--accent);cursor:default}.wdlook:hover{transform:none}.wdlook .shpic svg{width:100%;height:auto}.wdlook .wdn{cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wdlook small{min-height:0}
+.wdacts{display:flex;gap:6px;align-items:center;margin-top:4px}.wdacts .pxbtn{flex:1}.wdacts .tnav.sm{padding:4px 8px;font-size:12px}
 .shitem b{font:400 20px var(--pxfont)}.shitem small{color:var(--mut);font-size:12px;line-height:1.35;min-height:32px}
 .shpic{line-height:0;background:#000;margin-bottom:6px}.shpic svg{width:100%;height:auto;aspect-ratio:1}.shpic.art{background:color-mix(in srgb,var(--rc) 12%,var(--panel2));padding:26px 34px}
 .shrar{position:absolute;top:14px;left:14px;font:9px var(--pxlab);color:#000;background:var(--rc);padding:2px 5px}
@@ -1323,7 +1326,7 @@ try { const saved = JSON.parse(localStorage.getItem(TH_LS) || "null"); if (saved
 const curTheme = () => { try { return JSON.parse(localStorage.getItem(TH_LS) || "null")?.name || ""; } catch { return ""; } };
 /* ---- settings (cog): profile, themes, theme builder */
 const CT_LS = "terra-custom-themes", TH_DEF = ["default", "#0c1219", "#e8c15a", "#8798aa", "#18232f", "#e8edf2", "#ef5b5b", "#ff4d5e"];
-let CUSTOM = (() => { try { const c = JSON.parse(localStorage.getItem(CT_LS) || "[]"); return Array.isArray(c) ? c : []; } catch { return []; } })();
+let CUSTOM = (() => { try { const c = JSON.parse(localStorage.getItem(CT_LS) || "[]"); return Array.isArray(c) ? c.filter(t => Array.isArray(t) && t.length >= 8 && t.slice(1, 8).every(x => /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\))$/.test(String(x).trim()))) : []; } catch { return []; } })();   // colours only (they go into style attributes)
 let SETTAB = "profile", TB = null;
 // ---- full screen: a tiny toggle in the top bar (hidden where the browser can't do it, e.g. iPhone)
 const FS_ICON = {in: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', out: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
@@ -1461,6 +1464,20 @@ function setTheme(name) {
 const thRaw = name => CUSTOM.find(x => x[0] === name) || null;   // custom themes travel with their colours
 const thPack = o => o ? {name: o.name, vars: o.vars || null, t: thRaw(o.name)} : null;
 let THPUSH = null, FRTH = null;
+// other players' themes are untrusted: keep only real colours (they go into style attributes and CSS variables) and a short plain name
+const TH_COL = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\))$/;
+function thOne(o) {
+  if (!o || typeof o !== "object") return null; const name = String(o.name || "").replace(/[<>"'`&\\]/g, "").slice(0, 40); if (!name) return null;
+  if (name === "default") return {name};
+  const vars = {}; if (o.vars && typeof o.vars === "object") for (const [k, v] of Object.entries(o.vars)) if (/^--[a-z]+$/.test(k) && TH_COL.test(String(v).trim())) vars[k] = String(v).trim();
+  const out = {name, vars}; if (Array.isArray(o.t)) { const t = [name, ...o.t.slice(1, 8).map(c => String(c).trim())]; if (t.slice(1).every(c => TH_COL.test(c)) && t.length === 8) out.t = t; }
+  return out;
+}
+function thClean(T) {
+  if (!T || typeof T !== "object") return null; const a = T.auto && typeof T.auto === "object" ? T.auto : {}, tm = x => /^\d{2}:\d{2}$/.test(String(x)) ? String(x) : undefined;
+  const cur = thOne(T.cur); if (!cur) return null;
+  return {cur, at: T.at, auto: {on: !!a.on, from: tm(a.from), to: tm(a.to), day: thOne(a.day), night: thOne(a.night)}};
+}
 function pushThemeSoon() { clearTimeout(THPUSH); THPUSH = setTimeout(pushTheme, 1500); }
 async function pushTheme() {
   if (STORE.mode !== "supa" || !STORE.uid) return;
@@ -1471,7 +1488,7 @@ setTimeout(pushTheme, 5000);
 async function loadFriendThemes() {
   if (STORE.mode !== "supa") return FRTH = {off: 1};
   const {data, error} = await STORE.sb.from("leaderboard").select("user_id,username,theme").limit(200);
-  FRTH = error ? {error: error.message} : (data || []).filter(r => r.user_id !== STORE.uid && r.theme);
+  FRTH = error ? {error: error.message} : (data || []).filter(r => r.user_id !== STORE.uid && r.theme).map(r => ({...r, theme: thClean(r.theme)})).filter(r => r.theme);
   drawFriends();
 }
 const thLabel = o => o ? (o.name === "default" ? "Terra (default)" : o.name) : "not set";
@@ -1601,14 +1618,15 @@ const nameToEmail = u => `${u.toLowerCase()}@sohamsud.com`;   // never emailed: 
 function loadScript(src) { return new Promise((ok, no) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
 function authScreen(sb) {
   return new Promise(done => {
-    $("#mbox").innerHTML = `<form class="auth" id="authf" autocomplete="on"><div class="kick">Terra Incognita</div>
-      <h3 style="font-family:var(--serif);font-size:26px;margin:6px 0 2px">Sign in</h3>
-      <div class="mut tiny">Your progress saves to your account, on any device.</div>
+    let inv = false; try { inv = new URLSearchParams(location.search).has("pc"); } catch {}
+    $("#mbox").innerHTML = `<form class="auth" id="authf" autocomplete="on"><div class="kick">${inv ? "You're invited to a quiz night" : "Terra Incognita"}</div>
+      <h3 style="font-family:var(--serif);font-size:26px;margin:6px 0 2px">${inv ? "Join the table" : "Sign in"}</h3>
+      <div class="mut tiny">${inv ? "Sign in or make an account to keep the Aurei you win, or just play as a guest with a name." : "Your progress saves to your account, on any device."}</div>
       <input class="type" id="au" name="username" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
       <input class="type" id="ap" name="password" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" required>
       <div class="err" id="aerr"></div>
       <div class="btns" style="justify-content:center"><button class="btn" type="submit">Sign in</button><button class="btn sec" type="button" id="aup">Create account</button></div>
-      <div class="btns" style="justify-content:center"><button class="btn sec" type="button" id="alocal" style="font-size:13px">Play without an account</button></div></form>`;
+      <div class="btns" style="justify-content:center"><button class="btn sec" type="button" id="alocal" style="font-size:13px">${inv ? "Play as a guest" : "Play without an account"}</button></div></form>`;
     $("#modal").hidden = false;
     const err = t => $("#aerr").textContent = t;
     const go = async signup => {
@@ -1631,9 +1649,24 @@ function authScreen(sb) {
     $("#au").focus();
   });
 }
+/* ---- every read of a shared table is untrusted: other players can write anything into their own rows (text, jsonb). Strings get the
+   characters that could break out of HTML or an attribute swapped for look-alikes, so nothing they write can run here. Your own saved progress
+   (table "progress", RLS = only your rows) is left exactly as it is. */
+const SANE_MAP = {"<": "‹", ">": "›", '"': "”", "'": "’", "`": "’"};
+const sane = x => typeof x === "string" ? x.replace(/[<>"'`]/g, c => SANE_MAP[c]) : Array.isArray(x) ? x.map(sane) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [sane(k), sane(v)])) : x;
+function saneReads(sb) {
+  try {
+    let p = Object.getPrototypeOf(sb.from("leaderboard").select("user_id"));
+    while (p && !Object.prototype.hasOwnProperty.call(p, "then")) p = Object.getPrototypeOf(p);
+    if (!p || p.__sane) return; const orig = p.then; p.__sane = 1;
+    p.then = function (ok, bad) { const own = /\/rest\/v1\/progress\b/.test(String(this.url?.href || this.url || ""));
+      return orig.call(this, r => { if (!own && r && r.data) r = {...r, data: sane(r.data)}; return ok ? ok(r) : r; }, bad); };
+  } catch (e) { console.warn("saneReads", e); }
+}
 async function loadSupa() {
   try { await loadScript(SUPA_JS); } catch { return null; }
   const sb = window.supabase.createClient(SUPA.url, SUPA.key);
+  saneReads(sb);
   let {data: {session}} = await sb.auth.getSession();
   if (!session) session = await authScreen(sb);
   if (!session) return null;
@@ -4953,7 +4986,9 @@ async function xpSync() {
 async function xpBoard() {
   if (STORE.mode !== "supa") return;
   const {data, error} = await STORE.sb.from("expedition").select("user_id,username,day,score,incog,done,ans").order("day", {ascending: false}).limit(1000);
-  XPLB = error ? {error: error.message} : data;
+  // other players' rows are untrusted: numbers stay numbers, tiers stay in range, text is text
+  XPLB = error ? {error: error.message} : (data || []).map(r => ({...r, username: String(r.username || "?").slice(0, 40), score: +r.score || 0, incog: +r.incog || 0,
+    ans: Array.isArray(r.ans) ? r.ans.map(a => a && typeof a === "object" ? {...a, n: String(a.n ?? ""), t: Math.max(0, Math.min(XP_TIERS.length - 1, a.t | 0)), s: +a.s || 0} : null) : []}));
   if (XPOPEN && (!XP || XP.scr === "intro" || XP.scr === "done" || XP.scr === "reveal")) xpRender(true);
   if (LBOPEN) renderLB();
 }
@@ -7063,6 +7098,18 @@ function buyArtefact(id) {
   const a = ARTI[id], k = "art_" + id, w = wallet(); if (!a || itemOwned(k) || w.bal < a.price || !artUnlocked(a, w)) return;
   SH.spent += a.price; SH.own[k] = 1; SH.log.push([Date.now(), k, a.price]); shSave(); renderShop(); shFlash(`${a.name} added to your cabinet`, a.price);
 }
+const WARD_MAX = 24;
+const wdEq = () => { const e = {...shLoad().eq}; return Object.fromEntries(Object.entries(e).filter(([k, v]) => typeof v === "string" || typeof v === "number")); };
+const wdName = t => String(t || "").replace(/[<>"'`]/g, "").trim().slice(0, 28);
+const WARD = {
+  wdSave() { const sh = shLoad(), L = sh.looks ||= []; if (L.length >= WARD_MAX) return;
+    const n = wdName($("#wdName")?.value) || `Look ${L.length + 1}`; L.push({n, eq: wdEq(), at: Date.now()}); shSave(); renderShop(); toastF(`Saved "${n}".`); },
+  wdWear(i) { const sh = shLoad(), q = sh.looks?.[+i]; if (!q) return; let skip = 0;
+    for (const [k, v] of Object.entries(q.eq)) { if (typeof v === "string" && SHOPI[v] && !itemOwned(v)) { skip++; continue; } sh.eq[k] = v; }
+    SHTRY = null; shSave(); renderShop(); toastF(skip ? `Wearing "${q.n}" (${skip} item${skip > 1 ? "s" : ""} you don't own left as they were).` : `Wearing "${q.n}".`); },
+  wdOver(i) { const q = shLoad().looks?.[+i]; if (!q || !confirm(`Replace "${q.n}" with what you're wearing now?`)) return; q.eq = wdEq(); q.at = Date.now(); shSave(); renderShop(); },
+  wdDel(i) { const L = shLoad().looks, q = L?.[+i]; if (!q || !confirm(`Delete the look "${q.n}"?`)) return; L.splice(+i, 1); shSave(); renderShop(); },
+  wdRename(i) { const q = shLoad().looks?.[+i]; if (!q) return; const n = wdName(prompt("Name this look", q.n)); if (!n) return; q.n = n; shSave(); renderShop(); }};
 function equip(slot, id) { if (!itemOwned(id)) return; shLoad().eq[slot] = id; SHTRY = null; shSave(); renderShop(); }
 function shFlash(msg, amt) {
   const el = document.createElement("div"); el.className = "shflash px"; el.innerHTML = `<b>${esc(msg)}</b>${amt ? `<span>-${auAmt(amt)}</span>` : ""}`;
@@ -7085,7 +7132,7 @@ function renderShop() {
   if (!SHOPOPEN) return;
   const w = wallet(), sh = shLoad(), r = rankInfo(w.L), eq = {...sh.eq, ...(SHTRY ? {[SHOPI[SHTRY][1]]: SHTRY} : {})};
   const nxt = SHOP.filter(it => it[4] > w.L).sort((a, b) => a[4] - b[4])[0];
-  const tabs = [...SLOTS, ["coll", "Collections"], ["art", "Cabinet"], ["you", "Looks"]];
+  const tabs = [["ward", "Wardrobe"], ...SLOTS, ["coll", "Collections"], ["art", "Cabinet"], ["you", "Looks"]];
   let grid = "";
   if (SHTAB === "art") {
     const decks = SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && ARTEFACTS[d.g] && !ARCHIVED.has(d.g)));
@@ -7098,6 +7145,15 @@ function renderShop() {
     grid = `<div class="shnote px">${nOwn} of ${ART.length} collected. Each deck has three artefacts: one at 10% learned, one at 50%, and a gilded one for learning all of it. Milestones count across every deck and the pub quiz. They live on the shelf on your profile.</div>
       <h4 class="shsub pxl">Milestones</h4><div class="shgrid">${ART.filter(a => a.kind !== "deck").map(card).join("")}</div>
       ${decks.map(d => `<h4 class="shsub pxl" style="color:${DECKCOL[d.g] || "var(--mut)"}">${esc(d.name)}</h4><div class="shgrid">${ART.filter(a => a.deck === d.g).map(card).join("")}</div>`).join("")}`;
+  } else if (SHTAB === "ward") {
+    const L = sh.looks || [], same = q => Object.keys(DEF_EQ).every(k => (q.eq[k] ?? DEF_EQ[k]) === (sh.eq[k] ?? DEF_EQ[k]));
+    grid = `<div class="shnote px">Save the outfit you're wearing as a look, give it a name, and switch back to it in one click. Up to ${WARD_MAX} looks.</div>
+      <div class="wdsave"><input id="wdName" maxlength="28" placeholder="Name this look, e.g. Sunday best" autocomplete="off"><button class="pxbtn" data-do="wdSave" ${L.length >= WARD_MAX ? "disabled" : ""}>Save what I'm wearing</button></div>
+      ${L.length ? `<div class="shgrid wdgrid">${L.map((q, i) => { const miss = Object.values(q.eq).filter(id => typeof id === "string" && SHOPI[id] && !itemOwned(id)).length, on = same(q);
+        return `<div class="shitem px wdlook ${on ? "own" : ""}"><div class="shpic">${avatarSVG({...DEF_EQ, ...q.eq}, true, "avs")}</div>
+          <b class="wdn" data-do="wdRename" data-arg="${i}" title="Rename">${esc(q.n)}</b>${miss ? `<small class="mut">${miss} item${miss > 1 ? "s" : ""} not owned</small>` : `<small class="mut">${esc(new Date(q.at).toLocaleDateString(undefined, {day: "numeric", month: "short"}))}</small>`}
+          <div class="wdacts">${on ? `<span class="shtag on">Wearing</span>` : `<button class="pxbtn" data-do="wdWear" data-arg="${i}">Wear</button>`}<button class="tnav sm" data-do="wdOver" data-arg="${i}" title="Replace with what I'm wearing now">Update</button><button class="tnav sm" data-do="wdDel" data-arg="${i}" title="Delete this look">&times;</button></div></div>`; }).join("")}</div>`
+        : `<div class="mut" style="padding:18px 4px">No saved looks yet. Dress up in the other tabs, then come back and save it here.</div>`}`;
   } else if (SHTAB === "you") {
     const e = {...DEF_EQ, ...sh.eq}, hb = (k, i, inner, t) => `<button class="lkb ${(e[k] ?? 0) === i ? "on" : ""}" data-do="shLook" data-arg="${k}:${i}" title="${esc(t || "")}">${inner}</button>`;
     grid = `<div class="shnote px">Free to change any time.</div>
@@ -7155,7 +7211,7 @@ function lvShow(o) {
   requestAnimationFrame(step); setTimeout(() => { if (el.isConnected) el.textContent = fmt(Math.round(o.amt)); }, dur + 300);
 }
 Object.assign(ACT, {
-  openShop: () => openShop(), gxGame, gxShop, closeShop, who: uid => openWho(uid), closeWho, openRename, doRename, closeRename: () => { const e = $("#rnview"); if (e) e.hidden = true; }, shTab: k => { SHTAB = k; SHTRY = null; renderShop(); }, shBuy: buyItem, shArt: buyArtefact, shEquip: id => equip(SHOPI[id][1], id),
+  openShop: () => openShop(), gxGame, gxShop, closeShop, who: uid => openWho(uid), closeWho, openRename, doRename, closeRename: () => { const e = $("#rnview"); if (e) e.hidden = true; }, shTab: k => { SHTAB = k; SHTRY = null; renderShop(); }, shBuy: buyItem, ...WARD, shArt: buyArtefact, shEquip: id => equip(SHOPI[id][1], id),
   shTry: id => { if (id && SHOPI[id] && shLoad().eq[SHOPI[id][1]] === id) id = ""; SHTRY = id || null; renderShop(); },
   shLook: a => { const [k, i] = a.split(":"), eq = shLoad().eq; if (k === "body" && (eq.body || 0) !== +i && (eq.hs ?? 0) === ((eq.body || 0) ? 4 : 0)) eq.hs = +i ? 4 : 0; eq[k] = +i; shSave(); renderShop(); },
   lvClose: () => { $("#lvlup").hidden = true; }, lvShop: () => { $("#lvlup").hidden = true; openShop(); }});
@@ -7754,7 +7810,10 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   }
   if (STORE.mode === "supa") { Promise.all([loadChData(), loadAirports()]).then(chPoll).catch(() => {}); setInterval(() => { if (document.visibilityState === "visible") chPoll(); }, 30000); }
   G = g; compile(); if (G.world) WORLD = G.world; buildAch();
-  setTimeout(() => { let inside = false; try { inside = sessionStorage.getItem("terra-in") === "1" || new URLSearchParams(location.search).has("game"); } catch {} if (!inside) openHome();
+  setTimeout(() => { let inside = false; try { inside = sessionStorage.getItem("terra-in") === "1" || new URLSearchParams(location.search).has("game"); } catch {}
+    let pcRoom = null; try { pcRoom = new URLSearchParams(location.search).get("pc"); } catch {}
+    if (pcRoom) { gxGame("pc"); let n = 0; const t = setInterval(() => { if (ACT.pcJoin) { clearInterval(t); ACT.pcJoin(pcRoom); } else if (++n > 80) clearInterval(t); }, 150); }
+    else if (!inside) openHome();
     let auto = null; try { auto = sessionStorage.getItem("terra-auto"); sessionStorage.removeItem("terra-auto"); } catch {}
     if (auto) setTimeout(() => { try { if (!play && !study) { if (auto[0] === "q") quickStart(+auto.slice(1)); else startStudy(null, auto === "rev"); } } catch {} }, 700); }, 0);
   $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandSub").textContent = T.sub; document.title = T.brand;
@@ -7778,9 +7837,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=12">
-<script>window.GAMES_V = 12;</script>
-<script src="games.js?v=12"></script>
+<link rel="stylesheet" href="games.css?v=13">
+<script>window.GAMES_V = 13;</script>
+<script src="games.js?v=13"></script>
 
 
 </body></html>

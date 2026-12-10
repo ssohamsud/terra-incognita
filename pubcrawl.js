@@ -169,7 +169,7 @@ function hub() {
   PC.root.innerHTML = `<div class="pc-hub wide"><button class="gback" data-do="openGames">&larr; Games</button>
     <div class="pc-hh"><div><div class="kick">The Quiz Crawl</div><h2 class="pxh">Conquer London, one pub at a time</h2>
       <p class="mut">A pub at every Underground station. Finish in the top two to open the pubs next door; win to conquer it, and win big for more stars.</p></div>
-      <div class="pc-tots"><div class="pc-tot"><b>${won}</b><small>of ${PUBS.length} conquered</small></div><div class="pc-tot st"><b>${stars}</b><small>of ${PUBS.length * 3} stars</small></div></div></div>
+      <div class="pc-tots"><button class="pxbtn pc-fr" data-do="pcFriends" title="Make a table and send friends a link">Play with friends</button><div class="pc-tot"><b>${won}</b><small>of ${PUBS.length} conquered</small></div><div class="pc-tot st"><b>${stars}</b><small>of ${PUBS.length * 3} stars</small></div></div></div>
     <div class="pc-mapwrap"><div class="pc-map big" id="pcMap"><svg id="pcSvg" viewBox="0 0 990 645" preserveAspectRatio="xMidYMid meet"><image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/><rect class="pc-veil" x="-50" y="-50" width="1100" height="750"/><g class="pc-areas">${areaLbl}</g>${nodes}</svg>
         <div class="pc-zoom"><button data-z="1.4">+</button><button data-z="0.7">&minus;</button><button data-z="0">&#8962;</button></div>
         <div class="pc-key"><span><i class="k open"></i>Open</span><span><i class="k silver"></i>Through</span><span><i class="k gold"></i>Conquered</span><span><i class="k lock"></i>Locked</span></div></div>
@@ -432,6 +432,246 @@ async function start(root) {
   try { await loadAll(); } catch { root.innerHTML = `<div class="gload"><span>Couldn't load the questions.</span><button class="tnav" data-do="openGames">Back</button></div>`; return; }
   hub();
 }
+/* ================================================================ QUIZ NIGHT WITH FRIENDS (public site only: Supabase Realtime)
+   The host makes a table and shares a link (?pc=<room>). Friends sign in or play as a guest with a name. Everyone answers on their own device.
+   The HOST is the referee: it picks the questions (pub quiz bank keys + Closest Wins), runs the clock, scores, and broadcasts the whole public
+   state on every change, so late joiners catch up. Players send {t:"ans"} to the host. Payloads from others are untrusted: names and answers are
+   escaped when shown, numbers are coerced, wagers clamped. Rounds: Full night = GK, two topics, Lightning, Closest Wins, Final; Quick = GK, topic,
+   Closest Wins, Final. Each player picks their own Joker round (double). Right = 1 point (hard 2), choices = half, Closest Wins 3/1. */
+const MP = {sb: null, ch: null, room: null, me: null, name: "", host: false, S: null, players: {}, ans: {}, tick: null, my: {}, last: ""};
+const MP_T = {q: 30, fast: 15, est: 35, fin: 35, wager: 25};
+const mpId = () => { if (typeof STORE !== "undefined" && STORE.mode === "supa" && STORE.uid) return STORE.uid; let g = null; try { g = localStorage.getItem("terra-guest"); if (!g) { g = "g-" + Math.random().toString(36).slice(2, 12); localStorage.setItem("terra-guest", g); } } catch { g = "g-" + Math.random().toString(36).slice(2, 12); } return g; };
+const mpLink = room => `${location.origin}${location.pathname}?pc=${room}`;
+const mpNum = (x, d = 0) => { const n = +x; return isFinite(n) ? n : d; };
+const mpName = x => String(x || "").replace(/[<>"'`]/g, "").trim().slice(0, 24);
+async function mpClient() {
+  if (typeof STORE !== "undefined" && STORE.mode === "supa" && STORE.sb) return STORE.sb;
+  if (MP.sb) return MP.sb;
+  if (window.claude?.use) throw new Error("artifact");
+  if (!window.supabase) await loadScript(SUPA_JS);
+  return MP.sb = window.supabase.createClient(SUPA.url, SUPA.key, {auth: {persistSession: false}});
+}
+function mpScreen(html) { stopTimer(); unbind(); PC.root.innerHTML = `<div class="pc-mp">${html}</div>`; }
+function mpOnlyPublic() {
+  mpScreen(`<button class="gback" data-do="pcHub">&larr; Map</button><div class="pc-mpbox"><div class="kick">Quiz night with friends</div><h2 class="pxh">Play it on the public site</h2>
+    <p class="mut">Friends mode needs the shared version of the site (it uses live connections this preview can't make).</p>
+    <a class="pxbtn big" href="https://ssohamsud.github.io/terra-incognita/?game=world" target="_blank" rel="noopener">Open the public site &rarr;</a></div>`);
+}
+async function pcFriends(want) {   // host: make a table
+  sfx("click"); await loadAll();
+  try { await mpClient(); } catch (e) { return mpOnlyPublic(); }
+  const room = typeof want === "string" && /^[a-z0-9]{6}$/.test(want) ? want : Array.from({length: 6}, () => "abcdefghjkmnpqrstuvwxyz23456789"[rnd(31)]).join("");
+  await mpEnter(room, true);
+}
+async function pcJoin(room) {   // guest or friend: from the link
+  room = String(room || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8); if (!room) return hub();
+  PC.root.innerHTML = `<div class="gload"><i></i><span>Finding the table...</span></div>`;
+  await loadAll();
+  try { await mpClient(); } catch (e) { return mpOnlyPublic(); }
+  await mpEnter(room, false);
+}
+async function mpEnter(room, host) {
+  MP.room = room; MP.host = host; MP.me = mpId(); MP.S = null; MP.players = {}; MP.ans = {}; MP.my = {joker: 1};
+  const acct = typeof STORE !== "undefined" && STORE.mode === "supa" ? STORE.username : "";
+  let saved = ""; try { saved = localStorage.getItem("terra-guest-name") || ""; } catch {}
+  if (!acct && !MP.name) {   // guests choose a name first
+    mpScreen(`<button class="gback" data-do="pcHub">&larr; Map</button><div class="pc-mpbox"><div class="kick">${host ? "Your quiz table" : "You're invited to a quiz night"}</div>
+      <h2 class="pxh">What should we call you?</h2><p class="mut">Playing as a guest. <a href="${esc(mpLink(room))}" data-do="mpSignIn">Sign in or make an account</a> instead to keep your Aurei and progress.</p>
+      <div class="pc-in"><input id="mpName" maxlength="24" placeholder="Your name" value="${esc(saved)}" autocomplete="nickname"><button class="pxbtn" id="mpGo">Join the table</button></div></div>`);
+    await new Promise(res => { const go = () => { const n = mpName($("#mpName").value); if (!n) return shake($("#mpName")); MP.name = n; try { localStorage.setItem("terra-guest-name", n); } catch {} res(); };
+      $("#mpGo").onclick = go; $("#mpName").onkeydown = e => { if (e.key === "Enter") go(); }; $("#mpName").focus(); });
+  } else if (acct) MP.name = mpName(acct);
+  const sb = await mpClient();
+  if (MP.ch) { try { await MP.ch.unsubscribe(); } catch {} }
+  let eq = null; try { eq = buddyEq(); } catch {}
+  const ch = MP.ch = sb.channel("pcroom-" + room, {config: {broadcast: {self: false}, presence: {key: MP.me}}});
+  ch.on("presence", {event: "sync"}, () => { const st = ch.presenceState(); MP.players = {};
+    for (const [k, arr] of Object.entries(st)) { const p = arr[0] || {}; MP.players[String(k).slice(0, 40)] = {name: mpName(p.name) || "Player", eq: p.eq && typeof p.eq === "object" ? p.eq : null, host: !!p.host, at: mpNum(p.at)}; }
+    if (MP.host) { if (MP.S) { mpJoinScores(); mpPush(); MP.last = MP.S.phase === "q" ? MP.last : ""; mpRender(); } else mpLobby(); mpMaybeReveal(); } else { if (MP.S && MP.S.host && !MP.players[MP.S.host] && MP.S.phase !== "end") mpGone(); else mpRender(); } });
+  ch.on("broadcast", {event: "pc"}, ({payload: m}) => { if (!m || typeof m !== "object") return;
+    if (m.t === "state" && !MP.host && m.s && typeof m.s === "object") { MP.S = m.s; mpRender(); }
+    else if (m.t === "hello" && MP.host && MP.S) mpPush();
+    else if (m.t === "ans" && MP.host) mpGotAns(m); });
+  await new Promise((res, rej) => ch.subscribe(async s => { if (s === "SUBSCRIBED") { await ch.track({name: MP.name, eq, host: host, at: Date.now()}); res(); } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") rej(new Error(s)); }))
+    .catch(e => { mpScreen(`<button class="gback" data-do="pcHub">&larr; Map</button><div class="pc-mpbox"><h2 class="pxh">Couldn't reach the table</h2><p class="mut">${esc(String(e.message || e))}. Check your connection and try the link again.</p></div>`); throw e; });
+  if (host) mpLobby(); else { mpScreen(`<div class="gload"><i></i><span>Waiting for the host...</span></div>`); ch.send({type: "broadcast", event: "pc", payload: {t: "hello"}}); setTimeout(() => { if (!MP.S && MP.ch === ch) mpRender(); }, 4000); }
+}
+function mpGone() { stopTimer(); mpScreen(`<button class="gback" data-do="pcHub">&larr; Map</button><div class="pc-mpbox"><div class="kick">Quiz night</div><h2 class="pxh">The host has left the table</h2><p class="mut">Ask them to start a new one and send you the link.</p></div>`); }
+function mpLeave() { stopTimer(); clearInterval(MP.tick); MP.tick = null; try { const u = new URL(location.href); if (u.searchParams.has("pc")) { u.searchParams.delete("pc"); history.replaceState(null, "", u); } } catch {} try { MP.ch?.unsubscribe(); } catch {} MP.ch = null; MP.S = null; MP.room = null; hub(); }
+const mpAv = p => figure(p?.eq || null);
+function mpPlayersHTML(scores) {
+  const ids = Object.keys(MP.players);
+  return `<div class="pc-mpp">${ids.map(id => { const p = MP.players[id]; return `<div class="pc-mppl ${id === MP.me ? "you" : ""}">${mpAv(p)}<b>${esc(p.name)}${p.host ? ` <small>host</small>` : ""}</b>${scores ? `<em>${mpFmt(scores[id] || 0)}</em>` : ""}</div>`; }).join("")}</div>`;
+}
+const mpFmt = n => (Math.round(n * 10) / 10).toString();
+/* ---------- host: lobby, questions, scoring */
+function mpLobby() {
+  if (!MP.host || MP.S) return;
+  const n = Object.keys(MP.players).length, link = mpLink(MP.room);
+  mpScreen(`<button class="gback" data-do="mpLeave">&larr; Leave</button><div class="pc-mpbox wide"><div class="kick">Your quiz table</div><h2 class="pxh">Invite your friends</h2>
+    <p class="mut">Send them this link. They can sign in or make an account (to keep their Aurei), or just play as a guest with a name.</p>
+    <div class="pc-link"><input readonly value="${esc(link)}" id="mpLink"><button class="pxbtn" data-do="mpCopy">Copy link</button>${navigator.share ? `<button class="tnav" data-do="mpShare">Share</button>` : ""}</div>
+    <div class="kick" style="margin-top:16px">At the table (${n})</div>${mpPlayersHTML()}
+    <div class="kick" style="margin-top:16px">Tonight's quiz</div>
+    <div class="pc-fmt"><button class="${MP.fmt !== "quick" ? "sel" : ""}" data-do="mpFmt" data-arg="full"><b>Full night</b><small>6 rounds · about 25 minutes</small></button><button class="${MP.fmt === "quick" ? "sel" : ""}" data-do="mpFmt" data-arg="quick"><b>Quick round</b><small>4 rounds · about 12 minutes</small></button></div>
+    <button class="pxbtn big" data-do="mpStart" ${n < 1 ? "disabled" : ""}>${n < 2 ? "Start anyway" : `Start the quiz with ${n}`} &rarr;</button>
+    <p class="mut tiny">Questions come from the pub quiz bank, the same for everyone. Each player picks a Joker round to double.</p></div>`);
+}
+function mpRoundsFor(fmt) {
+  const two = shuffle(CATS.filter(c => c !== "General")).slice(0, 2);
+  const R = [{id: "gk", name: "General Knowledge", n: 4}, {id: "cat", cat: two[0], name: two[0], n: 4}];
+  if (fmt !== "quick") R.push({id: "cat", cat: two[1], name: two[1], n: 4}, {id: "fast", name: "Lightning Round", n: 6});
+  R.push({id: "est", name: "Closest Wins", n: fmt === "quick" ? 2 : 3}, {id: "fin", name: "The Final", n: 1});
+  return R;
+}
+function mpPickQs(R) {
+  const used = new Set(), seen = new Set(ST().seen);
+  const pq = (cat, d) => { let pool = PC.bank.filter(it => !used.has(it.k) && (!cat || it.cat === cat) && (!d || it.d === d) && !seen.has(it.k)); if (!pool.length) pool = PC.bank.filter(it => !used.has(it.k) && (!cat || it.cat === cat)); if (!pool.length) pool = PC.bank.filter(it => !used.has(it.k)); const it = pick(pool); used.add(it.k); return {k: it.k}; };
+  const d = () => { const r = Math.random(); return r < .3 ? 1 : r < .75 ? 2 : 3; };
+  return R.map(r => r.id === "est" ? shuffle(EST.map((e, k) => k)).slice(0, r.n).map(k => ({e: k})) : r.id === "fin" ? [pq(pick(CATS), 3)] : Array.from({length: r.n}, () => r.id === "gk" ? pq(pick(CATS), d()) : r.id === "fast" ? pq(pick(CATS), Math.random() < .6 ? 1 : 2) : pq(r.cat, d())));
+}
+function mpStart() {
+  if (!MP.host) return; sfx("click");
+  const R = mpRoundsFor(MP.fmt), ids = Object.keys(MP.players);
+  MP.S = {v: 1, host: MP.me, room: MP.room, fmt: MP.fmt || "full", rounds: R, qs: mpPickQs(R), r: 0, q: 0, phase: "joker", deadline: Date.now() + 20000,
+    scores: Object.fromEntries(ids.map(id => [id, 0])), names: Object.fromEntries(ids.map(id => [id, MP.players[id].name])), jokers: {}, rev: null, wagers: {}};
+  MP.ans = {}; mpPush(); mpRender(); mpClock();
+}
+function mpJoinScores() { if (!MP.S) return; for (const id of Object.keys(MP.players)) { if (!(id in MP.S.scores)) MP.S.scores[id] = 0; MP.S.names[id] = MP.players[id].name; } }
+function mpPush() { if (!MP.host || !MP.ch || !MP.S) return; MP.ch.send({type: "broadcast", event: "pc", payload: {t: "state", s: MP.S}}); }
+function mpClock() {   // host drives time: auto-reveal on the deadline
+  clearInterval(MP.tick); MP.tick = setInterval(() => { const S = MP.S; if (!S || !MP.host) return clearInterval(MP.tick);
+    if (S.phase === "joker" && Date.now() > S.deadline) mpGoQ(0, 0);
+    else if ((S.phase === "q" || S.phase === "wager") && Date.now() > S.deadline) S.phase === "wager" ? mpAfterWager() : mpReveal();
+    mpTimerBar(); }, 250);
+}
+function mpGoQ(r, q) {
+  const S = MP.S; S.r = r; S.q = q; S.rev = null; MP.ans = {};
+  const R = S.rounds[r];
+  if (R.id === "fin" && q === 0 && S.phase !== "wager2") { S.phase = "wager"; S.wagers = {}; S.deadline = Date.now() + MP_T.wager * 1000; }
+  else { S.phase = "q"; S.deadline = Date.now() + 1000 * (R.id === "fast" ? MP_T.fast : R.id === "est" ? MP_T.est : R.id === "fin" ? MP_T.fin : MP_T.q); }
+  mpPush(); mpRender();
+}
+function mpAfterWager() { MP.S.phase = "wager2"; mpGoQ(MP.S.r, 0); }
+function mpGotAns(m) {
+  const S = MP.S, id = String(m.id || "").slice(0, 40); if (!S || !(id in MP.players)) return;
+  if (m.kind === "joker" && S.phase === "joker") { const k = m.r | 0; if (k >= 0 && k < S.rounds.length - 1) { S.jokers[id] = k; mpPush(); } if (Object.keys(MP.players).every(p => p in S.jokers)) mpGoQ(0, 0); return; }
+  if (m.kind === "wager" && S.phase === "wager") { S.wagers[id] = Math.max(0, Math.min(mpNum(S.scores[id]), mpNum(m.w))); mpPush(); if (Object.keys(MP.players).every(p => p in S.wagers)) mpAfterWager(); return; }
+  if (S.phase !== "q" || (m.r | 0) !== S.r || (m.q | 0) !== S.q || MP.ans[id]) return;
+  MP.ans[id] = {ok: !!m.ok, half: !!m.half, close: !!m.close, raw: String(m.raw ?? "").slice(0, 80), g: m.g == null ? null : mpNum(m.g, null)};
+  mpPush(); mpMaybeReveal();
+}
+function mpMaybeReveal() { const S = MP.S; if (!MP.host || !S || S.phase !== "q") return; if (Object.keys(MP.players).every(p => MP.ans[p])) mpReveal(); }
+function mpReveal() {
+  const S = MP.S, R = S.rounds[S.r], qd = S.qs[S.r][S.q], res = {};
+  if (R.id === "est") {
+    const e = EST[qd.e], q = {val: e[1], year: !!e[3]}, rows = Object.keys(S.scores).map(id => ({id, g: MP.ans[id]?.g ?? null})).map(x => ({...x, err: estErr(q, x.g)}));
+    const errs = [...new Set(rows.map(x => x.err).filter(x => x < Infinity))].sort((a, b) => a - b);
+    rows.forEach(x => { let p = x.err === errs[0] ? 3 : x.err === errs[1] ? 1 : 0; if (p && (q.year ? x.err === 0 : x.err < .01)) p++; res[x.id] = {g: x.g, pts: p, off: estOff(q, x.g)}; });
+  } else for (const id of Object.keys(S.scores)) {
+    const a = MP.ans[id], it = PC.bank.find(x => x.k === qd.k); let p = 0;
+    if (R.id === "fin") p = a?.ok ? mpNum(S.wagers[id]) : -mpNum(S.wagers[id]);
+    else if (a?.ok) p = (R.id === "fast" ? 1 : it?.d === 3 ? 2 : 1) * (a.half ? .5 : 1);
+    res[id] = {ok: !!a?.ok, close: !!a?.close, raw: a?.raw || "", pts: p};
+  }
+  for (const id of Object.keys(res)) { let p = res[id].pts; if (R.id !== "fin" && S.jokers[id] === S.r) p *= 2; res[id].pts = p; S.scores[id] = Math.max(0, mpNum(S.scores[id]) + p); }
+  S.rev = res; S.phase = "rev"; S.deadline = Date.now() + 9000; mpPush(); mpRender();
+}
+function mpNext() {
+  const S = MP.S; if (!MP.host || !S) return; sfx("click");
+  let r = S.r, q = S.q + 1; if (q >= S.qs[r].length) { r++; q = 0; }
+  if (r >= S.rounds.length) { S.phase = "end"; S.rev = null; mpPush(); mpRender(); clearInterval(MP.tick); return; }
+  if (q === 0 && S.phase !== "board") { S.phase = "board"; S.nextR = r; mpPush(); mpRender(); return; }
+  mpGoQ(r, q);
+}
+function mpBoardGo() { const S = MP.S; if (!MP.host || !S) return; mpGoQ(S.nextR, 0); }
+/* ---------- everyone: render the shared state */
+function mpTimerBar() { const S = MP.S, b = $("#mpT"); if (!S || !b) return; const tot = (S.tot || 30000), left = Math.max(0, S.deadline - Date.now()); b.style.transform = `scaleX(${Math.min(1, left / (b.dataset.tot || 30000))})`; const s = $("#mpS"); if (s) s.textContent = Math.ceil(left / 1000) + "s"; }
+function mpTop() { const S = MP.S; return `<div class="pc-mptop"><button class="gback sm" data-do="mpLeave" title="Leave the table">&larr;</button><div><b>Quiz night</b><small>Table ${esc(MP.room)}${S ? ` · ${S.phase === "end" ? "Finished" : `Round ${S.r + 1} of ${S.rounds.length}: ${esc(S.rounds[S.r]?.name || "")}`}` : ""}</small></div>${mpPlayersHTML(S?.scores)}</div>`; }
+function mpRender() {
+  const S = MP.S; if (!PC.root || !MP.room) return;
+  if (!S) { if (MP.host) return mpLobby(); return mpScreen(`${mpTop()}<div class="pc-mpbox"><div class="kick">You're at the table</div><h2 class="pxh">Waiting for the host to start</h2>${mpPlayersHTML()}<p class="mut tiny">Questions come from the pub quiz bank. You'll pick a Joker round to double before the first question.</p></div>`); }
+  const key = [S.phase, S.r, S.q, Object.keys(MP.players).length, S.phase === "q" ? MP.my.sent?.[S.r + ":" + S.q] : "", S.phase === "joker" ? JSON.stringify(S.jokers) : "", S.phase === "wager" ? JSON.stringify(S.wagers) : ""].join("|");
+  const R = S.rounds[S.r];
+  if (!MP.host && !MP.tick) MP.tick = setInterval(mpTimerBar, 250);
+  if (S.phase === "joker") {
+    if (MP.last === key) return; MP.last = key; const mine = S.jokers[MP.me];
+    mpScreen(`${mpTop()}<div class="pc-mpbox wide"><div class="kick">Before we start</div><h2 class="pxh">Play your Joker</h2><p class="mut">Pick the round you'll score double in.${mine != null ? " Waiting for the others..." : ""}</p>
+      <div class="pc-jk">${S.rounds.slice(0, -1).map((r, k) => `<button class="${mine === k ? "sel" : ""}" data-do="mpJoker" data-arg="${k}"><b>${k + 1}. ${esc(r.name)}</b></button>`).join("")}</div>
+      <div class="pc-timer"><i id="mpT" data-tot="20000"></i></div></div>`); return;
+  }
+  if (S.phase === "board") {
+    if (MP.last === key) return; MP.last = key; const nr = S.rounds[S.nextR];
+    const order = Object.keys(S.scores).sort((a, b) => S.scores[b] - S.scores[a]);
+    mpScreen(`${mpTop()}<div class="pc-doors"><div class="kick">Scores on the doors</div>${order.map((id, k) => `<div class="pc-sd ${id === MP.me ? "you" : ""}" style="--i:${k}"><span>${k + 1}</span><b>${esc(S.names[id] || "Player")}</b><i style="--w:${S.scores[order[0]] ? (100 * S.scores[id] / S.scores[order[0]]).toFixed(0) : 0}%"></i><em>${mpFmt(S.scores[id])}</em></div>`).join("")}
+      ${MP.host ? `<button class="pxbtn big" data-do="mpBoardGo">Round ${S.nextR + 1}: ${esc(nr.name)} &rarr;</button>` : `<p class="mut">Next up: Round ${S.nextR + 1}, ${esc(nr.name)}${S.jokers[MP.me] === S.nextR ? " (your Joker!)" : ""}. The host starts it.</p>`}</div>`); return;
+  }
+  if (S.phase === "end") {
+    if (MP.last === key) return; MP.last = key;
+    const order = Object.keys(S.scores).sort((a, b) => S.scores[b] - S.scores[a]), place = order.indexOf(MP.me) + 1;
+    if (!MP.my.paid && place > 0) { MP.my.paid = 1; const au = gEarn("pc", Math.round((place === 1 ? 30 : 10) + mpNum(S.scores[MP.me]) / 2)); gSave(); MP.my.au = au; const st = ST(); st.mp = (st.mp || 0) + 1; if (place === 1 && order.length > 1) st.mpw = (st.mpw || 0) + 1; }
+    mpScreen(`${mpTop()}<div class="pc-end ${place === 1 ? "win" : ""}"><div class="kick">Final scores</div><h2 class="pxh">${place === 1 ? (order.length > 1 ? "You won the night!" : "Quiz complete!") : `${esc(S.names[order[0]] || "Someone")} wins the night`}</h2>
+      <div class="pc-podium">${order.map((id, k) => `<div class="${id === MP.me ? "you" : ""}"><span>${ord(k + 1)}</span><b>${esc(S.names[id] || "Player")}</b><em>${mpFmt(S.scores[id])}</em></div>`).join("")}</div>
+      ${MP.my.au ? `<div class="pc-earn">${auTag("+" + MP.my.au)} <span class="mut">Aurei tonight</span></div>` : ""}
+      <div class="pc-acts">${MP.host ? `<button class="pxbtn big" data-do="mpAgain">Play again with this table</button>` : ""}<button class="tnav" data-do="mpLeave">Back to the map</button></div></div>`);
+    if (place === 1) burst($("#pcPlay, .pc-end"), 60); return;
+  }
+  if (S.phase === "wager" || S.phase === "wager2" && false) {
+    if (MP.last === key) return; MP.last = key; const mine = S.wagers[MP.me], sc = mpNum(S.scores[MP.me]);
+    const it = PC.bank.find(x => x.k === S.qs[S.r][0].k);
+    mpScreen(`${mpTop()}<div class="pc-bet fin"><div class="pc-qn">The Final</div><div class="pc-next"><small>Category</small><b style="--cc:${PQ_COL[it?.cat] || "#9aa8bc"}">${esc(it?.cat || "General")}</b><span class="pc-d d3">Hard</span></div>
+      ${mine != null ? `<p class="mut">You're wagering <b>${mpFmt(mine)}</b>. Waiting for the others...</p>` : `<p class="mut tiny">Right adds your wager, wrong takes it away. You have ${mpFmt(sc)}.</p>
+      <div class="pc-wager"><input type="range" id="mpW" min="0" max="${sc}" step=".5" value="${Math.floor(sc / 2)}"><b id="mpWv">${Math.floor(sc / 2)}</b></div><button class="pxbtn big" id="mpLock">Lock it in</button>`}
+      <div class="pc-timer"><i id="mpT" data-tot="${MP_T.wager * 1000}"></i></div></div>`);
+    const w = $("#mpW"); if (w) { w.oninput = () => $("#mpWv").textContent = w.value; $("#mpLock").onclick = () => { sfx("coin"); mpSend({kind: "wager", w: +w.value}); }; }
+    return;
+  }
+  const qd = S.qs[S.r][S.q];
+  if (S.phase === "q") {
+    if (MP.last === key) return; MP.last = key;
+    const sent = MP.my.sent?.[S.r + ":" + S.q], waitN = Object.keys(MP.players).length;
+    let body = "", it = null;
+    if (qd.e != null) { const e = EST[qd.e]; body = `<div class="pc-qt">${esc(e[0])}</div><div class="mut tiny">${e[3] ? "Give a year." : `Answer in ${esc(e[2])}.`} Closest takes 3, second closest 1.</div>`; }
+    else { it = PC.bank.find(x => x.k === qd.k); body = `<div class="pc-qt">${esc(it?.q || "?")}</div>`; }
+    const force = it?.mco, tot = 1000 * (R.id === "fast" ? MP_T.fast : R.id === "est" ? MP_T.est : R.id === "fin" ? MP_T.fin : MP_T.q);
+    mpScreen(`${mpTop()}<div class="pc-card in"><div class="pc-qh"><span>${R.id === "fin" ? "The Final" : `Q${S.q + 1} of ${S.qs[S.r].length}`} · <b style="color:${PQ_COL[it?.cat] || "#9aa8bc"}">${esc(it?.cat || R.name)}</b>${S.jokers[MP.me] === S.r ? ` <span class="pc-jtag">Joker x2</span>` : ""}</span><span class="mut tiny" id="mpS"></span></div>
+      <div class="pc-timer"><i id="mpT" data-tot="${tot}"></i></div><div class="pc-body">${body}</div>
+      ${sent ? `<div class="pc-res"><div class="mut">Answer in${sent !== true ? `: <b>${esc(sent)}</b>` : ""}. Waiting for the others...</div></div>` :
+        `${force ? "" : `<div class="pc-in"><input id="mpA" autocomplete="off" spellcheck="false" ${qd.e != null ? `inputmode="decimal" placeholder="Your best guess..."` : `placeholder="Your answer..."`}><button class="pxbtn" id="mpGo">Lock it in</button></div>`}
+        <div class="pc-ch" id="mpCh">${force ? `<div class="pc-chs">${(it.mc || []).map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}</div>
+        <div class="pc-act">${!force && it?.mc && R.id !== "fin" ? `<button class="tnav" id="mpShow">Show choices (half points)</button>` : ""}</div>`}</div>`);
+    if (!sent) {
+      const send = (raw, picked, half) => { if (MP.my.sent?.[S.r + ":" + S.q]) return;
+        let msg; if (qd.e != null) { const g = raw ? estParse(raw) : null; msg = {g, raw: raw || ""}; }
+        else { const how = !raw ? "" : picked && String(raw) === String(it.a) ? "exact" : pqJudge(it, raw); msg = {ok: !!how, close: how === "close", half: !!half && !it.mco, raw: raw || ""}; MP.my.res = MP.my.res || {}; MP.my.res[S.r + ":" + S.q] = !!how; if (typeof pqCrawl === "function") pqCrawl(it, !!how); }
+        (MP.my.sent ||= {})[S.r + ":" + S.q] = raw || true; sfx("coin"); mpSend({kind: "a", r: S.r, q: S.q, ...msg}); MP.last = ""; mpRender(); };
+      const inp = $("#mpA"); inp?.focus(); inp?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); send(inp.value.trim()); } });
+      $("#mpGo") && ($("#mpGo").onclick = () => send(inp.value.trim()));
+      const bindC = half => $("#mpCh").querySelectorAll("button").forEach(b => b.onclick = () => send(b.dataset.v, true, half));
+      bindC(false); $("#mpShow") && ($("#mpShow").onclick = () => { MP.my.half = 1; $("#mpCh").innerHTML = `<div class="pc-chs">${shuffle([...(it.mc || [])]).map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`; $("#mpShow").remove(); bindC(true); });
+    }
+    return;
+  }
+  if (S.phase === "rev") {
+    if (MP.last === key) return; MP.last = key;
+    const order = Object.keys(S.rev || {}).sort((a, b) => (S.rev[b].pts || 0) - (S.rev[a].pts || 0)), mine = S.rev?.[MP.me];
+    let head = "", ans = "";
+    if (qd.e != null) { const e = EST[qd.e]; ans = estFmt(e[1], e[3]) + (e[2] ? " " + e[2] : ""); head = `<div class="pc-qt">${esc(e[0])}</div>`; }
+    else { const it = PC.bank.find(x => x.k === qd.k); ans = it?.a || ""; head = `<div class="pc-qt">${esc(it?.q || "")}</div>`; }
+    mpScreen(`${mpTop()}<div class="pc-card"><div class="pc-body">${head}</div><div class="pc-res"><div class="${mine?.pts > 0 ? "ok" : "no"}">${mine ? (mine.pts > 0 ? (mine.close ? "Close enough, we'll accept that!" : "Got it!") : "Not this time.") : ""} <span>The answer: <b>${esc(ans)}</b></span></div></div>
+      <div class="pc-mprev">${order.map(id => { const x = S.rev[id]; return `<div class="pc-erow ${id === MP.me ? "you" : ""}"><span></span><b>${esc(S.names[id] || "Player")}</b><em>${x.g != null ? esc(estFmt(x.g, EST[qd.e]?.[3])) : esc(x.raw || "-")}</em><small>${x.off ? esc(x.off) : x.ok ? "right" : ""}</small><strong class="${x.pts < 0 ? "neg" : ""}">${x.pts ? (x.pts > 0 ? "+" : "") + mpFmt(x.pts) : ""}</strong></div>`; }).join("")}</div>
+      ${MP.host ? `<button class="pxbtn" data-do="mpNext">Next &rarr;</button>` : `<p class="mut tiny">The host moves on when everyone's ready.</p>`}</div>`);
+    sfx(mine?.pts > 0 ? "ok" : "bad"); return;
+  }
+}
+function mpSend(m) { const S = MP.S; if (!MP.ch) return; const msg = {t: "ans", id: MP.me, ...m}; if (MP.host) mpGotAns(msg); else MP.ch.send({type: "broadcast", event: "pc", payload: msg}); }
+Object.assign(ACT, {pcFriends, pcJoin, mpLeave, mpStart, mpNext, mpBoardGo,
+  mpFmt: f => { MP.fmt = f; mpLobby(); }, mpJoker: k => { sfx("click"); mpSend({kind: "joker", r: +k}); },
+  mpCopy: () => { const i = $("#mpLink"); i?.select(); try { navigator.clipboard.writeText(i.value); } catch { document.execCommand("copy"); } toastF?.("Link copied. Send it to your friends."); },
+  mpShare: () => { try { navigator.share({title: "Quiz night", text: "Join my quiz table on Incognita", url: mpLink(MP.room)}); } catch {} },
+  mpAgain: () => { if (!MP.host) return; MP.S = null; MP.my = {joker: 1}; MP.last = ""; mpLobby(); },
+  mpSignIn: () => { location.href = mpLink(MP.room); }});
+
 Object.assign(ACT, {pcPub, pcStart, pcQuit, pcHub, pcSel: i => selPub(+i), pcDebug: () => PC});
 K.register("pc", {start, stop: () => { stopTimer(); PC.N = null; unbind(); }});
 })();
