@@ -6513,7 +6513,7 @@ function shSave() {
 // one-off gifts on top of earned Aurei (by account; "@owner" = the artifact's owner)
 const AU_GIFTS = {"f9f0f853-8062-4c6f-963f-35a7db12bb02": 100000, "@owner": 100000};   // by account id (survives a username change)
 const auGift = () => STORE.mode === "supa" ? AU_GIFTS[STORE.uid] || 0 : STORE.mode === "db" && STORE.owner ? AU_GIFTS["@owner"] : 0;
-function wallet() { const g = globalStats(), sh = shLoad(), earned = aureiEarned(g.L) + auGift(); return {g, L: g.L, earned, spent: sh.spent || 0, bal: Math.max(0, earned - (sh.spent || 0))}; }
+function wallet() { const g = globalStats(), sh = shLoad(), earned = aureiEarned(g.L) + auGift() + (sh.gau || 0); return {g, L: g.L, earned, spent: sh.spent || 0, bal: Math.max(0, earned - (sh.spent || 0))}; }
 const itemOwned = id => !!shLoad().own[id];
 function canBuy(it, w) { return it[3] > 0 && !itemOwned(it[0]) && w.L >= it[4] && w.bal >= it[3]; }
 function buyItem(id) {
@@ -7221,3 +7221,6 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
+<link rel="stylesheet" href="games.css?v=1">
+<script>window.GAMES_V = 1;</script>
+<script src="games.js?v=1"></script>
