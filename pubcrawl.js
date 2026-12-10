@@ -164,13 +164,22 @@ function hub() {
   const won = PUBS.filter((p, i) => rec(i)?.place === 1).length, stars = PUBS.reduce((t, p, i) => t + starsOf(i), 0);
   const open = PUBS.map((p, i) => i).filter(i => unlocked(i) && (rec(i)?.place || 9) > 1).sort((a, b) => PUBS[a].lv - PUBS[b].lv);
   if (PC.sel == null || !PUBS[PC.sel]) PC.sel = open[0] ?? PM.start[0];
-  const nodes = PUBS.map((p, i) => `<g class="pc-node ${pubState(i)}" data-i="${i}" style="transform:translate(${p.x}px,${p.y}px) scale(var(--k))"><circle class="hit" r="7"/><circle class="ring" r="3.6"/><circle class="in" r="1.9"/>${starsOf(i) ? `<g class="pst">${[0, 1, 2].map(k => `<circle cx="${(k - 1) * 2.6}" cy="5.8" r="1" class="${k < starsOf(i) ? "on" : ""}"/>`).join("")}</g>` : ""}<text y="-5.5">${esc(p.st.replace(/ \(.*\)/, "").replace(" International", ""))}</text></g>`).join("");
+  const stOf = i => { const r = rec(i); return r?.place === 1 ? "gold" : r?.place === 2 ? "silver" : unlocked(i) ? "open" : "lock"; };
+  const MARK = {   // a different marker per state, so conquered pubs stand out at a glance
+    gold: '<circle class="ring" r="5.2"/><path class="pint" d="M-1.9 -2.6h3.8l-.5 5.2h-2.8z"/><path class="foam" d="M-2.1 -3.4h4.2v1.1h-4.2z"/><path class="pole" d="M0 -5.2V-13"/><path class="flag" d="M0 -13l5.2 1.6L0 -9.8z"/>',
+    silver: '<circle class="ring" r="4.3"/><text class="mk" y="1.6">2nd</text>',
+    open: '<circle class="ripple" r="4"/><circle class="ring" r="4"/><text class="mk" y="1.9">?</text>',
+    lock: '<circle class="ring" r="2.8"/><path class="lk" d="M-1.1 -.2v-1a1.1 1.1 0 0 1 2.2 0v1M-1.5 -.2h3v2h-3z"/>'};
+  const SC = {gold: 1.9, silver: 1.45, open: 1.45, lock: 1.15};
+  const glow = PUBS.map((p, i) => stOf(i) === "gold" ? `<circle class="pc-glow" cx="${p.x}" cy="${p.y}" r="24"/>` : "").join("");
+  const nodes = PUBS.map((p, i) => { const k = stOf(i), sn = starsOf(i);
+    return `<g class="pc-node ${pubState(i)}" data-i="${i}" style="transform:translate(${p.x}px,${p.y}px) scale(var(--k))"><circle class="hit" r="9"/><g transform="scale(${SC[k]})">${MARK[k]}${sn ? `<g class="pst">${[0, 1, 2].map(j => `<path transform="translate(${(j - 1) * 3.1} ${k === "gold" ? 7.6 : 6.4}) scale(.95)" d="M0 -1.5l.45 1 1.1.1-.8.75.25 1.1L0 .9l-1 .55.25-1.1-.8-.75 1.1-.1z" class="${j < sn ? "on" : ""}"/>`).join("")}</g>` : ""}</g><text class="nm" y="${k === "gold" ? -27 : k === "lock" ? -5 : -8.5}">${esc(p.st.replace(/ \(.*\)/, "").replace(" International", ""))}</text></g>`; }).join("");
   const areaLbl = PM.areas.map((a, k) => `<text class="pc-alab" x="${a.x}" y="${a.y}" style="fill:${a.col}">${esc(a.name)}</text>`).join("");
   PC.root.innerHTML = `<div class="pc-hub wide"><button class="gback" data-do="openGames">&larr; Games</button>
     <div class="pc-hh"><div><div class="kick">The Quiz Crawl</div><h2 class="pxh">Conquer London, one pub at a time</h2>
       <p class="mut">A pub at every Underground station. Finish in the top two to open the pubs next door; win to conquer it, and win big for more stars.</p></div>
       <div class="pc-tots"><button class="pxbtn pc-fr" data-do="pcFriends" title="Make a table and send friends a link">Play with friends</button><div class="pc-tot"><b>${won}</b><small>of ${PUBS.length} conquered</small></div><div class="pc-tot st"><b>${stars}</b><small>of ${PUBS.length * 3} stars</small></div></div></div>
-    <div class="pc-mapwrap"><div class="pc-map big" id="pcMap"><svg id="pcSvg" viewBox="0 0 990 645" preserveAspectRatio="xMidYMid meet"><image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/><rect class="pc-veil" x="-50" y="-50" width="1100" height="750"/><g class="pc-areas">${areaLbl}</g>${nodes}</svg>
+    <div class="pc-mapwrap"><div class="pc-map big" id="pcMap"><svg id="pcSvg" viewBox="0 0 990 645" preserveAspectRatio="xMidYMid meet"><image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/><rect class="pc-veil" x="-50" y="-50" width="1100" height="750"/><g class="pc-glows">${glow}</g><g class="pc-areas">${areaLbl}</g>${nodes}</svg>
         <div class="pc-zoom"><button data-z="1.4">+</button><button data-z="0.7">&minus;</button><button data-z="0">&#8962;</button></div>
         <div class="pc-key"><span><i class="k open"></i>Open</span><span><i class="k silver"></i>Through</span><span><i class="k gold"></i>Conquered</span><span><i class="k lock"></i>Locked</span></div></div>
       <div class="pc-side"><div id="pcSel"></div>

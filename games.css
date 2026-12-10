@@ -679,3 +679,23 @@
 .pc-mprev{display:flex;flex-direction:column;gap:3px;margin:12px 0}.pc-mprev strong.neg{color:#ff8a7a}
 .pc-jtag{padding:1px 7px;border-radius:6px;background:#f2c84b;color:#2a2108;font-size:11px;font-weight:700}
 .pc-ch .pc-chs{margin-top:8px}
+
+/* Quiz Crawl map v2: one marker per state */
+.pc-glow{fill:#f2c84b;opacity:.24;filter:blur(3px);animation:pcglow 4s ease-in-out infinite}
+@keyframes pcglow{50%{opacity:.36}}
+#pcSvg .pc-node text.nm{opacity:.85}
+.pc-node .mk{font:800 3.6px Inter,system-ui,sans-serif;text-anchor:middle;stroke:none;opacity:1!important;pointer-events:none}
+.pc-node.gold .ring{fill:#f2c84b;stroke:#7a5410;stroke-width:1.1;filter:drop-shadow(0 0 2.5px #ffd45a)}
+.pc-node.gold .pint{fill:#ffb52e;stroke:#7a5410;stroke-width:.45}.pc-node.gold .foam{fill:#fffbe8;stroke:#7a5410;stroke-width:.35}
+.pc-node.gold .pole{stroke:#3b2a20;stroke-width:.6}.pc-node.gold .flag{fill:#e8452c;stroke:#7a1f12;stroke-width:.3;transform-origin:0 -11.4px;animation:pcflag 1.6s ease-in-out infinite}
+@keyframes pcflag{50%{transform:scaleX(.78) skewY(-8deg)}}
+.pc-node.gold text.nm{fill:#7a5410;font-weight:800;font-size:5.4px;opacity:1}
+.pc-node.silver .ring{fill:#e9eef4;stroke:#5f6c7b;stroke-width:1.1}.pc-node.silver .mk{fill:#3b4654;font-size:2.7px}
+.pc-node.open .ring{fill:#ff9a3a;stroke:#fff;stroke-width:1.1;animation:none}.pc-node.open .mk{fill:#fff;font-size:5px}
+.pc-node.open .ripple{fill:none;stroke:#ff9a3a;stroke-width:.8;transform-origin:0 0;animation:pcrip 1.8s ease-out infinite}
+@keyframes pcrip{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.pc-node.lock{opacity:.7}.pc-node.lock .ring{fill:#c9ced6;stroke:#7d8692;stroke-width:.6}.pc-node.lock .lk{fill:none;stroke:#5a636e;stroke-width:.45}
+.pc-node .pst path{fill:#fff;stroke:#a8782a;stroke-width:.35}.pc-node .pst path.on{fill:#ffd45a;stroke:#7a5410}
+.pc-node.sel .ring{stroke:#ff4d6d;stroke-width:1.6}
+.pc-key .k.gold{background:#f2c84b;box-shadow:0 0 8px #ffd45a}.pc-key .k.open{background:#ff9a3a}.pc-key .k.silver{background:#e9eef4;border:2px solid #5f6c7b}.pc-key .k.lock{background:#c9ced6}
+@media (prefers-reduced-motion:reduce){.pc-glow,.pc-node .flag,.pc-node .ripple{animation:none}}

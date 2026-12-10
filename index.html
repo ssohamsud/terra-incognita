@@ -1173,7 +1173,7 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .mnow{flex:1;min-width:0}.mnow h3{font-family:var(--serif);font-size:24px;margin:4px 0 2px}
 .mctl{display:flex;gap:8px;margin-top:12px}.mctl .btn{min-width:46px}
 .mvol{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--mut)}.mvol input{flex:1;accent-color:var(--mc)}
-.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.mcat{margin-top:16px}.mamb .chip.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}.mamb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
 .mutrack{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
 .mutrack:hover{transform:translateY(-1px);border-color:var(--mc)}.mutrack.cur{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,var(--panel2))}
 .mutrack .mdot{width:8px;height:8px;border-radius:50%;background:var(--mc);margin-bottom:4px}.mutrack .meq{position:absolute;right:10px;top:10px;color:var(--mc)}
@@ -6095,6 +6095,7 @@ const AB_JP = [   // quizzes whose answer lists, spellings and maps the decks ar
   ["Seas and lakes", "Bodies of Water on the World Map", "https://www.jetpunk.com/user-quizzes/1314339/bodies-of-water-on-the-world-map"],
   ["Constellations (names)", "Name the constellations", "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations"]];
 const AB_SRC = [
+  ["Music", "Kevin MacLeod (incompetech.com): Gymnopedie No. 1, Clear Waters, Moonstone, Late Night Radio, Study And Relax, Night in Venice, Windswept, Clear Air, Midnight Tale, Floating Cities, Frozen Star, Ishikari Lore", "https://incompetech.com", "CC BY 4.0"],
   ["Trivia questions", "The Trivia API", "https://the-trivia-api.com", "CC BY-NC 4.0"],
   ["Quiz bowl questions", "ACF Regionals 2018, via the Quizbowl open data project", "https://github.com/qbreader", "ODbL"],
   ["Country shapes, places, coastlines", "Natural Earth", "https://www.naturalearthdata.com", "public domain"],
@@ -7995,7 +7996,10 @@ function gxBuild() {
     const ll = L.at; L.flat = Math.asin(ll[1]) / D2R; L.flon = Math.atan2(ll[0], ll[2]) / D2R;
   }
   GX.lands = lands;
-  const sr = gRng(99); GX.stars = Array.from({length: 220}, () => ({x: sr(), y: sr(), s: sr() * 1.3 + .3, tw: sr() * 6.3, sp: .5 + sr() * 1.5}));
+  const sr = gRng(99), SCOL = ["255,255,255", "255,255,255", "255,255,255", "200,220,255", "255,236,200", "255,210,190", "190,210,255"];
+  GX.stars = Array.from({length: 650}, () => { const d = sr(); return {x: sr(), y: sr(), s: d < .8 ? sr() * .9 + .3 : sr() * 1.4 + .9, d: d < .6 ? .15 : d < .9 ? .35 : .6, tw: sr() * 6.3, sp: .5 + sr() * 1.5, c: SCOL[Math.floor(sr() * SCOL.length)], br: d > .985}; });
+  for (let i = 0; i < 520; i++) { const u = sr(), w = (sr() + sr() + sr() - 1.5) * .09; GX.stars.push({x: u, y: .15 + u * .7 + w, s: sr() * .6 + .25, d: .1, tw: sr() * 6.3, sp: .3 + sr(), c: "220,225,255", mw: 1}); }   // a faint Milky Way band
+  GX.fx = []; GX.nextFx = 0;
 }
 function gxProject(p) {   // rotate so (lat, lon) faces the viewer, then orthographic
   const L = GX.lon * D2R, F = GX.lat * D2R;
@@ -8004,6 +8008,44 @@ function gxProject(p) {   // rotate so (lat, lon) faces the viewer, then orthogr
   return [GX.cx + x1 * GX.R, GX.cy - y2 * GX.R, z2];
 }
 const gxEase = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+// the sky behind the globe: layered stars that drift a little as the globe turns, a faint Milky Way, bright stars with a sparkle,
+// and now and then a shooting star, a tumbling asteroid, a comet or a blinking satellite
+function gxSky(ctx, W, H, dpr, now, dt, e, light) {
+  const par = (GX.lon || 0) * .0009, t = now / 1000;
+  for (const s of GX.stars) {
+    let a = (s.mw ? .14 + .09 * Math.sin(t * s.sp + s.tw) : .38 + .32 * Math.sin(t * s.sp + s.tw)) * e; if (light) a *= .35; if (a <= 0) continue;
+    const x = ((s.x - par * s.d) % 1 + 1) % 1 * W, y = s.y * H, z = s.s * dpr;
+    ctx.fillStyle = light ? `rgba(30,40,60,${a.toFixed(3)})` : `rgba(${s.c},${a.toFixed(3)})`; ctx.fillRect(x, y, z, z);
+    if (s.br && !light) { const L = (3 + 2.5 * Math.sin(t * s.sp * 1.7 + s.tw)) * dpr; ctx.fillStyle = `rgba(${s.c},${(a * .55).toFixed(3)})`; ctx.fillRect(x - L, y + z / 2 - dpr * .3, 2 * L + z, dpr * .6); ctx.fillRect(x + z / 2 - dpr * .3, y - L, dpr * .6, 2 * L + z); }
+  }
+  if (light || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (t > GX.nextFx && e > .9) {   // something new crosses the sky
+    const r = Math.random(), side = Math.random() < .5 ? -1 : 1;
+    if (r < .62) GX.fx.push({k: "shoot", x: Math.random() * W, y: Math.random() * H * .5, vx: side * (500 + Math.random() * 500) * dpr, vy: (180 + Math.random() * 240) * dpr, life: 0, max: .7 + Math.random() * .5});
+    else if (r < .84) GX.fx.push({k: "rock", x: side < 0 ? W + 30 * dpr : -30 * dpr, y: H * (.1 + Math.random() * .8), vx: -side * (18 + Math.random() * 26) * dpr, vy: (Math.random() - .5) * 10 * dpr, rot: 0, vr: (Math.random() - .5) * 1.4, sz: (6 + Math.random() * 8) * dpr, pts: Array.from({length: 8}, () => .65 + Math.random() * .45), life: 0, max: 99});
+    else if (r < .93) GX.fx.push({k: "comet", x: side < 0 ? W + 60 * dpr : -60 * dpr, y: H * (.08 + Math.random() * .35), vx: -side * (40 + Math.random() * 30) * dpr, vy: (8 + Math.random() * 10) * dpr, life: 0, max: 99});
+    else GX.fx.push({k: "sat", x: -10 * dpr, y: H * (.05 + Math.random() * .3), vx: (30 + Math.random() * 20) * dpr, vy: (4 + Math.random() * 6) * dpr, life: 0, max: 99});
+    GX.nextFx = t + 3 + Math.random() * 7;
+  }
+  GX.fx = GX.fx.filter(f => {
+    f.life += dt; f.x += f.vx * dt; f.y += f.vy * dt;
+    if (f.life > f.max || f.x < -120 * dpr || f.x > W + 120 * dpr || f.y > H + 60 * dpr) return false;
+    if (f.k === "shoot") { const p = f.life / f.max, a = Math.sin(Math.PI * p), len = .09, g = ctx.createLinearGradient(f.x, f.y, f.x - f.vx * len, f.y - f.vy * len);
+      g.addColorStop(0, `rgba(255,255,255,${.95 * a})`); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.strokeStyle = g; ctx.lineWidth = 1.6 * dpr; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x - f.vx * len, f.y - f.vy * len); ctx.stroke(); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(f.x - dpr, f.y - dpr, 2 * dpr, 2 * dpr); }
+    else if (f.k === "rock") { f.rot += f.vr * dt; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.beginPath();
+      f.pts.forEach((m, i) => { const an = i / f.pts.length * Math.PI * 2; ctx[i ? "lineTo" : "moveTo"](Math.cos(an) * f.sz * m, Math.sin(an) * f.sz * m); }); ctx.closePath();
+      ctx.fillStyle = "#4a4550"; ctx.fill(); ctx.strokeStyle = "rgba(170,160,180,.55)"; ctx.lineWidth = dpr; ctx.stroke();
+      ctx.fillStyle = "rgba(20,16,26,.7)"; ctx.beginPath(); ctx.arc(f.sz * .25, -f.sz * .1, f.sz * .22, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(-f.sz * .3, f.sz * .25, f.sz * .14, 0, 7); ctx.fill(); ctx.restore(); }
+    else if (f.k === "comet") { const L = 90 * dpr, n = Math.hypot(f.vx, f.vy), ux = -f.vx / n, uy = -f.vy / n, g = ctx.createLinearGradient(f.x, f.y, f.x + ux * L, f.y + uy * L);
+      g.addColorStop(0, "rgba(170,230,255,.75)"); g.addColorStop(1, "rgba(170,230,255,0)"); ctx.strokeStyle = g; ctx.lineWidth = 4 * dpr; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + ux * L, f.y + uy * L); ctx.stroke(); const gl = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 6 * dpr);
+      gl.addColorStop(0, "rgba(255,255,255,.95)"); gl.addColorStop(1, "rgba(170,230,255,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(f.x, f.y, 6 * dpr, 0, 7); ctx.fill(); }
+    else { const on = Math.floor(f.life * 1.6) % 2 === 0; ctx.fillStyle = "rgba(230,235,245,.8)"; ctx.fillRect(f.x - dpr, f.y - dpr * .5, 2 * dpr, dpr);
+      if (on) { ctx.fillStyle = "rgba(255,80,80,.95)"; ctx.fillRect(f.x - dpr * .75, f.y - dpr * .75, 1.5 * dpr, 1.5 * dpr); } }
+    return true;
+  });
+}
 function gxFrame(now) {
   if (!HOMEOPEN || !GX.cv?.isConnected) { GX.raf = 0; return; }
   GX.raf = requestAnimationFrame(gxFrame);
@@ -8030,7 +8072,7 @@ function gxFrame(now) {
   ctx.clearRect(0, 0, W, H);
   // stars: white on dark pages, faint ink specks on light ones (the globe itself always keeps its night colours)
   const lightPage = gxLightPage();
-  for (const s of GX.stars) { const a = (lightPage ? .1 + .06 * Math.sin(now / 1000 * s.sp + s.tw) : .25 + .35 * Math.sin(now / 1000 * s.sp + s.tw)) * e; ctx.fillStyle = lightPage ? `rgba(30,40,60,${Math.max(0, a).toFixed(3)})` : `rgba(255,255,255,${Math.max(0, a).toFixed(3)})`; ctx.fillRect(s.x * W, s.y * H, s.s * dpr, s.s * dpr); }
+  gxSky(ctx, W, H, dpr, now, dt, e, lightPage);
   const {cx, cy, R} = GX;
   // atmosphere (outside the rim) + an opaque ocean body with a soft light from the upper left
   const rim = "#5fa8ff";
@@ -8281,9 +8323,9 @@ Object.assign(ACT, {
    Each track = {bpm, steps per bar, chord progression (MIDI), ambience, step(i, t, chord, X)}; a look-ahead scheduler plays it forever and never repeats exactly.
    Saved in localStorage "terra-music" {on, t (track index), vol}. Browsers only allow sound after a click, so a saved "on" resumes on your first click. */
 const MUSK = "terra-music";
-let MU = (() => { try { return {on: false, t: 0, vol: .45, ...JSON.parse(localStorage.getItem(MUSK) || "{}")}; } catch { return {on: false, t: 0, vol: .45}; } })();
+let MU = (() => { try { const o = {on: false, t: 0, vol: .45, amb: "", ...JSON.parse(localStorage.getItem(MUSK) || "{}")}; if (o.v !== 2) { o.t = 0; o.v = 2; } return o; } catch { return {on: false, t: 0, vol: .45, amb: "", v: 2}; } })();
 const MX = {ctx: null, out: null, rev: null, bus: null, timer: null, step: 0, next: 0, amb: [], playing: false, kc: {}};
-const musSave = () => { try { localStorage.setItem(MUSK, JSON.stringify({on: MU.on, t: MU.t, vol: MU.vol})); } catch {} };
+const musSave = () => { try { localStorage.setItem(MUSK, JSON.stringify({on: MU.on, t: MU.t, vol: MU.vol, amb: MU.amb || "", v: 2})); } catch {} };
 const mHz = m => 440 * 2 ** ((m - 69) / 12);
 const mRnd = a => a[Math.floor(Math.random() * a.length)];
 function musCtx(C0) {
@@ -8350,41 +8392,35 @@ const CH = (...n) => n;
 const SC = {dor: [62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81], pen: [62, 64, 67, 69, 71, 74, 76, 79, 81, 83], insen: [62, 63, 67, 69, 72, 74, 75, 79, 81, 84], maj: [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79]};
 let mel = 5; const walk = sc => { mel = Math.max(0, Math.min(sc.length - 1, mel + mRnd([-2, -1, -1, 1, 1, 2, 0]))); return sc[mel]; };
 const TRACKS = [
-  {name: "Bonfire Rest", lv: 1.3, sub: "Campfire guitar under the stars", col: "#ff9f43", bpm: 62, steps: 6, amb: ["fire"],
+  {name: "Gymnopedie No. 1", sub: "Satie, played slow and soft", col: "#f2c84b", cat: "piano", file: "gymnopedie-no-1", lv: .6, amb: []},
+  {name: "Clear Waters", sub: "Gentle solo piano", col: "#f2c84b", cat: "piano", file: "clear-waters", lv: .6, amb: []},
+  {name: "Moonstone", sub: "Quiet piano, late at night", col: "#f2c84b", cat: "piano", file: "moonstone", lv: .6, amb: []},
+  {name: "Late Night Radio", sub: "Electric piano, soft drums", col: "#b07cff", cat: "lofi", file: "late-night-radio", lv: .6, amb: []},
+  {name: "Study And Relax", sub: "Sax, keys and a lazy beat", col: "#b07cff", cat: "lofi", file: "study-and-relax", lv: .6, amb: []},
+  {name: "Night in Venice", sub: "Alto sax over warm keys", col: "#b07cff", cat: "lofi", file: "night-in-venice", lv: .6, amb: []},
+  {name: "Windswept", sub: "Guitar and strings", col: "#ff9f43", cat: "acoustic", file: "windswept", lv: .6, amb: []},
+  {name: "Clear Air", sub: "Guitar and piano", col: "#ff9f43", cat: "acoustic", file: "clear-air", lv: .6, amb: []},
+  {name: "Midnight Tale", sub: "Guitar and lute by candlelight", col: "#ff9f43", cat: "acoustic", file: "midnight-tale", lv: .6, amb: []},
+  {name: "Floating Cities", sub: "Slow synths, drifting", col: "#4fd1c5", cat: "ambient", file: "floating-cities", lv: .6, amb: []},
+  {name: "Frozen Star", sub: "Harp, choir and flutes", col: "#4fd1c5", cat: "ambient", file: "frozen-star", lv: .6, amb: []},
+  {name: "Ishikari Lore", sub: "Koto and flute, mountain air", col: "#4fd1c5", cat: "ambient", file: "ishikari-lore", lv: .6, amb: []},
+  {name: "Bonfire Rest", cat: "live", lv: 1.3, sub: "Campfire guitar under the stars", col: "#ff9f43", bpm: 62, steps: 6, amb: ["fire"],
     prog: [CH(50, 57, 62, 65, 69), CH(46, 53, 58, 62, 69), CH(53, 57, 60, 65, 69), CH(48, 55, 60, 64, 67)],
     step(i, t, c, B) { const s = i % 6; X.pluck(B, t, c[[0, 2, 3, 4, 3, 2][s]] + (s === 3 ? 12 : 0), s ? .16 : .26, .45);
       if (!s) X.pad(B, t, c.slice(1, 4), .022, 6, 700); if (s === 4 && Math.random() < .45) X.pluck(B, t, walk(SC.dor) + 12, .1, .7); X.crackle(B, t, 2); }},
-  {name: "Lantern Lofi", lv: 0.9, sub: "Rainy window, warm keys, slow beat", col: "#b07cff", bpm: 74, steps: 8, amb: ["vinyl", "rain"], swing: .14,
-    prog: [CH(55, 62, 65, 69, 72), CH(48, 58, 62, 64, 67), CH(53, 60, 64, 67, 69), CH(50, 60, 62, 65, 69)],
-    step(i, t, c, B) { const s = i % 8; if (!s) { c.slice(1).forEach((m, k) => X.ep(B, t + k * .012, m, .055, 3.2)); X.bass(B, t, c[0] - 12, .16, 1.4); }
-      if (s === 5) c.slice(2, 4).forEach(m => X.ep(B, t, m + 12, .03, 1.2)); if (s === 0 || s === 5) X.kick(B, t, .26); if (s === 4) X.snare(B, t, .045);
-      X.hat(B, t, s % 2 ? .012 : .02); if (s === 6 && Math.random() < .4) X.ep(B, t, walk(SC.dor) + 12, .035, 1.6); if (Math.random() < .3) X.drop(B, t, 1); }},
-  {name: "Northern Lights", lv: 0.65, sub: "Slow pads and glass bells", col: "#4fd1c5", bpm: 48, steps: 4, amb: ["wind"],
-    prog: [CH(45, 57, 64, 69, 71), CH(41, 57, 60, 65, 69), CH(48, 55, 62, 64, 67), CH(43, 55, 59, 62, 69)],
-    step(i, t, c, B) { const s = i % 4; if (!s) { X.pad(B, t, c.slice(1), .03, 7, 1100); X.bass(B, t, c[0], .08, 4); }
-      if (Math.random() < .5) X.bell(B, t + Math.random() * .3, walk(SC.pen) + 12, .045, 6); }},
-  {name: "Rain at the Inn", lv: 1, sub: "A music box by the window", col: "#7fc4ff", bpm: 84, steps: 8, amb: ["rain"],
+  {name: "Rain at the Inn", cat: "live", lv: 1, sub: "A music box by the window", col: "#7fc4ff", bpm: 84, steps: 8, amb: ["rain"],
     prog: [CH(48, 60, 64, 67), CH(45, 60, 64, 69), CH(41, 60, 65, 69), CH(43, 59, 62, 67)],
     step(i, t, c, B) { const s = i % 8; if (!s) { X.pad(B, t, c.slice(1), .02, 3.4, 800); X.bass(B, t, c[0], .08, 2); }
       const pat = [3, 2, 1, 2, 3, 1, 2, 1]; X.box(B, t, c[pat[s]] + 12, s % 2 ? .04 : .06); if (s % 4 === 3 && Math.random() < .5) X.box(B, t + .15, walk(SC.maj) + 12, .035); X.drop(B, t, 3); }},
-  {name: "Tavern Hearth", lv: 2, sub: "A lute by the fire, late evening", col: "#e8c15a", bpm: 96, steps: 6, amb: ["fire", "hum"],
-    prog: [CH(45, 57, 60, 64), CH(43, 55, 59, 62), CH(41, 57, 60, 65), CH(40, 56, 59, 64)],
-    step(i, t, c, B) { const s = i % 6; if (!s) X.pluck(B, t, c[0], .3, .35);
-      if (s === 2 || s === 4) c.slice(1).forEach((m, k) => X.pluck(B, t + k * .018, m, .12, .55, 2));
-      if ((s === 1 || s === 3 || s === 5) && Math.random() < .55) X.pluck(B, t, walk(SC.dor) + 7, .11, .6, 2); X.crackle(B, t, 1); }},
-  {name: "Tidepool", lv: 1.6, sub: "Harp and waves at low tide", col: "#4f9de8", bpm: 60, steps: 8, amb: ["waves"],
+  {name: "Tidepool", cat: "live", lv: 1.6, sub: "Harp and waves at low tide", col: "#4f9de8", bpm: 60, steps: 8, amb: ["waves"],
     prog: [CH(48, 55, 64, 71, 76), CH(45, 52, 60, 67, 72), CH(41, 48, 57, 64, 69), CH(43, 50, 59, 62, 67)],
     step(i, t, c, B) { const s = i % 8, up = [0, 1, 2, 3, 4, 3, 2, 1][s]; X.pluck(B, t, c[up] + (up > 2 ? 0 : 12), .14, .3, 3.5); if (!s) X.pad(B, t, c.slice(2), .018, 5, 600); }},
-  {name: "Shrine in the Mist", lv: 2.4, sub: "Koto and temple bells, mountain air", col: "#ff6f91", bpm: 56, steps: 8, amb: ["wind"],
-    prog: [CH(38, 50, 57, 62), CH(39, 51, 58, 63), CH(36, 48, 55, 60), CH(38, 50, 57, 62)],
-    step(i, t, c, B) { const s = i % 8; if (!s) X.pluck(B, t, c[0], .2, .25, 4);
-      if ([0, 3, 5].includes(s) || Math.random() < .2) X.pluck(B, t, walk(SC.insen), .15, .8, 2.5); if (i % 32 === 16) X.bell(B, t, 74, .05, 8); }},
-  {name: "Starfield", lv: 0.7, sub: "Deep drones and distant signals", col: "#9fb3ff", bpm: 40, steps: 4, amb: ["hum"],
+  {name: "Starfield", cat: "live", lv: 0.7, sub: "Deep drones and distant signals", col: "#9fb3ff", bpm: 40, steps: 4, amb: ["hum"],
     prog: [CH(38, 45, 57, 62, 64), CH(36, 43, 55, 62, 64)],
     step(i, t, c, B) { const s = i % 4; if (!s) X.pad(B, t, c, .028, 9, 700); if (Math.random() < .35) X.bell(B, t, walk(SC.pen) + 12, .03, 9); }},
 ];
 function musSched() {
-  const C = MX.ctx, tr = TRACKS[MU.t], dt = 60 / tr.bpm / 2;   // steps are eighths
+  const C = MX.ctx, tr = TRACKS[MU.t]; if (tr.file) return; const dt = 60 / tr.bpm / 2;   // steps are eighths
   while (MX.next < C.currentTime + .6) {
     const bar = Math.floor(MX.step / tr.steps), chord = tr.prog[bar % tr.prog.length];
     const sw = tr.swing && MX.step % 2 ? dt * tr.swing : 0;
@@ -8392,8 +8428,18 @@ function musSched() {
     MX.step++; MX.next += dt;
   }
 }
+const MUCAT = {piano: "Calm piano", lofi: "Lo-fi", acoustic: "Acoustic", ambient: "Ambient", live: "Made live in your browser"};
+const MUAMB = [["", "None"], ["rain", "Rain"], ["fire", "Campfire"], ["waves", "Waves"], ["wind", "Wind"]];
+function musFile(tr) {   // a real recording (Kevin MacLeod, incompetech.com, CC BY 4.0) streamed through the same bus, so volume and crossfades still work
+  const a = new Audio("music/" + tr.file + ".m4a"); a.preload = "auto";
+  try { const src = MX.ctx.createMediaElementSource(a); src.connect(MX.bus.g); } catch {}
+  MX.bus.wet.gain.value = 0;
+  a.onended = () => { if (MX.audio === a && MX.playing) musPlay(MU.t + 1); };
+  a.play().catch(() => {}); MX.audio = a;
+}
 function musStop(fade = 1.5) {
   clearInterval(MX.timer); MX.timer = null; MX.playing = false;
+  if (MX.audio) { const a = MX.audio; MX.audio = null; setTimeout(() => { try { a.pause(); a.src = ""; } catch {} }, fade * 1000 + 200); }
   if (MX.bus && MX.ctx) { const g = MX.bus.g.gain, t = MX.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade);
     const old = MX.amb; MX.amb = []; setTimeout(() => old.forEach(n => { try { n.stop(); } catch {} }), fade * 1000 + 200); }
   musUI();
@@ -8403,9 +8449,10 @@ function musPlay(t) {
   const C = musCtx(); C.resume?.();
   if (MX.playing) musStop(1.2);
   MX.bus = musBus(); const g = MX.bus.g.gain; g.setValueAtTime(0, C.currentTime); g.linearRampToValueAtTime(TRACKS[MU.t].lv || 1, C.currentTime + 2.5);
-  TRACKS[MU.t].amb.forEach(k => musAmb(MX.bus, k));
-  MX.step = 0; MX.next = C.currentTime + .1; mel = 5; MX.playing = true; MU.on = true; musSave();
-  musSched(); MX.timer = setInterval(musSched, 120); musUI();
+  const tr = TRACKS[MU.t], ambs = new Set(tr.amb); if (MU.amb) ambs.add(MU.amb); ambs.forEach(k => musAmb(MX.bus, k));
+  MX.playing = true; MU.on = true; musSave();
+  if (tr.file) musFile(tr); else { MX.step = 0; MX.next = C.currentTime + .1; mel = 5; musSched(); MX.timer = setInterval(musSched, 120); }
+  musUI();
 }
 function musToggle() { if (MX.playing) { MU.on = false; musSave(); musStop(); } else musPlay(); }
 function musVol(v) { MU.vol = +v; musSave(); if (MX.out) MX.out.gain.setTargetAtTime(MU.vol * MU.vol * 3, MX.ctx.currentTime, .05); }
@@ -8420,12 +8467,13 @@ function musHTML() {
       <div class="mnow"><div class="kick">${MX.playing ? "Now playing" : "Rest here, traveller"}</div><h3>${esc(tr.name)}</h3><div class="mut">${esc(tr.sub)}</div>
       <div class="mctl"><button class="btn sec" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="btn sec" data-do="musNext" aria-label="Next">&#9654;&#9654;</button></div>
       <label class="mvol">Volume <input type="range" id="musvol" min="0" max="1" step=".01" value="${MU.vol}"></label></div></div>
-    <div class="mlist">${TRACKS.map((t, i) => `<button class="mutrack ${i === MU.t ? "cur" : ""} ${i === MU.t && MX.playing ? "play" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}">
-      <span class="mdot"></span><b>${esc(t.name)}</b><span class="mut tiny">${esc(t.sub)}</span>${i === MU.t && MX.playing ? `<i class="meq"><b></b><b></b><b></b></i>` : ""}</button>`).join("")}</div>
-    <div class="mut tiny" style="margin-top:12px">Every track is played live by your browser, so it never loops the same way twice. It remembers your track and volume. Switching decks reloads the page, so the music picks up again on your next click. The music icon in the top bar plays and pauses it.</div>`;
+    <div class="mamb"><span class="mut tiny">Add a sound underneath</span>${MUAMB.map(([k, n]) => `<button class="chip ${(MU.amb || "") === k ? "on" : ""}" data-do="musAmbPick" data-arg="${k}">${n}</button>`).join("")}</div>
+    ${Object.entries(MUCAT).map(([c, cn]) => `<div class="kick mcat">${cn}</div><div class="mlist">${TRACKS.map((t, i) => t.cat !== c ? "" : `<button class="mutrack ${i === MU.t ? "cur" : ""} ${i === MU.t && MX.playing ? "play" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}">
+      <span class="mdot"></span><b>${esc(t.name)}</b><span class="mut tiny">${esc(t.sub)}</span>${i === MU.t && MX.playing ? `<i class="meq"><b></b><b></b><b></b></i>` : ""}</button>`).join("")}</div>`).join("")}
+    <div class="mut tiny" style="margin-top:12px">Recordings by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0. The last group is played live by your browser, so it never loops the same way twice. Tracks play on into the next one. Switching decks reloads the page, so the music picks up again on your next click.</div>`;
 }
 function musWire() { const r = $("#musvol"); if (r) r.oninput = () => musVol(r.value); }
-Object.assign(ACT, {musToggle: () => musToggle(), musPick: i => musPlay(+i), musNext: () => musPlay(MU.t + 1), musPrev: () => musPlay(MU.t - 1)});
+Object.assign(ACT, {musAmbPick: k => { MU.amb = k || ""; musSave(); if (MX.playing) musPlay(); else musUI(); }, musToggle: () => musToggle(), musPick: i => musPlay(+i), musNext: () => musPlay(MU.t + 1), musPrev: () => musPlay(MU.t - 1)});
 // browsers block sound until a click: if music was on last time, start it on the first click anywhere
 if (MU.on) { const go = e => { if (e.target.closest?.('[data-do="musToggle"],[data-do="musPick"]')) return; document.removeEventListener("pointerdown", go, true); if (!MX.playing) musPlay(); };
   document.addEventListener("pointerdown", go, true); }
@@ -8487,9 +8535,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=16">
-<script>window.GAMES_V = 16;</script>
-<script src="games.js?v=16"></script>
+<link rel="stylesheet" href="games.css?v=17">
+<script>window.GAMES_V = 17;</script>
+<script src="games.js?v=17"></script>
 
 
 </body></html>
