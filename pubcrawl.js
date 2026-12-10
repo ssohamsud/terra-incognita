@@ -1,6 +1,6 @@
 /* ================================================================== THE QUIZ CRAWL
-   A pub quiz crawl across the Tube: 10 pubs at real stations, each with its own theme and three rival teams that get sharper
-   down the line. A night = 6 rounds: General knowledge, Picture round (flags + landmark photos), Geography from YOUR decks,
+   A pub quiz crawl across the Tube: a pub at every Underground station (pubs.json, 270 in 13 areas), each with a theme and three rival
+   teams, sharper the further from the West End. Top two opens the pubs next door; a win = 1-3 stars (margin 5+ / 10+ without choices). A night = 6 rounds: General knowledge, Picture round (flags + landmark photos), Geography from YOUR decks,
    Lightning (12 s a question, 1 point each), the pub's Specialist round, and a Final wager.
    BETTING THAT STAYS FUN: in the 4-question rounds you hold beer mats 1-4 and must use each mat once. You place a mat
    BEFORE the question appears, seeing only its category + difficulty, so you bet on what you know about a topic, not on a
@@ -12,18 +12,7 @@
 (function () {
 "use strict";
 const K = window.GAMEKIT, {sfx, gEarn, gStat, gSave, rnd, pick, shuffle, wait, auTag, burst, floatTxt, shake, randEq, figure, clamp} = K, QPK = K.qp;
-const PUBS = [
-  {name: "The Final Whistle", st: "Wembley Park", x: 307.6, y: 130.1, theme: "Sport", via: ["Metropolitan", "#9a0057"], rivals: ["The Offside Rule", "Extra Time Lords", "The Half-Time Oranges"]},
-  {name: "The Deerstalker", st: "Baker Street", x: 413.2, y: 236.5, theme: "Books", via: ["Circle", "#ffd200"], rivals: ["Elementary, My Dear", "The Baker Street Irregulars", "Novel Approach"]},
-  {name: "The Lost Platform", st: "King's Cross St Pancras", x: 531.0, y: 224.5, theme: "Society & Culture", via: ["Northern", "#9aa3ad"], rivals: ["The Departure Lounge", "Platform Shoes", "Mind the Gap Year"]},
-  {name: "The Amp & Anchor", st: "Camden Town", x: 455.1, y: 199.2, theme: "Music", via: ["Northern", "#9aa3ad"], rivals: ["Mic Drop", "The Amp-ersands", "Camden Lock-Ins"]},
-  {name: "The Silver Screen", st: "Leicester Square", x: 449.9, y: 314.1, theme: "Film & TV", via: ["Piccadilly", "#3b5bd6"], rivals: ["Popcorn Pundits", "Reel Talk", "Box Office Poison"]},
-  {name: "The Fossil & Flask", st: "South Kensington", x: 350.9, y: 371.7, theme: "Science", via: ["District", "#00a04a"], rivals: ["E = MC Hammered", "The Lab Rats", "Dino Might"]},
-  {name: "The Division Bell", st: "Westminster", x: 422.1, y: 357.1, theme: "History", via: ["Jubilee", "#a1a5a7"], rivals: ["The Back Benchers", "Order! Order!", "Magna Carta-graphers"]},
-  {name: "The Hungry Barrow", st: "London Bridge", x: 575.8, y: 359.9, theme: "Food & Drink", via: ["Northern", "#9aa3ad"], rivals: ["The Pie Hards", "Gin & Platonic", "Borough Grubs"]},
-  {name: "The Ledger & Lantern", st: "Bank", x: 566.8, y: 304.9, theme: "General", via: ["DLR", "#00a6aa"], rivals: ["The Bankers' Draft", "Bull & Bear", "Small Change"]},
-  {name: "The Meridian Arms", st: "Cutty Sark (Greenwich)", x: 741.3, y: 456.4, theme: "Geography", via: null, rivals: ["Greenwich Mean Team", "The Know-It-Alls", "The Quizzard Kings"]},
-];
+let PUBS = [], PM = null;   // pubs.json: 270 pubs, one per Underground station, in 13 London areas (jarvis/geo/pubs/build_pubs.py)
 const CATS = ["Science", "Film & TV", "Books", "Geography", "History", "Music", "Society & Culture", "Food & Drink", "General", "Sport"];
 const ROUNDS = [
   {id: "gk", name: "General Knowledge", n: 4, mats: true, blurb: "Anything goes."},
@@ -36,16 +25,21 @@ const ROUNDS = [
 const LVL = {1: "Easy", 2: "Medium", 3: "Hard"};
 const GEO_DECKS = new Set(["world", "cur", "cap", "flag", "city", "riv", "sea", "mtn", "pop", "iso", "tel", "apt", "lm"]);
 const PC = {root: null, N: null, bank: null, flags: null, lm: null, lmimg: null, timer: null};
-const ST = () => { const s = gStat("pc"); s.pubs ||= {}; s.seen ||= []; return s; };
-const unlocked = i => i === 0 || (ST().pubs[i - 1]?.place || 9) <= 2;
+const ST = () => { const s = gStat("pc"); s.pubs ||= {}; s.seen ||= []; s.p2 ||= {};
+  if (PM && !s.mig2) { PUBS.forEach((p, i) => { const o = p.old != null ? s.pubs[p.old] : null; if (o && !s.p2[i]) s.p2[i] = {...o, stars: o.place === 1 ? 1 : 0}; }); s.mig2 = 1; }
+  return s; };
+const rec = i => ST().p2[i];
+const unlocked = i => PM.start.includes(i) || !!rec(i) || PUBS[i].nb.some(j => (rec(j)?.place || 9) <= 2);
+const starsOf = i => rec(i)?.stars || 0;
 
 /* ---------------------------------------------------------------- data */
 async function loadAll() {
   if (!PC.bank) { const b = await pubBank(); PC.bank = Object.values(b.items).filter(it => !it.list && it.d <= 3 && !it.ctx); }
   if (!PC.flags) { try { await K.bpLoad(); PC.flags = (await (await fetch("flags.json")).json()).answers.filter(a => K.BP.flags?.[a.code]); const fame = Object.fromEntries((K.BP.data || []).map(r => [r.code, r.fame])); PC.flags.forEach(a => a.fame = fame[a.code] ?? 20); } catch { PC.flags = []; } }
+  if (!PM) { PM = await (await fetch("pubs.json")).json(); PUBS = PM.pubs; }
   if (!PC.lm) { fetch("landmarks.json").then(r => r.json()).then(d => { PC.lm = d.answers; }).catch(() => {}); fetch("lmimg.json").then(r => r.json()).then(d => { PC.lmimg = d; }).catch(() => {}); PC.lm = PC.lm || null; }
 }
-const tierOf = i => i < 3 ? 0 : i < 6 ? 1 : 2;
+const tierOf = i => { const lv = PUBS[i]?.lv || 1; return lv <= 6 ? 0 : lv <= 13 ? 1 : 2; };
 const dPick = i => { const t = tierOf(i), r = Math.random(); return t === 0 ? (r < .45 ? 1 : 2) : t === 1 ? (r < .15 ? 1 : r < .7 ? 2 : 3) : (r < .45 ? 2 : 3); };
 function pubQ(N, cat, d) {
   const seen = new Set(ST().seen), used = N.used;
@@ -93,8 +87,8 @@ async function roundQs(N, r) {
 
 /* ---------------------------------------------------------------- rivals */
 function makeRivals(i) {
-  const P = PUBS[i], base = .32 + .05 * i;   // pub 1 ~ a casual team, the Meridian ~ a strong one
-  return P.rivals.map((name, k) => ({name, eq: randEq(), score: 0, round: 0, acc: clamp(base + (k - 1) * .06 + (i === 9 && k === 2 ? .08 : 0), .3, .9),
+  const P = PUBS[i], base = .30 + .48 * (P.lv - 1) / 19;   // level 1 (the West End) ~ casual teams, level 20 (end of the lines) ~ sharp ones
+  return P.rivals.map((name, k) => ({name, eq: randEq(), score: 0, round: 0, acc: clamp(base + (k - 1) * .06 + (P.lv >= 18 && k === 2 ? .05 : 0), .26, .9),
     str: shuffle(CATS).slice(0, 2).concat(k === 0 ? [P.theme] : []), joker: 1 + rnd(5) === 3 ? 4 : [0, 1, 2, 4][rnd(4)]}));
 }
 const rivalP = (R, q) => clamp(R.acc + (R.str.includes(q.cat) ? .18 : 0) + ({1: .18, 2: 0, 3: -.17}[q.d] || 0), .05, .97);
@@ -109,28 +103,62 @@ function rivalsPlay(N, r, qs) {
 }
 
 /* ---------------------------------------------------------------- screens */
+const STAR = n => [1, 2, 3].map(k => `<i class="pc-st ${k <= n ? "on" : ""}"></i>`).join("");
+const pubState = i => { const r = rec(i); return r?.place === 1 ? "gold s" + (r.stars || 1) : r?.place === 2 ? "silver" : unlocked(i) ? "open" : "lock"; };
 function hub() {
   stopTimer(); const st = ST();
-  const xs = PUBS.map(p => p.x), ys = PUBS.map(p => p.y), x0 = Math.min(...xs) - 60, y0 = Math.min(...ys) - 40, w = Math.max(...xs) - x0 + 60, h = Math.max(...ys) - y0 + 50;
-  const legs = PUBS.slice(0, -1).map((p, i) => { const q = PUBS[i + 1], on = unlocked(i + 1); return `<path class="pc-leg ${on ? "on" : ""}" d="M${p.x} ${p.y} L${q.x} ${p.y + (q.y - p.y) * .02} L${q.x} ${q.y}" stroke="${p.via[1]}" style="--i:${i}"/>`; }).join("");
-  const nodes = PUBS.map((p, i) => { const s = st.pubs[i], u = unlocked(i), cls = s?.place === 1 ? "gold" : s?.place === 2 ? "silver" : u ? "open" : "lock";
-    return `<g class="pc-node ${cls}" data-i="${i}" transform="translate(${p.x} ${p.y})"><circle r="9"/><circle class="in" r="4.5"/><text y="-15">${esc(p.st.replace(/ \(.*\)/, ""))}</text></g>`; }).join("");
-  const next = PUBS.findIndex((p, i) => unlocked(i) && (st.pubs[i]?.place || 9) > 1);
-  PC.root.innerHTML = `<div class="pc-hub"><button class="gback" data-do="openGames">&larr; Games</button>
-    <div class="pc-hh"><div><div class="kick">The Quiz Crawl</div><h2 class="pxh">A pub quiz crawl across the Tube</h2>
-      <p class="mut">Ten pubs, ten themes, thirty rival teams. Finish in the top two to take the Tube to the next pub; win to conquer it.</p></div>
-      <div class="pc-tot"><b>${Object.values(st.pubs).filter(p => p.place === 1).length}</b><small>of 10 conquered</small></div></div>
-    <div class="pc-map"><svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid meet"><g class="pc-thames"><path d="M${x0} ${y0 + h * .78} C ${x0 + w * .3} ${y0 + h * .55}, ${x0 + w * .45} ${y0 + h * .95}, ${x0 + w * .62} ${y0 + h * .7} S ${x0 + w * .85} ${y0 + h * .62}, ${x0 + w} ${y0 + h * .9}"/></g>${legs}${nodes}</svg></div>
-    <div class="pc-pubs">${PUBS.map((p, i) => { const s = st.pubs[i], u = unlocked(i); return `<button class="pc-pub ${i === next ? "next" : ""} ${u ? "" : "lock"}" ${u ? `data-do="pcPub" data-arg="${i}"` : "disabled"}>
-      <span class="pc-pn">${i + 1}</span><div><b>${esc(p.name)}</b><small>${esc(p.st)} · ${esc(p.theme)}</small></div>
-      <em>${s?.place === 1 ? `<i class="pint gold"></i>Conquered` : s?.place === 2 ? `<i class="pint silver"></i>Through` : u ? (s ? `Best: ${ord(s.place)}` : "Open") : "Locked"}</em></button>`; }).join("")}</div>
-    <div class="pc-how"><b>How betting works.</b> In four-question rounds you hold beer mats 1 to 4 and must use each one once. You place a mat <i>before</i> the question appears, seeing only its category and difficulty. Pick a <b>Joker</b> round before the night to double it. The Final is the only free bet: stake any part of your score, with the rivals' scores in front of you.</div>
+  const won = PUBS.filter((p, i) => rec(i)?.place === 1).length, stars = PUBS.reduce((t, p, i) => t + starsOf(i), 0);
+  const open = PUBS.map((p, i) => i).filter(i => unlocked(i) && (rec(i)?.place || 9) > 1).sort((a, b) => PUBS[a].lv - PUBS[b].lv);
+  if (PC.sel == null || !PUBS[PC.sel]) PC.sel = open[0] ?? PM.start[0];
+  const nodes = PUBS.map((p, i) => `<g class="pc-node ${pubState(i)}" data-i="${i}" style="transform:translate(${p.x}px,${p.y}px) scale(var(--k))"><circle class="hit" r="7"/><circle class="ring" r="3.6"/><circle class="in" r="1.9"/>${starsOf(i) ? `<g class="pst">${[0, 1, 2].map(k => `<circle cx="${(k - 1) * 2.6}" cy="5.8" r="1" class="${k < starsOf(i) ? "on" : ""}"/>`).join("")}</g>` : ""}<text y="-5.5">${esc(p.st.replace(/ \(.*\)/, "").replace(" International", ""))}</text></g>`).join("");
+  const areaLbl = PM.areas.map((a, k) => `<text class="pc-alab" x="${a.x}" y="${a.y}" style="fill:${a.col}">${esc(a.name)}</text>`).join("");
+  PC.root.innerHTML = `<div class="pc-hub wide"><button class="gback" data-do="openGames">&larr; Games</button>
+    <div class="pc-hh"><div><div class="kick">The Quiz Crawl</div><h2 class="pxh">Conquer London, one pub at a time</h2>
+      <p class="mut">A pub at every Underground station. Finish in the top two to open the pubs next door; win to conquer it, and win big for more stars.</p></div>
+      <div class="pc-tots"><div class="pc-tot"><b>${won}</b><small>of ${PUBS.length} conquered</small></div><div class="pc-tot st"><b>${stars}</b><small>of ${PUBS.length * 3} stars</small></div></div></div>
+    <div class="pc-mapwrap"><div class="pc-map big" id="pcMap"><svg id="pcSvg" viewBox="0 0 990 645" preserveAspectRatio="xMidYMid meet"><image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/><rect class="pc-veil" x="-50" y="-50" width="1100" height="750"/><g class="pc-areas">${areaLbl}</g>${nodes}</svg>
+        <div class="pc-zoom"><button data-z="1.4">+</button><button data-z="0.7">&minus;</button><button data-z="0">&#8962;</button></div>
+        <div class="pc-key"><span><i class="k open"></i>Open</span><span><i class="k silver"></i>Through</span><span><i class="k gold"></i>Conquered</span><span><i class="k lock"></i>Locked</span></div></div>
+      <div class="pc-side"><div id="pcSel"></div>
+        <div class="pc-areal"><div class="kick">Areas</div>${PM.areas.map((a, k) => { const mem = PUBS.map((p, i) => i).filter(i => PUBS[i].area === k), w = mem.filter(i => rec(i)?.place === 1).length, sts = mem.reduce((t, i) => t + starsOf(i), 0), op = mem.some(i => unlocked(i));
+          return `<button class="pc-area ${op ? "" : "lock"}" data-a="${k}"><i style="background:${a.col}"></i><div><b>${esc(a.name)}</b><span class="pc-abar"><em style="width:${(100 * sts / (3 * mem.length)).toFixed(1)}%;background:${a.col}"></em></span></div><small>${w}/${mem.length}<br><span class="mut">${sts}/${3 * mem.length} &#9733;</span></small></button>`; }).join("")}</div></div></div>
+    <div class="pc-how"><b>Stars.</b> Win the night for 1 star, win by 5+ points for 2, and by 10+ without showing the choices for 3. Rivals get sharper the further you go from the West End.
+      <b>Betting.</b> In four-question rounds you hold beer mats 1 to 4 and must use each one once, placed <i>before</i> the question appears. Pick a <b>Joker</b> round to double it. The Final is the only free bet.</div>
   </div>`;
-  PC.root.querySelectorAll(".pc-node").forEach(n => n.onclick = () => { const i = +n.dataset.i; if (unlocked(i)) pcPub(i); });
+  const svg = $("#pcSvg"), pts = PUBS.map(p => [p.x, p.y]);
+  const fit = ids => { const xs = ids.map(i => PUBS[i].x), ys = ids.map(i => PUBS[i].y); let x0 = Math.min(...xs) - 30, y0 = Math.min(...ys) - 30, w = Math.max(...xs) - x0 + 30, h = Math.max(...ys) - y0 + 30;
+    const r = 990 / 645; if (w / h < r) { const nw = h * r; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / r; y0 -= (nh - h) / 2; h = nh; } return [x0, y0, w, h]; };
+  PC.vb ||= fit(PUBS.map((p, i) => i).filter(i => PUBS[i].lv <= 2 || unlocked(i)));
+  const setVB = () => { const [x, y, w, h] = PC.vb; svg.setAttribute("viewBox", `${x} ${y} ${w} ${h}`); svg.style.setProperty("--k", Math.max(.32, Math.min(1.25, w / 700)).toFixed(3)); svg.classList.toggle("near", w < 330); svg.classList.toggle("far", w > 560); };
+  const zoom = (f, cx, cy) => { const [x, y, w, h] = PC.vb, nw = clamp(w / f, 90, 1100), nh = nw * h / w; cx ??= x + w / 2; cy ??= y + h / 2; PC.vb = [cx - (cx - x) * nw / w, cy - (cy - y) * nh / h, nw, nh]; setVB(); };
+  setVB();
+  const toSvg = e => { const r = svg.getBoundingClientRect(), [x, y, w, h] = PC.vb, s = Math.max(w / r.width, h / r.height), ox = (r.width - w / s) / 2, oy = (r.height - h / s) / 2; return [x + (e.clientX - r.left - ox) * s, y + (e.clientY - r.top - oy) * s, s]; };
+  svg.addEventListener("wheel", e => { e.preventDefault(); const [cx, cy] = toSvg(e); zoom(e.deltaY < 0 ? 1.18 : 1 / 1.18, cx, cy); }, {passive: false});
+  let drag = null;
+  svg.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, vb: [...PC.vb], s: toSvg(e)[2], moved: 0}; });
+  window.addEventListener("pointermove", PC.pm = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = 1; if (!drag.moved) return; PC.vb = [drag.vb[0] - dx * drag.s, drag.vb[1] - dy * drag.s, drag.vb[2], drag.vb[3]]; setVB(); });
+  window.addEventListener("pointerup", PC.pu = e => { if (drag && !drag.moved) { const n = e.target.closest?.(".pc-node"); if (n) selPub(+n.dataset.i); } drag = null; }, {once: false});
+  svg.addEventListener("dblclick", e => { const n = e.target.closest(".pc-node"); if (n && unlocked(+n.dataset.i)) pcPub(+n.dataset.i); });
+  PC.root.querySelectorAll(".pc-zoom button").forEach(b => b.onclick = () => { const z = +b.dataset.z; if (z) zoom(z); else { PC.vb = fit(PUBS.map((p, i) => i)); setVB(); } });
+  PC.root.querySelectorAll(".pc-area").forEach(b => b.onclick = () => { const k = +b.dataset.a; PC.vb = fit(PUBS.map((p, i) => i).filter(i => PUBS[i].area === k)); setVB(); sfx("click");
+    const o = PUBS.map((p, i) => i).filter(i => PUBS[i].area === k && unlocked(i) && (rec(i)?.stars || 0) < 3).sort((a, b) => PUBS[a].lv - PUBS[b].lv)[0]; if (o != null) selPub(o); });
+  selPub(PC.sel, true);
+}
+function selPub(i, quiet) {
+  PC.sel = i; const p = PUBS[i], r = rec(i), u = unlocked(i), a = PM.areas[p.area];
+  PC.root.querySelectorAll(".pc-node.sel").forEach(n => n.classList.remove("sel")); PC.root.querySelector(`.pc-node[data-i="${i}"]`)?.classList.add("sel");
+  if (!quiet) sfx("click");
+  const nbOpen = p.nb.filter(j => !unlocked(j)).length;
+  $("#pcSel").innerHTML = `<div class="pc-card2 ${u ? "" : "lock"}"><div class="pc-c2h"><small style="color:${a.col}">${esc(a.name)} · level ${p.lv}</small><b>${esc(p.name)}</b><span>${esc(p.st)}</span>
+      <div class="pc-lines">${p.cols.map(c => `<i style="background:${c}"></i>`).join("")}</div></div>
+    <div class="pc-c2r"><div><small>Theme</small><b>${esc(p.theme)}</b></div><div><small>Stars</small><b class="pc-stars">${STAR(r?.stars || 0)}</b></div><div><small>Best</small><b>${r ? `${ord(r.place)} · ${r.best}` : "-"}</b></div></div>
+    <div class="pc-c2t"><small>Tonight's rivals</small>${p.rivals.map(n => `<span>${esc(n)}</span>`).join("")}</div>
+    ${u ? `<button class="pxbtn big" data-do="pcPub" data-arg="${i}">${r?.place === 1 ? (r.stars < 3 ? "Go back for more stars" : "Play here again") : r ? "Try again" : "Quiz night here"} &rarr;</button>${nbOpen && !(r?.place <= 2) ? `<p class="mut tiny">Finish top two to open ${nbOpen} pub${nbOpen > 1 ? "s" : ""} next door.</p>` : ""}`
+      : `<p class="mut tiny">Locked. Finish top two at a pub next door: ${p.nb.filter(j => unlocked(j)).map(j => esc(PUBS[j].st)).join(", ") || "work your way out from the West End"}.</p>`}</div>`;
 }
 const ord = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
 function pcPub(i) {
-  i = +i; sfx("click"); const P = PUBS[i], R = makeRivals(i);
+  i = +i; sfx("click"); unbind(); const P = PUBS[i], R = makeRivals(i);
   PC.N = {i, r: -1, joker: 4, rivals: R, me: 0, used: new Set(), log: [], eq: null};
   PC.root.innerHTML = `<div class="pc-door"><button class="gback" data-do="pcHub">&larr; Map</button>
     <div class="pc-sign"><small>${esc(P.st)}</small><b>${esc(P.name)}</b><span>Quiz night · theme: ${esc(P.theme)}</span></div>
@@ -214,7 +242,7 @@ async function answer(raw, picked) {
   const ok = !!raw && (picked ? String(raw) === String(q.answer) || q.check(raw) : q.check(raw));
   let pts = 0;
   if (r.id === "fin") { pts = ok ? N.wager : -N.wager; N.finPts = pts; }
-  else if (ok) { pts = r.mats ? q.mat : 1; if (q.half && !q.mco && r.mats) pts = Math.floor(pts / 2); if (q.half && r.id === "fast") pts = 0; }
+  else if (ok) { pts = r.mats ? q.mat : 1; if (q.half && !q.mco && r.mats) pts = Math.floor(pts / 2); if (q.half && !q.mco) N.half = 1; if (q.half && r.id === "fast") pts = 0; }
   if (r.id !== "fin" && N.r === N.joker) pts *= 2;
   N.me = Math.max(0, N.me + pts); N.myRound += Math.max(0, pts); if (ok) N.right++;
   N.log.push({q: q.it?.q || q.answer, a: q.answer, ok});
@@ -265,26 +293,31 @@ function rivalFinal() {
 function endNight() {
   const N0 = PC.N; for (const R of N0.rivals) { R.round = R.pend || 0; R.score = Math.max(0, R.score + R.round); R.pend = 0; } N0.myRound = N0.finPts || 0;
   const N = PC.N, P = PUBS[N.i], st = ST(), all = [{name: "You", score: N.me, you: 1}, ...N.rivals].sort((a, b) => b.score - a.score || (a.you ? -1 : 1));
-  const place = all.findIndex(t => t.you) + 1, prev = st.pubs[N.i];
-  st.pubs[N.i] = {best: Math.max(prev?.best || 0, N.me), place: Math.min(prev?.place || 9, place), n: (prev?.n || 0) + 1};
+  const place = all.findIndex(t => t.you) + 1, prev = st.p2[N.i], margin = place === 1 ? N.me - all[1].score : 0;
+  const stars = place === 1 ? 1 + (margin >= 5 ? 1 : 0) + (margin >= 10 && !N.half ? 1 : 0) : 0, before = prev?.stars || 0, wasOpen = new Set(PUBS.map((p, i) => i).filter(unlocked));
+  st.p2[N.i] = {best: Math.max(prev?.best || 0, N.me), place: Math.min(prev?.place || 9, place), n: (prev?.n || 0) + 1, stars: Math.max(before, stars)};
+  const opened = PUBS.map((p, i) => i).filter(i => unlocked(i) && !wasOpen.has(i));
   st.nights = (st.nights || 0) + 1; if (place === 1) st.wins = (st.wins || 0) + 1;
-  const au = gEarn("pc", [0, 30, 15, 6, 3][place] + Math.floor(N.me / 4)); gSave();
+  const au = gEarn("pc", Math.round([0, 30, 15, 6, 3][place] * (1 + P.lv / 20)) + Math.floor(N.me / 4) + 10 * Math.max(0, stars - before)); gSave();
   tables(true); board(place === 1 ? "Champions!" : place === 2 ? "Runners-up" : "Better luck next time", P.name); sfx(place <= 2 ? "fanfare" : "thud");
-  const nextOpen = N.i < 9 && place <= 2;
+  const nxt = (opened.length ? opened : P.nb.filter(j => unlocked(j) && (rec(j)?.place || 9) > 1)).slice(0, 3);
   $("#pcPlay").innerHTML = `<div class="pc-end ${place === 1 ? "win" : ""}"><div class="kick">${place === 1 ? "You won the night" : `You finished ${ord(place)}`}</div>
-    <h2 class="pxh">${place === 1 ? `${esc(P.name)} is yours` : place === 2 ? "Through to the next pub" : "The Tube can wait"}</h2>
+    <h2 class="pxh">${place === 1 ? `${esc(P.name)} is yours` : place === 2 ? "Through: the pubs next door are open" : "The Tube can wait"}</h2>
+    ${place === 1 ? `<div class="pc-bigstars">${STAR(stars)}</div><p class="mut tiny">${stars === 3 ? "Three stars!" : stars === 2 ? `Won by ${margin}. Win by 10+ without the choices for 3 stars.` : `Won by ${margin}. Win by 5+ for 2 stars, 10+ without the choices for 3.`}${stars > before && before ? " New best!" : ""}</p>` : ""}
     <div class="pc-podium">${all.map((t, k) => `<div class="${t.you ? "you" : ""}"><span>${ord(k + 1)}</span><b>${esc(t.name)}</b><em>${t.score}</em>${t.round != null && !t.you ? `<small>final ${t.round >= 0 ? "+" : ""}${t.round}</small>` : ""}</div>`).join("")}</div>
     <div class="pc-earn">${auTag("+" + au)} <span class="mut">Aurei tonight</span></div>
-    <div class="pc-acts">${nextOpen ? `<button class="pxbtn big" data-do="pcPub" data-arg="${N.i + 1}">Take the ${esc(P.via[0])} line to ${esc(PUBS[N.i + 1].st)} &rarr;</button>` : place > 2 ? `<button class="pxbtn big" data-do="pcPub" data-arg="${N.i}">Another night here</button>` : ""}<button class="tnav" data-do="pcHub">Crawl map</button></div></div>`;
+    ${opened.length ? `<p class="pc-opened">${opened.length} new pub${opened.length > 1 ? "s" : ""} open: ${opened.map(j => esc(PUBS[j].st)).join(", ")}</p>` : ""}
+    <div class="pc-acts">${nxt.map((j, k) => `<button class="${k ? "tnav" : "pxbtn big"}" data-do="pcPub" data-arg="${j}" title="${esc(PUBS[j].name)}">${k ? "" : "Next: "}${esc(PUBS[j].st.replace(/ \(.*\)/, "").replace(" International", ""))} &rarr;</button>`).join("")}${place > 1 || stars < 3 ? `<button class="tnav" data-do="pcPub" data-arg="${N.i}">Another night here</button>` : ""}<button class="tnav" data-do="pcHub">Crawl map</button></div></div>`;
   if (place === 1) burst($("#pcPlay .pc-end"), 70);
 }
-function pcQuit() { stopTimer(); PC.N = null; hub(); }
-function pcHub() { stopTimer(); PC.N = null; hub(); }
+function unbind() { if (PC.pm) window.removeEventListener("pointermove", PC.pm); if (PC.pu) window.removeEventListener("pointerup", PC.pu); PC.pm = PC.pu = null; }
+function pcQuit() { stopTimer(); PC.N = null; unbind(); hub(); }
+function pcHub() { stopTimer(); PC.N = null; unbind(); hub(); }
 async function start(root) {
   PC.root = root; root.innerHTML = `<div class="gload"><i></i><span>Finding a table...</span></div>`;
   try { await loadAll(); } catch { root.innerHTML = `<div class="gload"><span>Couldn't load the questions.</span><button class="tnav" data-do="openGames">Back</button></div>`; return; }
   hub();
 }
-Object.assign(ACT, {pcPub, pcStart, pcQuit, pcHub});
-K.register("pc", {start, stop: () => { stopTimer(); PC.N = null; }});
+Object.assign(ACT, {pcPub, pcStart, pcQuit, pcHub, pcSel: i => selPub(+i), pcDebug: () => PC});
+K.register("pc", {start, stop: () => { stopTimer(); PC.N = null; unbind(); }});
 })();

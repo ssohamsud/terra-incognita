@@ -10,7 +10,8 @@ const K = window.GAMEKIT, {sfx, gEarn, gStat, gSave, rnd, pick, shuffle, wait, a
 const WT = {root: null, pool: null, phase: "idle", q: null, timers: [], tab: "lake", choices: false};
 const FISH = {world: "Map Carp", cur: "Goldfish", cap: "Capital Pike", flag: "Banner Tetra", riv: "River Trout", sea: "Sea Bass", mtn: "Alpine Char", elem: "Glow Eel",
   astra: "Starfish", pres: "Oval Sturgeon", ukpm: "Westminster Kipper", sci: "Lab Guppy", ev: "Coelacanth", sp: "Cosmic Jelly", bone: "Bonefish", mus: "Mighty Mullet",
-  tube: "Tube Eel", apt: "Flying Fish", lm: "Monument Koi", city: "Urban Catfish", pop: "Shoal Sardine"};
+  tube: "Tube Eel", apt: "Flying Fish", lm: "Monument Koi", city: "Urban Catfish", pop: "Shoal Sardine", iso: "Passport Perch", tel: "Dial Dory"};
+const fishName = g => FISH[g] || `${QPK.name[g] || "Mystery"} Minnow`;
 const RAR = [["Common", "#b7c4d1", 1], ["Uncommon", "#6ee07a", 2], ["Rare", "#4fb3e8", 4], ["Legendary", "#f2c84b", 8]];
 const clear = () => { WT.timers.forEach(clearTimeout); WT.timers = []; };
 const later = (f, ms) => WT.timers.push(setTimeout(f, ms));
@@ -96,7 +97,7 @@ async function wtReel() {
   if (WT.phase !== "bite") return;
   clear(); WT.phase = "q"; WT.choices = false; sfx("click");
   const q = WT.q = chooseQ(), b = $("#wtBob"); b.className = "wt-bob float tug";
-  $("#wtCard").innerHTML = `<div class="wt-qhead"><span style="color:${RAR[q.rar][1]}">${RAR[q.rar][0]}</span> ${esc(FISH[q.g] || "Fish")} on the line...</div>${await QPK.promptHTML(q, "wt-q")}
+  $("#wtCard").innerHTML = `<div class="wt-qhead"><span style="color:${RAR[q.rar][1]}">${RAR[q.rar][0]}</span> ${esc(fishName(q.g))} on the line...</div>${await QPK.promptHTML(q, "wt-q")}
     <form id="wtForm" class="wt-form" autocomplete="off"><input id="wtIn" placeholder="Your answer..." spellcheck="false"><button class="pxbtn">Land it</button></form>
     <div class="wt-acts"><button class="tnav" data-do="wtChoices">Show choices (half Aurei)</button><button class="tnav" data-do="wtLet">Let it go</button></div><div class="wt-ch" id="wtCh"></div>`;
   QPK.light($("#wtCard"), q);
@@ -115,15 +116,16 @@ async function answer(raw) {
   WT.phase = "land"; WT.miss1 = false;
   const st = gStat("wat"); st.caught = (st.caught || 0) + 1; st.sp ||= {}; const sp = st.sp[q.g] ||= {n: 0, big: 0, r: [0, 0, 0, 0]};
   sp.n++; sp.r[q.rar]++; const rec = q.size > sp.big; if (rec) sp.big = q.size;
-  st.log = [[q.g, q.a.id, q.a.n, q.size, q.rar, Date.now(), QPK.fact(q)], ...(st.log || [])].slice(0, 40);
+  sp.ids ||= []; const fresh = !sp.ids.includes(q.a.id); if (fresh) { sp.ids.push(q.a.id); if (sp.ids.length > 800) sp.ids.shift(); }
+  st.log = [[q.g, q.a.id, q.a.n, q.size, q.rar, Date.now(), QPK.fact(q)], ...(st.log || [])].slice(0, 120);
   const got = gEarn("wat", WT.choices ? Math.max(1, Math.floor(RAR[q.rar][2] / 2)) : RAR[q.rar][2]); gSave(); K.trophyCheck?.();
   const b = $("#wtBob"); b.className = "wt-bob"; line(null); ripple(...WT.at, true); sfx("splash");
   $("#wtMe")?.classList.add("reel");
   const leap = document.createElement("div"); leap.className = "wt-leap"; leap.innerHTML = fishSVG(q.g, q.rar); leap.style.left = WT.at[0] + "%"; leap.style.top = WT.at[1] + "%"; $("#wtScene").appendChild(leap); setTimeout(() => leap.remove(), 1500);
   await wait(500); sfx(q.rar >= 2 ? "fanfare" : "ok"); $("#wtMe")?.classList.remove("reel");
   $("#wtCard").innerHTML = `<div class="wt-catch r${q.rar}"><div class="wt-fishbig">${fishSVG(q.g, q.rar)}</div>
-      <div class="kick" style="color:${RAR[q.rar][1]}">${RAR[q.rar][0]} catch${rec ? " · new record!" : ""}</div>
-      <h3 class="pxh">${esc(q.a.n)} ${esc(FISH[q.g] || "fish")}</h3><div class="mut tiny">${q.size} cm · ${esc(QPK.name[q.g])}</div>
+      <div class="kick" style="color:${RAR[q.rar][1]}">${RAR[q.rar][0]} catch${rec ? " · new record!" : ""}${fresh ? " · new for your journal" : ""}</div>
+      <h3 class="pxh">${esc(q.a.n)}</h3><div class="mut tiny">a ${esc(fishName(q.g))}</div><div class="mut tiny">${q.size} cm · ${esc(QPK.name[q.g])}</div>
       ${QPK.fact(q) && QPK.fact(q) !== q.a.n ? `<p class="wt-fact">${esc(QPK.fact(q))}</p>` : ""}<div class="wt-au">${auTag("+" + got)}</div></div>
     <button class="pxbtn big" data-do="wtAgain" id="wtAgainBtn">Cast again <kbd>Space</kbd></button>`;
   if (q.rar >= 2) burst($("#wtCard"), q.rar === 3 ? 60 : 30, ["#f2c84b", "#4fb3e8", "#fff"]);
@@ -143,13 +145,22 @@ function wtTab(t) { if (WT.phase === "q" || WT.phase === "bite") return; clear()
 
 /* ---------------------------------------------------------------- journal */
 function journal() {
-  const st = gStat("wat"), sp = st.sp || {}, decks = Object.keys(FISH).filter(g => sp[g] || (WT.pool || []).some(q => q.g === g));
-  const log = st.log || [];
+  const st = gStat("wat"), sp = st.sp || {}, inPool = new Set((WT.pool || []).map(q => q.g));
+  const decks = [...new Set([...Object.keys(sp), ...inPool])].sort((a, b) => (sp[b]?.n || 0) - (sp[a]?.n || 0));
+  const f = WT.jsp && sp[WT.jsp] ? WT.jsp : null, log = (st.log || []).filter(l => !f || l[0] === f);
+  const poolN = g => (WT.pool || []).filter(q => q.g === g).length;
   return `<div class="wt-journal"><h3 class="pxh">Angler's journal</h3>
-    <div class="wt-species">${decks.map(g => { const s = sp[g]; return `<div class="wt-spc ${s ? "" : "unk"}"><div class="wt-spf">${fishSVG(g, s ? Math.max(...[3, 2, 1, 0].filter(i => s.r[i])) : 0)}</div><b>${s ? esc(FISH[g]) : "???"}</b><small>${esc(QPK.name[g])}</small>
-      ${s ? `<div class="wt-spn">${s.n} caught · best ${s.big} cm</div><div class="wt-rr">${RAR.map((r, i) => `<i style="--c:${r[1]}" title="${r[0]}">${s.r[i]}</i>`).join("")}</div>` : `<div class="wt-spn mut">Not caught yet</div>`}</div>`; }).join("")}</div>
-    <h4>Recent catches</h4><div class="wt-log">${log.length ? log.map(l => `<div><span class="wt-dot" style="background:${RAR[l[4]][1]}"></span><b>${esc(l[2])}</b><small>${esc(FISH[l[0]] || "")} · ${l[3]} cm</small><span class="mut tiny">${esc(l[6] || "")}</span></div>`).join("") : `<div class="mut tiny">Nothing yet. The lake is waiting.</div>`}</div></div>`;
+    <div class="wt-jhow">Every deck you've started is a <b>species</b> in this lake, and every fish is one of that deck's cards: land it by answering it.
+      <b>Rarity</b> shows how shaky the card is for you: ${RAR.map(r => `<span class="wt-rl" style="--c:${r[1]}">${r[0]}</span>`).join(" ")} (Legendary = your weakest cards, worth the most Aurei).
+      <b>Size</b> is just for fun. Catching a card you haven't landed before adds it to that species' page. Tap a species to see its catches.</div>
+    <div class="wt-species">${decks.map(g => { const s = sp[g], n = poolN(g), u = s?.ids?.length || 0; return `<button class="wt-spc ${s ? "" : "unk"} ${f === g ? "on" : ""}" data-do="wtSp" data-arg="${g}">
+      <div class="wt-spf">${fishSVG(g, s ? Math.max(...[3, 2, 1, 0].filter(i => s.r[i])) : 0)}</div><b>${s ? esc(fishName(g)) : "???"}</b><small>${esc(QPK.name[g] || g)}</small>
+      ${s ? `<div class="wt-spn">${s.n} landed · biggest ${s.big} cm</div><div class="wt-spn mut">${u} different card${u === 1 ? "" : "s"}</div>
+        <div class="wt-rr">${RAR.map((r, i) => `<i style="--c:${r[1]}" title="${r[0]}">${s.r[i]}<em>${r[0][0]}</em></i>`).join("")}</div>` : `<div class="wt-spn mut">Not caught yet</div>`}</button>`; }).join("")}</div>
+    <h4>${f ? `${esc(fishName(f))} catches <button class="tnav sm" data-do="wtSp" data-arg="">Show all</button>` : "Recent catches"}</h4>
+    <div class="wt-log">${log.length ? log.map(l => `<div><span class="wt-dot" style="background:${RAR[l[4]][1]}" title="${RAR[l[4]][0]}"></span><b>${esc(l[2])}</b><small>${esc(fishName(l[0]))} · ${l[3]} cm · ${new Date(l[5]).toLocaleDateString(undefined, {day: "numeric", month: "short"})}</small><span class="mut tiny">${esc(l[6] && l[6] !== l[2] ? l[6] : "")}</span></div>`).join("") : `<p class="mut">Nothing landed yet. Cast a line on the Lake tab.</p>`}</div></div>`;
 }
+function wtSp(g) { WT.jsp = WT.jsp === g ? null : g || null; ui(); }
 
 function key(e) {
   if (!WT.root?.isConnected) return document.removeEventListener("keydown", key);
@@ -157,6 +168,6 @@ function key(e) {
   if (e.code === "Space") { e.preventDefault(); if (WT.phase === "idle") wtCast(); else if (WT.phase === "bite") wtReel(); else if (WT.phase === "caught") wtAgain(); }
 }
 document.addEventListener("keydown", key);
-Object.assign(ACT, {wtCast, wtReel, wtChoices, wtLet, wtAgain, wtReelIn, wtTab});
+Object.assign(ACT, {wtCast, wtReel, wtChoices, wtLet, wtAgain, wtReelIn, wtTab, wtSp});
 K.register("wat", {start: r => { document.removeEventListener("keydown", key); document.addEventListener("keydown", key); wtStart(r); }, stop: () => { clear(); WT.phase = "idle"; document.removeEventListener("keydown", key); }});
 })();
