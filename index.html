@@ -8431,7 +8431,7 @@ function musSched() {
 const MUCAT = {piano: "Calm piano", lofi: "Lo-fi", acoustic: "Acoustic", ambient: "Ambient", live: "Made live in your browser"};
 const MUAMB = [["", "None"], ["rain", "Rain"], ["fire", "Campfire"], ["waves", "Waves"], ["wind", "Wind"]];
 function musFile(tr) {   // a real recording (Kevin MacLeod, incompetech.com, CC BY 4.0) streamed through the same bus, so volume and crossfades still work
-  const a = new Audio("music/" + tr.file + ".m4a"); a.preload = "auto";
+  const a = new Audio("music/" + tr.file + ".mp4"); a.preload = "auto";
   try { const src = MX.ctx.createMediaElementSource(a); src.connect(MX.bus.g); } catch {}
   MX.bus.wet.gain.value = 0;
   a.onended = () => { if (MX.audio === a && MX.playing) musPlay(MU.t + 1); };
