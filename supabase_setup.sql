@@ -83,6 +83,10 @@ alter table public.leaderboard
   add column if not exists mus_known int not null default 0,
   add column if not exists mus_mastered int not null default 0,
   add column if not exists mus_map text,
+  add column if not exists sea_xp int not null default 0,
+  add column if not exists sea_known int not null default 0,
+  add column if not exists sea_mastered int not null default 0,
+  add column if not exists sea_map text,
   add column if not exists pub_xp int not null default 0,
   add column if not exists pub_known int not null default 0,
   add column if not exists pub_mastered int not null default 0,
@@ -116,7 +120,8 @@ alter table public.focus_day
   add column if not exists sp int default 0,
   add column if not exists raga int default 0,
   add column if not exists bone int default 0,
-  add column if not exists mus int default 0;
+  add column if not exists mus int default 0,
+  add column if not exists sea int default 0;
 alter table public.focus_day enable row level security;
 drop policy if exists "focus read" on public.focus_day;
 drop policy if exists "focus insert own" on public.focus_day;

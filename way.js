@@ -15,6 +15,7 @@ const MODES = {countries: {name: "Countries", svg: "flights.svg", min: 3, len: {
   world: {name: "Subdivisions", svg: "world.svg", min: 4, len: {short: [4, 7], medium: [8, 12], long: [13, 20], any: [4, 20]}},
   tube: {name: "Tube", svg: "tube.svg", min: 4, len: {short: [4, 8], medium: [9, 14], long: [15, 22], any: [4, 22]}}};
 const LENS = [["any", "Any length"], ["short", "Short"], ["medium", "Medium"], ["long", "Long"]];
+const BD_BONUS = 5, AU_TXT = "Aurei bonus";
 const QUAL = ["On a shortest route", "One step off", "Two steps off", "Way off"];
 
 /* ---------------------------------------------------------------- seeded rng (daily routes) */
@@ -92,7 +93,7 @@ function genPuzzle(gr, rng = Math.random) {
     let ks = [...byD.keys()].filter(k => k >= lo && k <= hi);
     if (!ks.length) { if (attempt < 40) continue; ks = [[...byD.keys()].sort((a, b) => Math.abs(a - lo) - Math.abs(b - lo))[0]]; }
     const t = rp(byD.get(rp(ks))), d = full.d.get(t), back = bfs(gr, t, S);
-    return {gr, s, t, d, S, scope, view, dS: full.d, dT: back.d, par: d - 1, budget: d - 1 + Math.max(3, Math.ceil((d - 1) * .8)), guesses: [], hints: 0, done: false, opt: pathTo(full.par, s, t)};
+    return {gr, s, t, d, S, scope, view, dS: full.d, dT: back.d, par: d - 1, budget: d - 1 + Math.max(3, Math.ceil((d - 1) * .8)), guesses: [], hints: 0, done: false, opt: pathTo(full.par, s, t), borders: gr.mode === "tube"};
   }
   return {err: "Couldn't find a route this time. Try again."};
 }
@@ -115,6 +116,7 @@ async function newRoute(daily) {
   W.full = svg.getAttribute("viewBox").split(/[\s,]+/).map(Number);
   const ns = "http://www.w3.org/2000/svg", lay = document.createElementNS(ns, "g"); lay.id = "wyLay"; svg.appendChild(lay);
   if (P.scope) svg.classList.add("scoped");
+  svg.classList.toggle("nobd", !P.borders);   // BORDERLESS by default (Soham, 10 Dec): outlines appear only as places light up, or via the Show borders hint
   for (const i of (P.scope ? P.S : [])) els(i).forEach(e => e.classList.add("wy-in"));
   paintAll(); fitView(true); panZoom(svg);
   $("#wyIn")?.focus();
@@ -198,11 +200,12 @@ function side() {
     ${ok ? `<div class="wy-route">${P.daily ? `<div class="wy-daily">Today's route</div>` : ""}
       <div class="wy-ends"><div class="wy-end s"><small>From</small><b>${esc(W.gr.name(P.s))}</b></div><i class="wy-arrow"></i><div class="wy-end t"><small>To</small><b>${esc(W.gr.name(P.t))}</b></div></div>
       ${P.scope ? `<div class="mut tiny">${esc(P.scope.name)}</div>` : W.mode === "world" && P.opt ? `<div class="mut tiny">Anywhere &middot; the shortest route crosses ${new Set(P.opt.map(i => W.gr.country(i))).size} countries</div>` : ""}
+      ${W.mode !== "tube" ? `<div class="wy-bdtag ${P.borders ? "off" : ""}">${P.borders ? "Borders shown" : `Borderless &middot; +${BD_BONUS} ${AU_TXT}`}</div>` : ""}
       <div class="wy-par"><span>Par <b>${P.par}</b></span><span>Guesses <b id="wyUsed">${P.guesses.length}</b> / ${P.budget}</span></div>
       <div class="wy-bar"><i style="width:${Math.min(100, P.guesses.length / P.budget * 100)}%"></i></div></div>
       <form class="wy-form" id="wyForm" autocomplete="off"><input id="wyIn" placeholder="${W.mode === "tube" ? "Name a station on the way..." : W.mode === "world" ? "Name a subdivision on the way..." : "Name a country on the way..."}" spellcheck="false" ${P.done ? "disabled" : ""}><button class="pxbtn" ${P.done ? "disabled" : ""}>Go</button></form>
       <div class="wy-guesses" id="wyGuesses">${P.guesses.slice().reverse().map(g => `<div class="wy-gs q${g.q}"><i></i><b>${esc(W.gr.name(g.i))}</b><small>${QUAL[g.q]}</small></div>`).join("") || `<div class="mut tiny">Name any ${W.mode === "tube" ? "station" : "place"} you think lies between them. Joined-up guesses make the route.</div>`}</div>
-      <div class="wy-acts">${P.done ? `<button class="pxbtn" data-do="wyNew">New route &rarr;</button>` : `<button class="tnav" data-do="wyHint" title="Costs a guess">Hint</button><button class="tnav" data-do="wyGiveUp">Show route</button><button class="tnav" data-do="wyNew">Skip</button>`}
+      <div class="wy-acts">${P.done ? `<button class="pxbtn" data-do="wyNew">New route &rarr;</button>` : `${P.borders ? "" : `<button class="tnav wy-bdbtn" data-do="wyBorders" title="Lose the borderless bonus">Show borders <small>-${BD_BONUS}</small></button>`}<button class="tnav" data-do="wyHint" title="Costs a guess">Hint</button><button class="tnav" data-do="wyGiveUp">Show route</button><button class="tnav" data-do="wyNew">Skip</button>`}
         ${!dailyDone && !P.daily ? `<button class="tnav wy-dbtn" data-do="wyDaily">Today's route &middot; bonus</button>` : ""}</div>` : ""}
     <div class="wy-stats mut tiny">${st.done || 0} route${st.done === 1 ? "" : "s"} · ${st.perfect || 0} perfect · ${auTag(K.gToday("way"))} today</div>`;
   $("#wyStud").onchange = e => { W.studied = e.target.checked; localStorage.setItem("terra-way-studied", W.studied ? "1" : "0"); newRoute(); };
@@ -245,14 +248,15 @@ async function win(route) {
   const used = P.guesses.length + P.hints, over = Math.max(0, used - P.par), st = gStat("way");
   st.done = (st.done || 0) + 1; if (!over) st.perfect = (st.perfect || 0) + 1;
   let au = 6 + Math.max(0, 6 - 2 * over) + (over ? 0 : 4) + (W.mode === "world" ? 2 : 0);
+  const bdl = W.mode !== "tube" && !P.borders; if (bdl) { au += BD_BONUS; st.borderless = (st.borderless || 0) + 1; }
   if (P.daily) { st.daily = {...(st.daily || {}), [W.mode]: today()}; au += 10; }
   const got = gEarn("way", au); gSave(); K.trophyCheck(); side();
   sfx(over ? "ok" : "fanfare");
   const rate = over === 0 ? ["Perfect route", "Fewest possible steps."] : over === 1 ? ["Great route", "One more than the best."] : over <= 3 ? ["Route found", `${over} more than the best.`] : ["You made it", `${over} more than the best. The scenic route.`];
-  card(`<div class="kick">${P.daily ? "Today's route" : "Arrived"}</div><h2 class="pxh">${rate[0]}</h2><p class="mut">${rate[1]}</p>${pathHTML(route)}${P.opt && over ? `<div class="wy-opt"><small>A shortest route</small>${pathHTML(P.opt)}</div>` : ""}<div class="wy-au">${auTag("+" + got)}</div><div class="bpe-act"><button class="pxbtn big" data-do="wyNew">Next route &rarr;</button></div>`, !over);
+  card(`<div class="kick">${P.daily ? "Today's route" : "Arrived"}</div><h2 class="pxh">${rate[0]}</h2><p class="mut">${rate[1]}${W.mode !== "tube" ? (bdl ? ` <b class="wy-bdok">Borderless +${BD_BONUS}</b>` : " <span class=\"mut\">(borders shown)</span>") : ""}</p>${pathHTML(route)}${P.opt && over ? `<div class="wy-opt"><small>A shortest route</small>${pathHTML(P.opt)}</div>` : ""}<div class="wy-au">${auTag("+" + got)}</div><div class="bpe-act"><button class="pxbtn big" data-do="wyNew">Next route &rarr;</button></div>`, !over);
 }
 async function lose(give) {
-  const P = W.P; P.done = true; P.route = P.opt; P.reveal = P.opt; side(); labels(); fitView();
+  const P = W.P; P.done = true; $("#wysvg")?.classList.remove("nobd"); P.route = P.opt; P.reveal = P.opt; side(); labels(); fitView();
   await wait(400); await walk(P.opt);
   sfx("thud");
   card(`<div class="kick bad">${give ? "Route shown" : "Out of guesses"}</div><h2 class="pxh">The way was...</h2>${pathHTML(P.opt)}<p class="mut tiny">Every place on it is now labelled on the map. Have a look before the next one.</p><div class="bpe-act"><button class="pxbtn big" data-do="wyNew">Next route &rarr;</button></div>`);
@@ -276,12 +280,16 @@ function wyHint() {
   const nm = W.gr.name(nxt); floatTxt($("#wyIn"), `Starts with "${nm[0]}" · ${nm.length} letters`, "warn");
   sfx("click"); side(); $("#wyIn")?.focus();
 }
+function wyBorders() {
+  const P = W.P; if (!P || P.done || P.borders) return;
+  P.borders = true; $("#wysvg")?.classList.remove("nobd"); sfx("paper"); side(); $("#wyIn")?.focus();
+}
 const wyGiveUp = () => { if (W.P && !W.P.done) lose(true); };
 const wyNew = () => { sfx("click"); newRoute(); };
 const wyDaily = () => { sfx("click"); newRoute(true); };
 const wyMode = m => { if (!MODES[m] || m === W.mode) return; W.mode = m; localStorage.setItem("terra-way-mode", m); sfx("click"); W.vb = null; render0(); };
 const wyLen = k => { if (!LENS.some(l => l[0] === k) || k === W.len) return; W.len = k; localStorage.setItem("terra-way-len", k); sfx("click"); W.vb = null; newRoute(); };
-Object.assign(ACT, {wyZoom, wyHint, wyGiveUp, wyNew, wyDaily, wyMode, wyLen});
+Object.assign(ACT, {wyZoom, wyHint, wyGiveUp, wyNew, wyDaily, wyMode, wyLen, wyBorders});
 K.WY = W;
 K.register("way", {start: wyStart, stop: () => { cancelAnimationFrame(W.vbRaf); W.P = null; }});
 })();

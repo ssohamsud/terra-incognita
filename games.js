@@ -84,6 +84,79 @@ const randEq = () => {
 const figure = (eq, cls = "") => `<span class="gfig ${cls}">${avatarSVG(eq, false, "avs")}</span>`;
 window.GAMEKIT = {gEarn, gStat, gToday, gSave, sfx, SND, burst, floatTxt, shake, auTag, AU_ICON, randEq, figure, rnd, pick, shuffle, clamp, wait, G_CAP, today};
 
+/* ---------------------------------------------------------------- QUESTION POOL for the Depths and Still Waters (10 Dec)
+   Every card you've SEEN in any started deck (not archived), with a weakness score from its SRS record
+   [due, ivl, ease, reps, lapses, step]: lapses weigh most, then low ease, short interval, still learning, overdue.
+   Prompts: a text clue where the deck has one; a flag picture (Flags); or a small map with the place lit up (map decks).
+   Answers are checked with the deck's own spellings (okAns). Nothing here changes your SRS cards: it's practice. */
+const QP_JSON = {world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json"};
+const QP_MAP = {world: "world.svg", riv: "rivers.svg", sea: "seas.svg", mus: "muscles.svg", tube: "tube.svg"};
+const QP_NAME = {world: "Subdivisions", tube: "Tube", elem: "Elements", cur: "Currencies", cap: "Capitals", flag: "Flags", city: "Cities", riv: "Rivers", mtn: "Mountains", pop: "Populations", astra: "Constellations", pres: "US presidents", apt: "Airports", ukpm: "UK PMs", sci: "Scientists", lm: "Landmarks", ev: "Key events", sp: "Space", bone: "Bones", mus: "Muscles", sea: "Seas & lakes"};
+const QP = {json: {}, svg: {}};
+async function qpJSON(g) { if (!QP.json[g]) QP.json[g] = fetch(QP_JSON[g]).then(r => r.json()).catch(() => null); return QP.json[g]; }
+async function qpSVG(g) { if (!QP.svg[g]) QP.svg[g] = fetch(QP_MAP[g]).then(r => r.text()).then(t => t.replace(/^[\s\S]*?(<svg)/, "$1").replace(/\sid="[^"]*"/, "")).catch(() => ""); return QP.svg[g]; }
+const qpWeak = r => { const [due, ivl, ease, reps, lapses, step] = r; const od = Math.max(0, (Date.now() - due) / 864e5);
+  return lapses * 3 + (2500 - Math.min(2500, ease || 2500)) / 250 + (step >= 0 ? 2.5 : 0) + 4 / (1 + (ivl || 0)) + Math.min(3, od / Math.max(1, ivl || 1)); };
+function qpPrompt(g, a, D) {
+  const grp = D.countries?.[a.c]?.name || "";
+  switch (g) {
+    case "cur": case "cap": return {text: a.q, kind: "text"};
+    case "pop": return {text: `Population ${a.q}`, sub: `A country in ${a.cont}`, kind: "text"};
+    case "apt": return {text: a.q, sub: `Airport code · ${a.cont}. Which city?`, kind: "code"};
+    case "mtn": return {text: a.q, sub: "Which mountain?", kind: "text"};
+    case "sci": return {text: a.q, sub: "Who discovered or made it?", kind: "text"};
+    case "ev": return {text: a.q, sub: "What year? (e.g. 1066, or 44 BC)", kind: "text"};
+    case "pres": return {text: `US president ${a.q}`, kind: "text"};
+    case "ukpm": return {text: `UK prime minister ${a.q}`, kind: "text"};
+    case "sp": return {text: a.t, sub: a.q, kind: "text"};
+    case "elem": return {text: `Element ${a.sym}`, sub: `Atomic number ${a.z}`, kind: "code"};
+    case "lm": return {text: a.desc || a.t, sub: "Which landmark?", kind: "text"};
+    case "bone": return {text: a.t.split(" · ").slice(1).join(" · ") || a.t, sub: `Which bone? (${a.t.split(" · ")[0]})`, kind: "text"};
+    case "astra": return {text: `Constellation ${a.t.split(" · ")[0]}`, sub: "Its Latin name?", kind: "text"};
+    case "city": return {text: `A city of ${a.t.split(" · ")[1] || "millions"}`, sub: `in ${a.t.split(" · ")[0]}`, kind: "text"};
+    case "flag": return {text: "Whose flag is this?", kind: "flag", code: a.code};
+    case "world": return {text: a.t ? `A ${a.t.toLowerCase()} of ${grp}` : grp, kind: "map"};
+    case "tube": return {text: "Which station?", sub: grp ? `${grp} line` : "", kind: "map"};
+    case "riv": return {text: "Which river?", sub: a.t, kind: "map"};
+    case "sea": return {text: `Which ${a.t.toLowerCase()}?`, sub: grp, kind: "map"};
+    case "mus": return {text: "Which muscle?", sub: a.t, kind: "map"};
+  }
+  return {text: a.q || a.t || "?", kind: "text"};
+}
+async function qpBuild(opt = {}) {   // -> [{g, a, r, w, D, n}] sorted weakest first
+  const decks = Object.keys(QP_JSON).filter(g => { try { return !ARCHIVED.has(g) && Object.keys(deckCards(g)).length; } catch { return false; } });
+  const out = [];
+  await Promise.all(decks.map(async g => {
+    const D = await qpJSON(g); if (!D) return;
+    const byId = new Map(D.answers.map((a, n) => [a.id, n])), cards = deckCards(g);
+    for (const [id, r] of Object.entries(cards)) { const n = byId.get(id); if (n == null || !r) continue; out.push({g, n, a: D.answers[n], r, w: qpWeak(r), D}); }
+  }));
+  out.sort((x, y) => y.w - x.w);
+  if (out.some(q => q.g === "flag")) { try { await bpLoad(); } catch {} }
+  return out;
+}
+async function qpPromptHTML(q, cls = "") {   // the prompt block (text / flag / mini map with the place lit up)
+  const P = qpPrompt(q.g, q.a, q.D);
+  let vis = "";
+  if (P.kind === "flag") vis = `<div class="qp-vis">${flagEl(P.code, "qp-flag")}</div>`;
+  if (P.kind === "map") {
+    const t = await qpSVG(q.g), b = q.a.b || [0, 0, 100, 100], w0 = Math.max(b[2] - b[0], 1), h0 = Math.max(b[3] - b[1], 1);
+    const k = q.g === "tube" ? 9 : q.g === "mus" ? 2.2 : 3.2, w = Math.max(w0 * k, q.g === "world" ? 12 : q.g === "tube" ? 60 : 24), h = Math.max(h0 * k, w * .62);
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, vb = [cx - w / 2, cy - h / 2, w, Math.max(h, w * .62)];
+    vis = `<div class="qp-vis qp-map qp-${q.g}">${t.replace(/<svg\b[^>]*?viewBox="[^"]*"/, m => m.replace(/viewBox="[^"]*"/, `viewBox="${vb.map(v => v.toFixed(2)).join(" ")}"`)).replace(/(<svg\b)/, `$1 preserveAspectRatio="xMidYMid meet" data-n="${q.n}"`)}</div>`;
+  }
+  return `<div class="qp ${cls}">${vis}<div class="qp-deck" style="--dc:${(typeof DECKCOL !== "undefined" && DECKCOL[q.g]) || "#9fb3c8"}">${esc(QP_NAME[q.g] || q.g)}</div><div class="qp-text">${esc(P.text)}</div>${P.sub ? `<div class="qp-sub">${esc(P.sub)}</div>` : ""}</div>`;
+}
+function qpLight(root, q) { root?.querySelectorAll(`.qp-map [data-a="${q.n}"]`).forEach(e => e.classList.add("qp-hi")); }
+const qpCheck = (q, raw) => okAns(q.a.n, q.a.ti, raw);
+function qpChoices(q, pool, k = 4) {   // multiple choice: same deck, same group first
+  const same = q.D.answers.filter((a, n) => n !== q.n && a.n !== q.a.n && a.c === q.a.c), any = q.D.answers.filter((a, n) => n !== q.n && a.n !== q.a.n);
+  const opts = [...new Set([...shuffle(same).slice(0, k - 1).map(a => a.n), ...shuffle(any).map(a => a.n)])].slice(0, k - 1);
+  return shuffle([q.a.n, ...opts]);
+}
+const qpFact = q => { const a = q.a; return q.g === "ev" ? a.t : q.g === "cur" || q.g === "cap" ? a.t : q.g === "pop" ? a.t : q.g === "apt" ? a.t : a.t || ""; };
+GAMEKIT.qp = {build: qpBuild, promptHTML: qpPromptHTML, light: qpLight, check: qpCheck, choices: qpChoices, fact: qpFact, name: QP_NAME, weak: qpWeak};
+
 /* ---------------------------------------------------------------- trophies from games */
 const EARNG = {
   bp_cap: ["Catch 50 forgeries in Border Patrol", () => [gStat("bp").caught || 0, 50]],
@@ -167,8 +240,8 @@ const GV = {open: false, game: null, stop: null};
 const GAMES_LIST = [
   {id: "bp", name: "Border Patrol", tag: "Spot the forged detail. Fix it. Stamp it.", decks: "Flags · Capitals · Currencies · Airport codes", col: "#e0574a", ready: true},
   {id: "way", name: "Wayfinder", tag: "Find the shortest way across the map, one neighbour at a time.", decks: "Countries · World subdivisions · Tube", col: "#4fb3e8", src: "way.js"},
-  {id: "dep", name: "The Forgotten Depths", tag: "Descend. Your weakest cards are the monsters.", decks: "Every deck you've started", col: "#9b6bff", src: "depths.js", soon: true},
-  {id: "wat", name: "Still Waters", tag: "A quiet lake, a campfire, and fish that bite with questions.", decks: "Every deck you've started", col: "#2ed3c6", src: "waters.js", soon: true},
+  {id: "dep", name: "The Forgotten Depths", tag: "Descend. Your weakest cards are the monsters.", decks: "Every deck you've started", col: "#9b6bff", src: "depths.js"},
+  {id: "wat", name: "Still Waters", tag: "A quiet lake, a campfire, and fish that bite with questions.", decks: "Every deck you've started", col: "#2ed3c6", src: "waters.js"},
 ];
 const GAME_MOD = {};   // id -> {start(root), stop(), stats()} registered by each game file
 GAMEKIT.register = (id, mod) => { GAME_MOD[id] = mod; };
