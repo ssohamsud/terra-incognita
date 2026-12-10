@@ -243,6 +243,7 @@ const GAMES_LIST = [
   {id: "bp", name: "Border Patrol", tag: "Spot the forged detail. Fix it. Stamp it.", decks: "Flags · Capitals · Currencies · Airport codes · Country codes · Dialling codes", col: "#e0574a", ready: true},
   {id: "way", name: "Wayfinder", tag: "Find the shortest way across the map, one neighbour at a time.", decks: "Countries · World subdivisions · Tube", col: "#4fb3e8", src: "way.js"},
   {id: "dep", name: "The Forgotten Depths", tag: "Descend. Your weakest cards are the monsters.", decks: "Every deck you've started", col: "#9b6bff", src: "depths.js"},
+  {id: "pc", name: "The Quiz Crawl", tag: "A pub quiz crawl across the Tube. Ten pubs, thirty rival teams, one beer mat at a time.", decks: "Pub quiz · flags · landmarks · your decks", col: "#e8a35a", src: "pubcrawl.js"},
   {id: "wat", name: "Still Waters", tag: "A quiet lake, a campfire, and fish that bite with questions.", decks: "Every deck you've started", col: "#2ed3c6", src: "waters.js"},
 ];
 const GAME_MOD = {};   // id -> {start(root), stop(), stats()} registered by each game file
@@ -260,6 +261,7 @@ const ART = {
   bp: `<div class="ga-bp"><div class="ga-win"></div><i class="ga-plane"></i><div class="ga-desk"></div><div class="ga-pass"><i></i></div><div class="ga-stamp">DENIED</div></div>`,
   way: `<div class="ga-way"><svg viewBox="0 0 200 110"><g class="hx">${[...Array(28)].map((_, i) => { const c = i % 7, r = Math.floor(i / 7), x = 22 + c * 26 + (r % 2) * 13, y = 18 + r * 22; return `<polygon points="${[0, 1, 2, 3, 4, 5].map(k => [x + 12 * Math.cos(Math.PI / 3 * k + Math.PI / 6), y + 12 * Math.sin(Math.PI / 3 * k + Math.PI / 6)].map(v => v.toFixed(1)).join(",")).join(" ")}" class="${[0, 8, 9, 16, 17, 25].includes(i) ? "p" : i === 26 ? "e" : ""}" style="--d:${[0, 8, 9, 16, 17, 25].indexOf(i) * .25}s"/>`; }).join("")}</g></svg></div>`,
   dep: `<div class="ga-dep"><i class="t1"></i><i class="t2"></i><i class="glow"></i><i class="eyes e1"></i><i class="eyes e2"></i></div>`,
+  pc: `<div class="ga-pc"><i class="lamp"></i><div class="board"><b>QUIZ</b><span>TONIGHT</span></div><i class="mat m1">1</i><i class="mat m2">4</i><i class="pint"></i><i class="bar"></i></div>`,
   wat: `<div class="ga-wat"><i class="moon"></i><i class="hill"></i><i class="lake"></i><i class="ring r1"></i><i class="ring r2"></i><i class="fire"></i></div>`,
 };
 function renderHub() {
@@ -267,7 +269,7 @@ function renderHub() {
   const sh = gs(); let w = null; try { w = wallet(); } catch {}
   const tot = GAMES_LIST.reduce((t, g) => t + gToday(g.id), 0);
   const tro = Object.keys(EARNG).map(id => { let h = 0, n = 1; try { [h, n] = EARNG[id][1](); } catch {} const own = sh.own[id]; return `<div class="gtro ${own ? "got" : ""}" title="${esc(EARNG[id][0])}"><span class="gtroi">${pxSVG(pxRows(SHOPI[id][7].rows.filter(Boolean), {K: "#1b1420", ...SHOPI[id][7].pal}), "art")}</span><b>${esc(SHOPI[id][2])}</b><small>${own ? "Earned" : `${Math.min(h, n)} / ${n}`}</small><i style="--p:${Math.min(1, h / n)}"></i></div>`; }).join("");
-  const card = g => { const st = gStat(g.id); const best = g.id === "bp" ? (st.bestDay ? `Best: day ${st.bestDay} · ${st.best || 0} pts` : "Not played yet") : g.id === "way" ? (st.done ? `${st.done} routes · ${st.perfect || 0} perfect` : "Not played yet") : g.id === "dep" ? (st.bestFloor ? `Deepest: floor ${st.bestFloor}` : "Not played yet") : (st.caught ? `${st.caught} fish caught` : "Not played yet");
+  const card = g => { const st = gStat(g.id); const best = g.id === "bp" ? (st.bestDay ? `Best: day ${st.bestDay} · ${st.best || 0} pts` : "Not played yet") : g.id === "way" ? (st.done ? `${st.done} routes · ${st.perfect || 0} perfect` : "Not played yet") : g.id === "dep" ? (st.bestFloor ? `Deepest: floor ${st.bestFloor}` : "Not played yet") : g.id === "pc" ? (st.nights ? `${Object.values(st.pubs || {}).filter(p => p.place === 1).length} of 10 pubs conquered` : "Not played yet") : (st.caught ? `${st.caught} fish caught` : "Not played yet");
     return `<button class="gcard${g.soon ? " soon" : ""}" ${g.soon ? "disabled" : `data-do="gPlay" data-arg="${g.id}"`} style="--gc:${g.col}"><div class="gart">${ART[g.id]}</div><div class="gbody"><h3>${esc(g.name)}</h3><p>${esc(g.tag)}</p><div class="gmeta"><span>${esc(g.decks)}</span></div><div class="gfoot"><span class="mut">${esc(best)}</span><span class="gtoday">${auTag(gToday(g.id))}<small>/ ${G_CAP} today</small></span></div></div><span class="gplay">${g.soon ? "Soon" : "Play"}</span></button>`; };
   $("#gamesin").innerHTML = `<div class="ghub">
     <div class="ghead"><div><div class="kick">Games</div><h2 class="pxh">Play a little. Learn a lot.</h2><p class="mut">No streaks to protect and no reviews due. Questions come from the decks you've studied, and every game pays Aurei (up to ${G_CAP} per game a day).</p></div>
