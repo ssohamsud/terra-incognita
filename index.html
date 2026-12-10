@@ -1179,8 +1179,14 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .pgr.hot .pgn{animation:pgHot .9s ease}
 @keyframes pgHot{0%{color:var(--good);transform:translateX(3px)}100%{transform:none}}
 .shnote{padding:10px 14px;font-size:13px;margin-bottom:12px;color:var(--mut)}
-.shrow{display:flex;align-items:center;gap:10px;margin:12px 0}.shrow .pxl{width:60px;font-size:12px;color:var(--mut)}
+.shrow{display:flex;align-items:center;gap:10px;margin:12px 0}.shrow .pxl{width:76px;font-size:12px;color:var(--mut)}
 .swatch{width:34px;height:34px;border:3px solid var(--bg);outline:2px solid var(--line);cursor:pointer}.swatch.on{outline:3px solid var(--accent)}
+.shrow{flex-wrap:wrap}
+.lkrow{display:flex;gap:10px;margin:12px 0;align-items:flex-start}.lkrow>.pxl{width:76px;font-size:12px;color:var(--mut);padding-top:10px;flex:none}
+.lkset{display:flex;flex-wrap:wrap;gap:8px}
+.lkb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;background:var(--panel2);border:2px solid var(--line);cursor:pointer;color:var(--ink);font:inherit}
+.lkb.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}.lkb:hover{border-color:var(--mut)}
+.lkb svg{width:64px;height:96px;image-rendering:pixelated}.lkset.heads .lkb svg{width:56px;height:68px}.lkb small{font-size:10.5px;color:var(--mut)}
 .shfoot{margin-top:18px}
 .shflash{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:95;padding:12px 18px;display:flex;gap:14px;align-items:center;font:400 20px var(--pxfont);animation:shfl 2.2s steps(8) both}
 @keyframes shfl{0%{opacity:0;transform:translate(-50%,16px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
@@ -6178,8 +6184,8 @@ function pxEmblemSVG(L) {
   return pxSVG(g);
 }
 /* ---------------- the explorer */
-const SKINS = ["#f5d3b5", "#e3b48e", "#c68a5e", "#9a623c", "#6b4128"];
-const HAIRS = ["#2a1d17", "#5a3a22", "#a8692f", "#d9b25a", "#b8b8c4", "#c0392b"];
+const SKINS = ["#f5d3b5", "#e3b48e", "#c68a5e", "#9a623c", "#6b4128", "#fbe4d0", "#d9a77a", "#4a2c1c"];
+const HAIRS = ["#2a1d17", "#5a3a22", "#a8692f", "#d9b25a", "#b8b8c4", "#c0392b", "#141018", "#7a2e1a", "#efe3b8", "#f4f1ea", "#ff8fc0", "#4f7de8", "#8a5ad1", "#3fae7a"];
 const BODY = ["................", "................", "................", "......KKKK......", ".....KRRRRK.....", "....KRRRRRRK....", "....KRSSSSRK....", "....KSKSSKSK....",
   "....KSSSSSSK....", "....KsSSSSsK....", ".....KssssK.....", "......KSSK......", "....KKWCCWKK....", "...KCCWTTWCCK...", "..KCCCCTTCCCCK..", "..KCcCCTTCCcCK..",
   "..KCcCCTTCCcCK..", "..KCcCCTTCCcCK..", "..KSKCCTTCCKSK..", "....KCCCCCCK....", "....KPPPPPPK....", "....KPPKKPPK....", "...KBBBKKBBBK...", "...KKKKKKKKKK..."];
@@ -6317,6 +6323,32 @@ const SHOP = [
   ["kimono", "coat", "Kimono", 2600, 22, "x", "Indigo with a red obi.", {...COAT("#2b3a67", "#1d2848", "#f4efe2"), rows: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "...OOOOOOOOOO..."], pal: {O: "#c0392b"}}, "World wardrobe"],
   ["kurta", "coat", "Festive kurta", 2000, 14, "x", "White cotton, gold thread.", COAT("#f4efe2", "#d6cfbf", "#c9a24a"), "World wardrobe"],
 ];
+// ---- the new wardrobe (10 Dec): dresses, skirts and accessories, drawn in full detail by PX2 (HD2)
+SHOP.push(
+  ["bow", "hat", "Hair bow", 150, 2, "c", "Tied on the way out of the door.", HAT([], {})],
+  ["flowerclip", "hat", "Flower clip", 180, 3, "c", "Picked from the meadow backdrop.", HAT([], {})],
+  ["sunhat", "hat", "Sun hat", 220, 4, "c", "Wide brim, ribbon band, long summers.", HAT([], {})],
+  ["beret", "hat", "Beret", 260, 6, "c", "For sketching on the Left Bank.", HAT([], {})],
+  ["hijab", "hat", "Hijab", 300, 6, "c", "Soft blue, neatly pinned.", HAT([], {})],
+  ["pearls", "hat", "Pearl headband", 600, 18, "r", "A string of pearls from every sea.", HAT([], {})],
+  ["catears", "hat", "Cat-ear headband", 700, 22, "r", "The ship's cat approves.", HAT([], {})],
+  ["sundress", "coat", "Sundress", 200, 3, "c", "Yellow with white polka dots.", COAT("#ffd45a", "#e0b23a", "#f4efe2")],
+  ["pinafore", "coat", "Pinafore dress", 280, 7, "c", "Blue pinafore, white blouse, gold buttons.", COAT("#f4efe2", "#d6cfbf", "#2b6fb3")],
+  ["tennis", "coat", "Tennis dress", 320, 10, "c", "Whites with a green trim. Quiet please.", COAT("#f4efe2", "#d6cfbf", "#3fae5a")],
+  ["cardigan", "coat", "Cardigan and skirt", 520, 16, "r", "Pink knit, plum skirt, library-ready.", COAT("#e88aa8", "#c86a88", "#f4efe2")],
+  ["qipao", "coat", "Qipao", 1500, 38, "e", "Red silk with gold embroidery.", COAT("#c0392b", "#8a1f1a", "#f2c84b")],
+  ["sari", "coat", "Silk sari", 2200, 16, "x", "Teal silk with a gold border.", COAT("#1aa38a", "#12806b", "#f2c84b"), "World wardrobe"],
+  ["ballgown", "coat", "Ballgown", 6000, 78, "l", "For the ball at the end of the map.", COAT("#7b5ad1", "#5a3fa8", "#dfe7f2")],
+  ["bouquet", "gear", "Bouquet", 180, 5, "c", "One flower from every continent.", HAT([], {})],
+  ["fan", "gear", "Folding fan", 240, 8, "c", "For hot days in the tropics.", HAT([], {})],
+  ["handbag", "gear", "Handbag", 520, 16, "r", "Big enough for a passport and three snacks.", HAT([], {})],
+  ["mirror", "gear", "Hand mirror", 700, 25, "r", "Shows you the way you came.", HAT([], {})],
+  ["parasol", "gear", "Parasol", 1400, 36, "e", "Lace shade for the long walk.", HAT([], {})],
+  ["kitten", "pet", "Kitten", 240, 5, "c", "White, fluffy, wears a bow.", HAT(["K..P..K.", "KKPPPKK.", "KFKKKFK.", "KFEFEFK.", "KFFpFFK.", ".KFFFK.K", ".KFFFFKK", ".KKKKKK."], {F: "#f4efe2", E: "#2a2233", p: "#e88a9a", P: "#ff6fa8"})],
+  ["corgi", "pet", "Corgi", 560, 18, "r", "Short legs, long walks.", HAT(["K...K...", "KOK.KOK.", "KOOOOOK.", "KOEWEOK.", "KWWNWWK.", ".KOOOOKK", ".KOOOOOK", ".KK..KK."], {O: "#e8964a", W: "#f4efe2", E: "#1b1420", N: "#1b1420"})],
+  ["butterfly", "pet", "Butterfly", 1500, 40, "e", "Follows you from flower to flower.", HAT(["........", "PP....PP", "PYP..PYP", "PPPKKPPP", "..PKKP..", ".PPKKPP.", "PYP..PYP", ".P....P."], {P: "#c77dff", Y: "#ffd45a"})],
+  ["swan", "pet", "Swan", 6500, 88, "l", "Glides across every lake on the map.", HAT(["..KK....", ".KWOK...", ".KWK....", "..KWK...", "..KWWKKK", ".KWWWWWK", "KWWWWWK.", ".KKKKK.."], {W: "#f4efe2", O: "#f2a03a"})],
+);
 // ---- trophies: can't be bought, only earned (EARN[id] = [what you must do, progress fn -> [have, need]])
 const EARN_N = (g, n) => () => { let st; try { st = deckStats(g); } catch { st = {known: 0}; } return [st.known, n]; };
 const EARN = {
@@ -6447,7 +6479,7 @@ function bgGrid(kind) {
   return g;
 }
 /* ---------------- drawing the explorer */
-const DEF_EQ = {skin: 1, hair: 1, hat: "pith", coat: "coat0", gear: "compass", pet: "pet0", bg: "bg0"};
+const DEF_EQ = {skin: 1, hair: 1, hat: "pith", coat: "coat0", gear: "compass", pet: "pet0", bg: "bg0", body: 0, hs: 0, ey: 0, fx: 0};
 function avatarGrid(eq, scene = true) {
   eq = {...DEF_EQ, ...(eq || {})};
   const W = scene ? 32 : 16, H = scene ? 32 : 24, g = scene ? bgGrid(SHOPI[eq.bg]?.[7] || "camp") : pxGrid(W, H), ox = scene ? 8 : 0, oy = scene ? 6 : 0;
@@ -6461,7 +6493,309 @@ function avatarGrid(eq, scene = true) {
   const pet = SHOPI[eq.pet]?.[7]; if (pet) pxStamp(g, pet.rows, {K: "#1b1420", ...pet.pal}, scene ? 1 : 0, scene ? 22 : 16);
   return g;
 }
-const avatarSVG = (eq, scene = true, cls = "avs") => pxSVG(avatarGrid(eq, scene), cls);
+/* ---------------- PIXEL v2: hi-bit explorer (32x48 figure, 64x64 scene). Fills first, then an automatic dark outline and light from the top left.
+   Looks (free): body 0/1, skin, hair colour (HAIRS), hairstyle hs (HAIRSTYLES), eyes ey (EYES), face fx (FACEFX).
+   Items with a drawer in HD2 are drawn at full detail; anything else falls back to its old sprite scaled 2x. */
+const PX2 = (function () {
+const OUT = "#1b1420";
+const dk = (c, t) => mixHex2(c, "#000000", t), lt = (c, t) => mixHex2(c, "#ffffff", t);
+const P = (g, x, y, c) => { if (c && y >= 0 && y < g.length && x >= 0 && x < g[0].length) g[y][x] = c; };
+const R = (g, x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) P(g, x, y, c); };
+const E = (g, cx, cy, rx, ry, c, half) => { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++)
+  if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && (!half || y <= cy)) P(g, x, y, c); };
+const face = (x, y) => x >= 10 && x <= 21 && y >= 8 && y <= 21 && !((x === 10 || x === 21) && (y === 8 || y === 21));
+const RF = (g, x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!face(x, y)) P(g, x, y, c); };   // fill around the face
+const EF = (g, cx, cy, rx, ry, c) => { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && !face(x, y)) P(g, x, y, c); };
+const H = (g, x0, x1, y, c) => R(g, x0, y, x1, y, c), V = (g, x, y0, y1, c) => R(g, x, y0, x, y1, c);
+const shadeRight = (g, x0, y0, x1, y1, from, to) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y]?.[x] === from) g[y][x] = to; };
+function outline(g, c = OUT) {
+  const h = g.length, w = g[0].length, add = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!g[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const n = g[y + dy]?.[x + dx]; return n && n !== c; })) add.push([x, y]);
+  add.forEach(([x, y]) => g[y][x] = c);
+}
+const over = (dst, src, ox = 0, oy = 0) => src.forEach((r, y) => r.forEach((c, x) => P(dst, ox + x, oy + y, c)));
+const up2 = g => { const o = pxGrid(g[0].length * 2, g.length * 2); g.forEach((r, y) => r.forEach((c, x) => { if (c) { o[2 * y][2 * x] = o[2 * y][2 * x + 1] = o[2 * y + 1][2 * x] = o[2 * y + 1][2 * x + 1] = c; } })); return o; };
+
+/* ---------------- looks */
+const HAIRSTYLES = ["Tousled", "Buzz cut", "Side part", "Curly", "Long", "Bob", "Ponytail", "Top bun", "Braids", "Pigtails", "Long waves", "Short curls"];
+const EYES = [["Dark", "#1b1420"], ["Brown", "#5a3420"], ["Hazel", "#7a6a2a"], ["Green", "#2f7a4a"], ["Blue", "#2f5fa8"], ["Grey", "#6b7a8a"]];
+const FACEFX = ["None", "Freckles", "Round glasses", "Beard", "Moustache", "Stubble", "Beauty spot", "Rosy cheeks"];
+
+/* ---------------- body parts */
+function drawLegs(g, k) {
+  if (k.dress) {   // skin legs + flats under a skirt
+    const sk = k.skin, ss = k.skinS, sh = k.boots || "#3b3046";
+    R(g, 11, 38, 13, 45, k.tights || sk); R(g, 18, 38, 20, 45, k.tights ? dk(k.tights, .2) : ss);
+    R(g, 10, 46, 14, 47, sh); R(g, 17, 46, 21, 47, sh); H(g, 10, 14, 46, lt(sh, .2)); H(g, 17, 21, 46, lt(sh, .2));
+    return;
+  }
+  const p = k.P, ps = dk(p, .25), b = k.boots, bs = dk(b, .3);
+  R(g, 10, 37, 14, 43, p); R(g, 17, 37, 21, 43, p); R(g, 15, 37, 16, 39, p);
+  V(g, 14, 39, 43, ps); V(g, 21, 37, 43, ps); V(g, 10, 38, 43, lt(p, .12));
+  R(g, 9, 44, 14, 47, b); R(g, 17, 44, 22, 47, b); H(g, 9, 14, 44, lt(b, .18)); H(g, 17, 22, 44, lt(b, .18));
+  H(g, 9, 14, 47, bs); H(g, 17, 22, 47, bs); V(g, 14, 45, 46, bs); V(g, 22, 45, 46, bs);
+}
+function drawTorso(g, k) {   // body + long or short sleeves; body 1 = narrower shoulders and a waist
+  const C = k.C, c = k.c, hl = lt(C, .18), gap = dk(C, .38), hem = k.hem || 37, f = k.body === 1;
+  R(g, 11, 23, 20, 23, C); R(g, 10, 24, 21, 24, C); R(g, 9, 25, 22, hem, C);
+  if (f) { for (const y of [31, 32, 33]) { P(g, 9, y, null); P(g, 22, y, null); g[y][9] = null; g[y][22] = null; } }
+  R(g, 20, 25, 22, hem, c); if (f) for (const y of [31, 32, 33]) g[y][22] = null;
+  V(g, f ? 10 : 9, 25, hem, hl);
+  const sl = k.short ? 29 : 34;
+  for (const [x0, sh] of [[6, false], [23, true]]) {
+    R(g, x0, 26, x0 + 2, sl, sh ? c : C); P(g, x0 + 1, 25, sh ? c : C); P(g, x0 + (sh ? 0 : 2), 25, sh ? c : C);
+    if (!sh) V(g, x0, 27, sl, hl);
+    if (k.short) { R(g, x0, sl + 1, x0 + 2, 35, k.skin); V(g, x0 + 2, sl + 1, 35, k.skinS); }
+  }
+  V(g, f ? 10 : 9, 28, Math.min(30, hem), gap); V(g, 22, 28, Math.min(f ? 30 : 35, hem), dk(c, .3));
+  for (const x0 of [6, 23]) { R(g, x0, 36, x0 + 2, 38, k.skin); P(g, x0 + 2, 38, k.skinS); H(g, x0, x0 + 2, 36, k.skinS); }
+}
+function drawHead(g, e) {
+  const S = e.S, s = e.s, f = e.body === 1, eye = (EYES[e.ey] || EYES[0])[1];
+  R(g, 14, 21, 17, 22, s);
+  R(g, 11, 7, 20, 18, S); R(g, 10, 9, 21, 17, S); R(g, 11, 19, 20, 19, S); R(g, 12, 20, 19, 20, S);
+  if (f) { P(g, 11, 19, null); P(g, 20, 19, null); H(g, 13, 18, 20, S); P(g, 12, 20, null); P(g, 19, 20, null); }
+  V(g, 21, 10, 17, s); P(g, 20, 19, f ? null : s); P(g, 19, 19, s); H(g, 13, 18, 20, s);
+  R(g, 9, 13, 9, 16, S); P(g, 9, 14, s); R(g, 22, 13, 22, 16, s);
+  R(g, 12, 13, 13, 14, eye); R(g, 18, 13, 19, 14, eye); P(g, 12, 13, "#ffffff"); P(g, 18, 13, "#ffffff"); P(g, 13, 14, OUT); P(g, 19, 14, OUT);
+  if (f) { P(g, 11, 12, OUT); P(g, 20, 12, OUT); H(g, 12, 13, 12, OUT); H(g, 18, 19, 12, OUT); }   // lashes
+  P(g, 16, 16, s);
+  const lip = f ? mixHex2(S, "#c8455a", .55) : dk(S, .42);
+  H(g, 15, 16, 18, lip); P(g, 14, 17, dk(S, .22)); P(g, 17, 17, dk(S, .22));
+  const blush = mixHex2(S, "#ff6f8a", e.fx === 7 ? .6 : .35); P(g, 11, 16, blush); P(g, 20, 16, blush); if (e.fx === 7) { P(g, 12, 16, blush); P(g, 19, 16, blush); }
+  const fx = e.fx, hd = dk(e.hair || "#3a2a20", .15);
+  if (fx === 1) for (const [x, y] of [[12, 16], [13, 17], [11, 17], [18, 16], [19, 17], [20, 17]]) P(g, x, y, dk(S, .28));
+  if (fx === 3) { R(g, 10, 16, 21, 18, hd); R(g, 11, 19, 20, 20, hd); R(g, 13, 21, 18, 21, hd); H(g, 15, 16, 18, dk(S, .5)); P(g, 14, 18, hd); P(g, 17, 18, hd); V(g, 10, 13, 15, hd); V(g, 21, 13, 15, hd); }
+  if (fx === 4) { H(g, 13, 18, 17, hd); P(g, 13, 18, hd); P(g, 18, 18, hd); }
+  if (fx === 5) for (let x = 11; x <= 20; x++) for (let y = 17; y <= 20; y++) if ((x + y) % 2 === 0 && g[y][x] && g[y][x] !== lip) P(g, x, y, mixHex2(S, hd, .35));
+  if (fx === 6) P(g, 18, 17, dk(S, .55));
+}
+function drawGlasses(g) { const F = "#2a2233"; for (const x0 of [11, 17]) { H(g, x0, x0 + 3, 12, F); H(g, x0, x0 + 3, 15, F); V(g, x0, 12, 15, F); V(g, x0 + 3, 12, 15, F); } H(g, 15, 16, 13, F); P(g, 10, 13, F); P(g, 21, 13, F); P(g, 12, 13, "#ffffff"); P(g, 18, 13, "#ffffff"); }
+
+/* ---------------- hair: back layer (behind the head) and front layer (over it) */
+function hairBack(g, hs, hr) {
+  const hd = dk(hr, .3);
+  if (hs === 4) { R(g, 9, 8, 22, 26, hr); shadeRight(g, 19, 8, 22, 26, hr, hd); }
+  if (hs === 10) { R(g, 8, 8, 23, 29, hr); for (let y = 10; y <= 29; y += 3) { P(g, 8, y, null); P(g, 23, y + 1, null); } shadeRight(g, 19, 8, 23, 29, hr, hd); }
+  if (hs === 5) { R(g, 9, 8, 22, 19, hr); shadeRight(g, 19, 8, 22, 19, hr, hd); }
+  if (hs === 6) { R(g, 21, 6, 24, 9, hr); for (let y = 10; y <= 24; y++) { const x = 23 + Math.round(Math.sin(y / 3)); R(g, x, y, x + 2, y, y % 3 ? hr : hd); } }
+  if (hs === 3) { E(g, 15.5, 10, 9.6, 8.2, hr); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; P(g, Math.round(15.5 + 9.6 * Math.cos(a)), Math.round(10 + 8.2 * Math.sin(a)), hd); } }
+}
+function hairFront(g, hs, hr) {
+  const hd = dk(hr, .3), hh = lt(hr, .28);
+  H(g, 12, 14, 11, hd); H(g, 17, 19, 11, hd);   // brows
+  const cap = () => { R(g, 11, 4, 20, 4, hr); R(g, 10, 5, 21, 8, hr); R(g, 9, 7, 10, 11, hr); R(g, 21, 7, 22, 10, hr); H(g, 12, 15, 5, hh); R(g, 20, 5, 21, 8, hd); };
+  if (hs === 1) { R(g, 11, 5, 20, 7, mixHex2(hr, "#e3b48e", .25)); R(g, 10, 6, 21, 8, mixHex2(hr, "#e3b48e", .25)); H(g, 12, 15, 5, mixHex2(hr, "#ffffff", .15)); return; }
+  if (hs === 3) { R(g, 10, 4, 21, 9, hr); for (const [x, y] of [[11, 5], [14, 4], [17, 5], [20, 6], [12, 8], [16, 7], [19, 8], [13, 6]]) P(g, x, y, hh); for (const [x, y] of [[10, 8], [12, 6], [15, 6], [18, 6], [21, 8], [14, 9], [18, 9]]) P(g, x, y, hd); return; }
+  if (hs === 11) { cap(); for (let x = 10; x <= 21; x += 2) { P(g, x, 9, hr); P(g, x + 1, 8, hd); } for (const [x, y] of [[12, 6], [15, 5], [18, 6], [13, 4], [17, 4]]) P(g, x, y, hd); P(g, 9, 4 + 2, hr); P(g, 22, 6, hr); return; }
+  cap();
+  if (hs === 0) { for (const [x, y] of [[11, 9], [12, 9], [13, 10], [14, 9], [15, 9], [16, 9], [17, 9], [18, 9], [19, 10], [20, 9]]) P(g, x, y, hr); P(g, 13, 10, hd); P(g, 11, 6, hh); P(g, 14, 6, hh); P(g, 22, 10, hd); }
+  if (hs === 2) { for (let x = 11; x <= 18; x++) { P(g, x, 9, hr); if (x < 16) P(g, x, 10, hr); } P(g, 11, 11, hr); V(g, 18, 4, 7, hh); P(g, 19, 5, hd); }
+  if (hs === 4 || hs === 10) { H(g, 11, 20, 9, hr); for (const x of [12, 14, 17, 19]) P(g, x, 10, hr); R(g, 8, 9, 10, hs === 10 ? 30 : 28, hr); R(g, 21, 9, 23, hs === 10 ? 30 : 28, hd); V(g, 9, 12, 26, hh);
+    if (hs === 10) for (let y = 12; y <= 30; y += 3) { P(g, 8, y, hh); P(g, 10, y + 1, hd); P(g, 23, y, hh); } P(g, 8, 29, null); P(g, 23, hs === 10 ? 30 : 28, null); }
+  if (hs === 5) { H(g, 11, 20, 9, hr); H(g, 11, 20, 10, hr); R(g, 8, 9, 10, 19, hr); R(g, 21, 9, 23, 19, hd); H(g, 8, 11, 20, hr); H(g, 20, 23, 20, hd); V(g, 9, 11, 18, hh); }
+  if (hs === 6) { for (let x = 11; x <= 20; x++) P(g, x, 9, x < 17 ? hr : null); R(g, 11, 9, 14, 9, hr); P(g, 11, 10, hr); R(g, 22, 8, 23, 9, "#e8452c"); }
+  if (hs === 7) { E(g, 15.5, 2.6, 3.4, 2.6, hr); H(g, 14, 16, 1, hh); H(g, 13, 18, 4, "#e8452c"); for (let x = 11; x <= 20; x++) P(g, x, 9, x % 3 ? hr : null); }
+  if (hs === 8) { V(g, 15, 4, 8, hd); H(g, 11, 14, 9, hr); H(g, 17, 20, 9, hr);
+    for (const [x0, sh] of [[8, hr], [22, hd]]) { for (let y = 9; y <= 31; y++) { R(g, x0, y, x0 + 1, y, (y >> 1) % 2 ? sh : dk(sh, .2)); } R(g, x0, 32, x0 + 1, 32, "#e8452c"); R(g, x0, 33, x0 + 1, 33, sh); } }
+  if (hs === 9) { H(g, 11, 20, 9, hr); for (const [cx, sh] of [[6.5, hr], [24.5, hd]]) { E(g, cx, 13, 2.4, 4.2, sh); P(g, Math.round(cx), 10, hh); } R(g, 8, 9, 9, 10, "#ff6fa8"); R(g, 22, 9, 23, 10, "#ff6fa8"); }
+}
+
+/* ---------------- HD coats */
+const jacket = ({C, c, T}, opt = {}) => ({type: "coat", draw(g, k) {
+  drawTorso(g, {...k, C, c});
+  for (let y = 23; y <= 28; y++) { const w = Math.max(0, 3 - Math.floor((y - 23) / 2)); R(g, 15 - w, y, 16 + w, y, w ? "#f4efe2" : null); P(g, 14 - w, y, T); P(g, 17 + w, y, T); }
+  R(g, 15, 23, 16, 24, "#f4efe2"); P(g, 15, 25, dk("#f4efe2", .15));
+  for (const y of [30, 33]) P(g, 16, y, lt(T, .2));
+  H(g, 10, 12, 31, dk(C, .3)); H(g, 19, 21, 31, dk(c, .3));
+  H(g, k.body === 1 ? 10 : 9, 22, 36, opt.belt || "#3a2618"); R(g, 15, 36, 16, 36, "#e8c15a");
+  H(g, 6, 8, 34, T); H(g, 23, 25, 34, dk(T, .2));
+}});
+const jersey = ({C, c, T, P: pants, boots, pat, slv, slvS, coll}) => ({type: "coat", P: pants, boots: boots || "#f4efe2", draw(g, k) {
+  drawTorso(g, {...k, C, c, short: true, hem: 36});
+  if (slv) for (const [x0, col] of [[6, slv], [23, slvS || dk(slv, .2)]]) { R(g, x0, 26, x0 + 2, 29, col); P(g, x0 + 1, 25, col); }
+  H(g, 6, 8, 29, T); H(g, 23, 25, 29, dk(T, .15));
+  H(g, 13, 18, 23, coll || T); P(g, 12, 24, coll || T); P(g, 19, 24, coll || T); R(g, 15, 24, 16, 26, coll || T); P(g, 15, 25, lt(C, .3));
+  if (pat) pat(g, k);
+  H(g, k.body === 1 ? 10 : 9, 22, 36, dk(C, .35));
+}});
+// dresses and skirts: a bodice on top, a flared skirt from the waist down to the knees
+const skirt = (g, top, col, shade, len = 43, flare = .55) => { for (let y = top; y <= len; y++) { const w = Math.round((y - top) * flare); R(g, 9 - w, y, 22 + w, y, col); R(g, 19 + w, y, 22 + w, y, shade); } };
+const dress = ({C, c, T, S2, s2, short, len, flare, neck, pat, boots, tights, sleeve}) => ({type: "coat", dress: true, boots: boots || "#3b3046", tights, draw(g, k) {
+  drawTorso(g, {...k, C, c, short: short !== false, hem: 33});
+  if (sleeve) for (const [x0, col] of [[6, sleeve], [23, dk(sleeve, .2)]]) { R(g, x0, 26, x0 + 2, short === false ? 34 : 29, col); P(g, x0 + 1, 25, col); }
+  skirt(g, 34, S2 || C, s2 || c, len || 43, flare ?? .55);
+  if (neck !== false) { H(g, 13, 18, 23, k.skin); H(g, 14, 17, 24, k.skin); P(g, 15, 25, k.skinS); P(g, 16, 25, k.skinS); H(g, 12, 13, 23, T); H(g, 18, 19, 23, T); P(g, 13, 24, T); P(g, 18, 24, T); }
+  H(g, 9, 22, 33, T); H(g, 9, 22, 34, T);   // waist sash
+  if (pat) pat(g, k);
+}});
+// colour-only coats from the old shop: the jacket shape in their colours (World wardrobe patterns are drawn over it)
+const coatHD = it => HD2[it[0]] || jacket({C: it[7].C, c: it[7].c, T: it[7].T});
+
+/* ---------------- HD hats (helpers) */
+const brimHat = ({crown, crownS, band, brim, brimS, top = 2, low = 9, w = 6.5, bw = 11, hl}) => ({type: "hat", draw(g) {
+  E(g, 15.5, low, w, low - top, crown, true); shadeRight(g, 18, top, 24, low, crown, crownS || dk(crown, .2));
+  if (band) { H(g, 9, 22, low - 1, band); H(g, 9, 22, low, dk(band, .2)); }
+  H(g, Math.round(15.5 - bw), Math.round(15.5 + bw), low + 1, brim || crown); H(g, Math.round(16.5 - bw), Math.round(14.5 + bw), low + 2, brimS || dk(brim || crown, .25));
+  if (hl !== false) { P(g, 12, top + 2, lt(crown, .35)); P(g, 13, top + 1, lt(crown, .35)); }
+}});
+const capHat = ({c, s, top = 3, low = 9, peak, band, hl = true}) => ({type: "hat", draw(g) {
+  E(g, 15.5, low, 7, low - top, c, true); R(g, 9, low - 1, 22, low, c); shadeRight(g, 18, top, 23, low, c, s || dk(c, .22));
+  if (band) H(g, 9, 22, low, band);
+  if (peak) { H(g, 8, 20, low + 1, peak); H(g, 9, 17, low + 2, dk(peak, .25)); }
+  if (hl) { P(g, 12, top + 2, lt(c, .35)); P(g, 13, top + 1, lt(c, .35)); }
+}});
+const HD2 = {
+  /* starter kit */
+  coat0: jacket({C: "#8a5a3b", c: "#6b4428", T: "#d9c48f"}),
+  pith: brimHat({crown: "#d9c48f", crownS: "#a8915c", band: "#7a6a44", brim: "#d9c48f", brimS: "#a8915c", top: 2, low: 9, w: 7.5, bw: 10.5}),
+  compass: {type: "gear", draw(g) {
+    E(g, 27, 34, 3.4, 3.4, "#c9a24a"); E(g, 27, 34, 2.3, 2.3, "#f4efe2"); P(g, 27, 32, "#d9534f"); P(g, 27, 33, "#d9534f"); P(g, 27, 35, "#3b3046"); P(g, 27, 34, OUT);
+    P(g, 25, 32, "#f2d98a"); P(g, 27, 30, "#c9a24a"); P(g, 27, 29, "#8a6a2a");
+  }},
+  /* hats */
+  beanie: {type: "hat", draw(g) { E(g, 15.5, 9, 7, 6, "#c0392b", true); R(g, 9, 8, 22, 10, "#f4efe2"); for (let x = 9; x <= 22; x += 2) V(g, x, 8, 10, "#d6cfbf"); for (let y = 4; y <= 7; y += 2) H(g, 10, 21, y, "#a8302a"); E(g, 15.5, 2, 2, 1.6, "#f4efe2"); }},
+  bandana: {type: "hat", draw(g) { R(g, 10, 4, 21, 9, "#c0392b"); H(g, 11, 20, 3, "#c0392b"); for (const [x, y] of [[12, 5], [16, 6], [19, 4], [14, 8], [20, 7]]) P(g, x, y, "#f4efe2"); R(g, 22, 7, 24, 9, "#c0392b"); P(g, 25, 10, "#a8302a"); P(g, 24, 11, "#a8302a"); }},
+  straw: brimHat({crown: "#e6c66a", band: "#c0392b", brim: "#e6c66a", top: 3, low: 9, w: 6, bw: 11}),
+  tricorne: {type: "hat", draw(g) { E(g, 15.5, 8, 7, 4, "#2a2233", true); H(g, 5, 26, 8, "#2a2233"); H(g, 6, 25, 9, "#1d1824"); H(g, 4, 6, 7, "#2a2233"); H(g, 25, 27, 7, "#2a2233"); H(g, 5, 26, 10, "#e8c15a"); P(g, 4, 6, "#e8c15a"); P(g, 27, 6, "#e8c15a"); }},
+  fez: {type: "hat", draw(g) { R(g, 12, 2, 19, 8, "#b3261e"); H(g, 13, 18, 1, "#b3261e"); shadeRight(g, 17, 1, 19, 8, "#b3261e", "#86190f"); V(g, 16, 0, 3, OUT); V(g, 20, 3, 7, "#1b1420"); R(g, 20, 8, 21, 9, "#1b1420"); }},
+  party: {type: "hat", draw(g) { for (let y = 0; y <= 8; y++) { const w = Math.floor(y * .6); R(g, 15 - w, y, 16 + w, y, (y >> 1) % 2 ? "#4fb3e8" : "#ff6fa8"); } E(g, 15.5, -0.5, 1.6, 1.4, "#ffd45a"); H(g, 10, 21, 9, "#ffd45a"); }},
+  captain: capHat({c: "#f4efe2", s: "#d6cfbf", band: "#2b3a67", peak: "#1b1420", top: 3, low: 8}),
+  cowboy: {type: "hat", draw(g) { R(g, 11, 2, 20, 8, "#8a5a3b"); P(g, 15, 2, null); P(g, 16, 2, null); P(g, 15, 3, "#6b4428"); P(g, 16, 3, "#6b4428"); shadeRight(g, 18, 2, 20, 8, "#8a5a3b", "#6b4428"); H(g, 11, 20, 7, "#3a2618");
+    H(g, 3, 28, 9, "#8a5a3b"); H(g, 4, 27, 10, "#6b4428"); P(g, 3, 8, "#8a5a3b"); P(g, 28, 8, "#8a5a3b"); P(g, 2, 7, "#8a5a3b"); P(g, 29, 7, "#8a5a3b"); }},
+  chef: {type: "hat", draw(g) { E(g, 12, 3, 3.6, 3.2, "#f4efe2"); E(g, 19, 3, 3.6, 3.2, "#f4efe2"); E(g, 15.5, 2, 3.6, 3, "#f4efe2"); R(g, 10, 4, 21, 9, "#f4efe2"); shadeRight(g, 19, 0, 23, 9, "#f4efe2", "#d6cfbf"); H(g, 10, 21, 8, "#d6cfbf"); }},
+  aviator: {type: "hat", draw(g) { E(g, 15.5, 9, 7.5, 6, "#7a4e2c", true); R(g, 8, 9, 10, 17, "#7a4e2c"); R(g, 21, 9, 23, 17, "#4a2f1c"); shadeRight(g, 19, 3, 23, 9, "#7a4e2c", "#4a2f1c");
+    for (const x0 of [10, 17]) { E(g, x0 + 2, 8, 2.6, 2, "#c9a24a"); E(g, x0 + 2, 8, 1.6, 1.2, "#7fd1e8"); } H(g, 8, 23, 9, "#3a2618"); }},
+  headphones: {type: "hat", draw(g) { for (let x = 9; x <= 22; x++) { const y = Math.round(4 - 2.4 * Math.sin((x - 9) / 13 * Math.PI)); P(g, x, y, "#2a2233"); P(g, x, y + 1, "#3b3046"); } R(g, 7, 11, 10, 17, "#4fb3e8"); R(g, 21, 11, 24, 17, "#3a8ac0"); V(g, 8, 5, 11, "#2a2233"); V(g, 23, 5, 11, "#2a2233"); H(g, 7, 10, 11, "#7fd1f8"); }},
+  tophat: {type: "hat", draw(g) { R(g, 11, -1, 20, 8, "#1d1a24"); shadeRight(g, 18, -1, 20, 8, "#1d1a24", "#100e14"); H(g, 11, 20, 6, "#7a2433"); H(g, 11, 20, 7, "#7a2433"); H(g, 7, 24, 9, "#1d1a24"); H(g, 8, 23, 10, "#100e14"); V(g, 12, 0, 5, "#3a3444"); }},
+  hood: {type: "hat", hideHair: "all", draw(g) { EF(g, 15.5, 11, 9.5, 9, "#4a5a3a"); RF(g, 6, 11, 25, 24, "#4a5a3a"); shadeRight(g, 19, 2, 25, 24, "#4a5a3a", "#36432a"); for (let y = 8; y <= 22; y++) { P(g, 10, y, "#2a3420"); P(g, 21, y, "#2a3420"); } H(g, 10, 21, 7, "#2a3420"); }},
+  flowers: {type: "hat", draw(g) { for (let i = 0; i < 7; i++) { const x = 10 + i * 2, y = 5 + (i % 2); const c = ["#ff8fd0", "#ffd45a", "#f4efe2", "#e8452c", "#ff8fd0", "#c77dff", "#ffd45a"][i]; R(g, x, y, x + 1, y + 1, c); P(g, x + 1, y + 2, "#5aa84a"); } H(g, 10, 22, 8, "#5aa84a"); }},
+  astro: {type: "hat", draw(g) { for (let y = -2; y <= 8; y++) { const w = Math.floor((y + 2) * .65); R(g, 15 - w, y, 16 + w, y, y > 6 ? "#2e1a4d" : "#4b2a7a"); } H(g, 7, 24, 9, "#4b2a7a"); H(g, 8, 23, 10, "#2e1a4d"); for (const [x, y] of [[15, 1], [13, 5], [18, 4], [16, 7], [11, 8]]) P(g, x, y, "#ffd45a"); }},
+  mortar: {type: "hat", draw(g) { R(g, 11, 5, 20, 9, "#1d1a24"); for (let i = 0; i < 4; i++) H(g, 6 + i, 25 - i, 4 - Math.floor(i / 2) + (i % 2 ? 0 : 0), "#1d1a24"); H(g, 5, 26, 4, "#1d1a24"); H(g, 7, 24, 3, "#1d1a24"); H(g, 9, 22, 2, "#2a2633"); V(g, 24, 4, 10, "#ffd45a"); R(g, 23, 11, 25, 12, "#ffd45a"); }},
+  viking: {type: "hat", draw(g) { E(g, 15.5, 9, 7.2, 6.5, "#9aa3ad", true); shadeRight(g, 18, 2, 23, 9, "#9aa3ad", "#6b7380"); H(g, 8, 23, 9, "#6b7380"); V(g, 15, 3, 9, "#6b7380");
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) R(g, 15.5 + s * (8 + i * .6) - .5 | 0, 7 - i, 15.5 + s * (8 + i * .6) + .5 | 0, 8 - i, "#efe3c8"); }},
+  laurel: {type: "hat", draw(g) { for (let x = 9; x <= 22; x++) { const y = 7 + Math.round(Math.abs(x - 15.5) / 3); P(g, x, y, "#4f8a3a"); if (x % 2) P(g, x, y - 1, "#7fbf5a"); else P(g, x, y + 1, "#7fbf5a"); } }},
+  tiara: {type: "hat", draw(g) { H(g, 10, 21, 8, "#dfe7f2"); for (const [x, h] of [[12, 1], [15, 3], [16, 3], [19, 1]]) V(g, x, 8 - h, 8, "#dfe7f2"); R(g, 15, 4, 16, 5, "#4fb3e8"); P(g, 12, 6, "#ff6fa8"); P(g, 19, 6, "#ff6fa8"); }},
+  knight: {type: "hat", hideHair: "all", draw(g) { R(g, 9, 3, 22, 20, "#9aa3ad"); E(g, 15.5, 4, 6.5, 2.5, "#9aa3ad"); shadeRight(g, 18, 1, 22, 20, "#9aa3ad", "#6b7380"); H(g, 11, 20, 12, OUT); H(g, 11, 20, 13, OUT); for (let y = 15; y <= 19; y += 2) H(g, 13, 18, y, "#6b7380");
+    for (let i = 0; i < 6; i++) R(g, 14 - i, 0 - (i > 3 ? 1 : 0), 17 - i, 1, "#c0392b"); }},
+  crown: {type: "hat", draw(g) { R(g, 10, 4, 21, 9, "#f2c84b"); shadeRight(g, 18, 4, 21, 9, "#f2c84b", "#b98523"); for (const x of [10, 13, 15, 18, 21]) R(g, x, 1, x + (x === 15 ? 1 : 0), 3, "#f2c84b"); H(g, 10, 21, 8, "#b98523"); for (const x of [12, 15, 19]) P(g, x, 6, x === 15 ? "#4fb3e8" : "#d9534f"); }},
+  phoenix: {type: "hat", draw(g) { for (let i = 0; i < 7; i++) { const x = 9 + i * 2, h = 7 - Math.abs(3 - i) * 1.6; V(g, x, Math.round(8 - h), 8, i % 2 ? "#e8452c" : "#ff8a4c"); P(g, x, Math.round(8 - h), "#ffd45a"); } H(g, 9, 22, 8, "#e8452c"); }},
+  halo: {type: "hat", draw(g) { for (let x = 10; x <= 21; x++) { P(g, x, 1, "#fff3b0"); P(g, x, 4, "#fff3b0"); } V(g, 9, 2, 3, "#fff3b0"); V(g, 22, 2, 3, "#fff3b0"); H(g, 11, 20, 2, "#fffbe0"); }},
+  cr_helmet: {type: "hat", hideHair: "all", draw(g) {
+    const N = "#1d2a5a", n = "#141d40", h = "#3a4a85", M = "#c9d1db", m = "#8a95a3";
+    E(g, 15.5, 10, 8, 7, N, true); R(g, 8, 10, 9, 16, N); R(g, 22, 10, 23, 16, n); shadeRight(g, 19, 3, 23, 10, N, n);
+    P(g, 12, 5, h); P(g, 13, 4, h); P(g, 11, 6, h); R(g, 8, 13, 9, 15, "#f2c84b");
+    H(g, 7, 24, 11, N); H(g, 9, 22, 12, n);
+    for (const y of [15, 18]) H(g, 10, 21, y, M); for (const x of [11, 15, 16, 20]) V(g, x, 13, 20, x > 16 ? m : M);
+    H(g, 10, 21, 20, m);
+  }},
+  /* cricket club */
+  kit_india: jersey({C: "#1f4fa8", c: "#173c80", T: "#ff9933", P: "#173c80", pat(g) {
+    for (let i = 0; i < 9; i++) { P(g, 10 + i, 26 + i, "#ff9933"); P(g, 10 + i, 27 + i, "#f4efe2"); P(g, 10 + i, 28 + i, "#138808"); }
+    R(g, 18, 26, 19, 27, "#f2c84b");
+  }}),
+  kit_rcb: jersey({C: "#d1171b", c: "#a01015", T: "#c9a24a", P: "#1b1b1b", pat(g) { R(g, 9, 31, 22, 35, "#1f1f22"); R(g, 20, 31, 22, 35, "#141416"); H(g, 9, 22, 30, "#c9a24a"); R(g, 11, 26, 12, 27, "#c9a24a"); }, slv: "#1f1f22", slvS: "#141416"}),
+  kit_pbks: jersey({C: "#dd1f2d", c: "#b0151f", T: "#d9b25a", P: "#c9ccd2", slv: "#d9d9d9", slvS: "#b0b4ba", pat(g) { V(g, 9, 25, 35, "#d9d9d9"); V(g, 10, 27, 35, "#d9d9d9"); V(g, 22, 25, 35, "#b0b4ba"); V(g, 21, 27, 35, "#b0b4ba"); R(g, 18, 26, 19, 27, "#d9b25a"); }}),
+  kit_csk: jersey({C: "#f9cd05", c: "#d9ad00", T: "#1d4fa0", P: "#1d4fa0", slv: "#f9cd05", pat(g) { for (const x0 of [6, 23]) H(g, x0, x0 + 2, 28, "#1d4fa0"); V(g, 9, 26, 35, "#1d4fa0"); V(g, 22, 26, 35, "#163d7d"); R(g, 18, 26, 19, 27, "#e8452c"); H(g, 11, 13, 32, "#1d4fa0"); }}),
+  kit_mi: jersey({C: "#004ba0", c: "#003a7a", T: "#d1ab3e", P: "#003a7a", pat(g) { for (let i = 0; i < 6; i++) { P(g, 10 + i, 29 + i, "#d1ab3e"); P(g, 21 - i, 29 + i, "#d1ab3e"); } H(g, 10, 21, 24, "#d1ab3e"); R(g, 11, 26, 12, 27, "#d1ab3e"); }}),
+  kit_whites: {type: "coat", P: "#ece5d3", boots: "#f4efe2", draw(g, k) {
+    const W = "#f4efe2", w = "#d6cfbf";
+    drawTorso(g, {...k, C: W, c: w, hem: 37});
+    R(g, 10, 25, 21, 35, "#efe6cf"); R(g, 19, 25, 21, 35, "#d8ccb0");
+    for (const x of [12, 15, 16, 19]) for (let y = 27; y <= 34; y += 2) P(g, x, y, "#d8ccb0");
+    for (let y = 23; y <= 28; y++) { const w2 = Math.max(0, 3 - Math.floor((y - 23) / 2)); R(g, 15 - w2, y, 16 + w2, y, w2 ? W : null); P(g, 14 - w2, y, "#2b3a67"); P(g, 13 - w2, y, "#7a2433"); P(g, 17 + w2, y, "#2b3a67"); P(g, 18 + w2, y, "#7a2433"); }
+    H(g, 10, 21, 35, "#2b3a67"); H(g, 10, 21, 36, "#7a2433"); H(g, 9, 22, 37, w);
+  }},
+  cr_bat: {type: "gear", draw(g) {
+    R(g, 24, 31, 25, 37, "#c0392b"); P(g, 25, 33, "#8e2a1f"); P(g, 25, 35, "#8e2a1f");
+    for (let y = 38; y <= 47; y++) { const x = 23 + Math.floor((y - 38) / 4); R(g, x, y, x + 3, y, "#e9d3a0"); P(g, x + 3, y, "#c9ad72"); }
+    R(g, 24, 40, 25, 41, "#1d2a5a"); P(g, 24, 40, "#c0392b");
+  }},
+  /* ---- the new wardrobe: dresses, skirts, hats and gear */
+  sundress: dress({C: "#ffd45a", c: "#e0b23a", T: "#f4efe2", S2: "#ffd45a", s2: "#e0b23a", pat(g) { for (let y = 36; y <= 43; y += 3) for (let x = 6; x <= 25; x += 3) if (g[y][x] === "#ffd45a" || g[y][x] === "#e0b23a") P(g, x + (y % 2), y, "#f4efe2"); }, boots: "#c9874f"}),
+  pinafore: dress({C: "#f4efe2", c: "#d6cfbf", T: "#2b6fb3", S2: "#2b6fb3", s2: "#1f5590", sleeve: "#f4efe2", len: 42, flare: .4, boots: "#1b1420", tights: "#2a2233",
+    pat(g) { R(g, 12, 25, 13, 33, "#2b6fb3"); R(g, 18, 25, 19, 33, "#1f5590"); R(g, 12, 30, 19, 33, "#2b6fb3"); P(g, 12, 25, "#f2c84b"); P(g, 19, 25, "#f2c84b"); }}),
+  cardigan: dress({C: "#e88aa8", c: "#c86a88", T: "#f4efe2", S2: "#6b4a8a", s2: "#523a6b", short: false, len: 42, flare: .35, neck: false, boots: "#7a4e2c",
+    pat(g) { for (let y = 23; y <= 32; y++) { P(g, 15, y, "#f4efe2"); P(g, 16, y, "#f4efe2"); } for (const y of [26, 29, 32]) P(g, 14, y, "#f2c84b"); H(g, 6, 8, 34, "#c86a88"); for (let y = 36; y <= 42; y += 2) for (let x = 4; x <= 27; x += 4) if (g[y][x]) P(g, x + (y % 4 ? 2 : 0), y, "#7a5a9a"); }}),
+  qipao: dress({C: "#c0392b", c: "#8a1f1a", T: "#f2c84b", S2: "#c0392b", s2: "#8a1f1a", len: 45, flare: .18, neck: false, boots: "#1b1420",
+    pat(g) { H(g, 13, 18, 23, "#f2c84b"); for (let i = 0; i < 5; i++) P(g, 16 + i, 24 + i, "#f2c84b"); for (const [x, y] of [[12, 28], [11, 37], [19, 40], [13, 42]]) { P(g, x, y, "#f2c84b"); P(g, x + 1, y, "#f7d76a"); P(g, x, y + 1, "#f7d76a"); } V(g, 21, 39, 45, "#8a1f1a"); }}),
+  sari: dress({C: "#1aa38a", c: "#12806b", T: "#f2c84b", S2: "#1aa38a", s2: "#12806b", len: 46, flare: .22, neck: false, boots: "#c9874f",
+    pat(g) { for (let i = 0; i < 12; i++) { R(g, 9 + i, 23 + i, 11 + i, 23 + i, "#22c4a6"); P(g, 12 + i, 23 + i, "#f2c84b"); } for (let y = 44; y <= 46; y++) for (let x = 3; x <= 28; x++) if (g[y][x]) P(g, x, y, y === 44 ? "#f2c84b" : g[y][x]); for (let y = 36; y <= 43; y += 3) for (let x = 7; x <= 24; x += 4) if (g[y][x]) P(g, x, y, "#f2c84b"); }}),
+  ballgown: dress({C: "#7b5ad1", c: "#5a3fa8", T: "#dfe7f2", S2: "#7b5ad1", s2: "#5a3fa8", len: 46, flare: .95, boots: "#dfe7f2",
+    pat(g) { for (let y = 36; y <= 46; y += 2) for (let x = 0; x <= 31; x += 5) if (g[y][x]) P(g, x + (y % 4 ? 2 : 0), y, "#c9b8ff"); H(g, 0, 31, 46, null); for (let x = 0; x < 32; x++) if (g[45][x]) P(g, x, 45, "#dfe7f2"); }}),
+  tennis: dress({C: "#f4efe2", c: "#d6cfbf", T: "#3fae5a", S2: "#f4efe2", s2: "#d6cfbf", len: 40, flare: .7, boots: "#f4efe2", pat(g) { H(g, 3, 28, 40, "#3fae5a"); }}),
+  sunhat: brimHat({crown: "#f2dfb0", crownS: "#d6c08a", band: "#ff8fb8", brim: "#f2dfb0", brimS: "#d6c08a", top: 3, low: 8, w: 6, bw: 13}),
+  beret: {type: "hat", draw(g) { E(g, 14.5, 6, 8.5, 3.6, "#c0392b"); H(g, 10, 21, 8, "#8a1f1a"); shadeRight(g, 18, 2, 24, 8, "#c0392b", "#9a2a20"); P(g, 15, 1, "#8a1f1a"); P(g, 15, 2, "#8a1f1a"); P(g, 10, 4, "#e05a4a"); P(g, 11, 3, "#e05a4a"); }},
+  bow: {type: "hat", draw(g) { R(g, 17, 3, 20, 7, "#ff6fa8"); R(g, 22, 3, 25, 7, "#ff6fa8"); R(g, 20, 4, 22, 6, "#e0508a"); P(g, 18, 4, "#ffa8cc"); P(g, 23, 4, "#ffa8cc"); P(g, 20, 8, "#e0508a"); P(g, 22, 8, "#e0508a"); }},
+  flowerclip: {type: "hat", draw(g) { for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) R(g, 20 + dx * 2, 8 + dy * 2, 21 + dx * 2, 9 + dy * 2, "#ffa8cc"); R(g, 20, 8, 21, 9, "#ffd45a"); P(g, 24, 11, "#5aa84a"); P(g, 23, 12, "#5aa84a"); }},
+  catears: {type: "hat", draw(g) { H(g, 9, 22, 6, "#2a2233"); for (const x0 of [9, 19]) { for (let i = 0; i < 4; i++) H(g, x0 + i, x0 + 3 - i + (x0 === 9 ? 0 : 0), 5 - i, "#2a2233"); R(g, x0 + 1, 3, x0 + 2, 4, "#ff8fb8"); } }},
+  pearls: {type: "hat", draw(g) { for (let x = 9; x <= 22; x += 1) P(g, x, x % 2 ? 7 : 6, (x % 2 ? "#f4efe2" : "#dfe7f2")); P(g, 15, 5, "#ffd1e0"); P(g, 16, 5, "#ffd1e0"); }},
+  hijab: {type: "hat", hideHair: "all", draw(g) { const C = "#5a7fb8", c = "#46669a"; EF(g, 15.5, 10, 8.6, 7.6, C); RF(g, 7, 10, 24, 25, C); RF(g, 6, 20, 25, 27, C); shadeRight(g, 19, 2, 25, 27, C, c); for (let y = 8; y <= 21; y++) { P(g, 10, y, c); P(g, 21, y, c); } H(g, 10, 21, 7, c); H(g, 10, 21, 22, c); P(g, 11, 6, lt(C, .3)); }},
+  handbag: {type: "gear", draw(g) { for (let y = 30; y <= 34; y++) { P(g, 24 + (y - 30) / 2 | 0, y, "#3b2a20"); } R(g, 23, 37, 29, 42, "#c0392b"); H(g, 23, 29, 37, "#e05a4a"); V(g, 29, 38, 42, "#8a1f1a"); P(g, 26, 39, "#f2c84b"); V(g, 28, 33, 36, "#3b2a20"); }},
+  parasol: {type: "gear", draw(g) { V(g, 25, 14, 38, "#6b4428"); P(g, 26, 38, "#6b4428"); for (let y = 0; y <= 5; y++) { const w = Math.round(Math.sqrt(36 - (5 - y) ** 2) * 1.3); R(g, 25 - w, 9 + y, 25 + w, 9 + y, (Math.abs(y) % 2) ? "#ff8fb8" : "#ffc4dc"); } for (let x = 17; x <= 33; x += 2) P(g, x, 15, "#e0508a"); P(g, 25, 8, "#f2c84b"); }},
+  fan: {type: "gear", draw(g) { for (let a = 0; a <= 8; a++) { const t = Math.PI * (0.1 + a * .1); for (let r = 1; r <= 6; r++) P(g, Math.round(26 + r * Math.cos(t)), Math.round(37 - r * Math.sin(t)), r === 6 ? "#c0392b" : a % 2 ? "#f4efe2" : "#ffb3cf"); } P(g, 26, 37, "#6b4428"); }},
+  bouquet: {type: "gear", draw(g) { for (let y = 33; y <= 40; y++) R(g, 25, y, 26, y, "#3f8a3a"); for (const [x, y, c] of [[23, 30, "#ff6fa8"], [26, 29, "#ffd45a"], [28, 31, "#e8452c"], [24, 32, "#c77dff"], [27, 32, "#ff8fd0"], [25, 30, "#f4efe2"]]) R(g, x, y, x + 1, y + 1, c); R(g, 24, 35, 27, 36, "#f4efe2"); }},
+  mirror: {type: "gear", draw(g) { E(g, 26.5, 31, 2.8, 3.4, "#f2c84b"); E(g, 26.5, 31, 1.8, 2.4, "#bfe3f5"); P(g, 25, 30, "#ffffff"); V(g, 26, 35, 39, "#f2c84b"); }},
+};
+
+/* ---------------- backdrop: base camp at dusk, 64x64 */
+function bg2(kind) {
+  if (kind !== "camp") return up2(bgGrid(kind));
+  const W = 64, g = pxGrid(W, W); let s = 99; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const sky = ["#16143a", "#1e1b48", "#2b2556", "#3a2e60", "#4f3868", "#6a4270", "#8a4c74", "#b05e72", "#d07a6a"];
+  for (let y = 0; y < 44; y++) H(g, 0, W - 1, y, sky[Math.min(sky.length - 1, Math.floor(y / 4.9))]);
+  for (let i = 0; i < 40; i++) { const x = Math.floor(rnd() * W), y = Math.floor(rnd() * 26); P(g, x, y, rnd() > .8 ? "#ffe9a8" : "#cfd6ff"); }
+  for (const [x, y] of [[9, 6], [40, 4], [55, 11]]) { P(g, x, y, "#ffffff"); P(g, x - 1, y, "#8a90c8"); P(g, x + 1, y, "#8a90c8"); P(g, x, y - 1, "#8a90c8"); P(g, x, y + 1, "#8a90c8"); }
+  E(g, 50, 9, 4, 4, "#f4efe2"); E(g, 51.5, 8, 3.2, 3.2, sky[1]);
+  for (let x = 0; x < W; x++) { const h = 33 + Math.round(4 * Math.sin(x / 7) + 2 * Math.sin(x / 3.1)); for (let y = h; y < 46; y++) P(g, x, y, y < h + 2 ? "#4a3a64" : "#3a2f54"); }
+  for (const [tx, th] of [[2, 16], [7, 12], [58, 15], [62, 11]]) for (let y = 0; y < th; y++) { const w = Math.floor(y / 2.2); for (let x = tx - w; x <= tx + w; x++) P(g, x, 46 - th + y, y % 4 === 3 ? "#1c2830" : "#22323a"); }
+  for (let y = 44; y < W; y++) H(g, 0, W - 1, y, y < 47 ? "#4f5e36" : y < 55 ? "#3d4a2e" : "#33402a");
+  for (let i = 0; i < 26; i++) { const x = Math.floor(rnd() * W), y = 47 + Math.floor(rnd() * 16); P(g, x, y, "#5d6e3e"); P(g, x, y - 1, "#5d6e3e"); }
+  for (let y = 0; y < 16; y++) { const w = Math.floor(y * .75); for (let x = 54 - w; x <= 54 + w; x++) P(g, x, 34 + y, x < 54 ? "#d9a86a" : "#b8844a"); }
+  for (let y = 6; y < 16; y++) { const w = Math.floor((y - 6) * .5); for (let x = 54 - w; x <= 54 + w; x++) P(g, x, 34 + y, y > 12 ? "#ffb85a" : "#ff9a3a"); }
+  V(g, 54, 32, 34, "#5a3a22"); H(g, 43, 65, 49, "#7a5434");
+  for (const [x, y, c] of [[5, 52, "#6b4428"], [6, 51, "#6b4428"], [7, 52, "#5a3a22"], [8, 51, "#6b4428"], [9, 52, "#5a3a22"], [10, 51, "#6b4428"], [11, 52, "#6b4428"]]) P(g, x, y, c);
+  for (const [x, y, c] of [[7, 50, "#ff6a2a"], [8, 50, "#ffb03a"], [9, 50, "#ff6a2a"], [8, 49, "#ffd45a"], [7, 49, "#ff8a3a"], [9, 48, "#ff8a3a"], [8, 48, "#ffd45a"], [8, 47, "#ff8a3a"], [6, 50, "#e8452c"], [10, 50, "#e8452c"]]) P(g, x, y, c);
+  for (let y = 45; y < 56; y++) for (let x = 0; x < 18; x++) { const d = (x - 8) ** 2 + ((y - 51) * 1.6) ** 2; if (d < 60 && d > 14 && g[y][x] && g[y][x].startsWith("#3")) g[y][x] = mixHex2(g[y][x], "#ff9a3a", .18); }
+  return g;
+}
+
+/* ---------------- the explorer */
+function figureGrid(eq) {
+  const S = SKINS[eq.skin] || SKINS[1], hair = HAIRS[eq.hair] ?? HAIRS[1], body = eq.body === 1 ? 1 : 0, hs = HAIRSTYLES[eq.hs] ? eq.hs : (body ? 4 : 0);
+  const coatIt = SHOPI[eq.coat] || SHOPI.coat0, coat = coatIt[7] ? coatHD(coatIt) : HD2.coat0;
+  const hatHD = HD2[eq.hat] && SHOPI[eq.hat] ? HD2[eq.hat] : null, gearHD = HD2[eq.gear] && SHOPI[eq.gear] ? HD2[eq.gear] : null;
+  const k = {body, skin: S, skinS: dk(S, .2), C: coatIt[7]?.C || "#8a5a3b", c: coatIt[7]?.c || "#6b4428", P: coat.P || "#3b3046", boots: coat.boots || "#4a2f22", dress: coat.dress, tights: coat.tights};
+  const f = pxGrid(32, 48);
+  drawLegs(f, k);
+  coat.draw(f, k);
+  if (!HD2[coatIt[0]] && coatIt[7]?.rows) over(f, up2(pxRows(coatIt[7].rows.map(r => r || ""), {...coatIt[7].pal})));
+  const showHair = !(hatHD?.hideHair === "all");
+  if (showHair) hairBack(f, hs, hair);
+  drawHead(f, {S, s: dk(S, .2), hair, body, ey: eq.ey || 0, fx: eq.fx || 0});
+  if (showHair) hairFront(f, hs, hair);
+  if (eq.fx === 2) drawGlasses(f);
+  const oldHat = SHOPI[eq.hat]?.[7];
+  if (hatHD) hatHD.draw(f); else if (oldHat?.rows) over(f, up2(pxRows(oldHat.rows.map(r => r || ""), {K: OUT, R: hair, S, W: "#f4efe2", ...oldHat.pal})));
+  outline(f);
+  if (gearHD) { const gg = pxGrid(34, 48); gearHD.draw(gg); outline(gg); over(f, gg); }
+  else { const gr = SHOPI[eq.gear]?.[7]; if (gr?.rows) over(f, up2(pxRows(gr.rows, {K: OUT, ...gr.pal})), 22, 30); }
+  return f;
+}
+function avatarGrid2(eq, scene = true) {
+  eq = {...DEF_EQ, ...(eq || {})};
+  const f = figureGrid(eq);
+  if (!scene) return f;
+  const g = bg2(SHOPI[eq.bg]?.[7] || "camp");
+  for (let x = 18; x < 46; x++) for (const y of [59, 60]) if (g[y][x]) g[y][x] = mixHex2(g[y][x], "#000000", x < 21 || x > 42 ? .2 : .35);
+  over(g, f, 16, 12);
+  const pet = SHOPI[eq.pet]?.[7]; if (pet?.rows) over(g, up2(pxRows(pet.rows, {K: OUT, ...pet.pal})), 1, 46);
+  return g;
+}
+const headSVG = (eq, cls = "avhead") => { const f = figureGrid({...DEF_EQ, ...eq, hat: "hat0", gear: "gear0"}); return pxSVG(f.slice(0, 34).map(r => r.slice(2, 30)), cls); };
+return {avatarGrid2, headSVG, HD2, HAIRSTYLES, EYES, FACEFX};
+})();
+const avatarSVG = (eq, scene = true, cls = "avs") => pxSVG(PX2.avatarGrid2(eq, scene), cls);
 // ---- the little explorer: a tiny copy of your character that pops up around the site (header, study card, recall, pub quiz, focus)
 let BUDDYC = {k: "", svg: ""};
 function buddyEq() {
@@ -6611,13 +6945,19 @@ function renderShop() {
       <h4 class="shsub pxl">Milestones</h4><div class="shgrid">${ART.filter(a => a.kind !== "deck").map(card).join("")}</div>
       ${decks.map(d => `<h4 class="shsub pxl" style="color:${DECKCOL[d.g] || "var(--mut)"}">${esc(d.name)}</h4><div class="shgrid">${ART.filter(a => a.deck === d.g).map(card).join("")}</div>`).join("")}`;
   } else if (SHTAB === "you") {
-    grid = `<div class="shnote px">Free to change any time.</div><div class="shrow"><span class="pxl">Skin</span>${SKINS.map((c, i) => `<button class="swatch ${sh.eq.skin === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="skin:${i}"></button>`).join("")}</div>
-      <div class="shrow"><span class="pxl">Hair</span>${HAIRS.map((c, i) => `<button class="swatch ${sh.eq.hair === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="hair:${i}"></button>`).join("")}</div>`;
+    const e = {...DEF_EQ, ...sh.eq}, hb = (k, i, inner, t) => `<button class="lkb ${(e[k] ?? 0) === i ? "on" : ""}" data-do="shLook" data-arg="${k}:${i}" title="${esc(t || "")}">${inner}</button>`;
+    grid = `<div class="shnote px">Free to change any time.</div>
+      <div class="lkrow"><span class="pxl">Body</span><div class="lkset">${["Masculine", "Feminine"].map((t, i) => hb("body", i, `${avatarSVG({...e, body: i, hs: i === (e.body || 0) ? e.hs : i ? 4 : 0}, false, "avs")}<small>${t}</small>`, t)).join("")}</div></div>
+      <div class="lkrow"><span class="pxl">Hairstyle</span><div class="lkset heads">${PX2.HAIRSTYLES.map((t, i) => hb("hs", i, `${PX2.headSVG({...e, hs: i})}<small>${t}</small>`, t)).join("")}</div></div>
+      <div class="shrow"><span class="pxl">Hair</span>${HAIRS.map((c, i) => `<button class="swatch ${e.hair === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="hair:${i}"></button>`).join("")}</div>
+      <div class="shrow"><span class="pxl">Skin</span>${SKINS.map((c, i) => `<button class="swatch ${e.skin === i ? "on" : ""}" style="background:${c}" data-do="shLook" data-arg="skin:${i}"></button>`).join("")}</div>
+      <div class="shrow"><span class="pxl">Eyes</span>${PX2.EYES.map(([t, c], i) => `<button class="swatch ${(e.ey || 0) === i ? "on" : ""}" style="background:${c}" title="${t}" data-do="shLook" data-arg="ey:${i}"></button>`).join("")}</div>
+      <div class="lkrow"><span class="pxl">Face</span><div class="lkset heads">${PX2.FACEFX.map((t, i) => hb("fx", i, `${PX2.headSVG({...e, fx: i})}<small>${t}</small>`, t)).join("")}</div></div>`;
   } else if (SHTAB === "coll") {
     grid = `<div class="shnote px">Limited editions and trophies. Trophies can't be bought: earn them and they're yours.</div>` +
       COLLS.slice().sort((a, b) => (b === "Earned") - (a === "Earned")).map(cn => `<h4 class="shsub pxl">${esc(cn)}</h4><div class="shgrid">${SHOP.filter(it => it[8] === cn).map(it => shCard(it, w, sh)).join("")}</div>`).join("");
   } else {
-    grid = `<div class="shgrid">${SHOP.filter(it => it[1] === SHTAB && !it[8]).map(it => shCard(it, w, sh)).join("")}</div>`;
+    grid = `<div class="shgrid">${SHOP.filter(it => it[1] === SHTAB && !it[8]).sort((a, b) => a[4] - b[4] || a[3] - b[3]).map(it => shCard(it, w, sh)).join("")}</div>`;
   }
   $("#shopin").innerHTML = `<div class="shtop"><div><div class="kick pxl">The Outpost</div><h2 class="pxh">Supplies, finery and curiosities</h2></div>
       <div class="shbal px">${coinSVG("au big")}<div><b>${fmt(w.bal)}</b><small>Aurei</small></div></div><button class="lbx" data-do="closeShop" aria-label="Close">&times;</button></div>
@@ -6663,7 +7003,7 @@ function lvShow(o) {
 Object.assign(ACT, {
   openShop: () => openShop(), gxGame, gxShop, closeShop, who: uid => openWho(uid), closeWho, openRename, doRename, closeRename: () => { const e = $("#rnview"); if (e) e.hidden = true; }, shTab: k => { SHTAB = k; SHTRY = null; renderShop(); }, shBuy: buyItem, shArt: buyArtefact, shEquip: id => equip(SHOPI[id][1], id),
   shTry: id => { if (id && SHOPI[id] && shLoad().eq[SHOPI[id][1]] === id) id = ""; SHTRY = id || null; renderShop(); },
-  shLook: a => { const [k, i] = a.split(":"); shLoad().eq[k] = +i; shSave(); renderShop(); },
+  shLook: a => { const [k, i] = a.split(":"), eq = shLoad().eq; if (k === "body" && (eq.body || 0) !== +i && (eq.hs ?? 0) === ((eq.body || 0) ? 4 : 0)) eq.hs = +i ? 4 : 0; eq[k] = +i; shSave(); renderShop(); },
   lvClose: () => { $("#lvlup").hidden = true; }, lvShop: () => { $("#lvlup").hidden = true; openShop(); }});
 setInterval(lvCheck, 5000); setTimeout(lvCheck, 4000);
 /* the cabinet shelf (profile) */
@@ -7281,9 +7621,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=8">
-<script>window.GAMES_V = 8;</script>
-<script src="games.js?v=8"></script>
+<link rel="stylesheet" href="games.css?v=9">
+<script>window.GAMES_V = 9;</script>
+<script src="games.js?v=9"></script>
 
 
 </body></html>

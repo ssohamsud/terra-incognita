@@ -79,7 +79,8 @@ const AU_ICON = `<svg class="au" viewBox="0 0 8 8" shape-rendering="crispEdges">
 const auTag = n => `<span class="gau">${AU_ICON}<b>${n}</b></span>`;
 const randEq = () => {
   const by = s => SHOP.filter(it => it[1] === s && it[3] >= 0).map(it => it[0]);
-  return {skin: rnd(SKINS.length), hair: rnd(HAIRS.length), hat: Math.random() < .55 ? pick(by("hat")) : "hat0", coat: pick(by("coat")), gear: Math.random() < .5 ? pick(by("gear")) : "gear0", pet: Math.random() < .12 ? pick(by("pet")) : "pet0", bg: "bg0"};
+  const body = rnd(2), hs = body ? pick([4, 5, 6, 7, 8, 9, 10, 3, 11]) : pick([0, 1, 2, 3, 11, 0, 2]);
+  return {body, hs, ey: rnd(6), fx: Math.random() < .35 ? pick(body ? [1, 2, 6, 7] : [1, 2, 3, 4, 5]) : 0, skin: rnd(SKINS.length), hair: Math.random() < .88 ? rnd(9) : rnd(HAIRS.length), hat: Math.random() < .55 ? pick(by("hat")) : "hat0", coat: pick(by("coat")), gear: Math.random() < .5 ? pick(by("gear")) : "gear0", pet: Math.random() < .12 ? pick(by("pet")) : "pet0", bg: "bg0"};
 };
 const figure = (eq, cls = "") => `<span class="gfig ${cls}">${avatarSVG(eq, false, "avs")}</span>`;
 window.GAMEKIT = {gEarn, gStat, gToday, gSave, sfx, SND, burst, floatTxt, shake, auTag, AU_ICON, randEq, figure, rnd, pick, shuffle, clamp, wait, G_CAP, today};
