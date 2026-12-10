@@ -110,7 +110,7 @@ body.athome .tabs,body.athome #legend{visibility:hidden}
 #libview,#pbview{position:absolute;inset:0;z-index:42;overflow-y:auto;background:var(--bg,#0b1118)}#libview .lbin,#pbview .lbin{max-width:1180px}
 .deckbtn{display:flex;align-items:baseline;gap:7px;margin-top:5px;background:var(--panel);border:1px solid var(--dim);border-radius:999px;padding:4px 12px;color:var(--ink);font:600 12.5px var(--sans);cursor:pointer;max-width:100%}
 .deckbtn span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}.deckbtn i{font-style:normal;color:var(--mut);font-size:10px}.deckbtn:hover{border-color:var(--accent)}
-.addwrap{position:relative}.addpop{position:absolute;right:0;top:calc(100% + 8px);z-index:70;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;width:230px;box-shadow:0 14px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px;animation:tin .18s ease both}
+.ffhead{margin:0 2px 10px}.ffhead .tiny{margin-top:2px}.addwrap{position:relative}.addpop{position:absolute;right:0;top:calc(100% + 8px);z-index:70;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;width:230px;box-shadow:0 14px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px;animation:tin .18s ease both}
 .addpop .tnav{width:100%;text-align:left;border-radius:10px;padding:8px 10px}.addpop .tnav span{display:inline !important}.addpop .tnav svg{margin-right:8px !important}
 .libsec{border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 12%,var(--panel2)),var(--panel2) 55%);padding:18px;margin-bottom:16px;animation:tin .4s ease both}
 .libsec h3{font-family:var(--serif);font-size:24px;margin:0;color:var(--ink)}.libsec .lsicon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 22%,transparent);color:var(--sc)}
@@ -976,6 +976,40 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .emb.px8.big b{font:400 57px var(--pxfont);text-shadow:4px 4px 0 rgba(0,0,0,.55)}.lad .emb.px8 b{font-size:15px}.glrow .emb.px8 b{font-size:18px}
 .emb.px8.prism svg{animation:pxprism 3s linear infinite}@keyframes pxprism{to{filter:hue-rotate(360deg)}}
 /* the Outpost */
+#aboutview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
+.abin{position:relative;max-width:1240px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(380px,1fr) minmax(340px,520px);gap:22px;align-items:start}
+.abin>.lbx{position:absolute;right:22px;top:22px;z-index:3}
+.abscene{position:relative;height:640px;border-radius:14px;overflow:hidden;border:3px solid #1a1410;box-shadow:0 0 0 3px #3a2c1e;image-rendering:pixelated}
+.absky{position:absolute;inset:0;background:linear-gradient(#2a3f7a 0 12%,#35529a 12% 26%,#4a6fb8 26% 42%,#6f93d1 42% 58%,#9bb8e3 58% 70%,#c9d9ec 70%)}
+.absun{position:absolute;left:12%;top:14%;width:56px;height:56px;background:#ffe08a;box-shadow:0 0 0 6px #ffd05a55,0 0 0 12px #ffd05a22;clip-path:polygon(25% 0,75% 0,75% 8%,92% 8%,92% 25%,100% 25%,100% 75%,92% 75%,92% 92%,75% 92%,75% 100%,25% 100%,25% 92%,8% 92%,8% 75%,0 75%,0 25%,8% 25%,8% 8%,25% 8%)}
+.abcloud{position:absolute;display:block;height:18px;background:#f3f6fb;box-shadow:12px -10px 0 0 #f3f6fb,30px -10px 0 0 #f3f6fb,22px -18px 0 #f3f6fb;opacity:.92;animation:abdrift linear infinite}
+.abcloud.c1{width:90px;top:18%;animation-duration:70s;left:-20%}.abcloud.c2{width:120px;top:9%;animation-duration:95s;animation-delay:-40s;left:-30%}.abcloud.c3{width:70px;top:30%;animation-duration:60s;animation-delay:-25s;left:-20%}
+@keyframes abdrift{to{transform:translateX(780px)}}
+.abhills{position:absolute;left:0;right:0;bottom:90px;height:170px;background:
+ radial-gradient(60% 90% at 18% 100%,#4f8a4a 0 60%,transparent 61%),radial-gradient(55% 80% at 78% 100%,#5c9a52 0 60%,transparent 61%),radial-gradient(40% 60% at 50% 100%,#3f7a40 0 60%,transparent 61%)}
+.abground{position:absolute;left:0;right:0;bottom:0;height:96px;background:repeating-linear-gradient(90deg,#4f9a44 0 8px,#5aa84d 8px 16px);border-top:6px solid #3a7a34}
+.abground::after{content:"";position:absolute;left:44%;width:22%;top:0;bottom:0;background:repeating-linear-gradient(90deg,#b98d55 0 8px,#c99a5e 8px 16px);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
+.abpost{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:16px;height:560px;z-index:2;display:flex;flex-direction:column;align-items:center}
+.abpole{position:absolute;inset:26px 0 0 0;background:repeating-linear-gradient(#6b4524 0 6px,#5a391d 6px 8px);box-shadow:inset -4px 0 #44290f,inset 4px 0 #845a33}
+.abtop{position:relative;z-index:2;margin-top:-2px;padding:4px 10px;background:#2b2118;color:#f2c84b;font:400 16px var(--pxfont);border:3px solid #1a1410;box-shadow:0 3px 0 #1a1410;white-space:nowrap}
+.absign{position:relative;z-index:2;margin-top:12px;height:46px;width:210px;border:0;padding:0;cursor:pointer;background:none;font:400 19px var(--pxfont);color:#2a1c0e;animation:abin .5s calc(var(--i) * .08s) both}
+.absign span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#d9b07a 0 3px,#c99a5e 3px 40px,#a77a43 40px);box-shadow:inset 0 -4px #8c6232;padding:0 26px;white-space:nowrap;transition:transform .15s}
+.absign::before{content:"";position:absolute;inset:-3px;background:#1a1410;z-index:-1}
+.absign.r{transform:translateX(98px)}.absign.l{transform:translateX(-98px)}
+.absign.r span,.absign.r::before{clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}.absign.l span,.absign.l::before{clip-path:polygon(14% 0,100% 0,100% 100%,14% 100%,0 50%)}
+.absign span::after{content:"";position:absolute;left:8px;top:8px;width:6px;height:6px;background:var(--c);box-shadow:0 22px 0 var(--c)}
+.absign.l span::after{left:auto;right:8px}
+.absign:hover span{transform:rotate(-2deg) translateY(-2px)}.absign.r:hover span{transform:rotate(2deg) translateY(-2px)}
+.absign.on span{background:linear-gradient(#ffe7a8 0 3px,#f2c84b 3px 40px,#c99a2a 40px);color:#2a1c0e}
+@keyframes abin{from{opacity:0;margin-top:-20px}}
+.abme{position:absolute;left:calc(50% + 120px);bottom:22px;z-index:3;width:72px}.abme svg{width:72px;height:auto}
+.abside{position:sticky;top:20px}
+.abcard{padding:22px 24px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);animation:pcin .3s both}
+.abcard h3{margin:6px 0 10px}.abcard p{line-height:1.55;margin:8px 0}.abcard .ablead{font-size:17px}.abcard ul{margin:10px 0 16px;padding-left:20px;line-height:1.6}.abcard a{color:var(--accent)}
+.abtbl{display:flex;flex-direction:column;gap:2px;font-size:13px}.abtbl div{display:grid;grid-template-columns:150px 1fr auto;gap:10px;padding:6px 8px;border-radius:8px;background:var(--panel)}
+.abtbl span{color:var(--mut)}.abtbl em{color:var(--mut);font-style:normal;font-size:11px;text-align:right}
+@media (max-width:900px){.abin{grid-template-columns:1fr}.abscene{height:600px}.abside{position:static}}
+@media (prefers-reduced-motion:reduce){.abcloud,.absign{animation:none}}
 #shopview{position:absolute;inset:0;z-index:42;overflow-y:auto;background:var(--bg,#0b1118)}#shopview .lbin{max-width:1240px}
 .shtop{display:flex;align-items:center;gap:16px;margin-bottom:16px}.shtop>div:first-child{flex:1}
 .shbal{display:flex;align-items:center;gap:10px;padding:8px 16px}.shbal svg.au{width:34px;height:34px;animation:aubob 1.6s steps(4) infinite alternate}.shbal b{display:block;font:400 34px var(--pxfont);color:#f2c84b;line-height:1}.shbal small{font:11px var(--pxlab);color:var(--mut)}
@@ -1236,7 +1270,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="toggleAdd" title="Add-ons: focus timer and focus flights"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add-ons</span></button><div class="addpop" id="addpop" hidden><div class="kick">Add-ons</div><button class="tnav addbtn" id="navPm" data-do="openPm" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" title="Focus flights"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Flights</span></button><div class="mut tiny" style="margin-top:6px">Study timers and focus flights, for when you want them.</div></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musToggle" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musToggle" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -1264,6 +1298,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
     <div id="libview" hidden><div class="lbin" id="libin"></div></div>
     <div id="pbview" hidden><div class="lbin" id="pbin"></div></div>
     <div id="shopview" hidden><div class="lbin" id="shopin"></div></div>
+    <div id="aboutview" hidden><div class="abin" id="aboutin"></div></div>
     <div id="lvlup" hidden></div>
     <aside>
       <div class="tabs" id="tabs">
@@ -1409,8 +1444,8 @@ function profileHTML() {
     <div class="btns"><button class="btn sec" data-do="pbFromSet">Open your profile board</button></div>
     <div class="kick" style="margin-top:20px">${esc(T.brand)}</div>
     <div class="pfgrid">${tile($("#lvlNum")?.textContent || 1, "level")}${tile(esc($("#rank")?.textContent || ""), "rank")}${tile($("#hKnown")?.textContent || 0, esc($("#hKnownOf")?.textContent || "known"))}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
-    <div class="kick" style="margin-top:20px">Expedition</div>
-    <div class="pfgrid">${tile(fmt(xpTot), "leagues")}${tile(xs.length, "dives")}${tile(xs.reduce((t, v) => t + (v.incog || 0), 0), "Incognita finds")}${tile(xs.length ? Math.max(...xs.map(v => v.score || 0)) : 0, "best dive")}</div>
+    ${XP_OFF ? "" : `<div class="kick" style="margin-top:20px">Expedition</div>
+    <div class="pfgrid">${tile(fmt(xpTot), "leagues")}${tile(xs.length, "dives")}${tile(xs.reduce((t, v) => t + (v.incog || 0), 0), "Incognita finds")}${tile(xs.length ? Math.max(...xs.map(v => v.score || 0)) : 0, "best dive")}</div>`}
     <div class="kick" style="margin-top:20px">Focus flights</div>
     <div class="pfgrid">${st ? tile(fmt(hrs), "focus hours") + tile(TIERS_F[tierOf(hrs)][0], "membership") + tile(st.n, "flights") + tile(st.ctry.size, "countries") : `<div style="grid-column:1/-1"><span>No flights yet. Book one from Flights.</span></div>`}</div>
     <div class="kick" style="margin-top:20px">Appearance</div>
@@ -1798,7 +1833,7 @@ const miniAv = uid => `<span class="lbav" data-do="who" data-arg="${esc(uid)}" t
 function openWho(uid) {
   const x = Array.isArray(GLB) && GLB.find(y => y.r.user_id === uid); if (!x) return;
   const av = {...DEF_EQ, ...(x.r.avatar || {})}, arts = (av.arts || []).filter(id => ARTI[id]), tro = (av.tro || []).filter(id => SHOPI[id]);
-  const wear = ["hat", "coat", "gear", "pet", "bg"].map(k => SHOPI[av[k]]).filter(it => it && it[3]).map(it => `<span class="whochip" style="--rc:${RAR[it[5]][1]}">${esc(it[2])}</span>`).join("");
+  const wear = ["hat", "coat", "legs", "feet", "gear", "pet", "bg"].map(k => SHOPI[av[k]]).filter(it => it && it[3]).map(it => `<span class="whochip" style="--rc:${RAR[it[5]][1]}">${esc(it[2])}</span>`).join("");
   const top = x.parts.slice().sort((a, b) => b[2] - a[2]).slice(0, 3);
   let el = $("#whoview"); if (!el) { el = document.createElement("div"); el.id = "whoview"; document.body.appendChild(el); el.onclick = e => { if (e.target === el) closeWho(); }; }
   el.hidden = false;
@@ -1884,7 +1919,7 @@ function renderLB() {
     return;
   }
   setTimeout(() => { const sel = $("#lbModeSel"); if (sel) sel.onchange = () => ACT.lbMode(sel.value); }, 0);
-  $("#lbin").innerHTML = h + globalLBHTML() + `<div class="lbcols"><div>${renderFocusBoard()}</div><div>${ranksModeHTML()}${xpBoardHTML({topic: LBX.topic, day: xpDayKey(LBX.topic, xpToday()), tab: LBX.tab, lb: true})}</div></div>`;
+  $("#lbin").innerHTML = h + globalLBHTML() + `<div class="lbcols"><div>${renderFocusBoard()}</div><div>${ranksModeHTML()}${XP_OFF ? "" : xpBoardHTML({topic: LBX.topic, day: xpDayKey(LBX.topic, xpToday()), tab: LBX.tab, lb: true})}</div></div>`;
 }
 function renderRanks() {   // the side pane only shows a player's map now (opened from the leaderboard)
   if (PEEK && STORE.mode === "supa") return renderPeek();
@@ -2474,7 +2509,7 @@ function renderCore() {
   $("#hStreak").textContent = streak().cur; $("#hToday").textContent = today()[1]; $("#hDue").textContent = c.due + c.lrn;
   if (study) return renderStudy();
   if (play) return renderPlay();
-  ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes, ranks: renderRanks, flights: renderFlights, pomo: renderPomo})[tab]();
+  ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes, ranks: renderRanks, flights: renderFlights, pomo: () => { tab = "flights"; FPANE = "focus"; setTabs(); renderFlights(); }})[tab]();
 }
 function setTabs() { if (tab !== "flights") fmode(false); $("#navFl")?.classList.toggle("on", tab === "flights"); $("#navPm")?.classList.toggle("on", tab === "pomo"); document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.disabled = !!(play || study); }); }
 function segBar(k, total) {
@@ -2751,7 +2786,7 @@ function renderCountry() {
   const ord = [...c.a].sort((x, y) => G.answers[x].n.localeCompare(G.answers[y].n));
   $("#pane").innerHTML = `<button class="btn sec" data-do="back" style="margin-bottom:12px">&larr; All ${T.ctries}</button>
   <div class="card"><div class="kick" style="color:${TIERC(c.tier)}">${c.tier + 1} · ${G.tiers[c.tier]}</div>
-    <h3 style="font-size:26px">${esc(c.name)}</h3><div class="mut tiny">JetPunk players get ${c.pct}% of these on average${s.done ? " · <b style='color:var(--good)'>Conquered</b>" : ""}</div>
+    <h3 style="font-size:26px">${esc(c.name)}</h3>${s.done ? `<div class="mut tiny"><b style='color:var(--good)'>Conquered</b></div>` : ""}
     <div class="grid3"><div><b>${s.known}/${s.total}</b><span>claimed</span></div><div><b>${s.k[3]}</b><span>fortified</span></div><div><b>${s.k[1] + s.k[4]}</b><span>scouting</span></div></div>
     <div style="margin-top:12px">${segBar(s.k, s.total)}</div>
     <div class="btns"><button class="btn" data-do="studyCountry" data-arg="${sel}">Study ${esc(c.name)}</button>${GAME !== "world" ? "" : `<button class="btn sec" data-do="overseas" data-arg="${sel}">Show overseas parts</button>`}</div></div>
@@ -3480,7 +3515,7 @@ function renderFlights() {
   const st = flightStats(), h = st.sec / 3600;
   if (FTRIP && FPANE === "card") FPANE = "book";
   if (FPANE !== render.fp) { render.fp = FPANE; drawFlights(); }
-  const seg = `<div class="seg" style="margin-bottom:12px">${[["card", "Overview"], ["book", FTRIP ? "In flight" : "Book"], ["race", "Challenges"], ["log", "Log"], ["ctry", "Countries"]].map(([k, l]) => `<button data-do="fpane" data-arg="${k}" class="${FPANE === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  const seg = `<div class="seg" style="margin-bottom:12px">${[["focus", "Focus timer"], ["card", "Overview"], ["book", FTRIP ? "In flight" : "Book a flight"], ["race", "Challenges"], ["log", "Log"], ["ctry", "Countries"]].map(([k, l]) => `<button data-do="fpane" data-arg="${k}" class="${FPANE === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
   let h2 = "";
   if (FPANE === "card") {
     h2 = `<div class="card">${memberCard(st)}</div>`;
@@ -3498,7 +3533,8 @@ function renderFlights() {
         <div class="card"><div class="kick">Flights per month</div><div class="mbars">${months.map(([m, n]) => `<div title="${n} flights"><i style="height:${(100 * n / mmax).toFixed(0)}%"></i><span>${new Date(m + "-01").toLocaleDateString("en-GB", {month: "short"})}</span></div>`).join("")}</div></div>
         ${importCard(true)}`;
     }
-  } else if (FPANE === "book") h2 = bookCard();
+  } else if (FPANE === "focus") h2 = `<div class="ffhead"><div class="kick">Focus</div><div class="mut tiny">A study timer that flies you somewhere. Set the blocks, attach a flight if you like, and the plane only moves while you focus.</div></div>` + pomoHTML();
+  else if (FPANE === "book") h2 = bookCard();
   else if (FPANE === "race") h2 = renderChallenges();
   else if (FPANE === "log") {
     const fl = (FLIGHTS?.fl || []).map((f, i) => [f, i]).reverse();
@@ -3518,6 +3554,7 @@ function renderFlights() {
       <div class="chips" style="margin-top:10px">${todo.map(iso => `<span class="chip" data-fc="${iso}">${esc(ctryName(iso))}</span>`).join("") || `<span class="mut">Every country visited.</span>`}</div></div>`;
   }
   $("#pane").innerHTML = seg + h2;
+  if (FPANE === "focus") pomoWire();
   if (FPANE === "log" || FPANE === "book" || FPANE === "race") fillAirportList();
   if (FPANE === "book" && !FTRIP) wireBook();
   if (FPANE === "race") {
@@ -4087,7 +4124,7 @@ function nextPhase(skip) {
   if (POMO.i >= POMO.phases.length) return finishPomo(true);
   POMO.ps = Date.now(); savePomo();
   const p = pomoPhase(); if (!skip) { chime(p.k); notify(p.k === "focus" ? "Break over. Back to focus." : `${PHASE_NAME[p.k]}: ${p.min} min.`); }
-  if (tab === "pomo" && !study && !play) render();
+  if (tab === "flights" && FPANE === "focus" && !study && !play) render();
 }
 async function finishPomo(completed) {
   if (!POMO) return;
@@ -4095,11 +4132,11 @@ async function finishPomo(completed) {
   POMO.done = true; POMO.endedAt = Date.now(); savePomo();
   if (FTRIP?.pomo) await landTrip(pomoFocusMs() >= 60e3);
   chime("short"); notify("Focus session complete.");
-  if (!study && !play) { if (tab !== "pomo") { tab = "pomo"; setTabs(); } render(); }
+  if (!study && !play) { if (tab !== "flights" || FPANE !== "focus") { tab = "flights"; FPANE = "focus"; setTabs(); } render(); }
 }
 function pomoTick() {
   const p = pomoPhase(), btn = $("#navPm");
-  const ab = $("#navAdd"); if (ab) { ab.classList.toggle("live", !!p); ab.querySelector("span").textContent = p ? `${p.k === "focus" ? "Focus" : "Break"} ${clock(pomoLeft())}` : "Add-ons"; }
+  const ab = $("#navAdd"); if (ab) { ab.classList.toggle("live", !!p); ab.querySelector("span").textContent = p ? `${p.k === "focus" ? "Focus" : "Break"} ${clock(pomoLeft())}` : "Focus"; ab.classList.toggle("on", tab === "flights"); }
   if (btn) { (btn.querySelector("span") || btn).textContent = p ? `${p.k === "focus" ? "Focus" : "Break"} ${clock(pomoLeft())}${POMO.paused != null ? " (paused)" : ""}` : "Focus"; btn.classList.toggle("live", !!p); btn.classList.toggle("brk", !!p && p.k !== "focus"); }
   if (p) { document.title = `${clock(pomoLeft())} ${p.k === "focus" ? "Focus" : "Break"} · ${T.brand}`; pomoTick.titled = true; }
   else if (pomoTick.titled) { document.title = T.brand; pomoTick.titled = false; }
@@ -4110,7 +4147,8 @@ function pomoTick() {
 setInterval(pomoTick, 1000);
 function pomoCard() { if (pomoPhase() && POMO.paused == null) { POMO.cards = (POMO.cards || 0) + 1; savePomo(); } }
 
-function renderPomo() {
+function renderPomo() { $("#pane").innerHTML = pomoHTML(); pomoWire(); }
+function pomoHTML() {
   const p = pomoPhase();
   let h = "";
   if (!POMO || (POMO.done && !POMO.log.length)) h = pomoSetup();
@@ -4131,10 +4169,12 @@ function renderPomo() {
         <div class="btns"><button class="btn" data-do="pmStudy">Revise now</button></div></div>`;
     if (FTRIP?.pomo) h += `<div class="card"><div class="kick">Your flight</div><div class="mut tiny" style="margin-top:4px">The plane flies while you focus and waits on the ground during breaks.</div>
         <div class="bar" style="margin-top:10px"><i id="pmFlBar" style="width:${(100 * pomoFocusMs() / (FTRIP.min * 60e3)).toFixed(1)}%;background:var(--accent)"></i></div>
-        <div class="btns"><button class="btn sec" data-do="openFl">Watch it on the map</button></div></div>`;
+        <div class="btns"><button class="btn sec" data-do="fpane" data-arg="book">Follow the flight</button></div></div>`;
     h += pomoTimeline();
   }
-  $("#pane").innerHTML = h;
+  return h;
+}
+function pomoWire() {
   if ($("#pmNote")) $("#pmNote").oninput = e => { POMO.note = e.target.value; savePomo(); };
   if ($("#pm_focus")) wirePomoSetup();
   pomoTick();
@@ -4269,7 +4309,9 @@ const ACT = {
   studyReg: r => { S.settings.focus = "R" + r; markDirty("profile"); startStudy("R" + r); },
   setCont: k => { S.settings.cont = +k; S.settings.focus = null; markDirty("profile"); openTiers = new Set([+k]); if (!play && !study) { flyTo(G.conts[+k].view); render(); } },
   game: g => setGame(g), dlNotes: () => downloadNotes(), signOut: () => signOut(), lbSort: k => { lbSort = k; LB = null; renderLB(); loadRanks(); }, lbMode: m => { LBMODE = m; lbSort = LBKOF(m) + "xp"; LB = null; renderLB(); loadRanks(); },
-  openPm: () => { if (play || study) return; hideOverlays(); unpeek(); tab = "pomo"; setTabs(); render(); },
+  openPm: () => { if (play || study) return; hideOverlays(); unpeek(); tab = "flights"; FPANE = "focus"; setTabs(); render(); },
+  openFocus: () => { if (play || study) return; hideOverlays(); unpeek(); if (tab === "flights") { tab = "study"; setTabs(); render(); return; }   // Focus and Flights are one place (10 Dec)
+    tab = "flights"; FPANE = pomoPhase() || !FTRIP ? "focus" : "book"; setTabs(); render(); },
   pmStart: () => startPomo(), pmSkip: () => nextPhase(true), pmEnd: () => { if (confirm("End this focus session now? Finished blocks stay logged.")) finishPomo(false); },
   pmPause: () => { const p = pomoPhase(); if (!p) return; if (POMO.paused != null) { POMO.ps = Date.now() - (p.min * 60e3 - POMO.paused); POMO.paused = null; } else POMO.paused = pomoLeft(); savePomo(); render(); },
   pmClear: () => { POMO = null; savePomo(); render(); }, pmStudy: () => { tab = "study"; setTabs(); render(); },
@@ -4994,8 +5036,10 @@ async function xpBoard() {
 }
 
 /* ---- open / close */
+/* EXPEDITION ARCHIVED (10 Dec, Soham: too close to another site's daily game; want to be original). All code is kept; set XP_OFF = false to bring it back. */
+const XP_OFF = true;
 async function openXP() {
-  if (play || study) return;
+  if (XP_OFF || play || study) return;
   if (PQOPEN) pqHide(); closeLB?.(); closeLib(); closePB(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); render(); } XPOPEN = true; $("#xpview").hidden = false; $("#navXp").classList.add("on");
   $("#xpin").innerHTML = `<div class="xpload"><div class="xpcomp spin">${xpCompass()}</div><div class="mut">Charting today's expedition...</div></div>`;
   try { await xpLoad(); await xpSync(); } catch (e) { $("#xpin").innerHTML = `<div class="card">Couldn't load the expedition: ${esc(e.message || e)}</div>`; return; }
@@ -5373,15 +5417,15 @@ function renderPB() {
         <div style="margin-top:10px;max-width:560px">${deckBarHTML(decks.map(d => [d.g, d.name, d.st.known]), "known")}</div></div>
       <div class="btns"><button class="btn" data-do="openHome">Home</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
     ${(() => { const g = globalStats(); return `<div class="ladder">${GRANKS.map(([lv, n, c]) => `<div class="lad ${g.L >= lv ? "got" : ""} ${g.rank[3] === n ? "now" : ""}" style="--ec:${c}" title="${n} · levels ${lv}${lv < OMNI ? "-" + (lv + NDIV - 1) : "+"}">${emblem(lv, c)}<span>${g.rank[3] === n ? esc(g.rank[1]) : n}</span></div>`).join("")}</div>`; })()}
-    <div class="pbtiles">${tile(fmt(tot), "known")}${tile(fmt(mast), "fortified")}${tile(decks.reduce((t, d) => t + d.st.medals, 0), "medals")}${tile(fmt(lg), "expedition leagues")}${tile(inc, "Incognita finds")}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
+    <div class="pbtiles">${tile(fmt(tot), "known")}${tile(fmt(mast), "fortified")}${tile(decks.reduce((t, d) => t + d.st.medals, 0), "medals")}${XP_OFF ? "" : tile(fmt(lg), "expedition leagues") + tile(inc, "Incognita finds")}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
     <div class="pbcols"><div>${SECTIONS.map(sc => { const ds = decks.filter(d => d.sec === sc); return `<div class="libsec" style="--sc:${sc.col}"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(sc.name)}</h3><span class="mut tiny">${sc.decks.length - ds.length} coming</span></div>
         ${ds.length ? `<div class="libgrid">${ds.map(d => { const pct = Math.round(100 * d.st.known / d.st.total); return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
           <div><b>${esc(d.name)}</b><small>${fmt(d.st.known)} / ${fmt(d.st.total)} · ${fmt(d.st.mast)} fortified</small><small>Level ${d.st.level} · ${d.st.medals} medal${d.st.medals === 1 ? "" : "s"}</small></div></button>`; }).join("")}</div>`
           : `<div class="mut tiny" style="margin-top:8px">No decks yet. Export a quiz to start this section.</div>`}</div>`; }).join("")}</div>
-      <div>${cabinetHTML()}<div class="card"><div class="kick">Expedition</div>${byTopic.length ? `<table class="lb" style="margin-top:8px"><tr class="mut tiny"><td></td><td class="n">days</td><td class="n">best</td><td class="n">leagues</td></tr>${byTopic.map(t => `<tr><td style="color:${t.c};font-weight:700">${esc(t.n)}</td><td class="n">${t.days}</td><td class="n">${t.best}</td><td class="n"><b>${fmt(t.sum)}</b></td></tr>`).join("")}</table>` : `<div class="mut" style="margin-top:6px">No dives yet. <a href="#" data-do="openXP" style="color:var(--accent)">Set out on today's</a>.</div>`}</div>
+      <div>${cabinetHTML()}<div class="card" ${XP_OFF ? "hidden" : ""}><div class="kick">Expedition</div>${byTopic.length ? `<table class="lb" style="margin-top:8px"><tr class="mut tiny"><td></td><td class="n">days</td><td class="n">best</td><td class="n">leagues</td></tr>${byTopic.map(t => `<tr><td style="color:${t.c};font-weight:700">${esc(t.n)}</td><td class="n">${t.days}</td><td class="n">${t.best}</td><td class="n"><b>${fmt(t.sum)}</b></td></tr>`).join("")}</table>` : `<div class="mut" style="margin-top:6px">No dives yet. <a href="#" data-do="openXP" style="color:var(--accent)">Set out on today's</a>.</div>`}</div>
         <div class="card"><div class="kick">Recent runs</div>${runs.length ? `<table class="lb" style="margin-top:8px">${runs.map(r => `<tr><td><span class="lchip" style="background:${r.col}"></span>${esc(r.deck)}<div class="mut tiny">${esc(r.c ? (r.c[0] === "@" ? r.c.slice(1) : r.c) : "")} · ${r.mode === "locate" ? "Locate" : "Recall"}</div></td><td class="n"><b>${fmt(r.found)}</b><span class="mut tiny">/${fmt(r.tot)}</span></td><td class="n mut tiny">${r.secs != null ? fmtTime(r.secs) : ""}</td></tr>`).join("")}</table>` : `<div class="mut" style="margin-top:6px">Recall and Locate runs show up here.</div>`}</div>
-        <div class="card"><div class="kick">Add-ons</div><div class="mut" style="margin-top:6px">${fst ? `${fmt(fh)} focus hours in the air · ${TIERS_F[tierOf(fh)][0]} member · ${fst.n} flights` : "No focus flights yet."}</div>
-          <div class="btns"><button class="btn sec" data-do="openPm">Focus timer</button><button class="btn sec" data-do="openFl">Flights</button></div></div></div></div>`;
+        <div class="card"><div class="kick">Focus</div><div class="mut" style="margin-top:6px">${fst ? `${fmt(fh)} focus hours in the air · ${TIERS_F[tierOf(fh)][0]} member · ${fst.n} flights` : "No focus flights yet."}</div>
+          <div class="btns"><button class="btn sec" data-do="openFocus">Open Focus</button></div></div></div></div>`;
 }
 Object.assign(ACT, {
   openLib, closeLib, openPB, closePB,
@@ -5990,7 +6034,91 @@ function pqHide() { PQOPEN = false; PQ = null; $("#pqview").hidden = true; }
 function pqPourReset() { PQPINT = null; }
 function closePQ() { pqPourReset(); const back = PQFROMHOME; pqHide(); if (back) openHome(); else render(); }
 var PQFROMHOME = false;
-function hideOverlays() { try { closeWho(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
+/* ---------------- ABOUT: a pixel signpost (10 Dec). Each sign explains one part of the site and can take you there; the last sign is Sources and thanks. */
+const ABOUT_SIGNS = [
+  {id: "learn", name: "Learn", col: "#e8a35a", dir: "l", where: "Study", go: () => { hideOverlays(); try { ACT.gStudy?.(); } catch {} openLib(); },
+    blurb: "Decks you learn on maps, tables, timelines and pictures: countries and their regions, capitals, flags, rivers, Tube stations, elements, constellations, presidents and more.",
+    pts: ["Spaced repetition, like Anki: new cards every day, reviews come back just before you'd forget them.", "Type the answer. Small typos are forgiven.", "Recall runs: name a whole country or continent against the stopwatch for medals.", "Study today picks whichever deck has the most reviews due."]},
+  {id: "pub", name: "Pub Quiz", col: "#ffb347", dir: "r", go: () => { hideOverlays(); openPQ(); },
+    blurb: "Thousands of pub-quiz questions by topic and difficulty, plus short themed lists to learn.",
+    pts: ["Endless mode by topic and level.", "Anything you miss comes back a few questions later, then as a review on later days.", "Close answers are accepted, and you can tell it when you were right."]},
+  {id: "crawl", name: "Quiz Crawl", col: "#d9534f", dir: "l", go: () => { hideOverlays(); gxGame("pc"); },
+    blurb: "A pub quiz night at every Tube station. Beat the rival teams to take the pub and open the ones next door.",
+    pts: ["Six rounds a night, a Joker round worth double, and a Final where you wager your points.", "Play with friends: make a table, send the link, everyone answers on their own phone.", "Friends can sign in or just play as a guest with a name."]},
+  {id: "games", name: "Games", col: "#9b6bff", dir: "r", go: () => { hideOverlays(); ACT.openGames(); },
+    blurb: "Small games built on what you've learned: a roguelike dungeon, a fishing pond, a border checkpoint, shortest routes between countries.",
+    pts: ["Practice only: they never mess with your review schedule.", "Every game pays Aurei."]},
+  {id: "focus", name: "Focus", col: "#5ab0e8", dir: "l", go: () => { hideOverlays(); ACT.openFocus(); },
+    blurb: "A study timer that flies you somewhere. Pick your blocks and a destination; the plane only moves while you focus.",
+    pts: ["Pomodoro blocks with breaks.", "Every finished flight goes in your log: countries visited, hours flown, membership tiers from Blue to Obsidian.", "Race a friend around a set of countries in Challenges."]},
+  {id: "shop", name: "The Outpost", col: "#e07a3f", dir: "r", go: () => { hideOverlays(); openShop(); },
+    blurb: "Spend the Aurei you earn on your explorer: hats, coats, companions, backdrops, and artefacts for the decks you master.",
+    pts: ["Every level pays Aurei, and a new rank pays a bonus.", "Save outfits as named looks in the Wardrobe.", "Nothing here changes XP or the leaderboard."]},
+  {id: "board", name: "Leaderboard", col: "#5ad16a", dir: "l", go: () => { hideOverlays(); openLB(); },
+    blurb: "Everyone's level across every deck, each deck's top players, and today's focus board.",
+    pts: ["Click a player to see their explorer and their map.", "Needs an account on the public site."]},
+  {id: "credits", name: "Sources and thanks", col: "#c9b48a", dir: "r", credits: true},
+];
+const AB_JP = [   // quizzes whose answer lists, spellings and maps the decks are built from (players' "% known" figures are not shown on this site)
+  ["Subdivisions of the world", "ALL First-Level Subdivisions of the World With a Map", "https://www.jetpunk.com/user-quizzes/309965/all-first-level-subdivisions-of-the-world-with-a-map"],
+  ["Tube stations", "London Tube Stations - With Map", "https://www.jetpunk.com/user-quizzes/30249/london-tube-map"],
+  ["Elements", "Periodic Table Quiz - Name All 118 Elements", "https://www.jetpunk.com/quizzes/name-the-elements"],
+  ["Currencies", "World Currencies Quiz on a Map", "https://www.jetpunk.com/user-quizzes/281771/world-currencies-quiz-with-map"],
+  ["Capitals", "249 Countries of the World according to ISO - Capitals", "https://www.jetpunk.com/user-quizzes/214711/249-countries-of-the-world-according-to-iso-capitals"],
+  ["Biggest cities", "100 Biggest Cities on an Empty Map", "https://www.jetpunk.com/user-quizzes/6121/100-biggest-cities-on-an-empty-map"],
+  ["Rivers", "100 Rivers on a World Map", "https://www.jetpunk.com/user-quizzes/273021/100-rivers-on-a-world-map"],
+  ["Mountains", "Huge List of Famous Mountains", "https://www.jetpunk.com/quizzes/huge-list-of-famous-mountains"],
+  ["Populations", "All Countries by Population With a Map", "https://www.jetpunk.com/user-quizzes/234778/all-countries-by-population-with-a-map"],
+  ["Seas and lakes", "Bodies of Water on the World Map", "https://www.jetpunk.com/user-quizzes/1314339/bodies-of-water-on-the-world-map"],
+  ["Constellations (names)", "Name the constellations", "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations"]];
+const AB_SRC = [
+  ["Trivia questions", "The Trivia API", "https://the-trivia-api.com", "CC BY-NC 4.0"],
+  ["Quiz bowl questions", "ACF Regionals 2018, via the Quizbowl open data project", "https://github.com/qbreader", "ODbL"],
+  ["Country shapes, places, coastlines", "Natural Earth", "https://www.naturalearthdata.com", "public domain"],
+  ["Terrain for the mountain map", "Terrain Tiles on AWS (Mapzen; SRTM, GMTED2010, ETOPO1)", "https://registry.opendata.aws/terrain-tiles/", "open data"],
+  ["Airports", "OurAirports", "https://ourairports.com/data/", "public domain"],
+  ["Tube lines and stations", "Transport for London open data", "https://tfl.gov.uk/info-for/open-data-users/", "Powered by TfL Open Data"],
+  ["Flags", "Flagpedia / flagcdn.com and Wikimedia Commons", "https://flagpedia.net", "public domain / free use"],
+  ["Stars and constellation lines", "d3-celestial by Olaf Frohn", "https://github.com/ofrohn/d3-celestial", "BSD-3-Clause"],
+  ["Dialling codes", "mledoze/countries", "https://github.com/mledoze/countries", "ODbL"],
+  ["Portraits and photos", "Wikipedia and Wikimedia Commons (each picture keeps the licence on its Commons page)", "https://commons.wikimedia.org", "CC BY-SA / public domain"],
+  ["How famous things are", "Wikipedia pageview statistics", "https://wikimedia.org/api/rest_v1/", "CC0"],
+  ["Colour themes", "Monkeytype", "https://github.com/monkeytypegame/monkeytype", "GPL-3.0"],
+  ["Pixel fonts", "Jersey 10 and Silkscreen (Google Fonts)", "https://fonts.google.com", "SIL Open Font License"],
+  ["Accounts and live play", "Supabase", "https://supabase.com", ""]];
+let ABSEL = null;
+function openAbout(sel) {
+  if (play || study) return; hideOverlays(); try { ACT.closeGames?.(); } catch {}
+  ABSEL = sel || null; $("#aboutview").hidden = false; document.body.classList.add("inabout"); renderAbout();
+}
+function closeAbout() { const v = $("#aboutview"); if (v) v.hidden = true; document.body.classList.remove("inabout"); }
+function abSign(s, i) {
+  return `<button class="absign ${s.dir} ${ABSEL === s.id ? "on" : ""}" style="--c:${s.col};--i:${i}" data-do="abSel" data-arg="${s.id}"><span>${esc(s.name)}</span></button>`;
+}
+function abCard() {
+  const s = ABOUT_SIGNS.find(x => x.id === ABSEL);
+  if (!s) return `<div class="abcard px intro"><div class="kick pxl">Welcome, traveller</div><h3 class="pxh">What is this place?</h3>
+    <p>Incognita is a trivia learning site: it helps you actually remember things (every country's regions, every Tube station, every element) and then lets you play with what you know.</p>
+    <p class="mut">Pick a sign to see what's down that road.</p></div>`;
+  if (s.credits) return `<div class="abcard px wide"><div class="kick pxl">Sources and thanks</div><h3 class="pxh">Built on other people's good work</h3>
+    <p>Most of the decks started life as quizzes on <a href="https://www.jetpunk.com" target="_blank" rel="noopener">JetPunk</a>. The answer lists, accepted spellings and several of the maps come from these quizzes, so thank you to the people who made them. Go and play the originals:</p>
+    <div class="abtbl">${AB_JP.map(([d, t, u]) => `<div><span>${esc(d)}</span><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></div>`).join("")}</div>
+    <p style="margin-top:14px">And the data, pictures and code behind the rest:</p>
+    <div class="abtbl">${AB_SRC.map(([d, t, u, l]) => `<div><span>${esc(d)}</span><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>${l ? `<em>${esc(l)}</em>` : ""}</div>`).join("")}</div>
+    <p class="mut tiny" style="margin-top:12px">Everything else (the short quiz lists, Closest Wins questions, the pixel art, the music and the games) was made for this site. Incognita is free and not affiliated with any of the sites above. Spotted a missing credit? Tell us and we'll add it.</p></div>`;
+  return `<div class="abcard px" style="--c:${s.col}"><div class="kick pxl" style="color:${s.col}">${esc(s.name)}</div><p class="ablead">${esc(s.blurb)}</p>
+    <ul>${s.pts.map(p => `<li>${esc(p)}</li>`).join("")}</ul><button class="pxbtn big" data-do="abGo" data-arg="${s.id}">Take me there &rarr;</button></div>`;
+}
+function renderAbout() {
+  let eq; try { eq = buddyEq(); } catch { eq = DEF_EQ; }
+  $("#aboutin").innerHTML = `<button class="lbx" data-do="closeAbout" aria-label="Close">&times;</button>
+    <div class="abscene"><div class="absky"><i class="abcloud c1"></i><i class="abcloud c2"></i><i class="abcloud c3"></i><i class="absun"></i></div>
+      <div class="abhills"></div>
+      <div class="abpost"><div class="abtop">Incognita</div><div class="abpole"></div>${ABOUT_SIGNS.map(abSign).join("")}</div>
+      <div class="abme">${avatarSVG(eq, false, "avs")}</div><div class="abground"></div></div>
+    <div class="abside">${abCard()}</div>`;
+}
+function hideOverlays() { try { closeWho(); } catch {} try { closeAbout(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
   closeLB(); closeLib(); closePB(); closeShop(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide(); if (typeof RL !== "undefined" && RL.open) closeRL();
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
@@ -6196,6 +6324,7 @@ document.addEventListener("keydown", e => {   // Enter = next, Escape = menu/clo
 }, true);
 Object.assign(ACT, {
   openPQ: () => openPQ(), closePQ,
+  openAbout: () => openAbout(), closeAbout, abSel: id => { ABSEL = ABSEL === id ? null : id; renderAbout(); }, abGo: id => { const x = ABOUT_SIGNS.find(s => s.id === id); closeAbout(); x?.go?.(); },
   pqHome: () => { PQ = {tab: "home", qcat: PQ?.qcat}; renderPQ(); setTimeout(() => { PQJUST = null; }, 100); },
   pqCat: c => { PQS.lcat = c; pqSaveView(); renderPQ(); },
   pqTab: t => { PQS.tab = t === "lists" ? "lists" : "topics"; pqSaveView(); renderPQ(); },
@@ -6543,6 +6672,204 @@ SHOP.push(
   ["celestialtiger", "pet", "Celestial tiger", 14000, 110, "l", "Its stripes are the stars you've learnt.", {hd: 1}],
   ["omniphoenix", "pet", "Omniscient phoenix", 25000, OMNI, "l", "Rises from every forgotten card. Only for the Omniscient.", {hd: 1}]
 );
+/* ---------------- MORE BACKDROPS (10 Dec): 32x32 scenes, scaled 2x like the rest. Each gets o = {g, W, put, band, stars, rnd} plus rect/disc/hill/grad. */
+const BGX = (() => {
+  const T = o => { const {put} = o;
+    o.rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c); };
+    o.disc = (cx, cy, r, c, ry = r) => { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) if (((x - cx) / r) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, c); };
+    o.grad = (y0, cols) => cols.forEach((c, i) => o.band(y0 + i * 2, y0 + i * 2 + 2, c));
+    o.hill = (base, amp, per, c, ph = 0, c2) => { for (let x = 0; x < 32; x++) { const h = base + Math.round(amp * Math.sin(x / per + ph)); for (let y = h; y < 32; y++) put(x, y, c2 && y === h ? c2 : c); } };
+    o.tri = (cx, top, h, c, cR, snow) => { for (let y = 0; y < h; y++) for (let x = cx - y; x <= cx + y; x++) put(x, top + y, snow && y < snow ? "#ffffff" : x > cx && cR ? cR : c); };
+    return o; };
+  const crowd = (o, y0, y1, base) => { for (let y = y0; y <= y1; y++) for (let x = 0; x < 32; x++) o.put(x, y, o.rnd() < .55 ? ["#e8452c", "#ffd45a", "#4f9de8", "#f4efe2", "#5ad16a", "#ff8fd0", "#c9874f"][Math.floor(o.rnd() * 7)] : base); };
+  const outfield = (o, y0, a, b) => { for (let y = y0; y < 32; y++) for (let x = 0; x < 32; x++) o.put(x, y, Math.floor(x / 4) % 2 ? a : b); };
+  const stumps = (o, x, y) => { for (const dx of [0, 1, 2]) { o.put(x + dx, y, "#f4efe2"); o.put(x + dx, y + 1, "#f4efe2"); o.put(x + dx, y + 2, "#e8d9b0"); } o.put(x, y - 1, "#c9874f"); o.put(x + 2, y - 1, "#c9874f"); };
+  const S = {
+    cricket(o) { o.grad(0, ["#5aa0e0", "#6fb0e8", "#86c0ee", "#9fd0f2"]); o.band(8, 10, "#7a7f8a"); crowd(o, 10, 15, "#4a4f5a"); o.band(16, 17, "#f4efe2");
+      outfield(o, 17, "#4f9a44", "#5aa84d"); o.rect(13, 20, 18, 31, "#d9c08a"); o.rect(13, 22, 18, 22, "#f4efe2"); o.rect(13, 29, 18, 29, "#f4efe2"); stumps(o, 14, 19);
+      o.rect(25, 2, 30, 6, "#1b1420"); for (const [x, y] of [[26, 3], [27, 3], [28, 4], [29, 3], [26, 5], [29, 5]]) o.put(x, y, "#ffd45a"); o.rect(1, 11, 4, 16, "#f4efe2"); },
+    floodlit(o) { o.band(0, 32, "#0b1030"); o.stars(14, 8, "#ffffff"); crowd(o, 10, 15, "#1d2030"); outfield(o, 16, "#3f9a4a", "#4fb05a"); o.rect(13, 19, 18, 31, "#d9c08a"); stumps(o, 14, 18);
+      for (const x of [2, 29]) { o.rect(x, 1, x, 15, "#8a94a6"); o.rect(x - 2, 0, x + 2, 2, "#fff6c0"); } for (let y = 3; y < 16; y++) { o.put(2 + y, y, "#fff6c088"); o.put(29 - y, y, "#fff6c088"); } },
+    lords(o) { o.grad(0, ["#5aa0e0", "#6fb0e8", "#86c0ee"]); o.rect(4, 6, 27, 17, "#a8442c"); for (let x = 6; x < 26; x += 3) o.rect(x, 9, x + 1, 11, "#f4efe2"); for (let x = 6; x < 26; x += 3) o.rect(x, 13, x + 1, 15, "#f4efe2");
+      for (const x of [4, 25]) { o.rect(x, 3, x + 2, 6, "#a8442c"); o.rect(x, 2, x + 2, 2, "#6b7a8f"); } o.rect(15, 0, 15, 5, "#6b4428"); o.rect(16, 0, 19, 2, "#c0392b"); o.band(17, 18, "#f4efe2");
+      outfield(o, 18, "#4f9a44", "#5aa84d"); crowd(o, 16, 16, "#a8442c"); },
+    tube(o) { o.band(0, 19, "#efe6c8"); for (let y = 0; y < 19; y += 3) for (let x = 0; x < 32; x++) o.put(x, y, "#d8ccaa"); for (let x = 0; x < 32; x += 4) for (let y = 0; y < 19; y++) o.put(x, y, "#d8ccaa");
+      o.disc(26, 7, 4, "#dc241f"); o.disc(26, 7, 2, "#efe6c8"); o.rect(20, 6, 31, 8, "#0019a8"); o.band(19, 22, "#2a2a30"); o.band(20, 21, "#9aa6b5"); o.band(22, 32, "#8a8f98"); o.band(22, 23, "#ffd45a"); o.band(28, 32, "#7a7f88"); },
+    tubecar(o) { o.band(0, 4, "#d8dde4"); o.band(4, 14, "#1a1d26"); for (const x of [2, 12, 22]) { o.rect(x, 5, x + 7, 12, "#2b3040"); o.put(x + 1, 6, "#6b7a8f"); o.put(x + 2, 6, "#6b7a8f"); }
+      for (let y = 14; y < 22; y++) for (let x = 0; x < 32; x++) o.put(x, y, (x + y) % 4 === 0 ? "#dc241f" : (x * 3 + y) % 7 === 0 ? "#ffd45a" : "#2b4fa0"); o.band(22, 32, "#6b6f78"); o.band(22, 23, "#4a4f5a");
+      for (const x of [6, 25]) o.rect(x, 0, x, 31, "#ffd45a"); o.rect(9, 1, 22, 2, "#ffffff"); },
+    beach(o) { o.grad(0, ["#4f9de8", "#62ace9", "#7fbcef", "#9fcdf2", "#bfdcf5", "#ffe2b0"]); o.disc(7, 6, 3, "#fff3b0"); o.band(14, 20, "#2b7fc0"); for (let i = 0; i < 12; i++) o.put(Math.floor(o.rnd() * 32), 14 + Math.floor(o.rnd() * 6), "#bfe3f5");
+      o.band(20, 21, "#f4efe2"); o.band(21, 32, "#f2d49a"); for (let y = 6; y < 24; y++) o.put(26 + (y > 16 ? 1 : 0), y, "#8a5a3b"); for (let d = -5; d <= 5; d++) { o.put(26 + d, 6 + (Math.abs(d) >> 1), "#3f9a4a"); o.put(26 + d, 7 + (Math.abs(d) >> 1), "#2d7a3a"); } },
+    autumn(o) { o.grad(0, ["#f6c08a", "#f7cfa0", "#f8dcb6"]); o.band(6, 32, "#f8dcb6"); o.band(24, 32, "#a8642c"); for (let i = 0; i < 30; i++) o.put(Math.floor(o.rnd() * 32), 24 + Math.floor(o.rnd() * 8), ["#e8742c", "#c0392b", "#ffd45a"][i % 3]);
+      for (const x of [3, 12, 21, 29]) { o.rect(x, 12, x, 24, "#5a3a22"); o.disc(x, 9, 4, ["#e8742c", "#c0392b", "#f2a14a", "#d9542c"][x % 4], 5); } },
+    pub(o) { o.band(0, 32, "#4a2a18"); for (let x = 0; x < 32; x += 4) o.rect(x, 0, x, 18, "#3a2010"); o.band(0, 2, "#2a1a10");
+      for (let x = 2; x < 30; x += 2) o.rect(x, 4, x, 7, ["#3f8a3a", "#7a2433", "#c9a24a", "#2b5fa0"][(x / 2) % 4]); o.band(8, 9, "#6b4428");
+      o.disc(26, 13, 3, "#1b1420"); o.disc(26, 13, 2, "#c0392b"); o.put(26, 13, "#3f8a3a"); o.band(19, 24, "#8a5a3b"); o.band(19, 20, "#a8723c"); for (const x of [5, 9, 13]) { o.rect(x, 15, x, 18, "#d9d9d9"); o.put(x, 14, "#1b1420"); } o.band(24, 32, "#5a3a22");
+      for (const x of [6, 22]) { o.put(x, 2, "#ffd45a"); o.put(x, 3, "#ffe9a8"); } },
+    london(o) { o.grad(0, ["#3a2a5a", "#5a3a6a", "#8a4c74", "#c06a6a", "#e89a6a"]); o.band(10, 32, "#e89a6a"); o.band(20, 32, "#2b3f6a"); for (let i = 0; i < 14; i++) o.put(Math.floor(o.rnd() * 32), 21 + Math.floor(o.rnd() * 10), "#e89a6a");
+      o.rect(24, 4, 27, 20, "#c9a86a"); o.rect(23, 2, 28, 4, "#c9a86a"); o.put(25, 0, "#c9a86a"); o.put(26, 0, "#c9a86a"); o.rect(25, 1, 26, 1, "#c9a86a"); o.disc(25.5, 7, 1.5, "#f4efe2"); o.rect(0, 15, 23, 20, "#a8864a"); for (let x = 1; x < 23; x += 3) o.put(x, 13, "#a8864a");
+      for (let x = 0; x < 20; x++) o.put(x, 18, "#7a6038"); },
+    windmill(o) { o.grad(0, ["#7fb8e8", "#9fcbee", "#bfdcf5"]); o.band(6, 32, "#bfdcf5"); for (let y = 20; y < 32; y++) for (let x = 0; x < 32; x++) o.put(x, y, ["#e8452c", "#ffd45a", "#ff8fd0", "#f4efe2"][Math.floor(x / 4) % 4]); o.band(20, 21, "#4f9a44");
+      o.rect(23, 9, 27, 20, "#7a5a3a"); o.rect(24, 7, 26, 8, "#5a3a22"); for (let d = -7; d <= 7; d++) { o.put(25 + d, 8 + d, "#f4efe2"); o.put(25 + d, 8 - d, "#f4efe2"); } o.put(25, 8, "#3a2414"); },
+    bamboo(o) { o.band(0, 32, "#cfe8c8"); o.band(26, 32, "#6b8a4a"); for (const x of [1, 4, 8, 13, 19, 24, 28, 31]) { o.rect(x, 0, x, 27, x % 2 ? "#4f9a44" : "#3f8a3a"); for (let y = 3; y < 27; y += 6) o.put(x, y, "#2d6a2a"); o.put(x + 1, (x * 5) % 20 + 2, "#5ad16a"); o.put(x + 2, (x * 5) % 20 + 3, "#5ad16a"); } },
+    tennis(o) { o.band(0, 10, "#2d5a3a"); o.band(10, 32, "#5aa84d"); for (let y = 10; y < 32; y += 4) for (let x = 0; x < 32; x++) o.put(x, y, "#62b055"); o.rect(3, 12, 28, 12, "#f4efe2"); o.rect(3, 12, 3, 31, "#f4efe2"); o.rect(28, 12, 28, 31, "#f4efe2"); o.rect(3, 22, 28, 22, "#f4efe2"); o.rect(15, 22, 16, 31, "#f4efe2");
+      o.rect(0, 17, 31, 18, "#1b1420"); o.rect(0, 16, 31, 16, "#f4efe2"); for (let x = 0; x < 32; x += 2) o.put(x, 3, "#5a2a6a"); o.put(24, 26, "#d4ff3a"); },
+    paris(o) { o.grad(0, ["#f6c6a0", "#f8d4b0", "#fae2c4"]); o.band(6, 32, "#fae2c4"); o.band(26, 32, "#7aa86a"); for (let y = 2; y < 27; y++) { const w = Math.round((y - 2) ** 1.5 / 18); o.put(26 - w, y, "#5a4a3a"); o.put(26 + w, y, "#5a4a3a"); if (y % 4 === 0) for (let x = 26 - w; x <= 26 + w; x++) o.put(x, y, "#6b5a48"); } o.put(26, 1, "#5a4a3a"); o.rect(24, 18, 28, 18, "#5a4a3a"); },
+    pyramids(o) { o.grad(0, ["#f2a14a", "#f6b868", "#f9cc88", "#fbdca4"]); o.band(8, 32, "#fbdca4"); o.band(24, 32, "#e0b56a"); o.tri(9, 11, 13, "#e8c27a", "#c99a50"); o.tri(23, 8, 16, "#e8c27a", "#c99a50"); o.tri(30, 17, 7, "#e8c27a", "#c99a50"); o.disc(26, 3, 2, "#fff3b0"); },
+    rice(o) { o.band(0, 8, "#bfe3f5"); for (let k = 0; k < 7; k++) { const y0 = 8 + k * 3.5; for (let x = 0; x < 32; x++) { const y = Math.round(y0 + 1.5 * Math.sin(x / 6 + k)); o.put(x, y, "#8a6a3a"); for (let yy = y + 1; yy < y + 4; yy++) o.put(x, yy, k % 2 ? "#5ad16a" : "#7ae07a"); } } },
+    venice(o) { o.band(0, 32, "#9fd0f2"); let x = 0; for (const [w, h, c] of [[6, 18, "#e8a35a"], [5, 22, "#d9542c"], [6, 16, "#f2d49a"], [5, 20, "#c06a6a"], [6, 17, "#e8c27a"], [5, 21, "#d98a4a"]]) { o.rect(x, 32 - h - 8, x + w - 1, 24, c); for (let yy = 32 - h - 6; yy < 22; yy += 4) o.put(x + 2, yy, "#3a2a5a"); x += w; }
+      o.band(24, 32, "#2b7f8a"); for (let i = 0; i < 10; i++) o.put(Math.floor(o.rnd() * 32), 25 + Math.floor(o.rnd() * 6), "#5ab0b8"); for (let x = 6; x < 18; x++) o.put(x, 27 + (x === 6 || x === 17 ? -1 : 0), "#1b1420"); },
+    fuji(o) { o.grad(0, ["#9fcbee", "#b6d8f0", "#cfe5f5"]); o.band(6, 32, "#cfe5f5"); for (let y = 4; y < 26; y++) { const w = Math.round((y - 4) * 1.3); for (let x = 24 - w; x <= 24 + w; x++) o.put(x, y, y < 9 ? "#ffffff" : x < 24 ? "#5a6a8a" : "#4a5a7a"); } o.band(24, 32, "#6b8a4a");
+      o.rect(3, 18, 3, 26, "#c0392b"); o.rect(8, 18, 8, 26, "#c0392b"); o.rect(1, 17, 10, 17, "#c0392b"); o.rect(2, 19, 9, 19, "#c0392b"); },
+    taj(o) { o.grad(0, ["#f8c6a8", "#fad4b8", "#fbe2cc"]); o.band(6, 32, "#fbe2cc"); o.rect(19, 12, 31, 20, "#f4efe2"); o.disc(25, 10, 4, "#f4efe2", 4); o.put(25, 5, "#d8ccaa"); for (const x of [1, 4]) o.rect(x, 6, x + 1, 20, "#f4efe2");
+      o.rect(23, 14, 27, 20, "#d8ccaa"); o.band(20, 22, "#d8ccaa"); o.band(22, 32, "#5a8a4a"); o.rect(13, 22, 18, 31, "#7fbcef"); },
+    lab(o) { o.band(0, 32, "#dfe6ee"); for (let x = 0; x < 32; x += 8) o.rect(x, 0, x, 16, "#c8d2dc"); o.band(16, 19, "#3a3f4a"); o.band(19, 32, "#9aa6b5");
+      for (const [x, c] of [[3, "#5ad16a"], [8, "#4f9de8"], [24, "#ff6fa8"], [28, "#ffd45a"]]) { o.rect(x, 11, x + 1, 13, "#cfe5f5"); o.rect(x - 1, 14, x + 2, 15, c); } o.rect(2, 3, 10, 8, "#f4efe2"); o.rect(4, 5, 8, 5, "#4f9de8"); },
+    moon(o) { o.band(0, 32, "#05060f"); o.stars(30, 20, "#ffffff"); o.disc(25, 6, 4, "#2b5f9e"); o.disc(24, 5, 1.5, "#5aa84a"); o.disc(26.5, 7, 1, "#5aa84a"); o.hill(21, 1, 5, "#9a9aa2", 0, "#bdbdc4");
+      for (const [x, y, r] of [[5, 25, 2], [26, 27, 3], [12, 29, 1.5]]) o.disc(x, y, r, "#7a7a82", r * .5); o.rect(4, 12, 4, 22, "#d9d9d9"); o.rect(5, 12, 9, 15, "#f4efe2"); o.rect(5, 12, 6, 13, "#2b3f8a"); },
+    santorini(o) { o.band(0, 32, "#7fbcef"); o.band(14, 32, "#2b5f9e"); for (let i = 0; i < 10; i++) o.put(Math.floor(o.rnd() * 32), 15 + Math.floor(o.rnd() * 6), "#5a8fd0");
+      for (const [x, y, w] of [[0, 18, 7], [6, 20, 6], [13, 19, 7], [21, 21, 6], [26, 18, 6]]) { o.rect(x, y, x + w - 1, 32, "#f4efe2"); o.put(x + 2, y + 3, "#3a6ac0"); } o.disc(16.5, 18, 2.5, "#2b5fc0", 2); o.disc(28, 17, 2, "#2b5fc0", 1.6); },
+    stonehenge(o) { o.grad(0, ["#5a3a6a", "#8a4c74", "#c06a6a", "#e89a6a", "#f6c08a"]); o.band(10, 32, "#f6c08a"); o.band(22, 32, "#6b8a4a"); o.disc(16, 21, 4, "#ffd45a", 3);
+      for (const [x, h] of [[2, 10], [9, 11], [19, 11], [26, 10]]) { o.rect(x, 22 - h, x + 1, 22, "#7a7a82"); o.rect(x + 4, 22 - h, x + 5, 22, "#6b6b74"); o.rect(x, 21 - h, x + 5, 21 - h, "#8a8a92"); } },
+    balloons(o) { o.grad(0, ["#f6b8a0", "#f8c8b0", "#fad8c4", "#fbe6d6"]); o.band(8, 32, "#fbe6d6"); for (const [x, h] of [[2, 10], [7, 14], [12, 9], [20, 12], [27, 15]]) { o.rect(x, 32 - h, x + 3, 31, "#d9a87a"); o.disc(x + 1.5, 32 - h, 2, "#d9a87a"); }
+      for (const [x, y, c] of [[6, 5, "#e8452c"], [16, 3, "#ffd45a"], [25, 7, "#4f9de8"], [12, 11, "#5ad16a"], [28, 2, "#ff8fd0"]]) { o.disc(x, y, 2.3, c, 2.6); o.put(x, y + 4, "#6b4428"); } },
+    liberty(o) { o.band(0, 32, "#9fcbee"); o.band(18, 32, "#2b5f9e"); for (let x = 0; x < 32; x += 2) o.rect(x, 18 - (x * 7) % 6, x + 1, 18, "#7a8aa0"); o.rect(19, 18, 28, 21, "#6b6b74");
+      o.rect(22, 8, 25, 18, "#5ab0a0"); o.disc(23.5, 7, 1.5, "#5ab0a0"); o.rect(25, 2, 25, 7, "#5ab0a0"); o.put(25, 1, "#ffd45a"); for (const x of [22, 23, 24, 25]) o.put(x, 5, "#5ab0a0"); },
+    greatwall(o) { o.band(0, 32, "#bfe3f5"); o.hill(14, 4, 5, "#6b8a5a"); o.hill(20, 3, 4, "#4f7a4a"); for (let x = 0; x < 32; x++) { const y = 19 + Math.round(3 * Math.sin(x / 4)); o.put(x, y, "#c9b48a"); o.put(x, y + 1, "#a8946a"); if (x % 2 === 0) o.put(x, y - 1, "#c9b48a"); }
+      o.rect(14, 13, 17, 18, "#c9b48a"); o.rect(14, 12, 14, 12, "#c9b48a"); o.rect(17, 12, 17, 12, "#c9b48a"); },
+    machu(o) { o.band(0, 32, "#cfe5f5"); for (let y = 4; y < 26; y++) { const w = Math.round((y - 4) * .5); for (let x = 22 - w; x <= 22 + w + 2; x++) o.put(x, y, "#3f7a40"); } o.hill(22, 2, 6, "#5a8a4a");
+      for (let y = 22; y < 32; y += 2) for (let x = 0; x < 20; x++) o.put(x, y, "#8a8a7a"); for (const x of [3, 8, 13]) o.rect(x, 18, x + 3, 21, "#a8a898"); o.rect(0, 16, 31, 16, "#e8eef4"); },
+    rio(o) { o.grad(0, ["#4f9de8", "#62ace9", "#7fbcef", "#9fcdf2"]); o.band(8, 32, "#9fcdf2"); o.band(22, 32, "#2b7fc0"); o.disc(10, 22, 9, "#3f7a40", 12); o.disc(26, 21, 4, "#4f7a4a", 7);
+      o.rect(10, 4, 10, 10, "#f4efe2"); o.rect(7, 6, 13, 6, "#f4efe2"); o.put(10, 3, "#f4efe2"); for (let i = 0; i < 8; i++) o.put(14 + Math.floor(o.rnd() * 18), 24 + Math.floor(o.rnd() * 6), "#5ab0e8"); },
+    sydney(o) { o.grad(0, ["#4f9de8", "#62ace9", "#7fbcef", "#9fcdf2"]); o.band(8, 32, "#9fcdf2"); o.band(20, 32, "#2b5f9e"); for (let a = 0; a <= 30; a++) { const t = Math.PI * a / 30; o.put(Math.round(16 + 14 * Math.cos(t)) + 8, Math.round(14 - 8 * Math.sin(t)), "#6b7a8f"); }
+      for (const [x, h] of [[3, 7], [7, 9], [11, 8], [15, 6]]) for (let y = 0; y < h; y++) for (let xx = x; xx <= x + (h - y) / 2 + 1; xx++) o.put(xx, 20 - y, y % 3 ? "#f4efe2" : "#dfe6ee"); o.rect(1, 20, 18, 21, "#c9a86a"); },
+    mars(o) { o.grad(0, ["#e8b08a", "#ecbc98", "#f0c8a8"]); o.band(6, 32, "#f0c8a8"); o.hill(17, 2, 5, "#c0562a", 1, "#d06a3a"); o.hill(23, 1, 3, "#a8442a"); o.disc(25, 4, 1.2, "#f4efe2");
+      for (const [x, y] of [[4, 26], [22, 28], [28, 25], [13, 30]]) o.disc(x, y, 1.2, "#7a2e14"); o.rect(24, 19, 29, 21, "#d9d9d9"); o.put(25, 22, "#1b1420"); o.put(28, 22, "#1b1420"); o.rect(26, 16, 26, 18, "#9aa6b5"); },
+    saturn(o) { o.band(0, 32, "#07081a"); o.stars(40, 32, "#ffffff"); o.disc(24, 7, 5, "#e8c27a"); for (let y = 4; y < 12; y += 2) for (let x = 19; x < 30; x++) if (((x - 24) / 5) ** 2 + ((y - 7) / 5) ** 2 <= 1) o.put(x, y, "#c99a50");
+      for (let a = 0; a < 80; a++) { const t = 2 * Math.PI * a / 80, x = Math.round(24 + 9 * Math.cos(t)), y = Math.round(7 + 2 * Math.sin(t)); if (!(Math.sin(t) < 0 && Math.abs(x - 24) < 5)) o.put(x, y, "#f4dfae"); } },
+    iss(o) { o.band(0, 32, "#05060f"); o.stars(30, 20, "#ffffff"); for (let y = 20; y < 32; y++) for (let x = 0; x < 32; x++) { const d = (x - 16) ** 2 + (y - 60) ** 2; if (d < 1700) o.put(x, y, d > 1600 ? "#7fd1e8" : (x * 5 + y * 3) % 9 < 3 ? "#f4efe2" : "#2b5f9e"); }
+      o.rect(8, 7, 23, 8, "#d9d9d9"); for (const x of [2, 24]) { o.rect(x, 3, x + 5, 12, "#2b3f8a"); for (let y = 4; y < 12; y += 2) o.rect(x, y, x + 5, y, "#4f6fc0"); } o.rect(14, 5, 17, 10, "#f4efe2"); },
+    observatory(o) { o.band(0, 32, "#0b1030"); o.stars(40, 20, "#ffffff"); o.stars(6, 20, "#ffd45a"); o.band(24, 32, "#2a2f3a"); o.rect(18, 16, 28, 24, "#d9d9d9"); o.disc(23, 16, 5, "#eef1f4", 4); o.rect(22, 11, 23, 16, "#1b1420");
+      for (let i = 0; i < 6; i++) o.put(23 - i, 11 - i, "#9aa6b5"); for (let i = 0; i < 12; i++) o.put(16 - i, 4 + (i % 3 === 0 ? 1 : 0), "#ffffff44"); },
+    redsquare(o) { o.grad(0, ["#7fb8e8", "#9fcbee", "#bfdcf5"]); o.band(6, 32, "#bfdcf5"); o.band(24, 32, "#8a5a4a"); for (let x = 0; x < 32; x++) for (let y = 24; y < 32; y += 2) o.put(x, y, (x + y) % 4 ? "#7a4a3a" : "#8a5a4a"); o.rect(4, 14, 27, 24, "#b0442c");
+      for (const [x, c, h] of [[6, "#2b8a5a", 9], [11, "#e8452c", 7], [16, "#ffd45a", 4], [21, "#2b5fc0", 7], [26, "#e8742c", 9]]) { o.rect(x - 1, h + 3, x + 1, 14, "#e8c27a"); o.disc(x, h + 1, 2, c, 2.5); o.put(x, h - 2, c); for (let y = h; y < h + 3; y += 2) o.put(x - 1, y, "#f4efe2"); } },
+    petra(o) { o.band(0, 32, "#e8a080"); for (let y = 0; y < 32; y += 3) for (let x = 0; x < 32; x++) o.put(x, y + (x % 5 === 0 ? 1 : 0), "#d98a6a"); o.rect(7, 4, 24, 26, "#e8a892");
+      for (const x of [8, 12, 19, 23]) o.rect(x, 15, x, 26, "#f2c0aa"); o.rect(14, 18, 17, 26, "#3a2020"); o.rect(7, 13, 24, 14, "#f2c0aa"); o.rect(13, 5, 18, 12, "#f2c0aa"); o.disc(15.5, 5, 2, "#f2c0aa"); o.band(26, 32, "#c97a5a"); },
+    colosseum(o) { o.band(0, 32, "#8ac0ee"); o.rect(2, 8, 29, 26, "#d9b88a"); for (let row = 0; row < 3; row++) for (let x = 4; x < 28; x += 4) { const y = 11 + row * 5; o.rect(x, y, x + 1, y + 2, "#6b4a2a"); o.put(x, y - 1, "#a8865a"); }
+      o.rect(22, 6, 29, 8, "#d9b88a"); for (let x = 2; x < 22; x++) o.put(x, 8 - (x % 3 === 0 ? 1 : 0), "#c9a87a"); o.band(26, 32, "#b8a888"); },
+    igloo(o) { o.band(0, 32, "#071226"); o.stars(25, 18, "#ffffff"); for (let x = 0; x < 32; x++) { const c = 6 + Math.round(3 * Math.sin(x / 4)); for (let y = c; y < c + 4; y++) o.put(x, y, y - c < 2 ? "#7affc4" : "#3fcf8e"); }
+      o.band(20, 32, "#eef4fa"); o.disc(23, 21, 7, "#f4f8fc", 6); for (let y = 16; y < 22; y += 2) for (let x = 16; x < 31; x++) if (((x - 23) / 7) ** 2 + ((y - 21) / 6) ** 2 <= 1) o.put(x, y, "#c8dcec"); o.rect(21, 18, 25, 21, "#2a3a5a"); o.band(26, 32, "#dfe9f2"); },
+    nebula(o) { o.band(0, 32, "#0a0618"); for (let i = 0; i < 260; i++) { const a = o.rnd() * 6.28, r = o.rnd() * 13; const x = Math.round(16 + r * Math.cos(a) * 1.2), y = Math.round(14 + r * Math.sin(a) * .7); o.put(x, y, r < 5 ? "#ff9fc4" : r < 9 ? "#b05ad0" : "#4a2a8a"); } o.stars(40, 32, "#ffffff"); o.stars(8, 32, "#9fe6ff"); },
+    blackhole(o) { o.band(0, 32, "#05040c"); o.stars(40, 32, "#ffffff"); for (let a = 0; a < 400; a++) { const t = o.rnd() * 6.28, r = 7 + o.rnd() * 5; o.put(Math.round(22 + r * Math.cos(t) * .9), Math.round(8 + r * Math.sin(t) * .3), r < 9 ? "#fff1b0" : r < 10.5 ? "#ffb03a" : "#e8452c"); }
+      o.disc(22, 8, 4, "#000000"); for (let a = 0; a < 60; a++) { const t = Math.PI * (a / 60), x = Math.round(22 + 5 * Math.cos(t)), y = Math.round(8 - 5 * Math.sin(t)); o.put(x, y, "#ffd45a"); } },
+    galaxy(o) { o.band(0, 32, "#05060f"); o.stars(30, 32, "#ffffff"); for (let i = 0; i < 420; i++) { const arm = i % 2, r = o.rnd() * 10, t = r * .7 + arm * Math.PI + (o.rnd() - .5) * .5; o.put(Math.round(22 + r * Math.cos(t)), Math.round(9 + r * Math.sin(t) * .55), r < 3 ? "#fff3c0" : r < 7 ? "#c9b4ff" : "#6f8fd0"); } },
+    launch(o) { o.grad(0, ["#f2a14a", "#f6b868", "#f9cc88", "#fbdca4"]); o.band(8, 32, "#fbdca4"); o.band(26, 32, "#6b6f78"); o.rect(8, 2, 9, 26, "#c0392b"); for (let y = 4; y < 26; y += 3) o.rect(9, y, 12, y, "#c0392b");
+      o.rect(14, 6, 17, 22, "#f4efe2"); o.tri(15, 2, 4, "#f4efe2", "#d9d9d9"); o.rect(13, 19, 13, 22, "#2b3f8a"); o.rect(18, 19, 18, 22, "#2b3f8a"); o.rect(15, 9, 16, 10, "#2b5fc0"); for (let i = 0; i < 26; i++) o.disc(10 + o.rnd() * 12, 24 + o.rnd() * 6, 1.6, o.rnd() > .5 ? "#f4efe2" : "#d8d8d8"); },
+  };
+  for (const k of Object.keys(S)) { const f = S[k]; S[k] = o => f(T(o)); }
+  return S;
+})();
+const BG_NEW = [   // [id, name, price, level, rarity, blurb, kind]
+  ["bg_cricket", "Cricket ground", 120, 2, "c", "Twenty-two yards of perfect grass.", "cricket"],
+  ["bg_tube", "Tube platform", 160, 3, "c", "Mind the gap.", "tube"],
+  ["bg_beach", "Beach", 200, 4, "c", "Sand between your boots.", "beach"],
+  ["bg_autumn", "Autumn woods", 220, 6, "c", "Crunchy leaves underfoot.", "autumn"],
+  ["bg_pub", "The local", 260, 7, "c", "Quiz night, every night.", "pub"],
+  ["bg_london", "Thames at dusk", 280, 9, "c", "The bells chime the hour.", "london"],
+  ["bg_windmill", "Tulip fields", 300, 10, "c", "Windmills turning in the spring.", "windmill"],
+  ["bg_bamboo", "Bamboo grove", 330, 12, "c", "Green as far as you can see.", "bamboo"],
+  ["bg_tennis", "Grass court", 360, 13, "c", "Quiet please.", "tennis"],
+  ["bg_paris", "Eiffel Tower", 380, 15, "c", "Paris at golden hour.", "paris"],
+  ["bg_pyramids", "Pyramids of Giza", 420, 16, "c", "Four and a half thousand years old.", "pyramids"],
+  ["bg_rice", "Rice terraces", 450, 18, "c", "Steps carved into a mountain.", "rice"],
+  ["bg_venice", "Venice canal", 500, 19, "r", "No roads, only water.", "venice"],
+  ["bg_fuji", "Mount Fuji", 540, 20, "r", "Through the torii gate.", "fuji"],
+  ["bg_taj", "Taj Mahal", 580, 22, "r", "Marble that glows pink at dawn.", "taj"],
+  ["bg_lab", "Laboratory", 600, 23, "r", "Every flask a different element.", "lab"],
+  ["bg_moon", "Moon landing", 650, 24, "r", "One small step.", "moon"],
+  ["bg_santorini", "Santorini", 700, 26, "r", "White walls, blue domes.", "santorini"],
+  ["bg_stonehenge", "Stonehenge", 740, 27, "r", "Solstice sunrise.", "stonehenge"],
+  ["bg_balloons", "Cappadocia", 800, 28, "r", "A sky full of balloons.", "balloons"],
+  ["bg_floodlit", "Floodlit final", 900, 30, "r", "Last over, six to win.", "floodlit"],
+  ["bg_liberty", "Statue of Liberty", 950, 32, "r", "Harbour lights.", "liberty"],
+  ["bg_greatwall", "Great Wall", 1000, 33, "r", "Over every ridge.", "greatwall"],
+  ["bg_machu", "Machu Picchu", 1100, 35, "r", "Above the clouds.", "machu"],
+  ["bg_rio", "Rio de Janeiro", 1200, 37, "r", "Arms open over the bay.", "rio"],
+  ["bg_sydney", "Sydney Harbour", 1300, 38, "r", "Sails and a coat hanger.", "sydney"],
+  ["bg_tubecar", "Last train home", 1400, 40, "e", "The seats still have that pattern.", "tubecar"],
+  ["bg_mars", "Mars", 1600, 42, "e", "The rover's been waiting.", "mars"],
+  ["bg_redsquare", "Onion domes", 1800, 44, "e", "Every dome a different colour.", "redsquare"],
+  ["bg_saturn", "Ringed planet", 2000, 47, "e", "Rings made of ice.", "saturn"],
+  ["bg_petra", "Petra", 2200, 49, "e", "The rose-red city.", "petra"],
+  ["bg_iss", "Space station", 2400, 52, "e", "Sixteen sunrises a day.", "iss"],
+  ["bg_colosseum", "Colosseum", 2600, 54, "e", "Fifty thousand seats.", "colosseum"],
+  ["bg_observatory", "Observatory", 2800, 57, "e", "Watching the whole sky turn.", "observatory"],
+  ["bg_igloo", "Igloo under the lights", 3100, 61, "e", "Warmer than it looks.", "igloo"],
+  ["bg_nebula", "Nebula", 4200, 70, "l", "Where stars are born.", "nebula"],
+  ["bg_launch", "Launch pad", 5200, 82, "l", "T minus ten.", "launch"],
+  ["bg_blackhole", "Black hole", 6500, 92, "l", "Not even light gets out.", "blackhole"],
+  ["bg_galaxy", "Spiral galaxy", 8500, 105, "l", "Two hundred billion suns.", "galaxy"],
+  ["bg_lords", "Home of cricket", 10000, 115, "l", "The pavilion, the slope, the flag.", "lords"]];
+const LEGS_NEW = [   // [id, name, price, level, rarity, blurb, {P, P2, P3, st, pat}]
+  ["legs0", "Field trousers", 0, 1, "c", "Whatever your coat came with.", null],
+  ["lg_jeans", "Blue jeans", 80, 2, "c", "Goes with everything.", {P: "#3d5a8a", P2: "#6f8fc0", pat: "seam"}],
+  ["lg_cargo", "Cargo trousers", 110, 3, "c", "Pockets for every map.", {P: "#7a6a44", P2: "#8f7e54", pat: "seam"}],
+  ["lg_shorts", "Hiking shorts", 140, 4, "c", "For hot days on the trail.", {P: "#8a7a54", st: "shorts"}],
+  ["lg_joggers", "Joggers", 160, 5, "c", "Comfy.", {P: "#6b6f78", P2: "#d9d9d9", pat: "stripe"}],
+  ["lg_chinos", "Chinos", 190, 6, "c", "Smart-ish.", {P: "#c9a87a"}],
+  ["lg_pleat", "Pleated skirt", 210, 7, "c", "Swishes when you walk.", {P: "#2b3a67", st: "skirt"}],
+  ["lg_ripped", "Ripped jeans", 230, 8, "c", "Pre-loved.", {P: "#4a6a9a", P2: "#7f9fd0", pat: "rip"}],
+  ["lg_whites", "Cricket whites", 250, 9, "c", "Grass stains are a badge of honour.", {P: "#f2efe6", P2: "#ffffff"}],
+  ["lg_tartan", "Tartan trousers", 280, 11, "c", "Loud and proud.", {P: "#a8302c", P2: "#2d6a3a", P3: "#1b1420", pat: "check"}],
+  ["lg_kilt", "Kilt", 320, 12, "c", "For the Highlands.", {P: "#2d5a3a", P2: "#2b3a67", P3: "#c0392b", st: "skirt", pat: "check"}],
+  ["lg_leggings", "Leggings", 340, 14, "c", "Ready for anything.", {P: "#22222a"}],
+  ["lg_camo", "Camo trousers", 380, 15, "c", "Now you see me.", {P: "#5a6a3a", P2: "#3a4a2a", P3: "#8a7a54", pat: "camo"}],
+  ["lg_denimskirt", "Denim skirt", 400, 16, "c", "A summer classic.", {P: "#4a6a9a", P2: "#7f9fd0", st: "skirt", pat: "seam"}],
+  ["lg_cords", "Corduroys", 430, 17, "c", "Very professorial.", {P: "#8a5a32", pat: "rib"}],
+  ["lg_suit", "Pinstripe trousers", 480, 19, "r", "Board meeting ready.", {P: "#3a3f4a", P2: "#5a5f6a", pat: "pin"}],
+  ["lg_tutu", "Tutu", 520, 21, "r", "Pirouette.", {P: "#ffb3cf", P2: "#ffd6e6", st: "skirt", pat: "sparkle"}],
+  ["lg_lederhosen", "Lederhosen", 560, 23, "r", "Oktoberfest-approved.", {P: "#6b4428", P2: "#3f8a3a", st: "shorts", pat: "brace"}],
+  ["lg_salwar", "Salwar", 600, 25, "r", "Loose and flowing.", {P: "#f4efe2", P2: "#e8c27a", st: "wide", pat: "hem"}],
+  ["lg_track", "Tracksuit bottoms", 640, 27, "r", "Three stripes, sort of.", {P: "#22305a", P2: "#f4efe2", pat: "stripe"}],
+  ["lg_velvet", "Velvet trousers", 720, 30, "r", "Rich plum.", {P: "#5a2a6a"}],
+  ["lg_palazzo", "Palazzo trousers", 800, 33, "r", "Wide, swishy, fabulous.", {P: "#c0392b", st: "wide"}],
+  ["lg_flowerskirt", "Flower skirt", 880, 36, "r", "A meadow you can wear.", {P: "#ffd45a", P2: "#ff6fa8", P3: "#5ad16a", st: "skirt", pat: "camo"}],
+  ["lg_gold", "Gold lamé trousers", 1600, 42, "e", "Disco never died.", {P: "#d6a73c", P2: "#ffe9a8", pat: "sparkle"}],
+  ["lg_stars", "Starfield trousers", 2200, 50, "e", "Every constellation you know.", {P: "#16143a", P2: "#ffffff", P3: "#ffd45a", pat: "stars"}],
+  ["lg_galaxyskirt", "Galaxy skirt", 2600, 58, "e", "Swirling nebulae.", {P: "#2b1a5a", P2: "#ff9fc4", P3: "#9fe6ff", st: "skirt", pat: "stars"}],
+  ["lg_rainbow", "Rainbow trousers", 4500, 72, "l", "All of them at once.", {P: "#e8452c", pat: "rainbow"}],
+  ["lg_lava", "Lava trousers", 7000, 90, "l", "Hot off the volcano.", {P: "#3a1a14", P2: "#ff6a2a", P3: "#ffd45a", pat: "lava"}],
+  ["lg_omni", "Omniscient silks", 15000, 126, "l", "Woven from everything you know.", {P: "#f2c84b", P2: "#ffffff", P3: "#c9b4ff", st: "wide", pat: "sparkle"}]];
+const FEET_NEW = [   // [id, name, price, level, rarity, blurb, {c, st, sole, acc}]
+  ["feet0", "Field boots", 0, 1, "c", "Whatever your coat came with.", null],
+  ["ft_sneakers", "White trainers", 80, 2, "c", "Fresh out of the box.", {c: "#f4efe2", st: "sneaker", sole: "#d9d9d9", acc: "#e8452c"}],
+  ["ft_hikers", "Hiking boots", 110, 3, "c", "Broken in.", {c: "#7a4a2a", st: "boot", sole: "#2a1a10", acc: "#e8742c"}],
+  ["ft_wellies", "Wellies", 140, 4, "c", "Puddles fear you.", {c: "#2d6a3a", st: "tall"}],
+  ["ft_sandals", "Sandals", 160, 5, "c", "Toes out.", {c: "#8a5a32", st: "sandal"}],
+  ["ft_loafers", "Loafers", 180, 6, "c", "Polished.", {c: "#2a1a14", st: "flat", acc: "#d6a73c"}],
+  ["ft_spikes", "Cricket spikes", 200, 7, "c", "Grip for the run-up.", {c: "#f4efe2", st: "sneaker", sole: "#9aa6b5", acc: "#2d6a3a"}],
+  ["ft_hightops", "Red high-tops", 230, 9, "c", "Laced all the way up.", {c: "#c0392b", st: "tall", acc: "#f4efe2", sole: "#f4efe2"}],
+  ["ft_ballet", "Ballet flats", 250, 10, "c", "Quiet steps.", {c: "#ff9fc4", st: "flat", acc: "#ffd6e6"}],
+  ["ft_sheepskin", "Sheepskin boots", 280, 11, "c", "Toasty.", {c: "#c9a87a", st: "tall", acc: "#f4efe2"}],
+  ["ft_heels", "Red heels", 320, 13, "c", "Click, click.", {c: "#c0392b", st: "heel"}],
+  ["ft_clogs", "Clogs", 350, 14, "c", "Carved from wood.", {c: "#e8c27a", st: "boot", sole: "#a8864a"}],
+  ["ft_cowboy", "Cowboy boots", 400, 16, "c", "Yeehaw.", {c: "#8a5a32", st: "tall", acc: "#d6a73c"}],
+  ["ft_laceups", "Black lace-ups", 440, 18, "c", "Built to last.", {c: "#1b1b22", st: "tall", acc: "#ffd45a"}],
+  ["ft_juttis", "Juttis", 480, 20, "r", "Gold thread on velvet.", {c: "#7a2433", st: "flat", acc: "#ffd45a"}],
+  ["ft_slippers", "Fluffy slippers", 520, 22, "r", "Never leaving the house.", {c: "#ffc4dc", st: "fluffy"}],
+  ["ft_skates", "Roller skates", 600, 25, "r", "Rink ready.", {c: "#f4efe2", st: "skate", acc: "#ff6fa8"}],
+  ["ft_glitter", "Glitter heels", 700, 28, "r", "Sparkle with every step.", {c: "#c9b4ff", st: "heel", acc: "#ffffff"}],
+  ["ft_mountain", "Mountaineering boots", 800, 31, "r", "For the seven summits.", {c: "#e8742c", st: "big", acc: "#1b1420", sole: "#1b1420"}],
+  ["ft_moonboots", "Moon boots", 950, 34, "r", "Small steps, giant leaps.", {c: "#f4efe2", st: "big", acc: "#9aa6b5"}],
+  ["ft_flippers", "Flippers", 1050, 37, "r", "For the deep.", {c: "#2db0a0", st: "flipper"}],
+  ["ft_golden", "Golden boots", 1800, 45, "e", "Top scorer.", {c: "#d6a73c", st: "boot", sole: "#8a6a1a"}],
+  ["ft_glass", "Glass slippers", 2400, 55, "e", "Back before midnight.", {c: "#bfe3f5", st: "heel", acc: "#ffffff"}],
+  ["ft_rocket", "Rocket boots", 3500, 65, "e", "Exhaust not included.", {c: "#9aa6b5", st: "big", acc: "#e8452c", sole: "#ffb03a"}],
+  ["ft_winged", "Winged sandals", 6000, 85, "l", "Borrowed from a messenger god.", {c: "#d6a73c", st: "wing"}],
+  ["ft_lava", "Lava walkers", 9000, 100, "l", "Leave scorch marks.", {c: "#3a1a14", st: "boot", sole: "#ff6a2a", acc: "#ffd45a"}]];
+SHOP.push(...BG_NEW.map(([id, n, pr, lv, r, b, k]) => [id, "bg", n, pr, lv, r, b, k]),
+  ...LEGS_NEW.map(([id, n, pr, lv, r, b, d]) => [id, "legs", n, pr, lv, r, b, d]),
+  ...FEET_NEW.map(([id, n, pr, lv, r, b, d]) => [id, "feet", n, pr, lv, r, b, d]));
 const SHOPI = Object.fromEntries(SHOP.map(it => [it[0], it]));
 // ---- props the little explorer holds while you study a deck (hidden gear, never sold)
 const PROPS = {
@@ -6560,7 +6887,7 @@ const PROPS = {
 const PROPOF = {tube: "card", elem: "flask", flag: "flag", world: "map", cap: "map", city: "map", riv: "map", mtn: "map", pop: "map", cur: "coin",
   astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", bone: "book", mus: "book", sea: "map", iso: "ticket", tel: "ticket", pub: "pint"};
 for (const [k, [rows, pal]] of Object.entries(PROPS)) SHOPI["prop_" + k] = ["prop_" + k, "gear", k, 0, 1, "c", "", HAT(rows, pal)];
-const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
+const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["legs", "Trousers"], ["feet", "Shoes"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
 const COLLS = [...new Set(SHOP.filter(it => it[8]).map(it => it[8]))];   // limited collections (own tab)
 /* artefacts: first one per deck (unlocked at 10%) */
 const ARTEFACTS = {
@@ -6594,6 +6921,7 @@ function bgGrid(kind) {
   const band = (y0, y1, c) => { for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) g[y][x] = c; };
   const put = (x, y, c) => { if (y >= 0 && y < H && x >= 0 && x < W) g[y][x] = c; };
   const stars = (n, y1, c) => { for (let i = 0; i < n; i++) put(Math.floor(rnd() * W), Math.floor(rnd() * y1), c); };
+  if (BGX[kind]) { BGX[kind]({g, W, put, band, stars, rnd}); return g; }
   if (kind === "camp") { band(0, 8, "#2b2a4a"); band(8, 15, "#4a3d66"); band(15, 22, "#8a5a78"); band(22, 26, "#c9776a"); band(26, 32, "#3d4a2e"); band(30, 32, "#2f3a24");
     stars(10, 10, "#cfd6ff"); for (let i = 0; i < 6; i++) for (let x = 24 - i; x <= 24 + i; x++) put(x, 20 + i, i === 5 || x === 24 - i || x === 24 + i ? "#5a3a22" : "#c9a26a"); }
   if (kind === "desert") { band(0, 14, "#f6d9a0"); band(14, 22, "#f2c37a"); band(22, 32, "#d9a35a");
@@ -6653,7 +6981,7 @@ function bgGrid(kind) {
   return g;
 }
 /* ---------------- drawing the explorer */
-const DEF_EQ = {skin: 1, hair: 1, hat: "pith", coat: "coat0", gear: "compass", pet: "pet0", bg: "bg0", body: 0, hs: 0, ey: 0, fx: 0};
+const DEF_EQ = {skin: 1, hair: 1, hat: "pith", coat: "coat0", legs: "legs0", feet: "feet0", gear: "compass", pet: "pet0", bg: "bg0", body: 0, hs: 0, ey: 0, fx: 0};
 function avatarGrid(eq, scene = true) {
   eq = {...DEF_EQ, ...(eq || {})};
   const W = scene ? 32 : 16, H = scene ? 32 : 24, g = scene ? bgGrid(SHOPI[eq.bg]?.[7] || "camp") : pxGrid(W, H), ox = scene ? 8 : 0, oy = scene ? 6 : 0;
@@ -6696,18 +7024,56 @@ const EYES = [["Dark", "#1b1420"], ["Brown", "#5a3420"], ["Hazel", "#7a6a2a"], [
 const FACEFX = ["None", "Freckles", "Round glasses", "Beard", "Moustache", "Stubble", "Beauty spot", "Rosy cheeks"];
 
 /* ---------------- body parts */
-function drawLegs(g, k) {
-  if (k.dress) {   // skin legs + flats under a skirt
-    const sk = k.skin, ss = k.skinS, sh = k.boots || "#3b3046";
-    R(g, 11, 38, 13, 45, k.tights || sk); R(g, 18, 38, 20, 45, k.tights ? dk(k.tights, .2) : ss);
-    R(g, 10, 46, 14, 47, sh); R(g, 17, 46, 21, 47, sh); H(g, 10, 14, 46, lt(sh, .2)); H(g, 17, 21, 46, lt(sh, .2));
-    return;
+// legs: trousers (k.lst: trousers | wide | shorts | skirt) with a pattern (k.pat), then shoes (k.shoe). Trousers and shoes are Outpost items (slots legs, feet);
+// with none picked, the coat's own trousers and boots are used, so old looks are unchanged.
+const LHASH = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+function legPattern(t, k) {
+  const pat = k.pat; if (!pat) return;
+  const p = k.P, a = k.P2 || lt(p, .3), b = k.P3 || dk(p, .3);
+  for (let y = 0; y < t.length; y++) for (let x = 0; x < t[0].length; x++) { const c = t[y][x]; if (!c) continue; const h = LHASH(x, y) % 100;
+    if (pat === "seam" && (x === 12 || x === 19) && y > 37) t[y][x] = a;
+    else if (pat === "rip" && ((y === 40 && (x === 11 || x === 12)) || (y === 41 && x === 19) || (y === 42 && x === 20))) t[y][x] = k.skin;
+    else if (pat === "check") t[y][x] = (((x >> 1) + (y >> 1)) % 2) ? a : (x % 2 && y % 2 ? b : c);
+    else if (pat === "stripe" && (x === 10 || x === 21 || x === 9 || x === 22)) t[y][x] = a;
+    else if (pat === "pin" && x % 2 === 0) t[y][x] = a;
+    else if (pat === "rib" && x % 2 === 1) t[y][x] = dk(c, .12);
+    else if (pat === "camo") t[y][x] = h < 22 ? a : h < 40 ? b : c;
+    else if (pat === "stars") t[y][x] = h < 8 ? a : h < 11 ? b : c;
+    else if (pat === "rainbow") t[y][x] = ["#e8452c", "#ff8a3a", "#ffd45a", "#5ad16a", "#4f9de8", "#7b3fa0"][(y - 37) % 6 < 0 ? 0 : (y - 37) % 6];
+    else if (pat === "lava") t[y][x] = h < 14 ? a : h < 22 ? b : c;
+    else if (pat === "sparkle") t[y][x] = h < 10 ? "#ffffff" : h < 30 ? a : c;
+    else if (pat === "hem" && (y === 41 || y === 40) ) t[y][x] = a;
+    else if (pat === "brace" && (x === 11 || x === 20) && y < 39) t[y][x] = a; }
+}
+function drawFeet(g, k, bare) {
+  const st = k.shoe || "boot", b = k.boots || "#4a2f22", bs = dk(b, .3), hl = lt(b, .2), acc = k.acc, sole = k.sole;
+  const feet = bare ? [[10, 14], [17, 21]] : [[9, 14], [17, 22]];
+  for (const [a, z] of feet) {
+    if (st === "boot") { R(g, a, 44, z, 47, b); H(g, a, z, 44, hl); H(g, a, z, 47, sole || bs); V(g, z, 45, 46, bs); }
+    else if (st === "tall") { R(g, a, 40, z, 47, b); H(g, a, z, 40, acc || hl); V(g, a, 41, 46, hl); V(g, z, 41, 46, bs); H(g, a, z, 47, sole || bs); if (acc) P(g, a + 2, 43, acc); }
+    else if (st === "big") { R(g, a - 1, 42, z + 1, 47, b); H(g, a - 1, z + 1, 42, hl); H(g, a - 1, z + 1, 47, sole || bs); V(g, z + 1, 43, 46, bs); if (acc) H(g, a, z, 44, acc); }
+    else if (st === "sneaker") { R(g, a, 44, z, 46, b); H(g, a, z, 44, hl); H(g, a - (a === 9 || a === 10 ? 1 : 0), z, 47, sole || "#f4efe2"); if (acc) { P(g, a + 2, 45, acc); P(g, a + 3, 45, acc); } V(g, z, 45, 46, bs); }
+    else if (st === "flat") { R(g, a, 46, z, 47, b); H(g, a, z, 46, hl); if (acc) P(g, a + 1, 46, acc); }
+    else if (st === "heel") { R(g, a + 1, 45, z, 46, b); H(g, a, z, 47, b); P(g, z, 47, bs); P(g, a, 47, null); H(g, a + 1, z, 45, hl); if (acc) P(g, a + 2, 45, acc); }
+    else if (st === "sandal") { R(g, a, 44, z, 46, k.skin); H(g, a, z, 47, sole || bs); H(g, a, z, 45, b); P(g, a + 2, 44, b); if (acc) P(g, a + 3, 45, acc); }
+    else if (st === "fluffy") { R(g, a - 1, 43, z + 1, 47, b); for (let x = a - 1; x <= z + 1; x++) if (LHASH(x, 43) % 3 === 0) P(g, x, 43, lt(b, .35)); H(g, a - 1, z + 1, 47, bs); }
+    else if (st === "skate") { R(g, a, 43, z, 45, b); H(g, a, z, 43, hl); H(g, a, z, 46, "#9aa6b5"); P(g, a + 1, 47, acc || "#e8452c"); P(g, z - 1, 47, acc || "#e8452c"); }
+    else if (st === "flipper") { R(g, a, 44, z, 45, b); R(g, a - 2, 46, z + 1, 47, b); H(g, a - 2, z + 1, 47, bs); }
+    else if (st === "wing") { R(g, a, 44, z, 46, k.skin); H(g, a, z, 47, b); H(g, a, z, 45, b); P(g, z + 1, 43, "#ffffff"); P(g, z + 1, 44, "#ffffff"); P(g, z + 2, 43, "#dfe9f2"); }
   }
-  const p = k.P, ps = dk(p, .25), b = k.boots, bs = dk(b, .3);
-  R(g, 10, 37, 14, 43, p); R(g, 17, 37, 21, 43, p); R(g, 15, 37, 16, 39, p);
-  V(g, 14, 39, 43, ps); V(g, 21, 37, 43, ps); V(g, 10, 38, 43, lt(p, .12));
-  R(g, 9, 44, 14, 47, b); R(g, 17, 44, 22, 47, b); H(g, 9, 14, 44, lt(b, .18)); H(g, 17, 22, 44, lt(b, .18));
-  H(g, 9, 14, 47, bs); H(g, 17, 22, 47, bs); V(g, 14, 45, 46, bs); V(g, 22, 45, 46, bs);
+}
+function drawLegs(g, k) {
+  const st = k.dress ? "dress" : (k.lst || "trousers"), bare = st === "dress" || st === "shorts" || st === "skirt";
+  if (bare) { const sk = k.skin, ss = k.skinS; R(g, 11, 38, 13, 45, k.tights || sk); R(g, 18, 38, 20, 45, k.tights ? dk(k.tights, .2) : ss); }
+  if (st !== "dress") {
+    const t = pxGrid(32, 48), p = k.P, ps = dk(p, .25);
+    if (st === "trousers") { R(t, 10, 37, 14, 45, p); R(t, 17, 37, 21, 45, p); R(t, 15, 37, 16, 39, p); V(t, 14, 39, 45, ps); V(t, 21, 37, 45, ps); V(t, 10, 38, 45, lt(p, .12)); }
+    else if (st === "wide") { R(t, 9, 37, 14, 45, p); R(t, 17, 37, 22, 45, p); R(t, 15, 37, 16, 40, p); V(t, 14, 40, 45, ps); V(t, 22, 37, 45, ps); V(t, 9, 38, 45, lt(p, .12)); }
+    else if (st === "shorts") { R(t, 10, 37, 14, 40, p); R(t, 17, 37, 21, 40, p); R(t, 15, 37, 16, 39, p); V(t, 14, 38, 40, ps); V(t, 21, 37, 40, ps); }
+    else if (st === "skirt") { H(t, 10, 21, 37, p); H(t, 9, 22, 38, p); R(t, 8, 39, 23, 41, p); V(t, 23, 38, 41, ps); V(t, 22, 38, 38, ps); H(t, 8, 23, 41, ps); for (const x of [11, 15, 19]) V(t, x, 39, 40, dk(p, .12)); }
+    legPattern(t, k); over(g, t);
+  }
+  drawFeet(g, k, bare);
 }
 function drawTorso(g, k) {   // body + long or short sleeves; body 1 = narrower shoulders and a waist
   const C = k.C, c = k.c, hl = lt(C, .18), gap = dk(C, .38), hem = k.hem || 37, f = k.body === 1;
@@ -6939,7 +7305,9 @@ function figureGrid(eq) {
   const S = SKINS[eq.skin] || SKINS[1], hair = HAIRS[eq.hair] ?? HAIRS[1], body = eq.body === 1 ? 1 : 0, hs = HAIRSTYLES[eq.hs] ? eq.hs : (body ? 4 : 0);
   const coatIt = SHOPI[eq.coat] || SHOPI.coat0, coat = coatIt[7] ? coatHD(coatIt) : HD2.coat0;
   const hatHD = HD2[eq.hat] && SHOPI[eq.hat] ? HD2[eq.hat] : null, gearHD = HD2[eq.gear] && SHOPI[eq.gear] ? HD2[eq.gear] : null;
-  const k = {body, skin: S, skinS: dk(S, .2), C: coatIt[7]?.C || "#8a5a3b", c: coatIt[7]?.c || "#6b4428", P: coat.P || "#3b3046", boots: coat.boots || "#4a2f22", dress: coat.dress, tights: coat.tights};
+  const LI = SHOPI[eq.legs]?.[1] === "legs" ? SHOPI[eq.legs][7] : null, FI = SHOPI[eq.feet]?.[1] === "feet" ? SHOPI[eq.feet][7] : null;
+  const k = {body, skin: S, skinS: dk(S, .2), C: coatIt[7]?.C || "#8a5a3b", c: coatIt[7]?.c || "#6b4428", P: (!coat.dress && LI?.P) || coat.P || "#3b3046", boots: FI?.c || coat.boots || "#4a2f22", dress: coat.dress, tights: coat.tights,
+    lst: LI?.st, pat: LI?.pat, P2: LI?.P2, P3: LI?.P3, shoe: FI?.st || (coat.dress ? "flat" : "boot"), sole: FI?.sole, acc: FI?.acc};
   const f = pxGrid(32, 48);
   drawLegs(f, k);
   coat.draw(f, k);
@@ -7077,7 +7445,7 @@ function shSave() {
   }, 1200);
 }
 // one-off gifts on top of earned Aurei (by account; "@owner" = the artifact's owner)
-const AU_GIFTS = {"f9f0f853-8062-4c6f-963f-35a7db12bb02": 100000, "@owner": 100000};   // by account id (survives a username change)
+const AU_GIFTS = {"f9f0f853-8062-4c6f-963f-35a7db12bb02": 600000, "@owner": 600000};   // by account id (survives a username change)
 const auGift = () => STORE.mode === "supa" ? AU_GIFTS[STORE.uid] || 0 : STORE.mode === "db" && STORE.owner ? AU_GIFTS["@owner"] : 0;
 function wallet() { const g = globalStats(), sh = shLoad(), earned = aureiEarned(g.L) + auGift() + (sh.gau || 0); return {g, L: g.L, earned, spent: sh.spent || 0, bal: Math.max(0, earned - (sh.spent || 0))}; }
 const itemOwned = id => !!shLoad().own[id];
@@ -7283,7 +7651,7 @@ const gnorm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); 
 const gcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 function gRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-const GX_SHOP = [["hat", "Hats", "#e8c15a"], ["coat", "Coats", "#d4574e"], ["gear", "Gear", "#8a94a6"], ["pet", "Companions", "#7cc46a"], ["bg", "Backdrops", "#4f9de8"], ["coll", "Collections", "#e66fff"], ["art", "Cabinet", "#c9973a"]];
+const GX_SHOP = [["hat", "Hats", "#e8c15a"], ["coat", "Coats", "#d4574e"], ["legs", "Trousers", "#5a7ab8"], ["feet", "Shoes", "#a8723c"], ["gear", "Gear", "#8a94a6"], ["pet", "Companions", "#7cc46a"], ["bg", "Backdrops", "#4f9de8"], ["coll", "Collections", "#e66fff"], ["art", "Cabinet", "#c9973a"]];
 function gxGamesList() { try { return window.GAMES_LIST.filter(g => !g.soon); } catch { return [{id: "bp", name: "Border Patrol", col: "#e0574a"}, {id: "way", name: "Wayfinder", col: "#4fb3e8"}, {id: "dep", name: "The Forgotten Depths", col: "#9b6bff"}, {id: "wat", name: "Still Waters", col: "#2ed3c6"}]; } }
 function gxGame(id) { try { ACT.openGames(); if (id && document.body.classList.contains("ingames")) ACT.gPlay(id); } catch {} }
 function gxShop(tab) { openShop(tab || undefined); }
@@ -7301,9 +7669,9 @@ function gxLandsSpec() {
     {id: "games", name: "Games", kind: "games", col: "#9b6bff", lat: -17, lon: 159, r: 22, regions: gxGamesList().map(g => ({key: "game:" + g.id, name: g.name, game: g.id, col: g.col})), seed: 97},
     {id: "shop", name: "The Outpost", kind: "shop", col: "#e07a3f", lat: -62, lon: -125, r: 16, regions: GX_SHOP.map(([k, n, c]) => ({key: "shop:" + k, name: n, shop: k, col: c})), seed: 103},
     {id: "pub", name: "Pub Quiz", kind: "pub", col: "#ffb347", lat: 44, lon: 169, r: 17, regions: pqCats.map(c => ({key: "pq:" + c, name: c, cat: c, col: PQ_COL[c] || "#ffb347"})), seed: 53},
-    {id: "exp", name: "Expedition", kind: "exp", col: "#b07cff", lat: -21, lon: -143, r: 11, regions: [{key: "exp", name: "Today's Expedition", col: "#b07cff"}], seed: 67},
+    !XP_OFF && {id: "exp", name: "Expedition", kind: "exp", col: "#b07cff", lat: -21, lon: -143, r: 11, regions: [{key: "exp", name: "Today's Expedition", col: "#b07cff"}], seed: 67},
     {id: "rev", name: "Reviews", kind: "rev", col: "#e8c15a", lat: 20, lon: -141, r: 11, regions: [{key: "rev", name: "Reviews", col: "#e8c15a"}], seed: 79},
-  ];
+  ].filter(Boolean);
 }
 function gxBuild() {
   if (GX.built) return; GX.built = true;
@@ -7837,9 +8205,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=14">
-<script>window.GAMES_V = 14;</script>
-<script src="games.js?v=14"></script>
+<link rel="stylesheet" href="games.css?v=15">
+<script>window.GAMES_V = 15;</script>
+<script src="games.js?v=15"></script>
 
 
 </body></html>

@@ -207,7 +207,7 @@ function navSetup() {
   nav.appendChild(me);
   const list = me.querySelector("#gmList");
   const add = (id, label) => { const b = $("#" + id); if (!b) return; b.classList.add("gmi"); let s = b.querySelector("span"); if (!s) { s = document.createElement("span"); b.appendChild(s); } s.textContent = label; b.hidden = false; list.appendChild(b); };
-  add("navPb", "Profile"); add("navLb", "Leaderboard"); add("navPm", "Focus timer"); add("navFl", "Focus flights"); add("navSet", "Settings"); add("navFs", "Full screen");
+  add("navPb", "Profile"); add("navLb", "Leaderboard"); add("navPm", "Focus & flights"); add("navAbout", "About & credits"); add("navSet", "Settings"); add("navFs", "Full screen");
   for (const id of ["navHome", "navShop"]) { const b = $("#" + id); if (b) b.style.display = "none"; }
   const aw = nav.querySelector(".addwrap"); if (aw) aw.style.display = "none";
   // the focus timer pill only shows while a timer runs
