@@ -257,7 +257,12 @@ async function win(route) {
   if (P.daily) { st.daily = {...(st.daily || {}), [W.mode]: today()}; au += 10; }
   const got = gEarn("way", au); gSave(); K.trophyCheck(); side();
   sfx(over ? "ok" : "fanfare");
-  const rate = over === 0 ? ["Perfect route", "Fewest possible steps."] : over === 1 ? ["Great route", "One more than the best."] : over <= 3 ? ["Route found", `${over} more than the best.`] : ["You made it", `${over} more than the best. The scenic route.`];
+  // spell out where the extra count comes from: a longer route, names that didn't end up on it, and hints
+  const onRoute = new Set(route), longer = Math.max(0, route.length - 2 - P.par), off = P.guesses.filter(g => !onRoute.has(g.i)), pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const why = [longer ? `your route was ${pl(longer, "step")} longer than the shortest` : "your route was as short as it gets",
+    off.length ? `${pl(off.length, "name")} didn't end up on it (${off.map(g => esc(W.gr.name(g.i))).join(", ")})` : "", P.hints ? `${pl(P.hints, "hint")}` : ""].filter(Boolean);
+  const sum = over ? `${pl(over, "guess", )} over the minimum: ${why.join(", ")}.`.replace("guesss", "guesses") : "Fewest possible guesses.";
+  const rate = over === 0 ? ["Perfect route", sum] : over === 1 ? ["Great route", sum] : over <= 3 ? ["Route found", sum] : ["You made it", sum + " The scenic route."];
   card(`<div class="kick">${P.daily ? "Today's route" : "Arrived"}</div><h2 class="pxh">${rate[0]}</h2><p class="mut">${rate[1]}${W.mode !== "tube" ? (bdl ? ` <b class="wy-bdok">Borderless +${BD_BONUS}</b>` : " <span class=\"mut\">(borders shown)</span>") : ""}</p>${pathHTML(route)}${P.opt && over ? `<div class="wy-opt"><small>A shortest route</small>${pathHTML(P.opt)}</div>` : ""}<div class="wy-au">${auTag("+" + got)}</div><div class="bpe-act"><button class="pxbtn big" data-do="wyNew">Next route &rarr;</button></div>`, !over);
 }
 async function lose(give) {
