@@ -189,3 +189,48 @@ grant select, insert, update on public.expedition to authenticated;
 alter table public.leaderboard add column if not exists avatar jsonb;
 
 notify pgrst, 'reload schema';
+
+-- ============================================================ FRIENDS (10 Dec 2026)
+-- friend requests: from_id asks to_id; to_id accepts (status -> accepted); either side can remove the row (decline / cancel / unfriend)
+create table if not exists public.friends (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references auth.users(id) on delete cascade,
+  to_id uuid not null references auth.users(id) on delete cascade,
+  from_name text, to_name text,
+  status text not null default 'pending' check (status in ('pending', 'accepted')),
+  created_at timestamptz not null default now(),
+  unique (from_id, to_id),
+  check (from_id <> to_id));
+alter table public.friends enable row level security;
+drop policy if exists "friends read" on public.friends;
+drop policy if exists "friends ask" on public.friends;
+drop policy if exists "friends accept" on public.friends;
+drop policy if exists "friends remove" on public.friends;
+create policy "friends read" on public.friends for select to authenticated using (auth.uid() in (from_id, to_id));
+create policy "friends ask" on public.friends for insert to authenticated with check (auth.uid() = from_id and status = 'pending');
+create policy "friends accept" on public.friends for update to authenticated using (auth.uid() = to_id) with check (auth.uid() = to_id and status = 'accepted');
+create policy "friends remove" on public.friends for delete to authenticated using (auth.uid() in (from_id, to_id));
+grant select, insert, update, delete on public.friends to authenticated;
+
+-- things friends send each other: a theme, a look (outfit), a quiz night invite. Only accepted friends can send.
+create table if not exists public.shares (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references auth.users(id) on delete cascade,
+  to_id uuid not null references auth.users(id) on delete cascade,
+  from_name text,
+  kind text not null check (kind in ('theme', 'look', 'quiz')),
+  payload jsonb not null,
+  seen boolean not null default false,
+  created_at timestamptz not null default now());
+alter table public.shares enable row level security;
+drop policy if exists "shares read" on public.shares;
+drop policy if exists "shares send" on public.shares;
+drop policy if exists "shares seen" on public.shares;
+drop policy if exists "shares delete" on public.shares;
+create policy "shares read" on public.shares for select to authenticated using (auth.uid() in (from_id, to_id));
+create policy "shares send" on public.shares for insert to authenticated with check (
+  auth.uid() = from_id and exists (select 1 from public.friends f where f.status = 'accepted'
+    and ((f.from_id = auth.uid() and f.to_id = shares.to_id) or (f.to_id = auth.uid() and f.from_id = shares.to_id))));
+create policy "shares seen" on public.shares for update to authenticated using (auth.uid() = to_id) with check (auth.uid() = to_id);
+create policy "shares delete" on public.shares for delete to authenticated using (auth.uid() in (from_id, to_id));
+grant select, insert, update, delete on public.shares to authenticated;

@@ -976,6 +976,28 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .emb.px8.big b{font:400 57px var(--pxfont);text-shadow:4px 4px 0 rgba(0,0,0,.55)}.lad .emb.px8 b{font-size:15px}.glrow .emb.px8 b{font-size:18px}
 .emb.px8.prism svg{animation:pxprism 3s linear infinite}@keyframes pxprism{to{filter:hue-rotate(360deg)}}
 /* the Outpost */
+/* Friends */
+#frview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
+.frwrap{max-width:1180px;margin:0 auto;padding:22px}
+.frtop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.frmain{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.frtabs{margin-bottom:12px}
+.frgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.frcard{display:flex;gap:12px;background:var(--panel,#121b25);border:1px solid var(--line,#24313f);border-radius:12px;padding:12px}
+.frav{width:84px;flex:none;cursor:pointer}.frav svg{width:84px;height:84px;image-rendering:pixelated;border-radius:8px}
+.frinfo{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.frbtnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.frbtnrow .btn{padding:5px 9px;font-size:12px}.frbtnrow .btn.on{outline:2px solid var(--accent)}
+.frx{margin-left:auto}
+.frpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;padding:8px;border-radius:8px;background:var(--panel2,#18232f)}.frpick .btn{padding:4px 8px;font-size:12px}
+.frreq{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.frreq .btn{padding:4px 9px;font-size:12px}.frreq small{flex:1}
+.frmini svg{width:30px;height:45px;image-rendering:pixelated;vertical-align:middle}
+.frfind{display:flex;gap:6px;margin-top:8px}.frfind input{flex:1;min-width:0}
+.frfound{margin-top:4px}.frhow{margin:8px 0 0 16px;padding:0;font-size:13px;line-height:1.6;color:var(--mut)}
+.frshare{background:var(--panel,#121b25);border:1px solid var(--line,#24313f);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.frshare.new{border-color:var(--accent)}.frshead{display:flex;align-items:center;gap:8px}.frshead .mut{margin-left:auto}
+.frlook svg{width:96px;height:96px;image-rendering:pixelated;border-radius:8px}
+#gMe[data-n],#navFr[data-n]{position:relative}#gMe[data-n]::after,#navFr[data-n]::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font:700 10px/16px system-ui;text-align:center}
+@media (max-width:900px){.frmain{grid-template-columns:1fr}}
 #aboutview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
 .abin{position:relative;max-width:1240px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(380px,1fr) minmax(340px,520px);gap:22px;align-items:start}
 .abin>.lbx{position:absolute;right:22px;top:22px;z-index:3}
@@ -1270,7 +1292,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musToggle" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" hidden><span>Friends</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musToggle" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -1299,6 +1321,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
     <div id="pbview" hidden><div class="lbin" id="pbin"></div></div>
     <div id="shopview" hidden><div class="lbin" id="shopin"></div></div>
     <div id="aboutview" hidden><div class="abin" id="aboutin"></div></div>
+    <div id="frview" hidden><div class="frwrap" id="frin"></div></div>
     <div id="lvlup" hidden></div>
     <aside>
       <div class="tabs" id="tabs">
@@ -6118,7 +6141,155 @@ function renderAbout() {
       <div class="abme">${avatarSVG(eq, false, "avs")}</div><div class="abground"></div></div>
     <div class="abside">${abCard()}</div>`;
 }
-function hideOverlays() { try { closeWho(); } catch {} try { closeAbout(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
+/* ---------------- FRIENDS (10 Dec): requests, a friends list, and an inbox for things friends send (a theme, a look, a quiz night invite).
+   Supabase tables friends + shares (supabase_setup.sql, RLS: you only see rows you're part of; only accepted friends can send). Flight races reuse
+   the challenges table (chWith). Everything read here is other people's data: names go through esc(), themes through thOne(), looks through frEqClean(). */
+const FR = {rows: null, shares: null, err: null, tab: "friends", q: "", found: null, pick: null, seen: new Set(), first: true};
+const frOn = () => STORE.mode === "supa" && STORE.uid;
+const frOther = r => r.from_id === STORE.uid ? {id: r.to_id, name: r.to_name} : {id: r.from_id, name: r.from_name};
+const frFriends = () => (FR.rows || []).filter(r => r.status === "accepted").map(r => ({...frOther(r), row: r}));
+const frIn = () => (FR.rows || []).filter(r => r.status === "pending" && r.to_id === STORE.uid);
+const frOut = () => (FR.rows || []).filter(r => r.status === "pending" && r.from_id === STORE.uid);
+const frInbox = () => (FR.shares || []).filter(s => s.to_id === STORE.uid);
+const frIds = () => new Set(frFriends().map(f => f.id));
+const FR_NUM = {skin: 12, hair: 20, body: 1, hs: 40, ey: 10, fx: 40};
+function frEqClean(o) {   // a look from someone else: keep only real items in their own slots, and small numbers for the free looks
+  const out = {}; if (!o || typeof o !== "object") return out;
+  for (const k of Object.keys(DEF_EQ)) { const v = o[k];
+    if (k in FR_NUM) { const n = Math.round(+v); if (isFinite(n) && n >= 0 && n <= FR_NUM[k]) out[k] = n; }
+    else if (typeof v === "string" && SHOPI[v] && SHOPI[v][1] === k) out[k] = v; }
+  return out;
+}
+const frMissing = eq => Object.values(eq).filter(id => typeof id === "string" && SHOPI[id] && !itemOwned(id));
+function frBadge() {
+  const n = frIn().length + frInbox().filter(s => !s.seen).length;
+  for (const el of [$("#navFr"), $("#gMe")]) if (el) { if (n) el.dataset.n = n; else delete el.dataset.n; }
+}
+async function frLoad(quiet) {
+  if (!frOn()) return;
+  const sb = STORE.sb;
+  const [a, b] = await Promise.all([sb.from("friends").select("*").order("created_at", {ascending: false}).limit(300),
+    sb.from("shares").select("*").order("created_at", {ascending: false}).limit(80)]);
+  if (a.error) { FR.err = a.error.message; FR.rows = []; FR.shares = []; }
+  else { FR.err = b.error ? b.error.message : null; FR.rows = a.data || []; FR.shares = b.data || []; }
+  // tell them about new things (not on the first load)
+  const fresh = [...frIn().map(r => ["r" + r.id, `${r.from_name || "Someone"} sent you a friend request.`]),
+    ...frInbox().filter(s => !s.seen).map(s => ["s" + s.id, `${s.from_name || "A friend"} sent you ${s.kind === "theme" ? "a theme" : s.kind === "look" ? "a look" : "a quiz night invite"}.`])];
+  for (const [k, t] of fresh) { if (!FR.seen.has(k)) { FR.seen.add(k); if (!FR.first && !quiet) { toastF(t); try { notify(t); } catch {} } } }
+  FR.first = false; frBadge();
+  if (FROPEN) renderFR();
+}
+let FROPEN = false;
+async function openFR(tab) {
+  if (play) return; hideOverlays(); try { if (document.body.classList.contains("ingames")) window.closeGames?.(); } catch {}
+  FROPEN = true; if (tab) FR.tab = tab; $("#frview").hidden = false; renderFR();
+  if (frOn()) { if (!Array.isArray(GLB)) loadGlobalLB().then(() => FROPEN && renderFR()); await frLoad(true); if (FR.tab === "inbox") frMarkSeen(); }
+}
+function closeFR() { FROPEN = false; const v = $("#frview"); if (v) v.hidden = true; }
+async function frMarkSeen() {
+  const ids = frInbox().filter(s => !s.seen).map(s => s.id); if (!ids.length) return;
+  frInbox().forEach(s => s.seen = true); frBadge();
+  try { await STORE.sb.from("shares").update({seen: true}).in("id", ids); } catch {}
+}
+const frLevel = uid => { const x = Array.isArray(GLB) && GLB.find(y => y.r.user_id === uid); return x ? `Level ${x.L} · ${esc(x.rank[1])}` : ""; };
+function frCard(f) {
+  const id = esc(f.id), pk = FR.pick && FR.pick.id === f.id ? FR.pick.kind : "";
+  const sh = shLoad(), looks = sh.looks || [];
+  return `<div class="frcard px"><div class="frav" data-do="who" data-arg="${id}" title="See their explorer">${avatarSVG({...DEF_EQ, ...frEqClean(avOf(f.id))}, true, "avs")}</div>
+    <div class="frinfo"><b>${esc(f.name || "Friend")}</b><small class="mut">${frLevel(f.id)}</small>
+      <div class="frbtnrow"><button class="btn sec chgo" data-do="frSendTheme" data-arg="${id}">Send my theme</button><button class="btn sec chgo ${pk === "look" ? "on" : ""}" data-do="frPick" data-arg="${id}:look">Send a look</button>
+        <button class="btn sec chgo ${pk === "ch" ? "on" : ""}" data-do="frPick" data-arg="${id}:ch">Challenge</button><button class="btn sec chgo frx" data-do="frRemove" data-arg="${esc(f.row.id)}" title="Remove friend">&times;</button></div>
+      ${pk === "look" ? `<div class="frpick"><span class="mut tiny">Which look?</span><button class="btn chgo" data-do="frSendLook" data-arg="${id}:-1">What I'm wearing</button>${looks.map((q, i) => `<button class="btn sec chgo" data-do="frSendLook" data-arg="${id}:${i}">${esc(q.n)}</button>`).join("")}</div>` : ""}
+      ${pk === "ch" ? `<div class="frpick"><span class="mut tiny">Challenge them to</span><button class="btn chgo" data-do="frQuiz" data-arg="${id}">A quiz night (start a table and invite them)</button><button class="btn sec chgo" data-do="frFlight" data-arg="${id}">A flight race</button></div>` : ""}
+    </div></div>`;
+}
+function frShareHTML(s) {
+  const who = esc(s.from_name || "A friend"), when = new Date(s.created_at).toLocaleDateString(undefined, {day: "numeric", month: "short"}), p = s.payload || {};
+  let body = "", acts = "";
+  if (s.kind === "theme") { const t = thOne(p.theme); if (!t) return ""; body = `<div class="mut tiny">sent you their theme</div>${thSwatch(t)}`;
+    acts = `<button class="btn chgo" data-do="frUseTheme" data-arg="${esc(s.id)}">Use it now</button><button class="btn sec chgo" data-do="frKeepTheme" data-arg="${esc(s.id)}">Add to my themes</button>`; }
+  else if (s.kind === "look") { const eq = frEqClean(p.eq), miss = frMissing(eq), name = String(p.name || "").replace(/[<>"'`]/g, "").slice(0, 28);
+    body = `<div class="mut tiny">sent you a look${name ? `: <b>${esc(name)}</b>` : ""}</div><div class="frlook">${avatarSVG({...DEF_EQ, ...eq}, true, "avs")}</div>
+      <div class="mut tiny">${miss.length ? `You own ${Object.values(eq).filter(v => typeof v === "string" && SHOPI[v]).length - miss.length} of these items. Missing: ${miss.slice(0, 4).map(id => esc(SHOPI[id][2])).join(", ")}${miss.length > 4 ? "..." : ""}` : "You own everything in it."}</div>`;
+    acts = `<button class="btn chgo" data-do="frWearLook" data-arg="${esc(s.id)}">Wear it${miss.length ? " (what I own)" : ""}</button><button class="btn sec chgo" data-do="frSaveLook" data-arg="${esc(s.id)}">Save to my Wardrobe</button>`; }
+  else if (s.kind === "quiz") { const room = String(p.room || "").replace(/[^a-z0-9]/g, "").slice(0, 8), fresh = Date.now() - new Date(s.created_at).getTime() < 3 * 3600e3;
+    body = `<div class="mut tiny">invited you to a quiz night</div><div>Table <b>${esc(room)}</b>${fresh ? "" : ` <span class="mut tiny">(probably over by now)</span>`}</div>`;
+    acts = room ? `<button class="btn chgo" data-do="frJoinQuiz" data-arg="${esc(room)}">Join the table</button>` : ""; }
+  else return "";
+  return `<div class="frshare ${s.seen ? "" : "new"}"><div class="frshead"><b>${who}</b><span class="mut tiny">${esc(when)}</span><button class="lbx sm" data-do="frDelShare" data-arg="${esc(s.id)}" title="Delete">&times;</button></div>${body}<div class="frbtnrow">${acts}</div></div>`;
+}
+function renderFR() {
+  const box = $("#frin"); if (!box) return;
+  const head = `<div class="frtop"><div><div class="kick pxl">Friends</div><h2 class="pxh">Your fellow explorers</h2></div><button class="lbx" data-do="closeFR" aria-label="Close">&times;</button></div>`;
+  if (!frOn()) { box.innerHTML = head + `<div class="card"><div class="mut">Friends live on the shared version of the site, where you sign in with a username.</div>
+    <div class="btns"><a class="btn" href="https://ssohamsud.github.io/terra-incognita/" target="_blank" rel="noopener">Open the shared version</a></div></div>`; return; }
+  if (!FR.rows) { box.innerHTML = head + `<div class="gload"><i></i><span>Loading your friends...</span></div>`; return; }
+  if (FR.err && /friends|relation|schema cache/i.test(FR.err)) { box.innerHTML = head + `<div class="card"><div class="kick">Almost ready</div><div class="mut" style="margin-top:6px">Friends needs a one-time database update on the site (the friends and shares tables in supabase_setup.sql). Once that's run, this page lights up.</div></div>`; return; }
+  const fs = frFriends(), ins = frIn(), outs = frOut(), inbox = frInbox(), unseen = inbox.filter(s => !s.seen).length;
+  const tabs = [["friends", `Friends${fs.length ? ` (${fs.length})` : ""}`], ["requests", `Requests${ins.length ? ` (${ins.length})` : ""}`], ["inbox", `Inbox${unseen ? ` (${unseen})` : ""}`]];
+  let body = "";
+  if (FR.tab === "friends") {
+    body = fs.length ? `<div class="frgrid">${fs.map(frCard).join("")}</div>` : `<div class="card mut">No friends yet. Find someone by their username below and send a request.</div>`;
+  } else if (FR.tab === "requests") {
+    body = `<div class="card"><div class="kick">Asking to be your friend</div>${ins.length ? ins.map(r => `<div class="frreq"><span class="frmini">${avatarSVG({...DEF_EQ, ...frEqClean(avOf(r.from_id))}, false, "avs")}</span><b>${esc(r.from_name || "Someone")}</b><small class="mut">${frLevel(r.from_id)}</small>
+        <button class="btn chgo" data-do="frAccept" data-arg="${esc(r.id)}">Accept</button><button class="btn sec chgo" data-do="frRemove" data-arg="${esc(r.id)}">Decline</button></div>`).join("") : `<div class="mut tiny" style="margin-top:6px">Nothing waiting.</div>`}</div>
+      <div class="card"><div class="kick">You asked</div>${outs.length ? outs.map(r => `<div class="frreq"><span class="frmini">${avatarSVG({...DEF_EQ, ...frEqClean(avOf(r.to_id))}, false, "avs")}</span><b>${esc(r.to_name || "Someone")}</b><small class="mut">waiting for them</small>
+        <button class="btn sec chgo" data-do="frRemove" data-arg="${esc(r.id)}">Cancel</button></div>`).join("") : `<div class="mut tiny" style="margin-top:6px">No requests out.</div>`}</div>`;
+  } else {
+    body = inbox.length ? `<div class="frgrid">${inbox.map(frShareHTML).join("")}</div>` : `<div class="card mut">Nothing here yet. When a friend sends you a theme, a look or a quiz invite, it lands here.</div>`;
+  }
+  const found = FR.found ? (FR.found.length ? FR.found.map(p => { const rel = (FR.rows || []).find(r => [r.from_id, r.to_id].includes(p.user_id));
+      const st = !rel ? `<button class="btn chgo" data-do="frAdd" data-arg="${esc(p.user_id)}">Add friend</button>` : rel.status === "accepted" ? `<span class="mut tiny">Friends</span>` : rel.from_id === STORE.uid ? `<span class="mut tiny">Requested</span>` : `<button class="btn chgo" data-do="frAccept" data-arg="${esc(rel.id)}">Accept their request</button>`;
+      return `<div class="frreq"><span class="frmini">${avatarSVG({...DEF_EQ, ...frEqClean(p.avatar)}, false, "avs")}</span><b>${esc(p.username)}</b>${st}</div>`; }).join("") : `<div class="mut tiny">Nobody by that name.</div>`) : "";
+  box.innerHTML = head + `<div class="frmain"><div><div class="seg frtabs">${tabs.map(([k, n]) => `<button class="${FR.tab === k ? "on" : ""}" data-do="frTab" data-arg="${k}">${n}</button>`).join("")}</div>${body}</div>
+    <div><div class="card"><div class="kick">Add a friend</div><div class="frfind"><input id="frQ" placeholder="Their username" value="${esc(FR.q)}" autocomplete="off" spellcheck="false"><button class="btn" data-do="frFind">Find</button></div><div class="frfound">${found}</div></div>
+      <div class="card"><div class="kick">What friends can do</div><ul class="frhow"><li>Send each other themes and outfits (looks).</li><li>Challenge each other to a quiz night or a flight race.</li><li>See each other's explorers and levels.</li></ul></div></div></div>`;
+  const q = $("#frQ"); if (q) q.onkeydown = e => { if (e.key === "Enter") ACT.frFind(); };
+}
+async function frSend(to, kind, payload, msg) {
+  const {error} = await STORE.sb.from("shares").insert({from_id: STORE.uid, to_id: to, from_name: STORE.username, kind, payload});
+  toastF(error ? "Couldn't send that: " + error.message : msg);
+  return !error;
+}
+const frName = id => frFriends().find(f => f.id === id)?.name || "your friend";
+const frShare = id => (FR.shares || []).find(s => s.id === id);
+Object.assign(ACT, {
+  openFR: () => openFR(), closeFR,
+  frTab: k => { FR.tab = k; FR.pick = null; renderFR(); if (k === "inbox") frMarkSeen(); },
+  frFind: async () => { const q = String($("#frQ")?.value || "").trim().replace(/[%_,()]/g, ""); FR.q = q; if (q.length < 2) { FR.found = null; return renderFR(); }
+    const {data, error} = await STORE.sb.from("leaderboard").select("user_id,username,avatar").ilike("username", `%${q}%`).limit(10);
+    FR.found = error ? [] : (data || []).filter(p => p.user_id !== STORE.uid); renderFR(); },
+  frAdd: async uid => { const p = (FR.found || []).find(x => x.user_id === uid); if (!p) return;
+    const back = (FR.rows || []).find(r => r.from_id === uid && r.to_id === STORE.uid && r.status === "pending");
+    if (back) return ACT.frAccept(back.id);
+    const {error} = await STORE.sb.from("friends").insert({from_id: STORE.uid, to_id: uid, from_name: STORE.username, to_name: p.username});
+    toastF(error ? (/duplicate/i.test(error.message) ? "You've already asked them." : "Couldn't send the request: " + error.message) : `Friend request sent to ${p.username}.`); await frLoad(true); },
+  frAccept: async id => { const {error} = await STORE.sb.from("friends").update({status: "accepted"}).eq("id", id); const r = (FR.rows || []).find(x => x.id === id);
+    toastF(error ? "Couldn't accept: " + error.message : `You and ${r?.from_name || "them"} are now friends.`); await frLoad(true); },
+  frRemove: async id => { const r = (FR.rows || []).find(x => x.id === id); if (!r) return; const o = frOther(r);
+    if (r.status === "accepted" && !confirm(`Remove ${o.name || "this friend"}?`)) return;
+    await STORE.sb.from("friends").delete().eq("id", id); await frLoad(true); },
+  frPick: arg => { const [id, kind] = arg.split(":"); FR.pick = FR.pick && FR.pick.id === id && FR.pick.kind === kind ? null : {id, kind}; renderFR(); },
+  frSendTheme: id => frSend(id, "theme", {theme: thPack(curThemeObj())}, `Sent your theme to ${frName(id)}.`),
+  frSendLook: arg => { const [id, k] = arg.split(":"), sh = shLoad(), q = +k >= 0 ? sh.looks?.[+k] : null, eq = frEqClean(q ? {...DEF_EQ, ...q.eq} : sh.eq);
+    FR.pick = null; renderFR(); frSend(id, "look", {eq, name: q ? q.n : "What I'm wearing"}, `Sent ${q ? `"${q.n}"` : "your look"} to ${frName(id)}.`); },
+  frQuiz: async id => { const room = Array.from({length: 6}, () => "abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random() * 31)]).join("");
+    if (!(await frSend(id, "quiz", {room}, `Invited ${frName(id)} to your quiz table.`))) return;
+    closeFR(); gxGame("pc"); let n = 0; const t = setInterval(() => { if (ACT.pcFriends) { clearInterval(t); ACT.pcFriends(room); } else if (++n > 80) clearInterval(t); }, 150); },
+  frFlight: id => { closeFR(); if (!PLAYERS) PLAYERS = frFriends().map(f => ({user_id: f.id, username: f.name})); else if (!PLAYERS.some(p => p.user_id === id)) PLAYERS.push({user_id: id, username: frName(id)}); ACT.chWith(id); },
+  frUseTheme: id => { const s = frShare(id), t = s && thOne(s.payload?.theme); if (!t) return; const o = frAdopt(t); if (TAUTO.on) { TAUTO.on = false; saveTAuto(); } frApplyNow(o); toastF(`Now using ${s.from_name}'s theme (${thLabel(o)}).`); },
+  frKeepTheme: id => { const s = frShare(id), t = s && thOne(s.payload?.theme); if (!t) return; frAdopt(t); toastF(t.t ? `Added "${t.name}" to your themes (Settings > Themes).` : `"${t.name}" is one of the built-in themes: find it in Settings > Themes.`); },
+  frWearLook: id => { const s = frShare(id); if (!s) return; const eq = frEqClean(s.payload?.eq), sh = shLoad(); let skip = 0;
+    for (const [k, v] of Object.entries(eq)) { if (typeof v === "string" && !itemOwned(v)) { skip++; continue; } sh.eq[k] = v; } shSave(); renderFR();
+    toastF(skip ? `Wearing ${s.from_name}'s look (${skip} item${skip > 1 ? "s" : ""} you don't own left as they were).` : `Wearing ${s.from_name}'s look.`); },
+  frSaveLook: id => { const s = frShare(id); if (!s) return; const sh = shLoad(), L = sh.looks ||= []; if (L.length >= WARD_MAX) return toastF("Your Wardrobe is full (24 looks).");
+    L.push({n: `${String(s.from_name || "Friend").slice(0, 14)}'s ${String(s.payload?.name || "look").replace(/[<>"'`]/g, "").slice(0, 12)}`, eq: frEqClean(s.payload?.eq), at: Date.now()}); shSave(); toastF("Saved to your Wardrobe (Outpost > Wardrobe)."); },
+  frJoinQuiz: room => { closeFR(); gxGame("pc"); let n = 0; const t = setInterval(() => { if (ACT.pcJoin) { clearInterval(t); ACT.pcJoin(room); } else if (++n > 80) clearInterval(t); }, 150); },
+  frDelShare: async id => { FR.shares = (FR.shares || []).filter(s => s.id !== id); renderFR(); frBadge(); try { await STORE.sb.from("shares").delete().eq("id", id); } catch {} },
+});
+setInterval(() => { if (frOn() && document.visibilityState === "visible") frLoad(); }, 30000);
+
+function hideOverlays() { try { closeWho(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
   closeLB(); closeLib(); closePB(); closeShop(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide(); if (typeof RL !== "undefined" && RL.open) closeRL();
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
@@ -6867,9 +7038,59 @@ const FEET_NEW = [   // [id, name, price, level, rarity, blurb, {c, st, sole, ac
   ["ft_rocket", "Rocket boots", 3500, 65, "e", "Exhaust not included.", {c: "#9aa6b5", st: "big", acc: "#e8452c", sole: "#ffb03a"}],
   ["ft_winged", "Winged sandals", 6000, 85, "l", "Borrowed from a messenger god.", {c: "#d6a73c", st: "wing"}],
   ["ft_lava", "Lava walkers", 9000, 100, "l", "Leave scorch marks.", {c: "#3a1a14", st: "boot", sole: "#ff6a2a", acc: "#ffd45a"}]];
+const GEAR_NEW = [   // [id, name, price, level, rarity, blurb, {r: rows, p: palette, x, y} | {fn}] drawn 1:1 next to the right hand (about x 23-25, y 36-38)
+  ["g_ticket", "Train ticket", 120, 2, "c", "Off-peak return, please.", {x: 23, y: 32, p: {W: "#f4efe2", O: "#e8742c", k: "#3b3046", B: "#5a3a22"}, r: ["WWWWWWWWW", "WOOOOOOOW", "WWWWWWWWW", "WkkWkkWkW", "WWWWWWWWW", "BBBBBBBBB"]}],
+  ["g_travelcard", "Travelcard", 150, 3, "c", "Touch in, touch out.", {x: 23, y: 33, p: {B: "#2f5fa8", R: "#e8452c", W: "#f4efe2"}, r: ["BBBBBBBB", "BBRRRRBB", "BRWWWWRB", "BBRRRRBB", "BBBBBBBB"]}],
+  ["g_cball", "Cricket ball", 100, 2, "c", "Shiny on one side, as it should be.", {x: 24, y: 33, p: {R: "#b0202a", W: "#f4efe2", r: "#7a1018"}, r: [".RRR.", "RWRRr", "RRWRr", "RRRWr", ".rrr."]}],
+  ["g_passport", "Passport", 220, 4, "c", "Stamps from everywhere you've learned.", {x: 23, y: 30, p: {M: "#6e1f2e", G: "#e8c14a"}, r: ["MMMMMMM", "MMMMMMM", "MMGGGMM", "MGMMMGM", "MGMGMGM", "MMGGGMM", "MMMMMMM", "MGGGGGM", "MMMMMMM"]}],
+  ["g_football", "Football", 160, 5, "c", "Jumpers for goalposts.", {x: 24, y: 32, p: {W: "#f4efe2", K: "#2a2233"}, r: [".WWW.", "WKWWW", "WWKKW", "WWKWW", ".WWW."]}],
+  ["g_coffee", "Takeaway coffee", 180, 6, "c", "Fuel for the 11 a.m. study block.", {x: 23, y: 29, p: {W: "#f4efe2", K: "#2a2233", C: "#d9c3a0", S: "#6b4428", B: "#f4efe2"}, r: [".WWWW.", "WWWWWW", "KKKKKK", ".CCCC.", ".SSSS.", ".SBBS.", ".SSSS.", ".CCCC.", "..CC.."]}],
+  ["g_boardpass", "Boarding pass", 260, 7, "c", "Gate closes 20 minutes before departure.", {x: 22, y: 32, p: {W: "#f4efe2", k: "#3b3046", B: "#3f7fd0"}, r: ["WWWWWWBBBB", "WkkkWWBWWB", "WWWWWWBBBB", "WkWkkWBWWB", "WWWWWWBBBB", "WkkkkWWWWW"]}],
+  ["g_icecream", "Ice cream", 200, 8, "c", "Strawberry, obviously.", {x: 24, y: 26, p: {P: "#ff9ac2", W: "#ffffff", C: "#e0a35a", c: "#b87a3a"}, r: [".PPP.", "PPPPP", "PWPPP", "CCCCC", "CcCcC", ".CcC.", ".cCc.", "..C..", "..c..", "..C.."]}],
+  ["g_phone", "Phone", 240, 9, "c", "Ninety-four tabs open.", {x: 24, y: 29, p: {K: "#2a2233", B: "#3f7fd0", L: "#8fd0ff", W: "#9aa3ad"}, r: ["KKKKK", "KBBBK", "KBLBK", "KBBBK", "KBBLK", "KBBBK", "KBBBK", "KKWKK", "KKKKK"]}],
+  ["g_balloon", "Red balloon", 260, 10, "c", "Floats off if you let go.", {fn: "balloon"}],
+  ["g_croissant", "Croissant", 220, 11, "c", "Breakfast in Paris.", {x: 22, y: 33, p: {C: "#e0a35a", c: "#b87a3a"}, r: ["..CCCC..", ".CcCCcC.", "CCCcCCCC", "Cc....cC"]}],
+  ["g_map", "Folded map", 280, 12, "c", "It never folds back the same way.", {x: 23, y: 30, p: {P: "#e9d8a6", p: "#d6c08a", r: "#c0392b", g: "#4f9a4a", b: "#3f7fd0"}, r: ["PPPpppPPP", "PrPpppPPP", "PPPpgpPrP", "PbPppppPP", "PPPpppPPP", "PPgpppPbP", "PPPpppPPP", "PPPpppPPP"]}],
+  ["g_mic", "Quizmaster's mic", 320, 13, "c", "Round three: general knowledge.", {x: 24, y: 28, p: {G: "#9aa3ad", g: "#dfe7f2", K: "#2a2233"}, r: [".GG.", "GgGG", "GGgG", ".GG.", ".KK.", ".KK.", ".KK.", ".KK.", ".KK."]}],
+  ["g_rose", "Single rose", 300, 14, "c", "For someone special.", {x: 24, y: 26, p: {R: "#d0213a", r: "#8a1020", G: "#3f8a3a", L: "#6fc05a"}, r: [".RR..", "RRrR.", "RrRR.", ".RR..", "..G..", ".LG..", "..G..", "..GL.", "..G..", "..G..", "..G.."]}],
+  ["g_lolly", "Lollipop", 260, 15, "c", "A reward for clearing your reviews.", {x: 24, y: 25, p: {R: "#ff6fa8", W: "#ffffff"}, r: [".RRR.", "RWRRR", "RRWRR", "RRRWR", ".RRR.", "..W..", "..W..", "..W..", "..W..", "..W..", "..W..", "..W.."]}],
+  ["g_pizza", "Pizza slice", 340, 16, "c", "Quiz night snack.", {x: 22, y: 30, p: {C: "#c98a3a", Y: "#ffd45a", R: "#c0392b"}, r: ["CCCCCCC", "YRYYRYY", ".YYYRY.", ".YRYYY.", "..YYY..", "..YR...", "...Y..."]}],
+  ["g_camera", "Camera", 520, 17, "r", "Every landmark, from every angle.", {x: 22, y: 32, p: {G: "#3a3a44", K: "#1b1420", W: "#c9ccd6", B: "#2a3a5a", L: "#8fb8ff"}, r: ["..KKK....", "GGGGGGGGG", "GKKWWWKKG", "GKWBBBWKG", "GKWBLBWKG", "GKKWWWKKG", "GGGGGGGGG"]}],
+  ["g_donut", "Doughnut", 300, 18, "c", "Sprinkles count as a food group.", {x: 23, y: 31, p: {P: "#ff8fb8", W: "#ffffff", R: "#3f7fd0", C: "#c98a3a"}, r: [".PPPP.", "PWPPRP", "PP..PP", "PP..PP", "CPPPPC", ".CCCC."]}],
+  ["g_racket", "Tennis racket", 560, 19, "r", "Strawberries and cream not included.", {x: 23, y: 23, p: {R: "#2f7a4a", W: "#f4efe2", K: "#9aa3ad", B: "#2a2233"}, r: [".RRRRR.", "RWRWRWR", "RRWRWRR", "RWRWRWR", "RRWRWRR", "RWRWRWR", ".RRRRR.", "..RRR..", "...K...", "...K...", "...K...", "...B...", "...B...", "...B..."]}],
+  ["g_bubbletea", "Bubble tea", 360, 20, "c", "Extra pearls.", {x: 24, y: 27, p: {K: "#2a2233", W: "#f4efe2", T: "#d8b48a"}, r: ["...K.", "..K..", "WWWWW", "TTTTT", "TTTTT", "TTTTT", "TKTKT", "KTKTK", "TTTTT", ".TTT."]}],
+  ["g_binocs", "Binoculars", 640, 21, "r", "Spot the capital from here.", {x: 22, y: 31, p: {G: "#2f3a2a", D: "#1f281c", B: "#2a3a5a", L: "#8fb8ff"}, r: [".GG...GG.", "GGGG.GGGG", "GGGGGGGGG", "GDDGGGDDG", "GBBG.GBBG", "GBLG.GBLG", "GGGG.GGGG"]}],
+  ["g_baguette", "Baguette", 380, 22, "c", "Tucked under the arm, the proper way.", {x: 21, y: 27, p: {C: "#d89a4a", c: "#b87a3a"}, r: ["........CC", ".......CcC", "......CCC.", ".....CcC..", "....CCC...", "...CcC....", "..CCC.....", ".CcC......", "CCC......."]}],
+  ["g_cactus", "Potted cactus", 420, 23, "c", "Low maintenance, like a good deck.", {x: 23, y: 29, p: {G: "#3f9a4a", O: "#c4673a", o: "#9a4a2a"}, r: ["..GG..", "G.GG..", "G.GG.G", "GGGG.G", "..GGGG", "..GG..", "OOOOOO", ".oOOO.", ".OOOO."]}],
+  ["g_trophy", "Little trophy", 700, 26, "r", "Runner-up at the pub quiz.", {x: 22, y: 30, p: {G: "#f2c84b", g: "#fff3b0", B: "#6b4428"}, r: ["GGGGGGGG", "GGgGGGGG", "G.GGGG.G", ".GGGGGG.", "..GGGG..", "...GG...", "..BBBB..", ".BBBBBB."]}],
+  ["g_kite", "Kite", 760, 27, "r", "Needs a windy hill.", {fn: "kite"}],
+  ["g_paddle", "Ping pong bat", 460, 29, "c", "Spin it.", {x: 23, y: 29, p: {R: "#c0392b", r: "#e05a4a", B: "#c9a06a"}, r: [".RRRR.", "RRRRRR", "RRrRRR", "RRRRRR", ".RRRR.", "..BB..", "..BB..", "..BB..", "..BB.."]}],
+  ["g_calc", "Calculator", 500, 31, "c", "For Closest Wins.", {x: 23, y: 30, p: {G: "#3a3a44", L: "#9ad0a0", W: "#dfe7f2", R: "#e8452c"}, r: ["GGGGGG", "GLLLLG", "GGGGGG", "GWGWGW", "GGGGGG", "GWGWGW", "GGGGGG", "GWGWRG"]}],
+  ["g_guitar", "Acoustic guitar", 1100, 33, "e", "Four chords and the truth.", {x: 24, y: 24, p: {K: "#1b1420", N: "#6b4428", W: "#d89a4a", B: "#5a3a22"}, r: ["...KK....", "...NN....", "...NN....", "...NN....", "...NN....", "..WWWW...", ".WWWWWW..", ".WWKKWW..", "..WKKW...", ".WWWWWW..", "WWWWWWWW.", "WWWBBWWW.", "WWWWWWWW.", ".WWWWWW.."]}],
+  ["g_rubik", "Puzzle cube", 620, 35, "r", "Solved it once. Never again.", {x: 23, y: 31, p: {R: "#d0213a", G: "#3f9a4a", B: "#2f5fa8", Y: "#ffd03a", W: "#f4efe2", O: "#f08a2a"}, r: ["RRYYBB", "RRYYBB", "WWOOGG", "WWOOGG", "BBRRYY", "BBRRYY"]}],
+  ["g_pencil", "Giant pencil", 540, 37, "c", "HB, for exams.", {x: 24, y: 24, p: {K: "#2a2233", W: "#e9c99a", Y: "#ffd03a", y: "#e0a82a", S: "#c9ccd6", P: "#ff8fb8"}, r: [".K.", ".W.", "WWW", "YyY", "YyY", "YyY", "YyY", "YyY", "YyY", "YyY", "YyY", "SSS", "PPP"]}],
+  ["g_dumbbell", "Dumbbell", 680, 39, "r", "Leg day was yesterday.", {x: 21, y: 35, p: {K: "#2a2233", G: "#9aa3ad"}, r: ["KK.....KK", "KKGGGGGKK", "KK.....KK"]}],
+  ["g_flask", "Bubbling flask", 760, 41, "r", "Don't drink it.", {x: 22, y: 29, p: {G: "#bfe3f5", B: "#e05ad0", b: "#ffffff"}, r: ["..GGG..", "..GGG..", "..GBG..", ".GBBBG.", ".GBbBG.", "GBBBbBG", "GBBBBBG", "GGGGGGG"]}],
+  ["g_palette", "Paint palette", 720, 43, "r", "Every colour on the map.", {x: 22, y: 32, p: {W: "#e0b07a", R: "#d0213a", B: "#2f5fa8", Y: "#ffd03a", G: "#3f9a4a"}, r: [".WWWWWW.", "WRWBWWWW", "WWWWYWW.", "WGWWWWW.", "WWW.WWW.", ".WWWWW.."]}],
+  ["g_suitcase", "Suitcase", 900, 45, "r", "Stickers from every country you've conquered.", {x: 21, y: 35, p: {K: "#2a2233", B: "#2f5fa8", b: "#f2c84b", S: "#e8452c"}, r: ["..KKKK..", "..K..K..", "BBBBBBBB", "BbBBBBbB", "BBSBBBBB", "BBBBBSBB", "BBBBBBBB", "BbBBBBbB", "BBBBBBBB", "K......K"]}],
+  ["g_gamepad", "Game controller", 820, 47, "r", "One more level.", {x: 21, y: 33, p: {G: "#3a3a44", W: "#dfe7f2", R: "#e8452c", B: "#3f7fd0", Y: "#ffd03a"}, r: [".GGGGGG.", "GGWGGRGG", "GWWWGGBG", "GGWGGYGG", ".GG..GG."]}],
+  ["g_lantern", "Paper lantern", 980, 50, "r", "Lights the way through Chinatown.", {x: 21, y: 22, p: {K: "#2a2233", R: "#e8452c", Y: "#ffd45a"}, r: ["...KK...", "..RRRR..", ".RRYRRR.", ".RRYRRR.", ".RRYRRR.", "..RRRR..", "...KK...", "....K...", "....K...", "....K...", "....K...", "....K...", "....K...", "....K...", "....K..."]}],
+  ["g_hourglass", "Hourglass", 1200, 53, "e", "Thirty seconds on the clock.", {x: 24, y: 30, p: {B: "#6b4428", G: "#bfe3f5", Y: "#f2d98a"}, r: ["BBBBB", ".GYG.", "..Y..", "..G..", ".G.G.", ".GYG.", ".YYY.", "BBBBB"]}],
+  ["g_rod", "Fishing rod", 1300, 56, "e", "For Still Waters.", {fn: "rod"}],
+  ["g_atlas", "Great atlas", 1500, 60, "e", "Every border, every capital.", {x: 22, y: 30, p: {B: "#2f4a7a", G: "#e8c14a", W: "#f4efe2"}, r: ["BBBBBBBW", "BGGGGGBW", "BGBGGBBW", "BGGBGGBW", "BGGGGGBW", "BBBBBBBW"]}],
+  ["g_potion", "Potion of recall", 1700, 64, "e", "One sip and every lapse comes back.", {x: 24, y: 29, p: {C: "#8a5a3b", B: "#bfe3f5", W: "#ffffff", G: "#4fd07a", g: "#a8ffc0"}, r: ["..C..", ".BBB.", ".BWB.", "BGGGB", "GGgGG", "GGGGG", "GGGgG", ".GGG."]}],
+  ["g_shield", "Explorer's shield", 2200, 68, "e", "Wards off wrong answers.", {x: 22, y: 28, p: {S: "#c9a24a", B: "#3f5fa8"}, r: ["SSSSSSS", "SBBSBBS", "SBBSBBS", "SSSSSSS", "SBBSBBS", ".SBSBS.", "..SBS..", "...S..."]}],
+  ["g_sunflower", "Sunflower", 1400, 72, "e", "Always faces the sun.", {x: 22, y: 22, p: {Y: "#ffd03a", B: "#6b4428", b: "#3b2a20", G: "#3f8a3a", L: "#6fc05a"}, r: ["..YYY..", ".YYYYY.", "YYBBBYY", "YYBbBYY", "YYBBBYY", ".YYYYY.", "..YYY..", "...G...", "..LG...", "...G...", "...GL..", "...G...", "...G...", "...G..."]}],
+  ["g_wand", "Wand", 2600, 78, "e", "Swish and flick.", {x: 23, y: 25, p: {Y: "#ffd45a", W: "#ffffff", K: "#2a2233", B: "#c9a24a"}, r: ["Y...Y", "..Y..", ".YWY.", "..Y..", "..K..", "..K..", "..K..", "..K..", "..K..", "..B..", "..B.."]}],
+  ["g_crystal", "Crystal ball", 3200, 84, "l", "Shows tomorrow's reviews.", {x: 22, y: 29, p: {P: "#8a6ad0", L: "#e0d0ff", G: "#c9a24a"}, r: [".PPPPP.", "PPLPPPP", "PLPPPPP", "PPPPPPP", "PPPPPPP", ".PPPPP.", ".GGGGG.", "GGGGGGG"]}],
+  ["g_meteor", "Meteorite", 3800, 90, "l", "Fell somewhere in Caelum Incognitum.", {x: 23, y: 32, p: {D: "#3a3440", d: "#24202a", O: "#ff8a3a", Y: "#ffd45a"}, r: [".DDDD.", "DdODDD", "DDYODd", "dDOdDD", ".DdDD."]}],
+  ["g_blade", "Plasma blade", 5000, 98, "l", "Hums when you're right.", {x: 24, y: 13, p: {C: "#7fe0ff", c: "#e8ffff", G: "#9aa3ad", K: "#2a2233"}, r: [".c.", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "CcC", "GGG", ".K.", ".G.", ".K."]}],
+  ["g_trident", "Ocean trident", 6500, 108, "l", "For Maria Incognita.", {x: 22, y: 12, p: {G: "#e8c14a", g: "#fff3b0", B: "#2f7a8a"}, r: ["G.G.G", "G.G.G", "GgGgG", ".GGG.", "..G..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B..", "..B.."]}],
+];
 SHOP.push(...BG_NEW.map(([id, n, pr, lv, r, b, k]) => [id, "bg", n, pr, lv, r, b, k]),
   ...LEGS_NEW.map(([id, n, pr, lv, r, b, d]) => [id, "legs", n, pr, lv, r, b, d]),
-  ...FEET_NEW.map(([id, n, pr, lv, r, b, d]) => [id, "feet", n, pr, lv, r, b, d]));
+  ...FEET_NEW.map(([id, n, pr, lv, r, b, d]) => [id, "feet", n, pr, lv, r, b, d]),
+  ...GEAR_NEW.map(([id, n, pr, lv, r, b, d]) => [id, "gear", n, pr, lv, r, b, d]));
 const SHOPI = Object.fromEntries(SHOP.map(it => [it[0], it]));
 // ---- props the little explorer holds while you study a deck (hidden gear, never sold)
 const PROPS = {
@@ -7019,9 +7240,12 @@ const over = (dst, src, ox = 0, oy = 0) => src.forEach((r, y) => r.forEach((c, x
 const up2 = g => { const o = pxGrid(g[0].length * 2, g.length * 2); g.forEach((r, y) => r.forEach((c, x) => { if (c) { o[2 * y][2 * x] = o[2 * y][2 * x + 1] = o[2 * y + 1][2 * x] = o[2 * y + 1][2 * x + 1] = c; } })); return o; };
 
 /* ---------------- looks */
-const HAIRSTYLES = ["Tousled", "Buzz cut", "Side part", "Curly", "Long", "Bob", "Ponytail", "Top bun", "Braids", "Pigtails", "Long waves", "Short curls"];
+const HAIRSTYLES = ["Tousled", "Buzz cut", "Side part", "Curly", "Long", "Bob", "Ponytail", "Top bun", "Braids", "Pigtails", "Long waves", "Short curls",
+  "Mullet", "Mohawk", "Afro", "Spiky", "Quiff", "Slicked back", "Man bun", "Dreadlocks", "Space buns", "Pixie cut", "Long with fringe", "High ponytail",
+  "Bald", "Cornrows", "Shaggy", "Curtains", "Long curls", "Side braid", "Undercut"];
 const EYES = [["Dark", "#1b1420"], ["Brown", "#5a3420"], ["Hazel", "#7a6a2a"], ["Green", "#2f7a4a"], ["Blue", "#2f5fa8"], ["Grey", "#6b7a8a"]];
-const FACEFX = ["None", "Freckles", "Round glasses", "Beard", "Moustache", "Stubble", "Beauty spot", "Rosy cheeks"];
+const FACEFX = ["None", "Freckles", "Round glasses", "Beard", "Moustache", "Stubble", "Beauty spot", "Rosy cheeks",
+  "Goatee", "Long beard", "Handlebar", "Sideburns", "Square glasses", "Sunglasses", "Monocle", "Eye patch", "Scar", "Bindi", "Nose ring", "Earrings", "War paint", "Wink", "Plaster"];
 
 /* ---------------- body parts */
 // legs: trousers (k.lst: trousers | wide | shorts | skirt) with a pattern (k.pat), then shoes (k.shoe). Trousers and shoes are Outpost items (slots legs, feet);
@@ -7109,6 +7333,25 @@ function drawHead(g, e) {
   if (fx === 4) { H(g, 13, 18, 17, hd); P(g, 13, 18, hd); P(g, 18, 18, hd); }
   if (fx === 5) for (let x = 11; x <= 20; x++) for (let y = 17; y <= 20; y++) if ((x + y) % 2 === 0 && g[y][x] && g[y][x] !== lip) P(g, x, y, mixHex2(S, hd, .35));
   if (fx === 6) P(g, 18, 17, dk(S, .55));
+  if (fx === 8) { H(g, 13, 18, 17, hd); R(g, 14, 19, 17, 21, hd); R(g, 15, 22, 16, 22, hd); H(g, 15, 16, 18, lip); }
+  if (fx === 9) { R(g, 10, 15, 21, 18, hd); R(g, 10, 19, 21, 21, hd); R(g, 11, 22, 20, 24, hd); R(g, 12, 25, 19, 26, hd); R(g, 14, 27, 17, 27, hd); H(g, 15, 16, 18, dk(S, .5));
+    V(g, 10, 12, 14, hd); V(g, 21, 12, 14, hd); for (const [x, y] of [[13, 21], [16, 23], [18, 21], [14, 25], [17, 26]]) P(g, x, y, lt(hd, .18)); shadeRight(g, 18, 15, 21, 27, hd, dk(hd, .2)); }
+  if (fx === 10) { H(g, 13, 18, 17, hd); P(g, 12, 16, hd); P(g, 19, 16, hd); P(g, 11, 15, hd); P(g, 20, 15, hd); P(g, 12, 17, hd); P(g, 19, 17, hd); }
+  if (fx === 11) { R(g, 10, 11, 10, 17, hd); R(g, 21, 11, 21, 17, hd); P(g, 11, 17, hd); P(g, 20, 17, hd); }
+  if (fx === 16) { const sc = mixHex2(S, "#a0303a", .45); V(g, 12, 10, 16, sc); for (const y of [11, 13, 15]) { P(g, 11, y, sc); P(g, 13, y, sc); } }
+  if (fx === 17) { P(g, 15, 11, "#d0213a"); P(g, 16, 11, "#d0213a"); P(g, 15, 10, "#e8c14a"); }
+  if (fx === 18) { P(g, 17, 17, "#e8c14a"); P(g, 18, 16, "#e8c14a"); }
+  if (fx === 20) { const a = "#2f5fa8", b = "#e8452c"; H(g, 11, 13, 16, a); H(g, 18, 20, 16, a); H(g, 11, 13, 17, b); H(g, 18, 20, 17, b); }
+  if (fx === 21) { R(g, 18, 13, 19, 14, S); H(g, 17, 20, 14, OUT); P(g, 20, 13, OUT); }
+  if (fx === 22) { const c = "#e8c9a0"; R(g, 18, 16, 21, 17, c); P(g, 19, 16, "#c9a77a"); P(g, 20, 17, "#c9a77a"); }
+}
+// things worn over the hair: glasses, patches, earrings
+function faceTop(g, fx) {
+  if (fx === 12) { const F = "#2a2233"; for (const x0 of [11, 17]) { R(g, x0, 12, x0 + 3, 12, F); R(g, x0, 15, x0 + 3, 15, F); V(g, x0, 12, 15, F); V(g, x0 + 3, 12, 15, F); } H(g, 15, 16, 13, F); P(g, 10, 13, F); P(g, 21, 13, F); P(g, 12, 13, "#ffffff"); P(g, 18, 13, "#ffffff"); }
+  if (fx === 13) { const F = "#141018"; for (const x0 of [11, 17]) { R(g, x0, 12, x0 + 3, 14, F); R(g, x0 + 1, 15, x0 + 2, 15, F); P(g, x0 + 1, 12, "#5a6a8a"); P(g, x0 + 2, 13, "#3a4660"); } H(g, 15, 16, 12, F); P(g, 10, 12, F); P(g, 21, 12, F); }
+  if (fx === 14) { const G = "#e8c14a"; H(g, 17, 20, 11, G); H(g, 17, 20, 16, G); V(g, 16, 12, 15, G); V(g, 21, 12, 15, G); P(g, 18, 12, "#ffffff"); V(g, 21, 17, 22, G); P(g, 20, 23, G); }
+  if (fx === 15) { R(g, 17, 12, 20, 15, OUT); P(g, 18, 13, "#3a2e44"); for (let x = 10; x <= 16; x++) P(g, x, 10 + Math.round((x - 10) / 3), OUT); H(g, 21, 22, 12, OUT); }
+  if (fx === 19) { const G = "#e8c14a"; for (const x of [9, 22]) { P(g, x, 17, G); P(g, x, 18, G); P(g, x, 19, lt(G, .4)); } }
 }
 function drawGlasses(g) { const F = "#2a2233"; for (const x0 of [11, 17]) { H(g, x0, x0 + 3, 12, F); H(g, x0, x0 + 3, 15, F); V(g, x0, 12, 15, F); V(g, x0 + 3, 12, 15, F); } H(g, 15, 16, 13, F); P(g, 10, 13, F); P(g, 21, 13, F); P(g, 12, 13, "#ffffff"); P(g, 18, 13, "#ffffff"); }
 
@@ -7119,6 +7362,15 @@ function hairBack(g, hs, hr) {
   if (hs === 10) { R(g, 8, 8, 23, 29, hr); for (let y = 10; y <= 29; y += 3) { P(g, 8, y, null); P(g, 23, y + 1, null); } shadeRight(g, 19, 8, 23, 29, hr, hd); }
   if (hs === 5) { R(g, 9, 8, 22, 19, hr); shadeRight(g, 19, 8, 22, 19, hr, hd); }
   if (hs === 6) { R(g, 21, 6, 24, 9, hr); for (let y = 10; y <= 24; y++) { const x = 23 + Math.round(Math.sin(y / 3)); R(g, x, y, x + 2, y, y % 3 ? hr : hd); } }
+  if (hs === 12) { for (let y = 15; y <= 27; y++) { const w = y < 19 ? 0 : Math.min(3, (y - 18) >> 1); R(g, 8 - w, y, 12, y, hr); R(g, 19, y, 23 + w, y, hd); }
+    for (let x = 5; x <= 26; x++) if (x < 13 || x > 18) { if ((x * 7) % 3 === 0) P(g, x, 28, x < 16 ? hr : hd); }
+    for (let y = 17; y <= 27; y += 3) { P(g, 9, y, lt(hr, .2)); P(g, 6 + (y > 22 ? 0 : 2), y + 1, dk(hr, .15)); } }
+  if (hs === 14) { E(g, 15.5, 8.5, 11.5, 9.5, hr); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 3 + (i * 7) % 8; P(g, Math.round(15.5 + r * 1.2 * Math.cos(a)), Math.round(8.5 + r * Math.sin(a)), i % 2 ? hd : lt(hr, .15)); } }
+  if (hs === 19) { for (const x of [7, 9, 22, 24]) for (let y = 9; y <= 28 - (x % 3); y++) R(g, x, y, x + 1, y, (y >> 1) % 2 ? hr : hd); }
+  if (hs === 22 || hs === 28) { R(g, 9, 8, 22, 26, hr); shadeRight(g, 19, 8, 22, 26, hr, hd); }
+  if (hs === 28) for (let y = 10; y <= 28; y += 2) { for (const x of [7, 8, 23, 24]) P(g, x + ((y >> 1) % 2), y, (y >> 1) % 2 ? hr : hd); }
+  if (hs === 23) { R(g, 15, 1, 16, 2, "#e8452c"); for (let y = 3; y <= 21; y++) { const x = 21 + Math.round(2.4 * Math.sin(y / 4)); R(g, x, y, x + 2 - (y > 17 ? 1 : 0), y, y % 3 ? hr : hd); } }
+  if (hs === 26) { for (const [x0, x1] of [[8, 11], [20, 23]]) for (let x = x0; x <= x1; x++) R(g, x, 10, x, 19 + ((x * 3) % 3), hr); shadeRight(g, 19, 10, 23, 22, hr, hd); }
   if (hs === 3) { E(g, 15.5, 10, 9.6, 8.2, hr); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; P(g, Math.round(15.5 + 9.6 * Math.cos(a)), Math.round(10 + 8.2 * Math.sin(a)), hd); } }
 }
 function hairFront(g, hs, hr) {
@@ -7128,7 +7380,27 @@ function hairFront(g, hs, hr) {
   if (hs === 1) { R(g, 11, 5, 20, 7, mixHex2(hr, "#e3b48e", .25)); R(g, 10, 6, 21, 8, mixHex2(hr, "#e3b48e", .25)); H(g, 12, 15, 5, mixHex2(hr, "#ffffff", .15)); return; }
   if (hs === 3) { R(g, 10, 4, 21, 9, hr); for (const [x, y] of [[11, 5], [14, 4], [17, 5], [20, 6], [12, 8], [16, 7], [19, 8], [13, 6]]) P(g, x, y, hh); for (const [x, y] of [[10, 8], [12, 6], [15, 6], [18, 6], [21, 8], [14, 9], [18, 9]]) P(g, x, y, hd); return; }
   if (hs === 11) { cap(); for (let x = 10; x <= 21; x += 2) { P(g, x, 9, hr); P(g, x + 1, 8, hd); } for (const [x, y] of [[12, 6], [15, 5], [18, 6], [13, 4], [17, 4]]) P(g, x, y, hd); P(g, 9, 4 + 2, hr); P(g, 22, 6, hr); return; }
+  const sk = g[9][15] || "#e3b48e", buzz = mixHex2(hr, sk, .45);
+  if (hs === 13) { R(g, 10, 6, 13, 8, buzz); R(g, 18, 6, 21, 8, buzz); R(g, 14, 2, 17, 8, hr); for (const [x, y] of [[14, 1], [16, 0], [17, 1], [15, 1]]) P(g, x, y, hr); V(g, 15, 2, 7, hh); V(g, 17, 3, 8, hd); return; }
+  if (hs === 14) { R(g, 10, 4, 21, 9, hr); for (const [x, y] of [[11, 5], [14, 4], [17, 5], [20, 6], [12, 8], [16, 7], [19, 8]]) P(g, x, y, hh); for (const [x, y] of [[10, 8], [13, 7], [15, 5], [18, 6], [21, 8]]) P(g, x, y, hd); return; }
+  if (hs === 24) { R(g, 12, 5, 19, 5, sk); R(g, 11, 6, 20, 8, sk); P(g, 13, 6, lt(sk, .35)); P(g, 14, 6, lt(sk, .35)); P(g, 13, 7, lt(sk, .2)); R(g, 19, 6, 20, 8, dk(sk, .12)); V(g, 10, 9, 11, buzz); V(g, 21, 9, 11, buzz); return; }
+  if (hs === 30) { R(g, 10, 7, 11, 11, buzz); R(g, 20, 7, 21, 11, buzz); R(g, 11, 3, 20, 7, hr); R(g, 13, 2, 21, 3, hr); H(g, 12, 18, 4, hh); R(g, 19, 3, 21, 6, hd); H(g, 12, 16, 8, hr); return; }
   cap();
+  if (hs === 12) { for (const [x, y] of [[11, 9], [12, 9], [14, 9], [15, 9], [17, 9], [18, 9], [20, 9]]) P(g, x, y, hr); V(g, 9, 9, 12, hr); V(g, 22, 9, 12, hd); P(g, 12, 6, hh); P(g, 15, 5, hh); }
+  if (hs === 15) { for (const [x0, top] of [[10, 2], [13, 0], [16, 1], [19, 2]]) for (let y = top; y <= 5; y++) { const w = Math.floor((y - top) / 2); R(g, x0 + 1 - w, y, x0 + 1 + w, y, x0 > 17 ? hd : hr); } P(g, 14, 2, hh); P(g, 11, 4, hh); H(g, 11, 20, 9, hr); for (const x of [12, 15, 18]) P(g, x, 10, hr); }
+  if (hs === 16) { E(g, 13.5, 3.5, 6, 3, hr); R(g, 9, 4, 19, 6, hr); H(g, 10, 15, 2, hh); P(g, 9, 3, hh); for (const x of [11, 13, 15]) P(g, x, 4, hd); }
+  if (hs === 17) { H(g, 11, 19, 6, hh); H(g, 13, 20, 7, lt(hr, .12)); R(g, 9, 7, 10, 11, hd); R(g, 21, 7, 22, 10, hd); }
+  if (hs === 18) { E(g, 15.5, 2, 2.8, 2, hr); P(g, 15, 1, hh); H(g, 14, 17, 4, "#6b4428"); H(g, 11, 20, 9, hr); for (const x of [13, 16, 19]) P(g, x, 8, hd); }
+  if (hs === 19) { V(g, 15, 4, 8, hd); for (const x of [8, 10, 21, 23]) for (let y = 9; y <= 22; y++) R(g, x, y, x + 1, y, (y >> 1) % 2 ? (x > 15 ? hd : hr) : dk(hr, .45)); H(g, 11, 14, 9, hr); H(g, 17, 20, 9, hr); }
+  if (hs === 20) { for (const cx of [10, 21]) { E(g, cx, 3, 3, 2.6, cx > 15 ? hd : hr); P(g, cx - 1, 2, hh); } V(g, 15, 4, 8, hd); H(g, 11, 14, 9, hr); H(g, 17, 20, 9, hr); }
+  if (hs === 21) { H(g, 11, 17, 9, hr); H(g, 11, 14, 10, hr); P(g, 11, 11, hr); P(g, 16, 8, hh); P(g, 13, 7, hh); P(g, 19, 7, hd); }
+  if (hs === 22 || hs === 28) { R(g, 10, 8, 21, 10, hr); for (const x of [11, 13, 15, 17, 19, 21]) P(g, x, 11, hr); H(g, 11, 20, 8, hh); R(g, 8, 9, 10, 27, hr); R(g, 21, 9, 23, 27, hd); V(g, 9, 12, 25, hh);
+    if (hs === 28) for (let y = 12; y <= 27; y += 2) { P(g, 8 - ((y >> 1) % 2), y, hr); P(g, 23 + ((y >> 1) % 2), y, hd); P(g, 10, y, hd); } }
+  if (hs === 23) { H(g, 11, 20, 9, hr); for (const x of [12, 15, 18]) P(g, x, 10, hr); R(g, 13, 2, 18, 4, hr); H(g, 14, 17, 3, hh); }
+  if (hs === 25) { for (const x of [11, 13, 15, 17, 19]) { V(g, x, 4, 9, hd); P(g, x + 1, 5, hh); P(g, x + 1, 7, hh); } }
+  if (hs === 26) { for (const [x, y] of [[10, 10], [11, 9], [12, 11], [13, 9], [14, 10], [15, 9], [17, 10], [18, 9], [19, 11], [20, 9], [21, 10]]) P(g, x, y, hr); R(g, 9, 9, 10, 20, hr); R(g, 21, 9, 22, 20, hd); P(g, 9, 21, hr); P(g, 22, 21, hd); P(g, 12, 3, hr); P(g, 17, 3, hr); P(g, 13, 6, hh); }
+  if (hs === 27) { V(g, 15, 4, 8, sk); V(g, 16, 4, 6, hd); for (const [x0, x1, y] of [[11, 14, 9], [10, 12, 10], [17, 20, 9], [19, 21, 10]]) H(g, x0, x1, y, x0 > 15 ? hd : hr); P(g, 10, 11, hr); P(g, 21, 11, hd); H(g, 12, 13, 6, hh); }
+  if (hs === 29) { H(g, 11, 20, 9, hr); for (const x of [13, 18]) P(g, x, 10, hr); R(g, 8, 9, 10, 13, hr); for (let y = 14; y <= 29; y++) R(g, 8, y, 10, y, (y >> 1) % 2 ? hr : dk(hr, .25)); R(g, 8, 30, 10, 30, "#e8452c"); R(g, 9, 31, 9, 32, hr); R(g, 21, 9, 22, 13, hd); }
   if (hs === 0) { for (const [x, y] of [[11, 9], [12, 9], [13, 10], [14, 9], [15, 9], [16, 9], [17, 9], [18, 9], [19, 10], [20, 9]]) P(g, x, y, hr); P(g, 13, 10, hd); P(g, 11, 6, hh); P(g, 14, 6, hh); P(g, 22, 10, hd); }
   if (hs === 2) { for (let x = 11; x <= 18; x++) { P(g, x, 9, hr); if (x < 16) P(g, x, 10, hr); } P(g, 11, 11, hr); V(g, 18, 4, 7, hh); P(g, 19, 5, hd); }
   if (hs === 4 || hs === 10) { H(g, 11, 20, 9, hr); for (const x of [12, 14, 17, 19]) P(g, x, 10, hr); R(g, 8, 9, 10, hs === 10 ? 30 : 28, hr); R(g, 21, 9, 23, hs === 10 ? 30 : 28, hd); V(g, 9, 12, 26, hh);
@@ -7300,6 +7572,14 @@ function bg2(kind) {
   return g;
 }
 
+// gear drawn by code (strings and lines), for GEAR_NEW items with {fn}
+const GDRAW = {
+  balloon(g) { E(g, 27, 12, 4, 5, "#e8452c"); P(g, 25, 10, "#ff9a8a"); P(g, 26, 9, "#ff9a8a"); P(g, 27, 18, "#a8302a"); for (let y = 19; y <= 36; y++) P(g, 27 - Math.round(Math.sin(y / 3) * .8 + (y - 19) / 9), y, "#5a4a3a"); },
+  kite(g) { for (let y = 0; y <= 8; y++) { const w = y <= 4 ? y : 8 - y; R(g, 28 - w, 3 + y, 28 + w, 3 + y, y <= 4 ? "#3f7fd0" : "#ffd03a"); } V(g, 28, 3, 11, "#f4efe2"); H(g, 24, 32, 7, "#f4efe2");
+    for (let y = 12; y <= 36; y++) P(g, 28 - Math.round((y - 12) / 6), y, "#5a4a3a"); for (const [x, y, c] of [[29, 13, "#e8452c"], [30, 15, "#3f9a4a"], [29, 17, "#e8452c"]]) P(g, x, y, c); },
+  rod(g) { for (let i = 0; i <= 26; i++) { const x = 24 + Math.round(i * .3), y = 38 - i; P(g, x, y, i < 8 ? "#3b2a20" : "#8a6a3a"); } for (let y = 13; y <= 28; y++) P(g, 32, y, "#dfe7f2"); P(g, 32, 29, "#e8452c"); P(g, 32, 30, "#f4efe2"); R(g, 24, 33, 25, 34, "#9aa3ad"); },
+};
+
 /* ---------------- the explorer */
 function figureGrid(eq) {
   const S = SKINS[eq.skin] || SKINS[1], hair = HAIRS[eq.hair] ?? HAIRS[1], body = eq.body === 1 ? 1 : 0, hs = HAIRSTYLES[eq.hs] ? eq.hs : (body ? 4 : 0);
@@ -7316,11 +7596,13 @@ function figureGrid(eq) {
   if (showHair) hairBack(f, hs, hair);
   drawHead(f, {S, s: dk(S, .2), hair, body, ey: eq.ey || 0, fx: eq.fx || 0});
   if (showHair) hairFront(f, hs, hair);
-  if (eq.fx === 2) drawGlasses(f);
+  if (eq.fx === 2) drawGlasses(f); else faceTop(f, eq.fx || 0);
   const oldHat = SHOPI[eq.hat]?.[7];
   if (hatHD) hatHD.draw(f); else if (oldHat?.rows) over(f, up2(pxRows(oldHat.rows.map(r => r || ""), {K: OUT, R: hair, S, W: "#f4efe2", ...oldHat.pal})));
   outline(f);
-  if (gearHD) { const gg = pxGrid(34, 48); gearHD.draw(gg); outline(gg); over(f, gg); }
+  const GI = SHOPI[eq.gear]?.[1] === "gear" ? SHOPI[eq.gear][7] : null;
+  if (!gearHD && GI && (GI.r || GI.fn)) { const gg = pxGrid(34, 48); if (GI.fn) GDRAW[GI.fn]?.(gg); else GI.r.forEach((row, y) => [...row].forEach((ch, x) => { if (GI.p[ch]) P(gg, GI.x + x, GI.y + y, GI.p[ch]); })); outline(gg); over(f, gg); }
+  else if (gearHD) { const gg = pxGrid(34, 48); gearHD.draw(gg); outline(gg); over(f, gg); }
   else { const gr = SHOPI[eq.gear]?.[7]; if (gr?.rows) over(f, up2(pxRows(gr.rows, {K: OUT, ...gr.pal})), 22, 30); }
   return f;
 }
@@ -8205,9 +8487,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=15">
-<script>window.GAMES_V = 15;</script>
-<script src="games.js?v=15"></script>
+<link rel="stylesheet" href="games.css?v=16">
+<script>window.GAMES_V = 16;</script>
+<script src="games.js?v=16"></script>
 
 
 </body></html>

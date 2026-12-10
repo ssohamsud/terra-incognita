@@ -79,8 +79,8 @@ const AU_ICON = `<svg class="au" viewBox="0 0 8 8" shape-rendering="crispEdges">
 const auTag = n => `<span class="gau">${AU_ICON}<b>${n}</b></span>`;
 const randEq = () => {
   const by = s => SHOP.filter(it => it[1] === s && it[3] >= 0).map(it => it[0]);
-  const body = rnd(2), hs = body ? pick([4, 5, 6, 7, 8, 9, 10, 3, 11]) : pick([0, 1, 2, 3, 11, 0, 2]);
-  return {body, hs, ey: rnd(6), fx: Math.random() < .35 ? pick(body ? [1, 2, 6, 7] : [1, 2, 3, 4, 5]) : 0, skin: rnd(SKINS.length), hair: Math.random() < .88 ? rnd(9) : rnd(HAIRS.length), hat: Math.random() < .55 ? pick(by("hat")) : "hat0", coat: pick(by("coat")), gear: Math.random() < .5 ? pick(by("gear")) : "gear0", pet: Math.random() < .12 ? pick(by("pet")) : "pet0", bg: "bg0"};
+  const body = rnd(2), hs = body ? pick([4, 5, 6, 7, 8, 9, 10, 3, 11, 14, 18, 19, 20, 21, 22, 23, 25, 28, 29]) : pick([0, 1, 2, 3, 11, 0, 2, 12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 30]);
+  return {body, hs, ey: rnd(6), fx: Math.random() < .35 ? pick(body ? [1, 2, 6, 7, 12, 13, 17, 18, 19, 20, 21] : [1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 22]) : 0, skin: rnd(SKINS.length), hair: Math.random() < .88 ? rnd(9) : rnd(HAIRS.length), hat: Math.random() < .55 ? pick(by("hat")) : "hat0", coat: pick(by("coat")), gear: Math.random() < .5 ? pick(by("gear")) : "gear0", pet: Math.random() < .12 ? pick(by("pet")) : "pet0", bg: "bg0"};
 };
 const figure = (eq, cls = "") => `<span class="gfig ${cls}">${avatarSVG(eq, false, "avs")}</span>`;
 window.GAMEKIT = {gEarn, gStat, gToday, gSave, sfx, SND, burst, floatTxt, shake, auTag, AU_ICON, randEq, figure, rnd, pick, shuffle, clamp, wait, G_CAP, today};
@@ -207,7 +207,7 @@ function navSetup() {
   nav.appendChild(me);
   const list = me.querySelector("#gmList");
   const add = (id, label) => { const b = $("#" + id); if (!b) return; b.classList.add("gmi"); let s = b.querySelector("span"); if (!s) { s = document.createElement("span"); b.appendChild(s); } s.textContent = label; b.hidden = false; list.appendChild(b); };
-  add("navPb", "Profile"); add("navLb", "Leaderboard"); add("navPm", "Focus & flights"); add("navAbout", "About & credits"); add("navSet", "Settings"); add("navFs", "Full screen");
+  add("navPb", "Profile"); add("navLb", "Leaderboard"); add("navFr", "Friends"); add("navPm", "Focus & flights"); add("navAbout", "About & credits"); add("navSet", "Settings"); add("navFs", "Full screen");
   for (const id of ["navHome", "navShop"]) { const b = $("#" + id); if (b) b.style.display = "none"; }
   const aw = nav.querySelector(".addwrap"); if (aw) aw.style.display = "none";
   // the focus timer pill only shows while a timer runs
