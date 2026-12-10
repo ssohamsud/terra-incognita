@@ -439,7 +439,7 @@ async function start(root) {
    escaped when shown, numbers are coerced, wagers clamped. Rounds: Full night = GK, two topics, Lightning, Closest Wins, Final; Quick = GK, topic,
    Closest Wins, Final. Each player picks their own Joker round (double). Right = 1 point (hard 2), choices = half, Closest Wins 3/1. */
 const MP = {sb: null, ch: null, room: null, me: null, name: "", host: false, S: null, players: {}, ans: {}, tick: null, my: {}, last: ""};
-const MP_T = {q: 30, fast: 15, est: 35, fin: 35, wager: 25};
+const MP_T = {q: 30, fast: 15, est: 35, fin: 35, wager: 25, rev: 8, board: 10};   // rev/board: the table moves on by itself so friends keep playing
 const mpId = () => { if (typeof STORE !== "undefined" && STORE.mode === "supa" && STORE.uid) return STORE.uid; let g = null; try { g = localStorage.getItem("terra-guest"); if (!g) { g = "g-" + Math.random().toString(36).slice(2, 12); localStorage.setItem("terra-guest", g); } } catch { g = "g-" + Math.random().toString(36).slice(2, 12); } return g; };
 const mpLink = room => `${location.origin}${location.pathname}?pc=${room}`;
 const mpNum = (x, d = 0) => { const n = +x; return isFinite(n) ? n : d; };
@@ -543,6 +543,8 @@ function mpClock() {   // host drives time: auto-reveal on the deadline
   clearInterval(MP.tick); MP.tick = setInterval(() => { const S = MP.S; if (!S || !MP.host) return clearInterval(MP.tick);
     if (S.phase === "joker" && Date.now() > S.deadline) mpGoQ(0, 0);
     else if ((S.phase === "q" || S.phase === "wager") && Date.now() > S.deadline) S.phase === "wager" ? mpAfterWager() : mpReveal();
+    else if (S.phase === "rev" && Date.now() > S.deadline) mpNext(true);
+    else if (S.phase === "board" && Date.now() > S.deadline) mpBoardGo();
     mpTimerBar(); }, 250);
 }
 function mpGoQ(r, q) {
@@ -575,16 +577,16 @@ function mpReveal() {
     res[id] = {ok: !!a?.ok, close: !!a?.close, raw: a?.raw || "", pts: p};
   }
   for (const id of Object.keys(res)) { let p = res[id].pts; if (R.id !== "fin" && S.jokers[id] === S.r) p *= 2; res[id].pts = p; S.scores[id] = Math.max(0, mpNum(S.scores[id]) + p); }
-  S.rev = res; S.phase = "rev"; S.deadline = Date.now() + 9000; mpPush(); mpRender();
+  S.rev = res; S.phase = "rev"; S.deadline = Date.now() + MP_T.rev * 1000; mpPush(); mpRender();
 }
-function mpNext() {
-  const S = MP.S; if (!MP.host || !S) return; sfx("click");
+function mpNext(auto) {
+  const S = MP.S; if (!MP.host || !S || S.phase !== "rev") return; if (auto !== true) sfx("click");
   let r = S.r, q = S.q + 1; if (q >= S.qs[r].length) { r++; q = 0; }
   if (r >= S.rounds.length) { S.phase = "end"; S.rev = null; mpPush(); mpRender(); clearInterval(MP.tick); return; }
-  if (q === 0 && S.phase !== "board") { S.phase = "board"; S.nextR = r; mpPush(); mpRender(); return; }
+  if (q === 0 && S.phase !== "board") { S.phase = "board"; S.nextR = r; S.deadline = Date.now() + MP_T.board * 1000; mpPush(); mpRender(); return; }
   mpGoQ(r, q);
 }
-function mpBoardGo() { const S = MP.S; if (!MP.host || !S) return; mpGoQ(S.nextR, 0); }
+function mpBoardGo() { const S = MP.S; if (!MP.host || !S || S.phase !== "board") return; mpGoQ(S.nextR, 0); }
 /* ---------- everyone: render the shared state */
 function mpTimerBar() { const S = MP.S, b = $("#mpT"); if (!S || !b) return; const tot = (S.tot || 30000), left = Math.max(0, S.deadline - Date.now()); b.style.transform = `scaleX(${Math.min(1, left / (b.dataset.tot || 30000))})`; const s = $("#mpS"); if (s) s.textContent = Math.ceil(left / 1000) + "s"; }
 function mpTop() { const S = MP.S; return `<div class="pc-mptop"><button class="gback sm" data-do="mpLeave" title="Leave the table">&larr;</button><div><b>Quiz night</b><small>Table ${esc(MP.room)}${S ? ` · ${S.phase === "end" ? "Finished" : `Round ${S.r + 1} of ${S.rounds.length}: ${esc(S.rounds[S.r]?.name || "")}`}` : ""}</small></div>${mpPlayersHTML(S?.scores)}</div>`; }
@@ -604,7 +606,9 @@ function mpRender() {
     if (MP.last === key) return; MP.last = key; const nr = S.rounds[S.nextR];
     const order = Object.keys(S.scores).sort((a, b) => S.scores[b] - S.scores[a]);
     mpScreen(`${mpTop()}<div class="pc-doors"><div class="kick">Scores on the doors</div>${order.map((id, k) => `<div class="pc-sd ${id === MP.me ? "you" : ""}" style="--i:${k}"><span>${k + 1}</span><b>${esc(S.names[id] || "Player")}</b><i style="--w:${S.scores[order[0]] ? (100 * S.scores[id] / S.scores[order[0]]).toFixed(0) : 0}%"></i><em>${mpFmt(S.scores[id])}</em></div>`).join("")}
-      ${MP.host ? `<button class="pxbtn big" data-do="mpBoardGo">Round ${S.nextR + 1}: ${esc(nr.name)} &rarr;</button>` : `<p class="mut">Next up: Round ${S.nextR + 1}, ${esc(nr.name)}${S.jokers[MP.me] === S.nextR ? " (your Joker!)" : ""}. The host starts it.</p>`}</div>`); return;
+      <p class="mut">Next up: Round ${S.nextR + 1}, ${esc(nr.name)}${S.jokers[MP.me] === S.nextR ? " (your Joker!)" : ""}. Starting in <b id="mpS"></b></p>
+      <div class="pc-timer"><i id="mpT" data-tot="${MP_T.board * 1000}"></i></div>
+      ${MP.host ? `<button class="pxbtn big" data-do="mpBoardGo">Start it now &rarr;</button>` : ""}</div>`); mpTimerBar(); return;
   }
   if (S.phase === "end") {
     if (MP.last === key) return; MP.last = key;
@@ -660,7 +664,8 @@ function mpRender() {
     else { const it = PC.bank.find(x => x.k === qd.k); ans = it?.a || ""; head = `<div class="pc-qt">${esc(it?.q || "")}</div>`; }
     mpScreen(`${mpTop()}<div class="pc-card"><div class="pc-body">${head}</div><div class="pc-res"><div class="${mine?.pts > 0 ? "ok" : "no"}">${mine ? (mine.pts > 0 ? (mine.close ? "Close enough, we'll accept that!" : "Got it!") : "Not this time.") : ""} <span>The answer: <b>${esc(ans)}</b></span></div></div>
       <div class="pc-mprev">${order.map(id => { const x = S.rev[id]; return `<div class="pc-erow ${id === MP.me ? "you" : ""}"><span></span><b>${esc(S.names[id] || "Player")}</b><em>${x.g != null ? esc(estFmt(x.g, EST[qd.e]?.[3])) : esc(x.raw || "-")}</em><small>${x.off ? esc(x.off) : x.ok ? "right" : ""}</small><strong class="${x.pts < 0 ? "neg" : ""}">${x.pts ? (x.pts > 0 ? "+" : "") + mpFmt(x.pts) : ""}</strong></div>`; }).join("")}</div>
-      ${MP.host ? `<button class="pxbtn" data-do="mpNext">Next &rarr;</button>` : `<p class="mut tiny">The host moves on when everyone's ready.</p>`}</div>`);
+      <p class="mut tiny">Next question in <b id="mpS"></b></p><div class="pc-timer"><i id="mpT" data-tot="${MP_T.rev * 1000}"></i></div>
+      ${MP.host ? `<button class="pxbtn" data-do="mpNext">Next now &rarr;</button>` : ""}</div>`); mpTimerBar();
     sfx(mine?.pts > 0 ? "ok" : "bad"); return;
   }
 }
