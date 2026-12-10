@@ -479,3 +479,13 @@
 .dp-run .dp-panel{flex:0 1 auto;width:min(620px,calc(100% - 24px));max-height:56%;overflow:auto;margin:6px auto 12px}
 .dp-run .dp-mon{width:min(150px,22vh);height:min(150px,22vh)}.dp-run .dp-mon.elite{width:min(170px,25vh);height:min(170px,25vh)}.dp-run .dp-mon.boss{width:min(220px,30vh);height:min(220px,30vh)}
 .dp-run .qp-map{height:min(190px,22vh)}
+/* Border Patrol: country code on the passport + arrival card with the home phone (10 Dec) */
+.pp-code{letter-spacing:.18em}
+.bpdoc.arr{width:210px;padding:8px 10px 10px;border-radius:4px;background:repeating-linear-gradient(#fdf6e3 0 17px,#e9dfc6 17px 18px);color:#3a2a1a;font:11px var(--pxlab)}
+.bpdoc.arr .arr-h{font:400 15px var(--pxfont);letter-spacing:.06em;color:#9b3a2a;border-bottom:2px solid #9b3a2a;margin-bottom:4px}
+.bpdoc.arr .arr-r{display:flex;flex-direction:column;margin-top:3px}
+.bpdoc.arr .arr-r small{font-size:8px;opacity:.65;letter-spacing:.08em}
+.bpdoc.arr .arr-r b{font:400 14px var(--pxfont);letter-spacing:.04em}
+.bpdoc.arr .arr-cc{color:#2c4a7a}
+.bp-col{display:flex;flex-direction:column;gap:14px;align-items:center}
+.bpdoc.arr{width:220px;padding:6px 10px 8px}

@@ -240,7 +240,7 @@ function gShop() { if (GV.open) closeGames(); ACT.openShop?.(); }
 /* ---------------------------------------------------------------- the Games hub */
 const GV = {open: false, game: null, stop: null};
 const GAMES_LIST = [
-  {id: "bp", name: "Border Patrol", tag: "Spot the forged detail. Fix it. Stamp it.", decks: "Flags · Capitals · Currencies · Airport codes", col: "#e0574a", ready: true},
+  {id: "bp", name: "Border Patrol", tag: "Spot the forged detail. Fix it. Stamp it.", decks: "Flags · Capitals · Currencies · Airport codes · Country codes · Dialling codes", col: "#e0574a", ready: true},
   {id: "way", name: "Wayfinder", tag: "Find the shortest way across the map, one neighbour at a time.", decks: "Countries · World subdivisions · Tube", col: "#4fb3e8", src: "way.js"},
   {id: "dep", name: "The Forgotten Depths", tag: "Descend. Your weakest cards are the monsters.", decks: "Every deck you've started", col: "#9b6bff", src: "depths.js"},
   {id: "wat", name: "Still Waters", tag: "A quiet lake, a campfire, and fish that bite with questions.", decks: "Every deck you've started", col: "#2ed3c6", src: "waters.js"},
@@ -323,16 +323,18 @@ async function bpLoad() {
 }
 function bpStudiedSet() {
   const seen = new Set();
-  for (const g of ["cap", "flag", "cur"]) { let c = {}; try { c = deckCards(g); } catch {} for (const k in c) seen.add(k); }
-  return new Set(BP.data.filter(r => r.ids.some(id => seen.has(id))).map(r => r.code));
+  for (const g of ["cap", "flag", "cur", "iso", "tel"]) { let c = {}; try { c = deckCards(g); } catch {} for (const k in c) seen.add(k); }
+  return new Set(BP.data.filter(r => r.ids.concat(r.ids2 || []).some(id => seen.has(id))).map(r => r.code));
 }
 const DAYS = d => ({
-  fields: d === 1 ? ["flag", "cap"] : d === 2 ? ["flag", "cap", "cur"] : ["flag", "cap", "cur", "apt"],
+  fields: d === 1 ? ["flag", "cap"] : d === 2 ? ["flag", "cap", "cur", "iso"] : d === 3 ? ["flag", "cap", "cur", "iso", "apt"] : ["flag", "cap", "cur", "iso", "apt", "tel"],
   fame: [0, 62, 48, 34, 22, 12][d] ?? 0, p: d === 1 ? .45 : .5, p2: d >= 4 ? Math.min(.45, .12 * (d - 3)) : 0, near: d >= 3,
   pat: Math.max(14, 30 - 2.5 * d), n: Math.min(12, 5 + d),
 });
-const DAY_NEWS = {1: "Passports only: check each flag and its place of issue.", 2: "New: travellers now carry cash. Check the currency.", 3: "New: boarding passes. The airport code must be in their home country. Forgers now copy from neighbours.", 4: "Two forgeries on one traveller are now possible. Lesser-known countries arriving.", 5: "The whole world is travelling today. Keep your eyes sharp."};
-const FIELD_NAME = {flag: "Flag", cap: "Place of issue", cur: "Currency", apt: "Boarding pass"};
+const DAY_NEWS = {1: "Passports only: check each flag and its place of issue.", 2: "New: travellers carry cash (check the currency), and passports show the 3-letter country code.", 3: "New: boarding passes. The airport code must be in their home country. Forgers now copy from neighbours.", 4: "New: arrival cards with a home phone number. Check the dialling code. Two forgeries on one traveller are now possible.", 5: "The whole world is travelling today. Keep your eyes sharp."};
+const FIELD_NAME = {flag: "Flag", cap: "Place of issue", cur: "Currency", apt: "Boarding pass", iso: "Country code", tel: "Phone number"};
+const FKEYS = ["flag", "cap", "cur", "apt", "iso", "tel"];
+const telPre = (a, b) => { const x = a.replace(/\D/g, ""), y = b.replace(/\D/g, ""); return x.startsWith(y) || y.startsWith(x); };   // +44 vs +44 1534: too close to call a forgery
 function bpPool(cfg) {
   let pool = BP.data;
   if (BP.studiedOnly && BP.studied?.size >= 8) pool = pool.filter(r => BP.studied.has(r.code));
@@ -349,6 +351,8 @@ function bpDecoy(X, f, cfg) {
     if (f === "cap" && !okAns(X.cap, X.capti, Y.cap)) return Y.cap;
     if (f === "cur" && !okAns(X.cur, X.curti, Y.cur) && !okAns(Y.cur, Y.curti, X.cur)) return Y.cur;
     if (f === "apt" && Y.apt.length) return Y.apt[0][0];
+    if (f === "iso" && Y.iso && Y.iso !== X.iso && (Y.iso[0] === X.iso[0] || Math.random() < .35)) return Y.iso;   // lookalikes: same first letter (AUT for AUS)
+    if (f === "tel" && Y.tel && !telPre(Y.tel, X.tel)) return Y.tel;
   }
   return null;
 }
@@ -356,15 +360,15 @@ function bpTraveller() {
   const R = BP.run, cfg = DAYS(R.day), pool = bpPool(cfg);
   let X; for (let i = 0; i < 30; i++) { X = pick(pool); if (!R.recent.includes(X.code)) break; }
   R.recent.push(X.code); if (R.recent.length > 25) R.recent.shift();
-  const fields = cfg.fields.filter(f => f !== "apt" || X.apt.length);
-  const doc = {flag: X.code, cap: X.cap.split(" / ")[0], cur: X.cur.split(",")[0], apt: X.apt.length ? X.apt[rnd(Math.min(2, X.apt.length))][0] : null};
+  const fields = cfg.fields.filter(f => (f !== "apt" || X.apt.length) && (f !== "iso" || X.iso) && (f !== "tel" || X.tel));
+  const doc = {flag: X.code, cap: X.cap.split(" / ")[0], cur: X.cur.split(",")[0], apt: X.apt.length ? X.apt[rnd(Math.min(2, X.apt.length))][0] : null, iso: X.iso, tel: X.tel};
   const forged = [];
   if (Math.random() < cfg.p) {
     const n = Math.random() < cfg.p2 ? 2 : 1;
     for (const f of shuffle(fields).slice(0, n)) { const v = bpDecoy(X, f, cfg); if (v) { doc[f] = v; forged.push(f); } }
   }
   const nm = NAMES[X.cont] || NAMES.Europe;
-  return {X, doc, forged, fields, name: `${pick(nm[0])} ${pick(nm[1])}`, eq: randEq(), no: X.code.toUpperCase() + (100000 + rnd(899999)), marks: new Set(), t0: 0, pat: cfg.pat};
+  return {X, doc, forged, fields, name: `${pick(nm[0])} ${pick(nm[1])}`, eq: randEq(), ph: String(rnd(900) + 100) + " " + String(rnd(9000) + 1000), no: X.code.toUpperCase() + (100000 + rnd(899999)), marks: new Set(), t0: 0, pat: cfg.pat};
 }
 function bpStart(root) {
   BP.root = root; stopBP();
@@ -377,12 +381,12 @@ function bpIntro() {
     <button class="gback" data-do="openGames">&larr; Games</button>
     <div class="bpi-art">${ART.bp}</div>
     <div class="bpi-body"><div class="kick">Border Patrol</div><h2 class="pxh">Papers, explorer.</h2>
-      <p>Travellers queue at your desk with a <b>passport</b>, some <b>cash</b> and a <b>boarding pass</b>. The country name is always genuine, but forgers swap in details from somewhere else.</p>
-      <ol class="bpi-how"><li><b>Inspect.</b> Does the flag match? Is the place of issue its capital? Is the cash its currency? Is the airport in that country?</li>
-      <li><b>Mark</b> anything off (click it, or keys 1 to 4), then stamp <b>DENIED</b> and fix it on the correction slip.</li>
+      <p>Travellers queue at your desk with a <b>passport</b> (flag, place of issue, country code), some <b>cash</b>, a <b>boarding pass</b> and an <b>arrival card</b> with their home phone number. The country name is always genuine, but forgers swap in details from somewhere else.</p>
+      <ol class="bpi-how"><li><b>Inspect.</b> Does the flag match? Is the place of issue its capital? Is the cash its currency? The 3-letter code its own? Is the airport in that country? Does the phone number start with its dialling code?</li>
+      <li><b>Mark</b> anything off (click it, or keys 1 to 6), then stamp <b>DENIED</b> and fix it on the correction slip.</li>
       <li>All genuine? Stamp <b>APPROVED</b>. Three citations and you're off the job.</li></ol>
-      <label class="bpi-tog"><input type="checkbox" id="bpStud" ${BP.studiedOnly ? "checked" : ""}> <span>Only countries I've studied <small class="mut">(${n} so far in Flags, Capitals or Currencies${n < 8 ? "; needs 8" : ""})</small></span></label>
-      <div class="bpi-row"><button class="pxbtn big" data-do="bpGo">Start shift</button><span class="mut">${st.bestDay ? `Best: day ${st.bestDay} · ${st.best} pts · ${st.caught || 0} forgeries caught` : "Keys: A approve · D deny · 1-4 mark"}</span></div>
+      <label class="bpi-tog"><input type="checkbox" id="bpStud" ${BP.studiedOnly ? "checked" : ""}> <span>Only countries I've studied <small class="mut">(${n} so far in Flags, Capitals, Currencies or the code decks${n < 8 ? "; needs 8" : ""})</small></span></label>
+      <div class="bpi-row"><button class="pxbtn big" data-do="bpGo">Start shift</button><span class="mut">${st.bestDay ? `Best: day ${st.bestDay} · ${st.best} pts · ${st.caught || 0} forgeries caught` : "Keys: A approve · D deny · 1-6 mark"}</span></div>
     </div></div>`;
   $("#bpStud").onchange = e => { BP.studiedOnly = e.target.checked; localStorage.setItem("terra-bp-studied", BP.studiedOnly ? "1" : "0"); };
 }
@@ -459,15 +463,16 @@ function bpDocs() {
         <div class="bp-f pp-flag" ${mk("flag", 1)}><small>NATIONAL FLAG</small>${flagEl(d.flag)}<kbd>1</kbd></div>
         <div class="pp-row"><small>SURNAME / GIVEN NAMES</small><b>${esc(T.name.toUpperCase())}</b></div>
         <div class="bp-f pp-row" ${mk("cap", 2)}><small>PLACE OF ISSUE</small><b>${esc(d.cap.toUpperCase())}</b><kbd>2</kbd></div>
+        ${has("iso") ? `<div class="bp-f pp-row" ${mk("iso", 5)}><small>COUNTRY CODE</small><b class="pp-code">${esc(d.iso)}</b><kbd>5</kbd></div>` : ""}
         <div class="pp-row two"><span><small>PASSPORT NO.</small><b>${esc(T.no)}</b></span><span><small>EXPIRES</small><b>${esc(exp)}</b></span></div>
-        <div class="pp-mrz">${esc("P<" + T.X.code.toUpperCase() + T.name.toUpperCase().replace(/ /g, "<<") + "<".repeat(12))}</div>
+        <div class="pp-mrz">${esc("P<" + (has("iso") ? d.iso : T.X.code.toUpperCase()) + T.name.toUpperCase().replace(/ /g, "<<") + "<".repeat(12))}</div>
         <div class="pp-ink" id="bpInk"></div></div></div>
-    ${has("cur") ? `<div class="bpdoc note bp-f" ${mk("cur", 3)} style="--r:3deg"><div class="nt-in"><span class="nt-n">${[10, 20, 50, 100, 500, 1000][rnd(6)]}</span><span class="nt-c">${esc(d.cur.toUpperCase())}</span><i class="nt-seal"></i><span class="nt-n r">${["A", "B", "C", "K", "X"][rnd(5)]}${rnd(9e6) + 1e6}</span></div><kbd>3</kbd></div>` : ""}
+    ${has("cur") || has("tel") ? `<div class="bp-col">` : ""}${has("cur") ? `<div class="bpdoc note bp-f" ${mk("cur", 3)} style="--r:3deg"><div class="nt-in"><span class="nt-n">${[10, 20, 50, 100, 500, 1000][rnd(6)]}</span><span class="nt-c">${esc(d.cur.toUpperCase())}</span><i class="nt-seal"></i><span class="nt-n r">${["A", "B", "C", "K", "X"][rnd(5)]}${rnd(9e6) + 1e6}</span></div><kbd>3</kbd></div>` : ""}${has("tel") ? `<div class="bpdoc arr bp-f" ${mk("tel", 6)} style="--r:2deg"><div class="arr-h">ARRIVAL CARD</div><div class="arr-r"><small>HOME PHONE</small><b><span class="arr-cc">${esc(d.tel.replace(" / ", "/"))}</span> ${esc(T.ph)}</b></div><div class="arr-r"><small>PURPOSE OF VISIT</small><b>RETURNING HOME</b></div><kbd>6</kbd></div>` : ""}${has("cur") || has("tel") ? `</div>` : ""}
     ${has("apt") && d.apt ? `<div class="bpdoc bpass bp-f" ${mk("apt", 4)} style="--r:-1deg"><div class="bpp-h"><span>BOARDING PASS</span><span>${esc(T.name.split(" ")[1].toUpperCase())}/${esc(T.name.split(" ")[0].toUpperCase())}</span></div><div class="bpp-m"><span class="bpp-c">${esc(pick(["LHR", "LGW", "STN", "MAN", "EDI"]))}</span><i class="bpp-pl"></i><span class="bpp-c to">${esc(d.apt)}</span></div><div class="bpp-f"><span>GATE <b>${pick("ABCDE")}${1 + rnd(40)}</b></span><span>SEAT <b>${1 + rnd(40)}${pick("ABCDEF")}</b></span><span>FINAL DESTINATION</span></div><div class="bpp-bar"></div><kbd>4</kbd></div>` : ""}`;
   for (const el of document.querySelectorAll("#bpDocs .bp-f")) el.onclick = () => bpMark(el.dataset.f);
 }
 function bpMark(f) {
-  const R = BP.run, T = R?.T; if (!T || R.phase !== "inspect" || !T.fields.includes(f) || (f === "apt" && !T.doc.apt)) return;
+  const R = BP.run, T = R?.T; if (!T || R.phase !== "inspect" || !f || !T.fields.includes(f) || (f === "apt" && !T.doc.apt)) return;
   if (T.marks.has(f)) T.marks.delete(f); else T.marks.add(f);
   sfx("click");
   for (const el of document.querySelectorAll("#bpDocs .bp-f")) el.classList.toggle("marked", T.marks.has(el.dataset.f));
@@ -477,7 +482,7 @@ function bpKey(e) {
   const k = e.key.toLowerCase();
   if (BP.run.phase === "inspect") {
     if (k === "a") { e.preventDefault(); bpStamp("ok"); } else if (k === "d") { e.preventDefault(); bpStamp("no"); }
-    else if ("1234".includes(k) && k) { e.preventDefault(); bpMark(["flag", "cap", "cur", "apt"][+k - 1]); }
+    else if (/^[1-6]$/.test(k)) { e.preventDefault(); bpMark(FKEYS[+k - 1]); }
   } else if (k === "enter" && BP.run.phase === "next") { e.preventDefault(); $("#bpContinue")?.click(); }
 }
 async function bpStamp(kind) {
@@ -525,7 +530,7 @@ async function bpStamp(kind) {
 function bpCitation(txt) { bpToast(`<b class="bad">CITATION</b><span>${esc(txt)}</span>`, 2600, "cit"); shake($("#bp"), "gshake2"); }
 function bpToast(html, ms, cls = "") { const t = $("#bpToast"); if (!t) return; t.className = "bp-toast " + cls; t.innerHTML = html; t.hidden = false; clearTimeout(BP.tt); BP.tt = setTimeout(() => { t.hidden = true; }, ms); }
 function bpReveal(T) {
-  const X = T.X, rows = [["flag", "Flag", flagEl(X.code, "bpfs")], ["cap", "Capital", esc(X.cap)], ["cur", "Currency", esc(X.cur)], ["apt", "Airports", esc(X.apt.map(a => `${a[0]} ${a[1]}`).join(" · "))]].filter(r => T.fields.includes(r[0]));
+  const X = T.X, rows = [["flag", "Flag", flagEl(X.code, "bpfs")], ["cap", "Capital", esc(X.cap)], ["cur", "Currency", esc(X.cur)], ["apt", "Airports", esc(X.apt.map(a => `${a[0]} ${a[1]}`).join(" · "))], ["iso", "Country code", esc(X.iso)], ["tel", "Dialling code", esc(X.tel)]].filter(r => T.fields.includes(r[0]));
   const slip = document.createElement("div"); slip.className = "bp-slip reveal"; slip.id = "bpSlip";
   slip.innerHTML = `<div class="bps-h">THE REAL ${esc(X.name.toUpperCase())}</div>${rows.map(r => `<div class="bps-r ${T.forged.includes(r[0]) ? "was" : ""}"><small>${r[1]}</small><span>${r[2]}</span>${T.forged.includes(r[0]) ? `<em>forged: ${r[0] === "flag" ? flagEl(T.doc.flag, "bpfs") : esc(T.doc[r[0]])}</em>` : ""}</div>`).join("")}<button class="pxbtn" id="bpContinue">Next traveller &rarr;</button>`;
   $("#bpDesk").appendChild(slip);
@@ -561,10 +566,11 @@ function bpFix(T) {
     const slip = document.createElement("div"); slip.className = "bp-slip"; slip.id = "bpSlip";
     // 6 choices WITHOUT the forged one (you've just caught it): the real flag + 5 that look like it; airports: the real one + 4 from the same continent
     const opt = f => f === "flag" ? shuffle([X.code, ...flagDecoys(X, T.doc.flag, 5)])
+      : f === "tel" ? shuffle([X.tel, ...shuffle(BP.data.filter(Y => Y.tel && !telPre(Y.tel, X.tel) && Y.tel !== T.doc.tel && Y.cont === X.cont)).slice(0, 5).map(Y => Y.tel)].filter((v, i, a) => a.indexOf(v) === i))
       : shuffle([X.apt[0][0], ...shuffle(BP.data.filter(Y => Y.code !== X.code && Y.apt.length && Y.apt[0][0] !== T.doc.apt && Y.cont === X.cont)).slice(0, 4).map(Y => Y.apt[0][0])]);
     slip.innerHTML = `<div class="bps-h">CORRECTION SLIP · ${esc(X.name.toUpperCase())}</div><p class="mut tiny">Fix the forged details for a bonus.</p>` + T.forged.map(f =>
-      f === "cap" || f === "cur" ? `<label class="bps-in" data-f="${f}"><small>${f === "cap" ? "Real capital (place of issue)" : "Real currency"}</small><input autocomplete="off" spellcheck="false" placeholder="Type it..."><i></i></label>`
-        : `<div class="bps-ch" data-f="${f}"><small>${f === "flag" ? "The real flag of " + esc(X.name) : "An airport really in " + esc(X.name)}</small><div>${opt(f).map(o => `<button data-v="${esc(o)}">${f === "flag" ? flagEl(o, "bpfs") : esc(o)}</button>`).join("")}</div><i></i></div>`).join("") +
+      f === "cap" || f === "cur" || f === "iso" ? `<label class="bps-in" data-f="${f}"><small>${f === "cap" ? "Real capital (place of issue)" : f === "iso" ? "Real 3-letter country code" : "Real currency"}</small><input autocomplete="off" spellcheck="false" placeholder="Type it..."><i></i></label>`
+        : `<div class="bps-ch" data-f="${f}"><small>${f === "flag" ? "The real flag of " + esc(X.name) : f === "tel" ? "The real dialling code of " + esc(X.name) : "An airport really in " + esc(X.name)}</small><div>${opt(f).map(o => `<button data-v="${esc(o)}">${f === "flag" ? flagEl(o, "bpfs") : esc(o)}</button>`).join("")}</div><i></i></div>`).join("") +
       `<div class="bps-act"><button class="pxbtn" id="bpFixGo">File correction &crarr;</button><button class="tnav" id="bpFixSkip">Skip</button></div>`;
     $("#bpDesk").appendChild(slip); R.phase = "fix";
     const pickv = {};
@@ -578,11 +584,13 @@ function bpFix(T) {
         const box = slip.querySelector(`[data-f="${f}"]`); let ok = false;
         if (f === "cap") ok = okAns(X.cap, X.capti, box.querySelector("input").value);
         else if (f === "cur") ok = okAns(X.cur, X.curti, box.querySelector("input").value);
+        else if (f === "iso") ok = box.querySelector("input").value.trim().toUpperCase() === X.iso;
+        else if (f === "tel") ok = pickv.tel === X.tel;
         else if (f === "flag") ok = pickv.flag === X.code;
         else ok = X.apt.some(a => a[0] === pickv.apt);
         box.classList.add("done", ok ? "ok" : "no"); good += ok;
-        box.querySelector("i").innerHTML = ok ? "&#10003; correct" : `&#10007; ${f === "flag" ? flagEl(X.code, "bpfs") : esc(f === "cap" ? X.cap : f === "cur" ? X.cur : X.apt.map(a => a[0] + " " + a[1]).join(", "))}`;
-        if (f === "flag" || f === "apt") box.querySelectorAll("button").forEach(b => b.classList.toggle("right", f === "flag" ? b.dataset.v === X.code : X.apt.some(a => a[0] === b.dataset.v)));
+        box.querySelector("i").innerHTML = ok ? "&#10003; correct" : `&#10007; ${f === "flag" ? flagEl(X.code, "bpfs") : esc(f === "cap" ? X.cap : f === "cur" ? X.cur : f === "iso" ? X.iso : f === "tel" ? X.tel : X.apt.map(a => a[0] + " " + a[1]).join(", "))}`;
+        if (f === "flag" || f === "apt" || f === "tel") box.querySelectorAll("button").forEach(b => b.classList.toggle("right", f === "flag" ? b.dataset.v === X.code : f === "tel" ? b.dataset.v === X.tel : X.apt.some(a => a[0] === b.dataset.v)));
       }
       if (good) { const pts = 10 * good, au = 2 * good; R.score += pts; R.fixed += good; R.dayStats.fixed += good; const g2 = gEarn("bp", au); R.au += g2; R.dayStats.au += g2; floatTxt(slip, `+${pts} fixed`, "good"); sfx("coin"); bpHud(); }
       else sfx("bad");
