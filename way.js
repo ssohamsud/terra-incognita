@@ -9,9 +9,12 @@
 (function () {
 "use strict";
 const K = window.GAMEKIT, {sfx, gEarn, gStat, gSave, rnd, pick, shuffle, wait, auTag, burst, floatTxt, shake, okAns, today} = K;
-const W = {mode: localStorage.getItem("terra-way-mode") || "countries", studied: localStorage.getItem("terra-way-studied") === "1", scope: localStorage.getItem("terra-way-scope") || "rand",
+const W = {mode: localStorage.getItem("terra-way-mode") || "countries", studied: localStorage.getItem("terra-way-studied") === "1", scope: localStorage.getItem("terra-way-scope2") || "any", len: localStorage.getItem("terra-way-len") || "any",
   data: null, svg: {}, json: {}, P: null, root: null, vb: null};
-const MODES = {countries: {name: "Countries", svg: "flights.svg", min: 3, max: 5}, world: {name: "Subdivisions", svg: "world.svg", min: 3, max: 6}, tube: {name: "Tube", svg: "tube.svg", min: 4, max: 8}};
+const MODES = {countries: {name: "Countries", svg: "flights.svg", min: 3, len: {short: [3, 5], medium: [6, 9], long: [10, 15], any: [3, 15]}},
+  world: {name: "Subdivisions", svg: "world.svg", min: 4, len: {short: [4, 7], medium: [8, 12], long: [13, 20], any: [4, 20]}},
+  tube: {name: "Tube", svg: "tube.svg", min: 4, len: {short: [4, 8], medium: [9, 14], long: [15, 22], any: [4, 22]}}};
+const LENS = [["any", "Any length"], ["short", "Short"], ["medium", "Medium"], ["long", "Long"]];
 const QUAL = ["On a shortest route", "One step off", "Two steps off", "Way off"];
 
 /* ---------------------------------------------------------------- seeded rng (daily routes) */
@@ -66,20 +69,29 @@ function genPuzzle(gr, rng = Math.random) {
   for (let attempt = 0; attempt < 60; attempt++) {
     let S, view = null, scope = null;
     if (gr.mode === "world") {
-      const sc = scopes(gr), want = W.scope !== "rand" && sc.find(s => s.k === W.scope);
+      const sc = scopes(gr), want = W.scope !== "rand" && W.scope !== "any" && sc.find(s => s.k === W.scope);
+      if (W.scope === "any" || (!want && W.scope !== "rand")) { S = new Set([...Array(gr.n).keys()].filter(i => gr.adj(i).length)); }
+      else {
       let cand = want ? [want] : sc.filter(s => !s.reg);
       if (W.studied && !want) cand = cand.filter(s => s.a.filter(i => gr.seen.has(i)).length >= 6);
       if (!cand.length) return {err: W.studied ? "You need at least 6 studied subdivisions in one country for a route. Study a few more in the World deck, or switch off 'Studied only'." : "No routes here."};
-      scope = rp(cand); S = new Set(scope.a); view = scope.view;
+      scope = rp(cand); S = new Set(scope.a); view = scope.view; }
     } else S = new Set([...Array(gr.n).keys()].filter(i => gr.adj(i).length));
     const S2 = W.studied ? new Set([...S].filter(i => gr.seen.has(i))) : S;
-    if (S2.size < 5) { if (gr.mode !== "world" || W.scope !== "rand") return {err: `Not enough studied ${gr.mode === "tube" ? "stations" : "places"} yet (${S2.size}). Study some in the deck, or switch off 'Studied only'.`}; continue; }
+    if (S2.size < 5) { if (gr.mode !== "world" || (W.scope !== "rand" && W.scope !== "any")) return {err: `Not enough studied ${gr.mode === "tube" ? "stations" : "places"} yet (${S2.size}). Study some in the deck, or switch off 'Studied only'.`}; continue; }
     const s = rp([...S2].filter(i => gr.adj(i).some(j => S2.has(j))));
     if (s == null) continue;
     const inS2 = bfs(gr, s, S2), full = bfs(gr, s, S);
-    const ts = [...inS2.d.keys()].filter(t => { const k = full.d.get(t); return k >= M.min && k <= M.max && inS2.d.get(t) === k; });
+    // every reachable target at least M.min away (whole path inside the studied set when that's on); across borders, start and end in different countries
+    const cross = gr.mode === "world" && !scope;
+    const ts = [...inS2.d.keys()].filter(t => { const k = full.d.get(t); return k >= M.min && inS2.d.get(t) === k && (!cross || gr.country(t) !== gr.country(s)); });
     if (!ts.length) continue;
-    const t = rp(ts), d = full.d.get(t), back = bfs(gr, t, S);
+    // pick the LENGTH first (evenly over the chosen range), then a target at that length, so long routes are as likely as short ones
+    const [lo, hi] = M.len[W.len] || M.len.any, byD = new Map();
+    for (const t of ts) { const k = full.d.get(t); if (!byD.has(k)) byD.set(k, []); byD.get(k).push(t); }
+    let ks = [...byD.keys()].filter(k => k >= lo && k <= hi);
+    if (!ks.length) { if (attempt < 40) continue; ks = [[...byD.keys()].sort((a, b) => Math.abs(a - lo) - Math.abs(b - lo))[0]]; }
+    const t = rp(byD.get(rp(ks))), d = full.d.get(t), back = bfs(gr, t, S);
     return {gr, s, t, d, S, scope, view, dS: full.d, dT: back.d, par: d - 1, budget: d - 1 + Math.max(3, Math.ceil((d - 1) * .8)), guesses: [], hints: 0, done: false, opt: pathTo(full.par, s, t)};
   }
   return {err: "Couldn't find a route this time. Try again."};
@@ -180,11 +192,12 @@ function side() {
   $("#wySide").innerHTML = `<button class="gback" data-do="openGames">&larr; Games</button>
     <div class="wy-title"><div class="kick">Wayfinder</div><h2 class="pxh">Find the way</h2></div>
     <div class="wy-modes">${Object.entries(MODES).map(([k, m]) => `<button class="${k === W.mode ? "on" : ""}" data-do="wyMode" data-arg="${k}">${m.name}</button>`).join("")}</div>
-    ${sc ? `<select class="wy-scope" id="wyScope"><option value="rand">A random country</option><optgroup label="Across borders">${sc.filter(s => s.reg).map(s => `<option value="${s.k}" ${W.scope === s.k ? "selected" : ""}>${esc(s.name.replace(" (cross-border)", ""))}</option>`).join("")}</optgroup><optgroup label="One country">${sc.filter(s => !s.reg).sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.k}" ${W.scope === s.k ? "selected" : ""}>${esc(s.name)} (${s.a.length})</option>`).join("")}</optgroup></select>` : ""}
+    ${sc ? `<select class="wy-scope" id="wyScope"><option value="any" ${W.scope === "any" ? "selected" : ""}>Anywhere (across countries)</option><option value="rand" ${W.scope === "rand" ? "selected" : ""}>A random country</option><optgroup label="Across borders">${sc.filter(s => s.reg).map(s => `<option value="${s.k}" ${W.scope === s.k ? "selected" : ""}>${esc(s.name.replace(" (cross-border)", ""))}</option>`).join("")}</optgroup><optgroup label="One country">${sc.filter(s => !s.reg).sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.k}" ${W.scope === s.k ? "selected" : ""}>${esc(s.name)} (${s.a.length})</option>`).join("")}</optgroup></select>` : ""}
+    <div class="wy-modes wy-lens">${LENS.map(([k, n]) => `<button class="${k === W.len ? "on" : ""}" data-do="wyLen" data-arg="${k}" title="${M.len[k][0]}-${M.len[k][1]} steps">${n}</button>`).join("")}</div>
     <label class="wy-tog"><input type="checkbox" id="wyStud" ${W.studied ? "checked" : ""}><span>Studied only <small>(${W.gr ? W.gr.seen.size : 0} ${W.mode === "tube" ? "stations" : W.mode === "world" ? "subdivisions" : "countries"} seen)</small></span></label>
     ${ok ? `<div class="wy-route">${P.daily ? `<div class="wy-daily">Today's route</div>` : ""}
       <div class="wy-ends"><div class="wy-end s"><small>From</small><b>${esc(W.gr.name(P.s))}</b></div><i class="wy-arrow"></i><div class="wy-end t"><small>To</small><b>${esc(W.gr.name(P.t))}</b></div></div>
-      ${P.scope ? `<div class="mut tiny">${esc(P.scope.name)}</div>` : ""}
+      ${P.scope ? `<div class="mut tiny">${esc(P.scope.name)}</div>` : W.mode === "world" && P.opt ? `<div class="mut tiny">Anywhere &middot; the shortest route crosses ${new Set(P.opt.map(i => W.gr.country(i))).size} countries</div>` : ""}
       <div class="wy-par"><span>Par <b>${P.par}</b></span><span>Guesses <b id="wyUsed">${P.guesses.length}</b> / ${P.budget}</span></div>
       <div class="wy-bar"><i style="width:${Math.min(100, P.guesses.length / P.budget * 100)}%"></i></div></div>
       <form class="wy-form" id="wyForm" autocomplete="off"><input id="wyIn" placeholder="${W.mode === "tube" ? "Name a station on the way..." : W.mode === "world" ? "Name a subdivision on the way..." : "Name a country on the way..."}" spellcheck="false" ${P.done ? "disabled" : ""}><button class="pxbtn" ${P.done ? "disabled" : ""}>Go</button></form>
@@ -193,7 +206,7 @@ function side() {
         ${!dailyDone && !P.daily ? `<button class="tnav wy-dbtn" data-do="wyDaily">Today's route &middot; bonus</button>` : ""}</div>` : ""}
     <div class="wy-stats mut tiny">${st.done || 0} route${st.done === 1 ? "" : "s"} · ${st.perfect || 0} perfect · ${auTag(K.gToday("way"))} today</div>`;
   $("#wyStud").onchange = e => { W.studied = e.target.checked; localStorage.setItem("terra-way-studied", W.studied ? "1" : "0"); newRoute(); };
-  $("#wyScope") && ($("#wyScope").onchange = e => { W.scope = e.target.value; localStorage.setItem("terra-way-scope", W.scope); newRoute(); });
+  $("#wyScope") && ($("#wyScope").onchange = e => { W.scope = e.target.value; localStorage.setItem("terra-way-scope2", W.scope); newRoute(); });
   $("#wyForm") && ($("#wyForm").onsubmit = e => { e.preventDefault(); guess($("#wyIn").value); });
 }
 function findNode(raw) {
@@ -267,7 +280,8 @@ const wyGiveUp = () => { if (W.P && !W.P.done) lose(true); };
 const wyNew = () => { sfx("click"); newRoute(); };
 const wyDaily = () => { sfx("click"); newRoute(true); };
 const wyMode = m => { if (!MODES[m] || m === W.mode) return; W.mode = m; localStorage.setItem("terra-way-mode", m); sfx("click"); W.vb = null; render0(); };
-Object.assign(ACT, {wyZoom, wyHint, wyGiveUp, wyNew, wyDaily, wyMode});
+const wyLen = k => { if (!LENS.some(l => l[0] === k) || k === W.len) return; W.len = k; localStorage.setItem("terra-way-len", k); sfx("click"); W.vb = null; newRoute(); };
+Object.assign(ACT, {wyZoom, wyHint, wyGiveUp, wyNew, wyDaily, wyMode, wyLen});
 K.WY = W;
 K.register("way", {start: wyStart, stop: () => { cancelAnimationFrame(W.vbRaf); W.P = null; }});
 })();

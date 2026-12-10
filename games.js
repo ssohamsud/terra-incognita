@@ -207,7 +207,7 @@ async function gPlay(id) {
   sfx("click");
   if (!GAME_MOD[id] && g.src) {
     $("#gamesin").innerHTML = `<div class="gload"><i></i><span>Loading ${esc(g.name)}...</span></div>`;
-    try { await new Promise((res, rej) => { const s = document.createElement("script"); s.src = g.src + "?v=" + (window.GAMES_V || 1); s.onload = res; s.onerror = rej; document.body.appendChild(s); }); }
+    try { await new Promise((res, rej) => { const s = document.createElement("script"); s.src = g.src + "?v=" + (window.GAMES_V || 3); s.onload = res; s.onerror = rej; document.body.appendChild(s); }); }
     catch { $("#gamesin").innerHTML = `<div class="gload"><span>Couldn't load ${esc(g.name)}. Check your connection.</span><button class="tnav" data-do="openGames">Back</button></div>`; return; }
   }
   const mod = GAME_MOD[id]; if (!mod) return;
@@ -456,15 +456,40 @@ function bpReveal(T) {
   $("#bpDesk").appendChild(slip);
 }
 function bpWaitNext() { BP.run.phase = "next"; return new Promise(res => { const b = $("#bpContinue"); if (!b) return res(); b.onclick = () => { sfx("click"); $("#bpSlip")?.remove(); res(); }; b.focus(); }); }
+/* flags that LOOK like X's: shared colours (from the flag SVG, bucketed into named hues), known lookalikes, same region/continent, a little randomness */
+const FLAG_NAMED = {white: "#ffffff", black: "#000000", red: "#ff0000", blue: "#0000ff", green: "#008000", yellow: "#ffff00", orange: "#ffa500", navy: "#000080", maroon: "#800000", gold: "#ffd700", purple: "#800080", lime: "#00ff00", aqua: "#00ffff", silver: "#c0c0c0", gray: "#808080", grey: "#808080"};
+const FLAG_PAL = {};
+function flagPal(code) {
+  if (FLAG_PAL[code]) return FLAG_PAL[code];
+  const svg = BP.flags?.[code] || "", out = new Set();
+  for (const m of svg.matchAll(/(?:fill|stop-color)\s*[:=]\s*["']?\s*(#[0-9a-fA-F]{3,6}\b|[a-zA-Z]+)/g)) {
+    let c = m[1].toLowerCase(); if (c[0] !== "#") c = FLAG_NAMED[c]; if (!c) continue;
+    if (c.length === 4) c = "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+    const r = parseInt(c.slice(1, 3), 16) / 255, g = parseInt(c.slice(3, 5), 16) / 255, b = parseInt(c.slice(5, 7), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    let h = 0; if (d) h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); if (h < 0) h += 360;
+    out.add(l > .88 && sat < .35 ? "white" : l < .14 ? "black" : sat < .18 ? "grey" : h < 15 || h >= 340 ? "red" : h < 42 ? "orange" : h < 70 ? "yellow" : h < 170 ? "green" : h < 255 ? "blue" : "purple");
+  }
+  out.delete("grey");
+  return FLAG_PAL[code] = out;
+}
+function flagDecoys(X, forged, n) {
+  const px = flagPal(X.code);
+  const score = Y => { const py = flagPal(Y.code); let inter = 0; for (const c of py) if (px.has(c)) inter++;
+    const jac = inter / Math.max(1, new Set([...px, ...py]).size);
+    return jac * 3 + (LOOKALIKE.has(X.code + "|" + Y.code) ? 3 : 0) + (Y.reg === X.reg ? 1 : Y.cont === X.cont ? .5 : 0) + Math.random() * .9; };
+  return BP.data.filter(Y => Y.code !== X.code && Y.code !== forged && BP.flags?.[Y.code]).map(Y => [score(Y), Y.code]).sort((a, b) => b[0] - a[0]).slice(0, n).map(r => r[1]);
+}
 function bpFix(T) {
   const R = BP.run, X = T.X;
   return new Promise(res => {
     const slip = document.createElement("div"); slip.className = "bp-slip"; slip.id = "bpSlip";
-    const opt = f => f === "flag" ? shuffle([X.code, T.doc.flag, ...shuffle(BP.data.filter(Y => Y.code !== X.code && Y.code !== T.doc.flag && (Y.reg === X.reg || Y.cont === X.cont))).slice(0, 2)].filter(Boolean)).slice(0, 4)
-      : shuffle([X.apt[0][0], T.doc.apt, ...shuffle(BP.data.filter(Y => Y.code !== X.code && Y.apt.length && Y.cont === X.cont)).slice(0, 2).map(Y => Y.apt[0][0])]);
+    // 6 choices WITHOUT the forged one (you've just caught it): the real flag + 5 that look like it; airports: the real one + 4 from the same continent
+    const opt = f => f === "flag" ? shuffle([X.code, ...flagDecoys(X, T.doc.flag, 5)])
+      : shuffle([X.apt[0][0], ...shuffle(BP.data.filter(Y => Y.code !== X.code && Y.apt.length && Y.apt[0][0] !== T.doc.apt && Y.cont === X.cont)).slice(0, 4).map(Y => Y.apt[0][0])]);
     slip.innerHTML = `<div class="bps-h">CORRECTION SLIP · ${esc(X.name.toUpperCase())}</div><p class="mut tiny">Fix the forged details for a bonus.</p>` + T.forged.map(f =>
       f === "cap" || f === "cur" ? `<label class="bps-in" data-f="${f}"><small>${f === "cap" ? "Real capital (place of issue)" : "Real currency"}</small><input autocomplete="off" spellcheck="false" placeholder="Type it..."><i></i></label>`
-        : `<div class="bps-ch" data-f="${f}"><small>${f === "flag" ? "Real flag" : "An airport really in " + esc(X.name)}</small><div>${opt(f).map(o => `<button data-v="${esc(o)}">${f === "flag" ? flagEl(o, "bpfs") : esc(o)}</button>`).join("")}</div><i></i></div>`).join("") +
+        : `<div class="bps-ch" data-f="${f}"><small>${f === "flag" ? "The real flag of " + esc(X.name) : "An airport really in " + esc(X.name)}</small><div>${opt(f).map(o => `<button data-v="${esc(o)}">${f === "flag" ? flagEl(o, "bpfs") : esc(o)}</button>`).join("")}</div><i></i></div>`).join("") +
       `<div class="bps-act"><button class="pxbtn" id="bpFixGo">File correction &crarr;</button><button class="tnav" id="bpFixSkip">Skip</button></div>`;
     $("#bpDesk").appendChild(slip); R.phase = "fix";
     const pickv = {};

@@ -264,6 +264,7 @@
 .wy-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .wy-modes button{border:0;background:none;color:var(--mut);padding:7px 4px;border-radius:9px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
 .wy-modes button.on{background:#4fb3e8;color:#08131f}
+.wy-lens{grid-template-columns:repeat(4,1fr);margin-top:6px}.wy-lens button{font-size:11.5px;padding:5px 2px}.wy-lens button.on{background:var(--accent,#f0b74a)}
 .wy-scope{width:100%;padding:7px 9px;border:1px solid var(--dim);border-radius:9px;background:var(--bg);color:var(--ink);font:13px Inter,system-ui,sans-serif}
 .wy-tog{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}.wy-tog input{accent-color:#4fb3e8;width:16px;height:16px}.wy-tog small{color:var(--mut)}
 .wy-route{padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
