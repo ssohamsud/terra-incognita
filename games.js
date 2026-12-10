@@ -89,9 +89,9 @@ window.GAMEKIT = {gEarn, gStat, gToday, gSave, sfx, SND, burst, floatTxt, shake,
    [due, ivl, ease, reps, lapses, step]: lapses weigh most, then low ease, short interval, still learning, overdue.
    Prompts: a text clue where the deck has one; a flag picture (Flags); or a small map with the place lit up (map decks).
    Answers are checked with the deck's own spellings (okAns). Nothing here changes your SRS cards: it's practice. */
-const QP_JSON = {world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json"};
+const QP_JSON = {world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json"};
 const QP_MAP = {world: "world.svg", riv: "rivers.svg", sea: "seas.svg", mus: "muscles.svg", tube: "tube.svg"};
-const QP_NAME = {world: "Subdivisions", tube: "Tube", elem: "Elements", cur: "Currencies", cap: "Capitals", flag: "Flags", city: "Cities", riv: "Rivers", mtn: "Mountains", pop: "Populations", astra: "Constellations", pres: "US presidents", apt: "Airports", ukpm: "UK PMs", sci: "Scientists", lm: "Landmarks", ev: "Key events", sp: "Space", bone: "Bones", mus: "Muscles", sea: "Seas & lakes"};
+const QP_NAME = {world: "Subdivisions", tube: "Tube", elem: "Elements", cur: "Currencies", cap: "Capitals", flag: "Flags", city: "Cities", riv: "Rivers", mtn: "Mountains", pop: "Populations", astra: "Constellations", pres: "US presidents", apt: "Airports", ukpm: "UK PMs", sci: "Scientists", lm: "Landmarks", ev: "Key events", sp: "Space", bone: "Bones", mus: "Muscles", sea: "Seas & lakes", iso: "Country codes"};
 const QP = {json: {}, svg: {}};
 async function qpJSON(g) { if (!QP.json[g]) QP.json[g] = fetch(QP_JSON[g]).then(r => r.json()).catch(() => null); return QP.json[g]; }
 async function qpSVG(g) { if (!QP.svg[g]) QP.svg[g] = fetch(QP_MAP[g]).then(r => r.text()).then(t => t.replace(/^[\s\S]*?(<svg)/, "$1").replace(/\sid="[^"]*"/, "")).catch(() => ""); return QP.svg[g]; }
@@ -103,6 +103,7 @@ function qpPrompt(g, a, D) {
     case "cur": case "cap": return {text: a.q, kind: "text"};
     case "pop": return {text: `Population ${a.q}`, sub: `A country in ${a.cont}`, kind: "text"};
     case "apt": return {text: a.q, sub: `Airport code · ${a.cont}. Which city?`, kind: "code"};
+    case "iso": return {text: a.q, sub: `Country code (${a.a2}) · ${a.cont}. Which country?`, kind: "code"};
     case "mtn": return {text: a.q, sub: "Which mountain?", kind: "text"};
     case "sci": return {text: a.q, sub: "Who discovered or made it?", kind: "text"};
     case "ev": return {text: a.q, sub: "What year? (e.g. 1066, or 44 BC)", kind: "text"};
@@ -640,7 +641,7 @@ for (const n of ["hideOverlays", "openHome", "openShop", "openPB", "openLB", "op
   try { if (typeof window[n] === "function") window[n] = wrapped; } catch {}
   if (ACT[n] === orig) ACT[n] = wrapped;
 }
-window.openGames = openGames; window.closeGames = closeGames;
+window.openGames = openGames; window.closeGames = closeGames; window.GAMES_LIST = GAMES_LIST; window.gGamesToday = () => GAMES_LIST.reduce((t, g) => t + gToday(g.id), 0);
 // the view
 const v = document.createElement("div"); v.id = "gamesview"; v.hidden = true; v.innerHTML = `<div id="gamesin"></div>`;
 const anchor = $("#shopview"); (anchor?.parentNode || document.body).insertBefore(v, anchor?.nextSibling || null);
