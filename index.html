@@ -818,6 +818,32 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 @media (prefers-reduced-motion:reduce){.lgspin,.lgsat{animation:none}}
 .pqend2{cursor:default}.pqlv{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.pqlv button{padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font:600 12px var(--sans,Inter)}
 .pqlv button.on,.pqlv button:hover{color:var(--ink);border-color:#ffb347;background:color-mix(in srgb,#ffb347 12%,transparent)}
+.pqseg.four{grid-template-columns:repeat(4,1fr)}.pqseg.four button{font-size:14px}.pqseg button small{display:block;font:500 11px var(--sans,system-ui);opacity:.75;margin-top:2px}
+.pqhero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:18px;border:1px solid color-mix(in srgb,var(--sc) 45%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--sc) 16%,var(--panel)),var(--panel))}
+.pqhero-l{display:flex;align-items:center;gap:16px}.pqhero h3{margin:2px 0 4px;font:800 28px var(--serif)}
+.pqgo{font-size:18px;padding:14px 26px;border-radius:14px}
+.pqring{--p:0;position:relative;width:64px;height:64px;flex:none;border-radius:50%;background:conic-gradient(var(--sc) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 10%,transparent) 0);display:grid;place-items:center}
+.pqring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel)}.pqring b{position:relative;font:800 14px var(--sans,system-ui)}
+.pqlvls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pqlvl{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.pqlvl .pqring{width:46px;height:46px}.pqlvl .pqring b{font-size:11px}.pqlvl b{display:block;font:800 15px var(--serif)}.pqlvl small{color:var(--mut);font-size:11px}
+.pqlvl.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.pqlvl.lock{opacity:.6}.pqlvl.cur .kick::after{content:" · you are here";color:var(--accent)}
+.pqlock{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);margin-bottom:10px;color:var(--mut)}
+.pqt[disabled]{opacity:.45;cursor:default}
+.pqsts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}.pqst{padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.pqst b{display:block;font:800 24px var(--serif)}.pqst small{color:var(--mut);font-size:11px}
+.pqstg{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:12px}
+.pqbars{display:flex;flex-direction:column;gap:6px;margin-top:10px}.pqbar{display:grid;grid-template-columns:130px 1fr 44px 34px;align-items:center;gap:8px;font-size:13px}
+.pqbar i{height:10px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.pqbar em{display:block;height:100%;background:var(--sc);border-radius:6px}
+.pqbar b{text-align:right}.pqbar small{color:var(--mut);text-align:right}.pqbar.str span::after{content:" \2605";color:#f2c84b}.pqbar.weak span{color:#ff7a7a}
+.pqsw{display:flex;gap:18px;margin:12px 0 4px}.pqsw b{display:block}
+.pqlbars{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pqlbar{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;gap:8px;font-size:13px}
+.pqlbar i{display:flex;height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.pqlbar em.m{background:#f2c84b}.pqlbar em.l{background:#6ee07a}.pqlbar small{color:var(--mut);text-align:right}
+.pqkey{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--mut)}.pqkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pqkey i.m{background:#f2c84b}.pqkey i.l{background:#6ee07a}
+.pqheat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);gap:3px;margin-top:8px}.pqheat i{width:11px;height:11px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.pqheat i.h1{background:#2f6b3f}.pqheat i.h2{background:#3f9a55}.pqheat i.h3{background:#5fcf74}.pqheat i.h4{background:#9cf5a6}
+.pqweak{display:flex;flex-direction:column;gap:6px;margin-top:10px}.pqweak div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--panel2);font-size:13px}.pqweak small{color:#ff7a7a}
+@media (max-width:900px){.pqlvls{grid-template-columns:1fr 1fr}.pqsts{grid-template-columns:repeat(3,1fr)}.pqstg{grid-template-columns:1fr}.pqseg.four{grid-template-columns:1fr 1fr}}
 .pqseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:24px 0 12px;padding:5px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
 .pqseg button{padding:10px;border-radius:12px;border:0;background:transparent;color:var(--mut);cursor:pointer;font:800 15px var(--serif);transition:background .2s,color .2s}
 .pqseg button small{display:block;font:500 11px var(--sans,Inter);margin-top:2px;opacity:.75}.pqseg button.on{background:color-mix(in srgb,#ffb347 16%,var(--panel));color:var(--ink)}
@@ -5874,14 +5900,15 @@ const pubMastered = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 21
 const pubDue = () => { const now = Date.now(); return Object.values(pubLoad().cards).filter(c => c[0] <= now).length; };
 async function pubBank() {
   if (PQB) return PQB;
-  const j = await (await fetch("pubquiz.json")).json();
-  const items = {};
+  const [j, tj] = await Promise.all([fetch("pubquiz.json").then(r => r.json()), fetch("trivia.json").then(r => r.json()).catch(() => ({facts: []}))]);
+  const items = {}, pathIds = {1: [], 2: [], 3: [], 4: []};
+  (tj.facts || []).forEach(f => { items[f.id] = {k: f.id, cat: f.cat, q: f.q, a: f.a, alts: f.alts || [], fact: f.fact, d: Math.min(3, f.lv), path: f.lv}; pathIds[f.lv]?.push(f.id); });
   j.bare.forEach(b => items[b.id] = {k: b.id, cat: b.cat, q: b.q, ctx: b.ctx, a: b.a, alts: b.alts || [], mc: b.mc, mco: b.mco, d: b.d});
   j.quizzes.forEach(z => z.items.forEach((it, i) => items[`${z.id}.${i}`] = {k: `${z.id}.${i}`, cat: z.cat, q: it[0], a: it[1], alts: it[2] || [], fact: it[3], quiz: z.title, qid: z.id, d: 2, list: 1}));
   const lv = j.levels || {1: "Easy", 2: "Medium", 3: "Hard", 4: "Quiz bowl"};
   const sets = [...(j.rounds || []).map(r => ({...r, kind: "round", blurb: `${r.cat} · ${lv[r.d]}`, lvl: lv[r.d]})),
     ...j.quizzes.map(z => ({id: z.id, kind: "list", cat: z.cat, title: z.title, blurb: z.blurb, keys: z.items.map((_, i) => `${z.id}.${i}`)}))];
-  PQB = {...j, items, keys: Object.keys(items), sets, set: Object.fromEntries(sets.map(x => [x.id, x])), lv};
+  PQB = {...j, items, keys: Object.keys(items), sets, set: Object.fromEntries(sets.map(x => [x.id, x])), lv, pathIds, pathCredit: tj.credit || ""};
   return PQB;
 }
 
@@ -6014,6 +6041,9 @@ function pqRecord(it, right, how) {
   if (right) { P.right++; gain = pqXP(it, c && how !== "mc" ? "rev" : how); P.xp += gain; }
   else P.wrong++;
   const cs = (P.cs ||= {})[it.cat] ||= [0, 0]; cs[1]++; if (right) cs[0]++;
+  const dk = xpToday(), dd = (P.days ||= {})[dk] ||= [0, 0]; dd[0]++; if (right) dd[1]++;
+  if (!right) { (P.ml ||= []).unshift([it.k, now]); P.ml.length = Math.min(P.ml.length, 60); }
+  if (it.path && right && !c) { P.cards[it.k] = [now + 3 * 864e5, 3, 1, 0]; pubSave(); return gain; }   // a Path fact you knew: check it again in 3 days
   if (c) {   // a review card: grow or reset its interval
     if (right) { c[1] = c[1] ? Math.round(c[1] * 2.5 * 10) / 10 : 1; c[2]++; c[0] = now + c[1] * 864e5; }
     else { c[1] = 0; c[3]++; c[0] = now + 10 * 60e3; }
@@ -6034,7 +6064,7 @@ function pqDaily(B, day) {
 }
 function pqNextEndless() {
   const B = PQB, P = pubLoad(), cat = PQ.cat;
-  const ok = k => { const it = B.items[k]; return !P.bad[k] && (!cat || it.cat === cat) && (PQ.lvl ? it.d === PQ.lvl && !it.list : !it.list || !PQLVL) && !PQ.list.includes(k); };
+  const ok = k => { const it = B.items[k]; return !P.bad[k] && !it.path && (!cat || it.cat === cat) && (PQ.lvl ? it.d === PQ.lvl && !it.list : !it.list || !PQLVL) && !PQ.list.includes(k); };
   let pool = B.keys.filter(k => !P.seen[k] && ok(k));
   if (!pool.length) pool = B.keys.filter(ok);
   if (!pool.length && PQ.lvl) { PQ.lvl = 0; return pqNextEndless(); }   // nothing at that level in this topic: use every level
@@ -6301,10 +6331,12 @@ const PQ_GAP = [3, 2, 2];
 function pqStart(mode, arg) {
   const B = PQB;
   PQ = {tab: mode, mode, list: [], ptr: 0, res: [], first: {}, retry: [], tries: {}, cat: mode === "endless" ? (arg || null) : null};
+  if (mode === "path") { const [l, ...c] = String(arg || "").split(":"); const P = pubLoad(); PQ.plv = +l || P.pl || 1; PQ.pcat = c.join(":") || null; PQ.pn = 0; PQ.picks = {}; PQ.start = pathCount(PQ.plv).learned; }
+  if (mode === "weak") { PQ.list = pqWeakKeys().slice(0, 25); }
   if (mode === "quiz") { const z = B.set[arg]; if (!z) { PQ = {tab: "home"}; renderPQ(); return; } PQ.qid = arg; PQ.list = [...z.keys].sort(() => Math.random() - .5); }
   if (mode === "endless") PQ.lvl = PQLVL;
   if (mode === "review") PQ.list = pubDueKeys().slice(0, 30);
-  if (mode !== "endless" && !PQ.list.length) { PQ = {tab: "home"}; renderPQ(); return; }
+  if (mode !== "endless" && mode !== "path" && !PQ.list.length) { PQ = {tab: "home"}; renderPQ(); return; }
   pqAdvance();
 }
 function pqAdvance() {
@@ -6312,6 +6344,7 @@ function pqAdvance() {
   const ready = PQ.retry.findIndex(r => r.at <= PQ.res.length);
   if (ready >= 0) { k = PQ.retry.splice(ready, 1)[0].k; again = true; }
   else if (PQ.mode === "endless") k = pqNextEndless();
+  else if (PQ.mode === "path") k = pqNextPath();
   else if (PQ.ptr < PQ.list.length) k = PQ.list[PQ.ptr++];
   else if (PQ.retry.length) { PQ.retry.sort((x, y) => x.at - y.at); k = PQ.retry.shift().k; again = true; }
   else return pqFinish();
@@ -6334,7 +6367,7 @@ function pqOverride() {   // "I was right": flip a wrong verdict (and drop its r
   PQ.retry = PQ.retry.filter(r => r.k !== it.k);
   P.wrong = Math.max(0, P.wrong - 1); P.right++; PQ.gain = pqXP(it, PQ.how); P.xp += PQ.gain; PQ.judge = "taken";
   if (PQ.typed) { const t = pqCanon(PQ.typed), l = (P.acc ||= {})[it.k] ||= []; if (t && !l.includes(t)) l.push(t); }
-  if (c && c[2] === 0 && c[3] === 1) delete P.cards[it.k]; else if (c) { c[1] = Math.max(1, c[1]); c[3] = Math.max(0, c[3] - 1); c[0] = Date.now() + c[1] * 864e5; }
+  if (c && c[2] === 0 && c[3] === 1) { if (it.path) P.cards[it.k] = [Date.now() + 3 * 864e5, 3, 1, 0]; else delete P.cards[it.k]; } else if (c) { c[1] = Math.max(1, c[1]); c[3] = Math.max(0, c[3] - 1); c[0] = Date.now() + c[1] * 864e5; }
   pubSave(); renderPQ();
 }
 function pqNext() { if (PQ?.done) pqAdvance(); }
@@ -6359,7 +6392,7 @@ function pqNextQuiz(after) {   // the next set you haven't finished: same topic 
 }
 const pqQuizDue = id => { const now = Date.now(), C = pubLoad().cards; return (PQB.set[id]?.keys || []).filter(k => C[k] && C[k][0] <= now).length; };
 var PQLVL = (() => { try { return +localStorage.getItem("terra-pq-lvl") || 0; } catch { return 0; } })();
-var PQS = (() => { try { return JSON.parse(localStorage.getItem("terra-pq-view") || "null"); } catch { return null; } })() || {tab: "topics", lcat: "All"};
+var PQS = (() => { try { return JSON.parse(localStorage.getItem("terra-pq-view") || "null"); } catch { return null; } })() || {tab: "path", lcat: "All"};
 const pqSaveView = () => { try { localStorage.setItem("terra-pq-view", JSON.stringify(PQS)); localStorage.setItem("terra-pq-lvl", String(PQLVL)); } catch {} };
 function pqCelebrate() {   // check mark draws, score counts up, confetti burst
   const box = $(".pqend"); if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -6408,14 +6441,118 @@ function pqPintGo() {
   PQPINT = lv;
 }
 function renderPQ() { renderPQ0(); pqPintGo(); }
+/* ---------------- TRIVIA PATH (10 Dec): Essentials -> Core -> Advanced -> Expert. Facts come from trivia.json (Wikidata + reference lists, jarvis/geo/pubquiz/build_path.py).
+   A fact counts as LEARNED once you've seen it and it isn't currently failed; MASTERED once its review interval reaches 21 days. "Keep going" mixes due reviews,
+   new facts from the current level (round-robin across topics, most famous first) and every 4th question a real pub question at that level. P.pl = current level;
+   a level opens when 60% of the one before is learned (or you skip ahead). P.days {date:[answered, right]}, P.ml recent misses [[key, time]]. */
+const PATHN = {1: "Essentials", 2: "Core", 3: "Advanced", 4: "Expert"};
+const PATHB = {1: "The canon every quizzer knows", 2: "Solid pub-quiz knowledge", 3: "Where good teams pull ahead", 4: "Quiz-bowl territory"};
+const PATH_LVD = {1: [1], 2: [1, 2], 3: [2, 3], 4: [3, 4]};
+const pqLearned = k => { const P = pubLoad(), c = P.cards[k]; return !!P.seen[k] && !(c && c[1] < 1); };
+const pqMastered = k => (pubLoad().cards[k]?.[1] || 0) >= 21;
+function pathCount(lv, cat) {
+  const ids = (PQB?.pathIds?.[lv] || []).filter(k => !cat || PQB.items[k].cat === cat);
+  let learned = 0, mastered = 0; for (const k of ids) { if (pqLearned(k)) learned++; if (pqMastered(k)) mastered++; }
+  return {n: ids.length, learned, mastered};
+}
+const pathOpen = lv => { if (lv <= 1) return true; const P = pubLoad(); if (P.pskip?.[lv]) return true; const c = pathCount(lv - 1); return c.n && c.learned / c.n >= .6; };
+function pqNextPath() {
+  const B = PQB, P = pubLoad(), cat = PQ.pcat, recent = PQ.list.slice(-6); PQ.pn++;
+  const inCat = k => !cat || B.items[k].cat === cat;
+  const due = pubDueKeys().filter(k => !recent.includes(k) && inCat(k));
+  let k = null;
+  if (due.length && PQ.pn % 2 === 0) k = due[0];
+  if (!k && PQ.pn % 4 === 0) {   // a real pub question at this level
+    const lvd = PATH_LVD[PQ.plv];
+    const pool = B.keys.filter(x => { const it = B.items[x]; return !it.path && !it.list && !P.seen[x] && !P.bad[x] && lvd.includes(it.d) && inCat(x); });
+    if (pool.length) k = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (!k) {   // a new fact: the topic you've had least of this session, its most famous unseen fact
+    const ids = B.pathIds[PQ.plv].filter(x => !P.seen[x] && !P.bad[x] && inCat(x) && !PQ.list.includes(x));
+    if (ids.length) {
+      const byCat = {}; for (const x of ids) (byCat[B.items[x].cat] ||= []).push(x);
+      const cats = Object.keys(byCat).sort((a, b) => (PQ.picks[a] || 0) - (PQ.picks[b] || 0) || Math.random() - .5);
+      k = byCat[cats[0]][0]; PQ.picks[cats[0]] = (PQ.picks[cats[0]] || 0) + 1;
+    }
+  }
+  if (!k && due.length) k = due[0];
+  if (!k && PQ.plv < 4) { toastF(`${PATHN[PQ.plv]}${cat ? " · " + cat : ""}: every fact seen. On to ${PATHN[PQ.plv + 1]}!`); PQ.plv++; if (!cat) { P.pl = Math.max(P.pl || 1, PQ.plv); pubSave(); } return pqNextPath(); }
+  if (!k) { const ids = B.pathIds[PQ.plv].filter(x => inCat(x) && !recent.includes(x)); k = ids[Math.floor(Math.random() * ids.length)]; }
+  PQ.list.push(k); return k;
+}
+function pqWeakKeys() {   // cards you keep missing first, then recent misses
+  const P = pubLoad(), B = PQB, out = [];
+  Object.entries(P.cards).filter(([k, c]) => B.items[k] && c[3] >= 1).sort((a, b) => b[1][3] - a[1][3] || a[1][1] - b[1][1]).forEach(([k]) => out.push(k));
+  (P.ml || []).forEach(([k]) => { if (B.items[k] && !out.includes(k)) out.push(k); });
+  return out;
+}
+const pqSegHTML = () => { const t = PQS.tab || "path";
+  return `<div class="pqseg four">${[["path", "Trivia Path", "learn the canon, level by level"], ["topics", "By topic", "real pub and quiz bowl questions"], ["lists", "Lists", "themed lists to learn"], ["stats", "Stats", "strengths and weak spots"]]
+    .map(([k, n, s]) => `<button class="${t === k ? "on" : ""}" data-do="pqTab" data-arg="${k}">${n}<small>${s}</small></button>`).join("")}</div>`; };
+const pqRing = (f, col, lab) => `<span class="pqring" style="--p:${Math.round(100 * f)};--sc:${col}"><b>${lab}</b></span>`;
+function pqPathView(el, head, due) {
+  const P = pubLoad(), B = PQB; if (!P.pl) P.pl = 1;
+  const cur = P.pl, cc = pathCount(cur), pct = cc.n ? cc.learned / cc.n : 0, sel = PQS.plv || cur;
+  const lvls = [1, 2, 3, 4].map(l => { const c = pathCount(l), open = pathOpen(l);
+    return `<button class="pqlvl ${l === sel ? "on" : ""} ${open ? "" : "lock"} ${l === cur ? "cur" : ""}" data-do="pqPathSel" data-arg="${l}">
+      ${pqRing(c.n ? c.learned / c.n : 0, ["", "#6ee07a", "#4f9de8", "#c77dff", "#ff5d73"][l], open ? `${c.n ? Math.round(100 * c.learned / c.n) : 0}%` : "&#128274;")}
+      <div><span class="kick">Level ${l}</span><b>${PATHN[l]}</b><small>${fmt(c.learned)} of ${fmt(c.n)} learned · ${fmt(c.mastered)} mastered</small></div></button>`; }).join("");
+  const sc = pathCount(sel), sOpen = pathOpen(sel);
+  const cats = PQ_CATS.map(c => ({c, ...pathCount(sel, c)})).filter(x => x.n);
+  const tiles = cats.map((t, i) => `<button class="pqt" style="--sc:${PQ_COL[t.c] || "#9aa8bc"};--i:${i}" data-do="pqGo" data-arg="path:${sel}:${esc(t.c)}" ${sOpen ? "" : "disabled"}>
+      <span class="pqti"></span><b>${esc(t.c)}</b><small>${t.learned}/${t.n} learned${t.mastered ? ` · ${t.mastered} mastered` : ""}</small>
+      <i class="gx-pb"><i style="width:${(100 * t.learned / t.n).toFixed(1)}%"></i></i></button>`).join("");
+  el.innerHTML = head + `${pqSegHTML()}
+    <div class="pqhero" style="--sc:${["", "#6ee07a", "#4f9de8", "#c77dff", "#ff5d73"][cur]}">
+      <div class="pqhero-l">${pqRing(pct, "var(--sc)", `${Math.round(100 * pct)}%`)}<div><span class="kick">You're on level ${cur}</span><h3>${PATHN[cur]}</h3>
+        <div class="mut">${PATHB[cur]}. ${fmt(cc.learned)} of ${fmt(cc.n)} learned${due ? ` · <span class="hdue">${due} due</span>` : ""}</div></div></div>
+      <button class="btn pqgo" data-do="pqGo" data-arg="path:${cur}">Keep going &rarr;</button></div>
+    <div class="pqlvls">${lvls}</div>
+    <div class="hmh" style="margin:18px 0 8px"><span>${PATHN[sel]} by topic</span><span class="mut tiny" style="text-transform:none;letter-spacing:0">${sOpen ? `${fmt(sc.learned)} of ${fmt(sc.n)} learned` : `Opens when ${PATHN[sel - 1]} is 60% learned`}</span></div>
+    ${sOpen ? "" : `<div class="pqlock">Not open yet. <button class="btn sec" data-do="pqUnlock" data-arg="${sel}">Skip ahead to ${PATHN[sel]}</button></div>`}
+    ${sOpen && sel !== cur ? `<div class="btns" style="margin-bottom:10px"><button class="btn" data-do="pqGo" data-arg="path:${sel}">Play ${PATHN[sel]} &rarr;</button><button class="btn sec" data-do="pqPathLv" data-arg="${sel}">Make ${PATHN[sel]} my level</button></div>` : ""}
+    <div class="pqtopics">${tiles}</div>
+    <div class="mut tiny" style="margin-top:12px">Keep going mixes your due reviews, new facts from every topic (most famous first) and real pub questions at your level. Anything you miss comes back a few questions later, then in your reviews.</div>
+    <div class="mut tiny" style="margin-top:14px;text-align:center">${esc(B.pathCredit)} Questions: ${esc(B.credit)}</div>`;
+}
+function pqStatsView(el, head) {
+  const P = pubLoad(), B = PQB, now = Date.now();
+  const tot = (P.right || 0) + (P.wrong || 0), acc = tot ? Math.round(100 * P.right / tot) : 0;
+  const days = P.days || {}, dkeys = Object.keys(days).sort();
+  let streak = 0; { const d = new Date(); for (let i = 0; i < 400; i++) { const k = d.toISOString().slice(0, 10), x = days[k]; if (x && x[0]) streak++; else if (i) break; d.setDate(d.getDate() - 1); } }
+  const learned = Object.values(B.pathIds).flat().filter(pqLearned).length, allF = Object.values(B.pathIds).flat().length, mast = Object.values(B.pathIds).flat().filter(pqMastered).length;
+  const tiles = [[fmt(tot), "questions answered"], [acc + "%", "right overall"], [streak, `day streak`], [fmt(learned), `of ${fmt(allF)} Path facts learned`], [fmt(mast), "mastered"], [fmt(pubDue()), "reviews due"]]
+    .map(([v, l]) => `<div class="pqst"><b>${v}</b><small>${l}</small></div>`).join("");
+  // activity heatmap: the last 18 weeks
+  const cells = []; { const d = new Date(); d.setDate(d.getDate() - 7 * 18 + 1 - ((d.getDay() + 6) % 7)); for (let i = 0; i < 7 * 18 + ((new Date().getDay() + 6) % 7); i++) { const k = d.toISOString().slice(0, 10), x = days[k] || [0, 0];
+    const lv = x[0] === 0 ? 0 : x[0] < 10 ? 1 : x[0] < 30 ? 2 : x[0] < 60 ? 3 : 4; cells.push(`<i class="h${lv}" title="${k}: ${x[0]} answered, ${x[1]} right"></i>`); d.setDate(d.getDate() + 1); } }
+  // strengths and weak spots by topic (real questions and Path facts together)
+  const cs = Object.entries(P.cs || {}).filter(([c, v]) => v[1] >= 5).map(([c, v]) => ({c, r: v[0] / v[1], n: v[1]})).sort((a, b) => b.r - a.r);
+  const bars = cs.map((x, i) => `<div class="pqbar ${i < 3 && cs.length > 5 ? "str" : i >= cs.length - 3 && cs.length > 5 ? "weak" : ""}" style="--sc:${PQ_COL[x.c] || "#9aa8bc"}"><span>${esc(x.c)}</span><i><em style="width:${(100 * x.r).toFixed(1)}%"></em></i><b>${Math.round(100 * x.r)}%</b><small>${x.n}</small></div>`).join("");
+  const strong = cs.slice(0, 3).map(x => x.c), weak = cs.length > 3 ? cs.slice(-3).reverse().map(x => x.c) : [];
+  // Path progress per level, stacked learned / mastered
+  const lvbars = [1, 2, 3, 4].map(l => { const c = pathCount(l); return `<div class="pqlbar"><span>${PATHN[l]}</span><i><em class="m" style="width:${(100 * c.mastered / Math.max(1, c.n)).toFixed(1)}%"></em><em class="l" style="width:${(100 * (c.learned - c.mastered) / Math.max(1, c.n)).toFixed(1)}%"></em></i><small>${fmt(c.learned)} / ${fmt(c.n)}</small></div>`; }).join("");
+  const weakK = pqWeakKeys().slice(0, 10);
+  el.innerHTML = head + `${pqSegHTML()}
+    <div class="pqsts">${tiles}</div>
+    <div class="pqstg">
+      <div class="card"><div class="kick">Strengths and weak spots</div>${cs.length ? `<div class="pqbars">${bars}</div>
+        <div class="pqsw">${strong.length ? `<div><span class="mut tiny">Strongest</span><b>${strong.map(esc).join(", ")}</b></div>` : ""}${weak.length ? `<div><span class="mut tiny">Weakest</span><b>${weak.map(esc).join(", ")}</b></div>` : ""}</div>
+        ${weak.length ? `<div class="btns">${weak.map(c => `<button class="btn sec" data-do="pqGo" data-arg="path:${P.pl || 1}:${esc(c)}">Drill ${esc(c)}</button>`).join("")}</div>` : ""}` : `<div class="mut" style="margin-top:8px">Answer at least 5 questions in a topic to see how you're doing in it.</div>`}</div>
+      <div class="card"><div class="kick">Trivia Path</div><div class="pqlbars">${lvbars}</div><div class="pqkey"><span><i class="m"></i>Mastered</span><span><i class="l"></i>Learned</span></div>
+        <div class="kick" style="margin-top:16px">Activity, last 18 weeks</div><div class="pqheat">${cells.join("")}</div>${dkeys.length ? "" : `<div class="mut tiny">Tracking started today.</div>`}</div>
+    </div>
+    <div class="card"><div class="kick">Your trickiest questions</div>${weakK.length ? `<div class="pqweak">${weakK.map(k => { const it = B.items[k], c = P.cards[k]; return `<div><span>${esc(it.q)}</span><b>${esc(it.a)}</b>${c && c[3] > 1 ? `<small>missed ${c[3]}x</small>` : ""}</div>`; }).join("")}</div>
+      <div class="btns"><button class="btn" data-do="pqGo" data-arg="weak">Drill my weak spots &rarr;</button></div>` : `<div class="mut" style="margin-top:8px">Nothing yet. Questions you miss show up here.</div>`}</div>`;
+}
 function renderPQ0() {
   const P = pubLoad(), B = PQB, el = $("#pqin"); if (!el || !PQ) return;
   try { hudGlobal(); } catch {}
   const due = pubDue(), today = P.daily[xpToday()];
   const r10 = PQ.res ? PQ.res.filter(r => r[1]).length : 0;
-  const lv = PQ.end ? 1 : !PQ.mode ? .82 : PQ.mode !== "endless" && PQ.list?.length ? Math.max(.08, Math.min(1, (PQ.ptr - (PQ.done ? 0 : 1)) / PQ.list.length)) : r10 ? ((r10 - 1) % 10 + 1) / 10 : .08;
+  const lv = PQ.end ? 1 : !PQ.mode ? .82 : PQ.mode !== "endless" && PQ.mode !== "path" && PQ.list?.length ? Math.max(.08, Math.min(1, (PQ.ptr - (PQ.done ? 0 : 1)) / PQ.list.length)) : r10 ? ((r10 - 1) % 10 + 1) / 10 : .08;
   const pst = PQ.end ? "ok" : PQ.done ? (PQ.right ? "ok" : "no") : "";
-  const head = `<div class="lbhead"><div class="pqhd">${pqPint(lv, pst)}<div><div class="kick">Pub Quiz</div><h2>${PQ.mode && !PQ.end ? esc(PQ.mode === "quiz" ? B.set[PQ.qid].title : PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : PQ.cat || "Endless") : "Pub Quiz"}</h2>
+  const head = `<div class="lbhead"><div class="pqhd">${pqPint(lv, pst)}<div><div class="kick">Pub Quiz</div><h2>${PQ.mode && !PQ.end ? esc(PQ.mode === "quiz" ? B.set[PQ.qid].title : PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : PQ.mode === "weak" ? "Weak spots" : PQ.mode === "path" ? `${PATHN[PQ.plv]}${PQ.pcat ? " · " + PQ.pcat : ""}` : PQ.cat || "Endless") : "Pub Quiz"}</h2>
       <div class="mut tiny" style="margin-top:4px">${fmt(P.xp)} XP · ${fmt(P.right)} right · ${due} review${due === 1 ? "" : "s"} due</div></div></div>
       <div class="row" style="gap:8px">${PQ.mode ? `<button class="btn sec" data-do="pqHome">Menu</button>` : ""}<button class="lbx" data-do="closePQ" aria-label="Close">&times;</button></div></div>`;
   if (PQ.end) {
@@ -6434,7 +6571,9 @@ function renderPQ0() {
     return;
   }
   if (!PQ.mode) {   // menu: pick a level, then a topic to practise endlessly (or everything); Lists to learn underneath
-    const lv = B.lv, isT = PQS.tab !== "lists", real = k => !B.items[k].list;
+    if (PQS.tab === "path" || !PQS.tab) return pqPathView(el, head, due);
+    if (PQS.tab === "stats") return pqStatsView(el, head);
+    const lv = B.lv, isT = PQS.tab !== "lists", real = k => !B.items[k].list && !B.items[k].path;
     const inLvl = k => !PQLVL || B.items[k].d === PQLVL;
     const topics = PQ_CATS.map(c => { const ks = B.keys.filter(k => real(k) && B.items[k].cat === c); if (!ks.length) return null;
       const lk = ks.filter(inLvl), seen = lk.filter(k => P.seen[k]).length, cs = P.cs?.[c] || [0, 0], d = ks.filter(k => P.cards[k] && P.cards[k][0] <= Date.now()).length;
@@ -6466,12 +6605,12 @@ function renderPQ0() {
         <div class="pqgrid">${view.map(tile).join("")}</div>`;
     }
     el.innerHTML = head + `${due ? `<button class="pqrev" data-do="pqGo" data-arg="review"><b>${due} to review</b><span>Questions you missed, back for another go</span><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
-      <div class="pqseg"><button class="${isT ? "on" : ""}" data-do="pqTab" data-arg="topics">Practise by topic<small>real pub and quiz bowl questions</small></button><button class="${!isT ? "on" : ""}" data-do="pqTab" data-arg="lists">Lists to learn<small>themed lists we wrote</small></button></div>
+      ${pqSegHTML()}
       ${body}
       <div class="mut tiny" style="margin-top:18px;text-align:center">${esc(B.credit)}</div>`;
     return;
   }
-  const it = PQ.it, n = PQ.mode === "endless" ? null : PQ.list.length, c = P.cards[it.k];
+  const it = PQ.it, n = PQ.mode === "endless" || PQ.mode === "path" ? null : PQ.list.length, c = P.cards[it.k];
   const rt = PQ.retry.length + (PQ.done && !PQ.right ? 0 : 0), prog = (n ? `<div class="pqprog"><i style="width:${100 * (PQ.ptr - (PQ.isRetry ? 0 : 1)) / n}%"></i></div><div class="mut tiny">${Math.min(PQ.ptr, n)} of ${n}` : `<div class="mut tiny">${PQ.res.filter(r => r[1]).length} right this session · ${PQ.res.length} played`) + (rt ? ` · <b style="color:var(--sc)">${rt} to retry</b>` : "") + `</div>`;
   const verdict = !PQ.done ? "" : `<div class="pqv ${PQ.right ? "ok" : "no"}">${PQ.right ? `Right! +${PQ.gain || 0} XP` : PQ.typed ? "Not quite" : "The answer"}</div>
     <div class="pqa">${esc(it.a)}</div>${PQ.typed && PQ.right && PQ.judge !== "exact" ? `<div class="pqacc">${PQ.judge === "yours" ? "You've had this answer accepted before" : PQ.judge === "taken" ? "Accepted, and it'll count from now on" : "Close enough, we'll accept that"}: <b>${esc(PQ.typed)}</b></div>` : ""}${PQ.typed && !PQ.right ? `<div class="mut tiny">You said: ${esc(PQ.typed)}</div>` : ""}${(it.alts || []).length ? `<div class="mut tiny">Also accepted: ${it.alts.slice(0, 4).map(esc).join(" · ")}</div>` : ""}${it.fact ? `<div class="mut" style="margin-top:6px">${esc(it.fact)}</div>` : ""}
@@ -6499,10 +6638,13 @@ Object.assign(ACT, {
   openAbout: () => openAbout(), closeAbout, abSel: id => { ABSEL = ABSEL === id ? null : id; renderAbout(); }, abGo: id => { const x = ABOUT_SIGNS.find(s => s.id === id); closeAbout(); x?.go?.(); },
   pqHome: () => { PQ = {tab: "home", qcat: PQ?.qcat}; renderPQ(); setTimeout(() => { PQJUST = null; }, 100); },
   pqCat: c => { PQS.lcat = c; pqSaveView(); renderPQ(); },
-  pqTab: t => { PQS.tab = t === "lists" ? "lists" : "topics"; pqSaveView(); renderPQ(); },
+  pqTab: t => { PQS.tab = ["lists", "topics", "path", "stats"].includes(t) ? t : "path"; pqSaveView(); renderPQ(); },
+  pqPathLv: l => { const P = pubLoad(); P.pl = +l; pubSave(); renderPQ(); },
+  pqUnlock: l => { const P = pubLoad(); (P.pskip ||= {})[l] = 1; P.pl = +l; pubSave(); renderPQ(); },
   pqRCat: c => { PQS.cat = c; pqSaveView(); renderPQ(); },
   pqRLvl: d => { PQS.lvl = +d; pqSaveView(); renderPQ(); },
   pqLvl: d => { PQLVL = +d; pqSaveView(); renderPQ(); },
+  pqPathSel: l => { PQS.plv = +l; pqSaveView(); renderPQ(); },
   pqGo: v => { const [m, ...rest] = v.split(":"); pqStart(m, rest.join(":") || null); },
   pqSubmit: () => pqAnswer($("#pqans")?.value || ""),
   pqSkip: () => pqAnswer(null),
