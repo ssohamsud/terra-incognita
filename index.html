@@ -391,6 +391,18 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 #world.pano .cloud{fill:#9fb3cf;opacity:.12;animation:drift linear infinite}@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(2400px)}}
 #world.pano .gl{stroke:#9fb3cf;stroke-opacity:.12;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}#world.pano .gt{fill:#9fb3cf;opacity:.45;font:600 8px var(--sans)}
 #world.pano .ground{fill:#9fb3cf;opacity:.25}#world.pano .rl{font:800 11px var(--sans);letter-spacing:.2em;text-anchor:middle;opacity:.85}
+/* Montes on the satellite map (mountains/build_mountains_map.py): NASA Blue Marble imagery, peaks keep a constant screen size via --mtk (set in setVB) */
+#world.mtmap .sea{fill:#06101a}#world.mtmap .sat{pointer-events:none}
+#world.mtmap .grat path{fill:none;stroke:#fff;stroke-opacity:.06;stroke-width:.5px;vector-effect:non-scaling-stroke}
+#world.mtmap .bd{fill:none;stroke:#fff;stroke-opacity:.3;stroke-width:.55px;vector-effect:non-scaling-stroke;pointer-events:none}
+#world.mtmap .mt .mk{transform:scale(var(--mtk,1));transform-box:view-box;transform-origin:0 0}
+#world.mtmap .mt .hit{fill:transparent}
+#world.mtmap .mt .pk{fill:rgba(20,30,48,.82);stroke:#fff;stroke-width:1.1px}
+#world.mtmap .mt:hover .pk{fill:#3d5276}
+#world.mtmap .mt .ml{font:700 6.5px var(--sans);stroke:#06101a;stroke-width:2.4px}
+#world.mtmap .mt .me{font:600 5px var(--sans);stroke:#06101a}
+#world.mtmap .mt.ask .pk{filter:drop-shadow(0 0 4px var(--hi))}
+
 #world .mt{cursor:pointer}#world .mt .pk{fill:#2a3a55;stroke:#0b1220;stroke-width:1px;vector-effect:non-scaling-stroke;transition:fill .4s}
 #world .mt:hover .pk{fill:#36496a}#world .mt .snow{fill:#e8eef7;opacity:.85;pointer-events:none}
 #world .mt.s1 .pk{fill:var(--learn)}#world .mt.s2 .pk{fill:var(--known)}#world .mt.s3 .pk{fill:var(--mast)}#world .mt.s4 .pk{fill:var(--cont)}
@@ -2275,7 +2287,7 @@ async function loadMap() {
   setVB({x: WORLD[0], y: WORLD[1], w: WORLD[2], h: WORLD[3]});
   wireMap();
 }
-function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); }
+function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); }
 let anim;
 function flyTo(v, ms = 600) {
   cancelAnimationFrame(anim);
@@ -2437,7 +2449,7 @@ function renderStudyHome() {
     ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
-    <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is" : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
+    <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the satellite map, with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
     <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
@@ -2546,7 +2558,7 @@ function renderStudy() {
   } else {
     const ok = s.typed === null ? null : s.typed;
     const sug = ok === true ? 3 : ok === false ? 1 : 0;
-    h += `${MTNG ? `<div class="mtmini" id="mtmini"></div>` : ""}<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG ? "" : ` · ${a.p}% of JetPunk players get this`}</div>
+    h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG ? "" : ` · ${a.p}% of JetPunk players get this`}</div>
       ${ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
       <div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>
       <div class="notehd"><span>Your note on ${esc(a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
@@ -2567,7 +2579,7 @@ function reveal(raw) {
   const s = study; if (!s || s.shown) return;
   s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
   if (FLAGG || POPG || APTG || LMG || EVG || RAGAG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
-  if (MTNG) setTimeout(() => mtMini(G.answers[s.n]), 0);
+  if (MTNG && G.kind !== "mtnmap") setTimeout(() => mtMini(G.answers[s.n]), 0);
   if (LBLD) lbl(s.n, true);
   render();
 }
@@ -7221,6 +7233,6 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=1">
-<script>window.GAMES_V = 1;</script>
-<script src="games.js?v=1"></script>
+<link rel="stylesheet" href="games.css?v=2">
+<script>window.GAMES_V = 2;</script>
+<script src="games.js?v=2"></script>
