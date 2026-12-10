@@ -742,8 +742,8 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .gx-rank{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ec) 30%,var(--line));
   background:color-mix(in srgb,var(--panel2) 70%,transparent);backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .2s,transform .2s}
 .gx-rank:hover{border-color:var(--ec);transform:translateY(-1px)}.gx-rank .emb{width:46px;height:46px}.gx-rank b{font:800 16px var(--serif)}.gx-rank small{font-size:11.5px}.gx-rank .hx-bar{width:180px;margin:6px 0 5px}
-.gx-lands{left:36px;bottom:34px;display:flex;flex-direction:column;gap:2px}
-.gx-land{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer;font:600 13px var(--sans,Inter,system-ui);text-align:left;transition:color .2s,background .2s,transform .2s}
+.gx-lands{left:36px;bottom:34px;display:flex;flex-direction:column;gap:14px}.gx-lg{display:flex;flex-direction:column;gap:0}.gx-lg small{font:700 10px var(--sans,Inter,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--dim,var(--mut));opacity:.7;padding:0 0 3px 8px}
+.gx-land{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 8px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer;font:600 13px var(--sans,Inter,system-ui);text-align:left;transition:color .2s,background .2s,transform .2s}
 .gx-land i{width:8px;height:8px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 18%,transparent);transition:transform .2s}
 .gx-land:hover,.gx-land.on{color:var(--ink);background:color-mix(in srgb,var(--sc) 10%,transparent)}.gx-land:hover i,.gx-land.on i{transform:scale(1.3)}
 .gx-bottom{left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -773,7 +773,7 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .gx-row.soon{opacity:.45;cursor:default;border-style:dashed}.gx-row.soon:hover{transform:none}
 .gx-acts{display:flex;gap:8px;flex-wrap:wrap}.gx-note{margin-top:14px;font-size:13px}
 @media (max-width:760px){.gx-top{left:18px;top:16px}.gx-top h1{font-size:28px;margin-bottom:8px}.gx-rank .hx-bar{width:120px}
-  .gx-lands{left:0;right:0;bottom:92px;flex-direction:row;overflow-x:auto;padding:0 14px}.gx-land{white-space:nowrap}
+  .gx-lands{left:0;right:0;bottom:92px;flex-direction:row;overflow-x:auto;padding:0 14px}.gx-lg{flex-direction:row}.gx-lg small{display:none}.gx-land{white-space:nowrap}
   .gx-panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:58%}.gx-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.gx-row{animation:none}}
 
@@ -7478,7 +7478,10 @@ function renderHome() {
       <button class="gx-rank" data-do="openPB" style="--ec:${g.rank[2]}">${emblem(g.L, g.rank[2])}<div><b style="color:${g.rank[2]}">${g.rank[1]}</b><span class="mut"> · level ${g.L}</span>
         <div class="hx-bar"><i style="--w:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div><small class="mut">${fmt(g.xp)} XP · ${fmt(g.known)} known</small></div></button>
       <button class="gx-purse px" data-do="openShop" title="Spend your Aurei at the Outpost">${avatarSVG(shLoad().eq, false, "avs")}<span>${auAmt(wallet().bal)}<small>The Outpost</small></span></button></div>
-    <nav class="gx-lands">${GX.lands.map((L, i) => `<button class="gx-land" style="--sc:${L.col};--i:${i}" data-do="gxGo" data-arg="${L.id}"><i></i>${esc(L.name)}</button>`).join("")}</nav>
+    <nav class="gx-lands">${(() => { const btn = (L, i) => `<button class="gx-land" style="--sc:${L.col};--i:${i}" data-do="gxGo" data-arg="${L.id}"><i></i>${esc(L.name)}</button>`;
+      // decluttered (Soham, 10 Dec): two short groups; the Outpost (purse, top) and Reviews (Study today, bottom) already have their own buttons
+      const learn = GX.lands.filter(L => SECTIONS.some(sc => sc.id === L.id)), play = ["pub", "exp", "games"].map(id => GX.lands.find(L => L.id === id || L.kind === id)).filter(Boolean);
+      return `<div class="gx-lg"><small>Learn</small>${learn.map(btn).join("")}</div><div class="gx-lg"><small>Play</small>${play.map(btn).join("")}</div>`; })()}</nav>
     <div class="gx-bottom"><button class="gx-cta" data-do="studyToday"><span>${due ? "Study today" : "Learn something new"}</span>${due ? `<b>${fmt(due)} due</b>` : ""}<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="gx-hint mut">Drag to spin · click a land to explore</div></div>
     <aside class="gx-panel" id="gxpanel"></aside><div class="gx-tip" id="gxtip" hidden></div></div>`;
