@@ -1,7 +1,8 @@
 /* ================================================================== THE QUIZ CRAWL
    A pub quiz crawl across the Tube: a pub at every Underground station (pubs.json, 270 in 13 areas), each with a theme and three rival
    teams, sharper the further from the West End. Top two opens the pubs next door; a win = 1-3 stars (margin 5+ / 10+ without choices). A night = 6 rounds: General knowledge, Picture round (flags + landmark photos), Geography from YOUR decks,
-   Lightning (12 s a question, 1 point each), the pub's Specialist round, and a Final wager.
+   Lightning (12 s a question, 1 point each), the pub's Specialist round, Closest Wins (estimates: closest team 3, second 1) and a Final wager.
+   Misses on pub-bank questions go to Pub Quiz > Reviews (pqCrawl); 'I was right' flips a verdict and accepts that answer from then on.
    BETTING THAT STAYS FUN: in the 4-question rounds you hold beer mats 1-4 and must use each mat once. You place a mat
    BEFORE the question appears, seeing only its category + difficulty, so you bet on what you know about a topic, not on a
    question you've already read. Before the night you pick a JOKER round (double points). The Final is the one free bet:
@@ -14,14 +15,19 @@
 const K = window.GAMEKIT, {sfx, gEarn, gStat, gSave, rnd, pick, shuffle, wait, auTag, burst, floatTxt, shake, randEq, figure, clamp} = K, QPK = K.qp;
 let PUBS = [], PM = null;   // pubs.json: 270 pubs, one per Underground station, in 13 London areas (jarvis/geo/pubs/build_pubs.py)
 const CATS = ["Science", "Film & TV", "Books", "Geography", "History", "Music", "Society & Culture", "Food & Drink", "General", "Sport"];
-const ROUNDS = [
-  {id: "gk", name: "General Knowledge", n: 4, mats: true, blurb: "Anything goes."},
-  {id: "pic", name: "Picture Round", n: 4, mats: true, blurb: "Flags and famous landmarks."},
-  {id: "geo", name: "Geography", n: 4, mats: true, blurb: "Straight from the decks you're learning."},
-  {id: "fast", name: "Lightning Round", n: 6, mats: false, blurb: "12 seconds a question, a point each. No mats."},
-  {id: "spec", name: "Specialist", n: 4, mats: true, blurb: "Tonight's theme."},
-  {id: "fin", name: "The Final", n: 1, mats: false, blurb: "One question. Wager what you like."},
-];
+// every round comes from the shared pub quiz bank (fair for everyone, nothing depends on which decks you study).
+// A night: General Knowledge, two topic rounds that change every night, Lightning, the pub's Specialist, Closest Wins, the Final.
+let ROUNDS = [];
+function nightRounds(P) {
+  const two = shuffle(CATS.filter(c => c !== P.theme && c !== "General")).slice(0, 2);
+  return [
+    {id: "gk", name: "General Knowledge", n: 4, mats: true, blurb: "Anything goes."},
+    ...two.map(c => ({id: "cat", cat: c, name: c, n: 4, mats: true, blurb: "Tonight's topic round."})),
+    {id: "fast", name: "Lightning Round", n: 6, mats: false, blurb: "12 seconds a question, a point each. No mats."},
+    {id: "spec", name: "Specialist", n: 4, mats: true, blurb: P.theme},
+    {id: "est", name: "Closest Wins", n: 3, mats: false, blurb: "Estimates. Closest team scores 3, second closest 1."},
+    {id: "fin", name: "The Final", n: 1, mats: false, blurb: "One question. Wager what you like."}];
+}
 const LVL = {1: "Easy", 2: "Medium", 3: "Hard"};
 const GEO_DECKS = new Set(["world", "cur", "cap", "flag", "city", "riv", "sea", "mtn", "pop", "iso", "tel", "apt", "lm"]);
 const PC = {root: null, N: null, bank: null, flags: null, lm: null, lmimg: null, timer: null};
@@ -35,9 +41,7 @@ const starsOf = i => rec(i)?.stars || 0;
 /* ---------------------------------------------------------------- data */
 async function loadAll() {
   if (!PC.bank) { const b = await pubBank(); PC.bank = Object.values(b.items).filter(it => !it.list && it.d <= 3 && !it.ctx); }
-  if (!PC.flags) { try { await K.bpLoad(); PC.flags = (await (await fetch("flags.json")).json()).answers.filter(a => K.BP.flags?.[a.code]); const fame = Object.fromEntries((K.BP.data || []).map(r => [r.code, r.fame])); PC.flags.forEach(a => a.fame = fame[a.code] ?? 20); } catch { PC.flags = []; } }
   if (!PM) { PM = await (await fetch("pubs.json")).json(); PUBS = PM.pubs; }
-  if (!PC.lm) { fetch("landmarks.json").then(r => r.json()).then(d => { PC.lm = d.answers; }).catch(() => {}); fetch("lmimg.json").then(r => r.json()).then(d => { PC.lmimg = d; }).catch(() => {}); PC.lm = PC.lm || null; }
 }
 const tierOf = i => { const lv = PUBS[i]?.lv || 1; return lv <= 6 ? 0 : lv <= 13 ? 1 : 2; };
 const dPick = i => { const t = tierOf(i), r = Math.random(); return t === 0 ? (r < .45 ? 1 : 2) : t === 1 ? (r < .15 ? 1 : r < .7 ? 2 : 3) : (r < .45 ? 2 : 3); };
@@ -78,18 +82,68 @@ async function deckQs(N, n) {
 async function roundQs(N, r) {
   const i = N.i, P = PUBS[i];
   if (r.id === "gk") return Array.from({length: 4}, () => pubQ(N, pick(CATS.filter(c => c !== P.theme)), dPick(i)));
-  if (r.id === "pic") { const d = () => Math.min(3, dPick(i)); return shuffle([flagQ(N, d()), flagQ(N, d()), lmQ(N, d()), lmQ(N, d())]); }
-  if (r.id === "geo") return deckQs(N, 4);
+  if (r.id === "cat") return Array.from({length: 4}, () => pubQ(N, r.cat, dPick(i)));
   if (r.id === "fast") return Array.from({length: 6}, () => pubQ(N, pick(CATS), Math.random() < .6 ? 1 : 2));
   if (r.id === "spec") return Array.from({length: 4}, () => pubQ(N, P.theme, dPick(i)));
+  if (r.id === "est") return [estQ(N), estQ(N), estQ(N)];
   return [pubQ(N, pick(CATS), tierOf(i) === 0 ? 2 : 3)];
+}
+
+// CLOSEST WINS: estimation questions nobody knows exactly. [question, answer, unit, year?]. The closest team scores 3, second closest 1.
+const EST = [
+["How tall is the Eiffel Tower, antennas included?", 330, "metres"], ["How tall is Mount Everest?", 8849, "metres"], ["How tall is the Burj Khalifa?", 828, "metres"],
+["How tall is the Shard in London?", 310, "metres"], ["How tall is Ben Nevis?", 1345, "metres"], ["How tall is the Elizabeth Tower (Big Ben's tower)?", 96, "metres"],
+["How tall is the Statue of Liberty, ground to torch?", 93, "metres"], ["How high is Angel Falls, the world's tallest waterfall?", 979, "metres"],
+["How deep is the deepest point of the Mariana Trench?", 10935, "metres"], ["How deep is Lake Baikal at its deepest?", 1642, "metres"],
+["How long is the River Thames?", 346, "km"], ["How long is the Nile?", 6650, "km"], ["How long is the Channel Tunnel?", 50, "km"],
+["How far is London from New York, as the crow flies?", 5570, "km"], ["How far is London from Paris, as the crow flies?", 344, "km"],
+["How far is London from Edinburgh, as the crow flies?", 534, "km"], ["How far is London from Sydney, as the crow flies?", 16990, "km"],
+["How far away is the Moon, on average?", 384400, "km"], ["How far away is the Sun, on average?", 149600000, "km"], ["How far is it around the Earth at the equator?", 40075, "km"],
+["What is the diameter of the Earth?", 12742, "km"], ["How fast does light travel?", 299792, "km per second"], ["How fast does sound travel through air at 20°C?", 343, "metres per second"],
+["How long is a marathon?", 42195, "metres"], ["How long is the Golden Gate Bridge, end to end?", 2737, "metres"], ["How many steps are there from the ground to the top of the Eiffel Tower?", 1665, "steps"],
+["What is the wingspan of a Boeing 747-400?", 64.4, "metres"], ["How long is the pitch at Wembley Stadium?", 105, "metres"],
+["How many people live in Iceland?", 390000, "people"], ["How many people lived in London at the 2021 census?", 8800000, "people"], ["How many people live in the UK (2023 estimate)?", 68300000, "people"],
+["How many people live in Australia?", 27000000, "people"], ["How many people live in Canada?", 41000000, "people"], ["How many people live in India?", 1450000000, "people"],
+["How many people live on Earth?", 8200000000, "people"], ["How many people were aboard the Titanic on its maiden voyage?", 2224, "people"], ["How many people can Wembley Stadium seat?", 90000, "seats"],
+["How many seats are there in the House of Commons?", 650, "seats"], ["How many stations are there on the London Underground?", 272, "stations"], ["How long is the London Underground network?", 402, "km"],
+["How many bones are in the adult human body?", 206, "bones"], ["How many bones are in one human hand, wrist included?", 27, "bones"], ["How many neurons are in the human brain?", 86e9, "neurons"],
+["How many cells are in the human body?", 37e12, "cells"], ["How many hairs are on the average human head?", 100000, "hairs"], ["How many times does the human heart beat in a day?", 100000, "beats"],
+["How many litres of blood are in an adult's body?", 5, "litres"], ["How many minutes are there in a non-leap year?", 525600, "minutes"], ["How many seconds are there in a day?", 86400, "seconds"],
+["How many keys does a standard piano have?", 88, "keys"], ["How many islands make up Indonesia?", 17000, "islands"], ["How many lakes are there in Finland?", 188000, "lakes"],
+["How many species of bird are there?", 11000, "species"], ["How many elements are on the periodic table?", 118, "elements"], ["How big is Greenland?", 2166086, "square km"],
+["How big is Wales?", 20779, "square km"], ["How old is the universe?", 13.8, "billion years"], ["How hot is the surface of the Sun?", 5500, "°C"],
+["How much does a £1 coin weigh?", 8.75, "grams"], ["How many national parks are there in the USA?", 63, "parks"], ["How many time zones does Russia span?", 11, "time zones"],
+["Roughly how many artworks did Van Gogh make?", 2100, "artworks"],
+["In what year did the Great Fire of London happen?", 1666, "", 1], ["In what year was the Battle of Hastings?", 1066, "", 1], ["In what year was Magna Carta sealed?", 1215, "", 1],
+["In what year did Columbus first reach the Americas?", 1492, "", 1], ["In what year was Shakespeare born?", 1564, "", 1], ["In what year did Newton publish the Principia?", 1687, "", 1],
+["In what year was the Battle of Waterloo?", 1815, "", 1], ["In what year did Darwin publish On the Origin of Species?", 1859, "", 1], ["In what year did the Eiffel Tower open?", 1889, "", 1],
+["In what year did the Wright brothers first fly?", 1903, "", 1], ["In what year did the Titanic sink?", 1912, "", 1], ["In what year was the first FIFA World Cup?", 1930, "", 1],
+["In what year did people first walk on the Moon?", 1969, "", 1], ["In what year did the Berlin Wall fall?", 1989, "", 1], ["In what year did the first iPhone come out?", 2007, "", 1],
+["In what year did the London Underground open?", 1863, "", 1], ["In what year was the Taj Mahal complex finished?", 1653, "", 1], ["In what year did the Black Death reach England?", 1348, "", 1],
+["In what year did the Romans invade Britain under Claudius (AD)?", 43, "", 1], ["In what year did Queen Victoria come to the throne?", 1837, "", 1], ["In what year was the NHS founded?", 1948, "", 1],
+["In what year did Tim Berners-Lee propose the World Wide Web?", 1989, "", 1]];
+const estFmt = (v, y) => y ? String(Math.round(v)) : v >= 1e12 ? +(v / 1e12).toPrecision(3) + " trillion" : v >= 1e9 ? +(v / 1e9).toPrecision(3) + " billion" : v >= 1e6 ? +(v / 1e6).toPrecision(3) + " million" : (Math.round(v * 100) / 100).toLocaleString("en-GB");
+const estParse = raw => { const s = (typeof pqNums === "function" ? pqNums(raw) : String(raw)).replace(/,/g, ""), m = s.match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+const estErr = (q, g) => g == null ? Infinity : q.year ? Math.abs(g - q.val) : Math.abs(Math.log(Math.max(g, 1e-9) / q.val));
+const estOff = (q, g) => { if (g == null) return "no guess"; if (q.year) { const d = Math.round(Math.abs(g - q.val)); return d === 0 ? "spot on" : `${d} year${d === 1 ? "" : "s"} off`; }
+  const r = g / q.val; return Math.abs(r - 1) < .005 ? "spot on" : r > 1 ? `${r < 2 ? Math.round((r - 1) * 100) + "% over" : (Math.round(r * 10) / 10) + "x too high"}` : `${r > .5 ? Math.round((1 - r) * 100) + "% under" : (Math.round(10 / r) / 10) + "x too low"}`; };
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+function estQ(N) {
+  const seen = new Set(ST().est || []); let pool = EST.map((e, k) => k).filter(k => !N.used.has("e" + k) && !seen.has(k)); if (!pool.length) pool = EST.map((e, k) => k).filter(k => !N.used.has("e" + k));
+  const k = pick(pool), e = EST[k]; N.used.add("e" + k);
+  return {kind: "est", k, cat: "Closest wins", d: 2, val: e[1], unit: e[2], year: !!e[3], answer: (e[3] ? "" : "") + estFmt(e[1], e[3]) + (e[2] ? " " + e[2] : ""), check: () => false,
+    html: `<div class="pc-qt">${esc(e[0])}</div><div class="mut tiny">${e[3] ? "Give a year." : `Answer in ${esc(e[2])}. Words like "8.8 million" or "2k" are fine.`} Nobody knows it exactly: closest team takes 3, second closest 1.</div>`};
+}
+function estRival(R, q) {   // a rival's guess: sharper teams land closer
+  if (q.year) return Math.max(1, Math.min(2026, Math.round(q.val + gauss() * (25 + 170 * (1 - R.acc)))));
+  const g = q.val * Math.pow(10, gauss() * (.5 - .38 * R.acc)); return +g.toPrecision(g >= 100 ? 2 : 3);
 }
 
 /* ---------------------------------------------------------------- rivals */
 function makeRivals(i) {
   const P = PUBS[i], base = .30 + .48 * (P.lv - 1) / 19;   // level 1 (the West End) ~ casual teams, level 20 (end of the lines) ~ sharp ones
   return P.rivals.map((name, k) => ({name, eq: randEq(), score: 0, round: 0, acc: clamp(base + (k - 1) * .06 + (P.lv >= 18 && k === 2 ? .05 : 0), .26, .9),
-    str: shuffle(CATS).slice(0, 2).concat(k === 0 ? [P.theme] : []), joker: 1 + rnd(5) === 3 ? 4 : [0, 1, 2, 4][rnd(4)]}));
+    str: shuffle(CATS).slice(0, 2).concat(k === 0 ? [P.theme] : []), joker: [0, 1, 2, 4, 4, 5][rnd(6)]}));
 }
 const rivalP = (R, q) => clamp(R.acc + (R.str.includes(q.cat) ? .18 : 0) + ({1: .18, 2: 0, 3: -.17}[q.d] || 0), .05, .97);
 function rivalsPlay(N, r, qs) {
@@ -140,8 +194,19 @@ function hub() {
   window.addEventListener("pointerup", PC.pu = e => { if (drag && !drag.moved) { const n = e.target.closest?.(".pc-node"); if (n) selPub(+n.dataset.i); } drag = null; }, {once: false});
   svg.addEventListener("dblclick", e => { const n = e.target.closest(".pc-node"); if (n && unlocked(+n.dataset.i)) pcPub(+n.dataset.i); });
   PC.root.querySelectorAll(".pc-zoom button").forEach(b => b.onclick = () => { const z = +b.dataset.z; if (z) zoom(z); else { PC.vb = fit(PUBS.map((p, i) => i)); setVB(); } });
-  PC.root.querySelectorAll(".pc-area").forEach(b => b.onclick = () => { const k = +b.dataset.a; PC.vb = fit(PUBS.map((p, i) => i).filter(i => PUBS[i].area === k)); setVB(); sfx("click");
-    const o = PUBS.map((p, i) => i).filter(i => PUBS[i].area === k && unlocked(i) && (rec(i)?.stars || 0) < 3).sort((a, b) => PUBS[a].lv - PUBS[b].lv)[0]; if (o != null) selPub(o); });
+  // an area opens a dropdown of its pubs (open / through / conquered / locked); clicking a pub selects it and flies there
+  const areaList = k => { const mem = PUBS.map((p, i) => i).filter(i => PUBS[i].area === k).sort((a, b) => (unlocked(b) - unlocked(a)) || PUBS[a].lv - PUBS[b].lv);
+    const nOpen = mem.filter(unlocked).length;
+    return `<div class="pc-alist"><div class="pc-alh mut tiny">${nOpen} of ${mem.length} open${nOpen < mem.length ? " · finish top two next door to open the rest" : ""}</div>${mem.map(i => { const st = pubState(i).split(" ")[0], r = rec(i);
+      return `<button class="pc-ali ${st} ${PC.sel === i ? "sel" : ""}" data-i="${i}"><i class="k ${st}"></i><span><b>${esc(PUBS[i].st.replace(/ \(.*\)/, ""))}</b><small>${esc(PUBS[i].name)}</small></span><em>${st === "lock" ? "Locked" : st === "open" ? "Open" : st === "silver" ? "Through" : STAR(r?.stars || 1)}</em></button>`; }).join("")}</div>`; };
+  const bindArea = () => PC.root.querySelectorAll(".pc-area").forEach(b => b.onclick = () => { const k = +b.dataset.a; PC.vb = fit(PUBS.map((p, i) => i).filter(i => PUBS[i].area === k)); setVB(); sfx("click");
+    const was = PC.openArea === k; PC.root.querySelectorAll(".pc-alist").forEach(x => x.remove()); PC.root.querySelectorAll(".pc-area.open").forEach(x => x.classList.remove("open"));
+    PC.openArea = was ? null : k; if (was) return;
+    b.classList.add("open"); b.insertAdjacentHTML("afterend", areaList(k));
+    b.nextElementSibling.querySelectorAll(".pc-ali").forEach(x => x.onclick = () => { const i = +x.dataset.i, p = PUBS[i], [, , w, h] = PC.vb, nw = Math.min(w, 260), nh = nw * h / w;
+      PC.vb = [p.x - nw / 2, p.y - nh / 2, nw, nh]; setVB(); selPub(i); b.nextElementSibling?.querySelectorAll(".pc-ali").forEach(y => y.classList.toggle("sel", y === x)); }); });
+  bindArea();
+  if (PC.openArea != null) { const b = PC.root.querySelector(`.pc-area[data-a="${PC.openArea}"]`); PC.openArea = null; b?.onclick(); }
   selPub(PC.sel, true);
 }
 function selPub(i, quiet) {
@@ -158,13 +223,13 @@ function selPub(i, quiet) {
 }
 const ord = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
 function pcPub(i) {
-  i = +i; sfx("click"); unbind(); const P = PUBS[i], R = makeRivals(i);
-  PC.N = {i, r: -1, joker: 4, rivals: R, me: 0, used: new Set(), log: [], eq: null};
+  i = +i; sfx("click"); unbind(); const P = PUBS[i], R = makeRivals(i); ROUNDS = nightRounds(P);
+  PC.N = {i, r: -1, joker: 4, rivals: R, me: 0, used: new Set(), log: [], eq: null, rounds: ROUNDS};
   PC.root.innerHTML = `<div class="pc-door"><button class="gback" data-do="pcHub">&larr; Map</button>
     <div class="pc-sign"><small>${esc(P.st)}</small><b>${esc(P.name)}</b><span>Quiz night · theme: ${esc(P.theme)}</span></div>
     <div class="pc-rivs">${R.map(r => `<div class="pc-riv">${figure(r.eq)}<b>${esc(r.name)}</b><small>Strong on ${esc(r.str.slice(0, 2).join(" & "))}</small></div>`).join("")}</div>
     <div class="pc-joker"><div class="kick">Play your Joker</div><p class="mut tiny">Pick the round you'll score double in.</p>
-      <div class="pc-jk">${ROUNDS.slice(0, 5).map((r, k) => `<button class="${k === 4 ? "sel" : ""}" data-k="${k}"><b>${k + 1}. ${esc(r.name)}</b><small>${esc(k === 4 ? P.theme : r.blurb)}</small></button>`).join("")}</div></div>
+      <div class="pc-jk">${ROUNDS.slice(0, -1).map((r, k) => `<button class="${k === 4 ? "sel" : ""}" data-k="${k}"><b>${k + 1}. ${esc(r.name)}</b><small>${esc(r.blurb)}</small></button>`).join("")}</div></div>
     <button class="pxbtn big" data-do="pcStart">Take your seat</button></div>`;
   PC.root.querySelectorAll(".pc-jk button").forEach(b => b.onclick = () => { PC.N.joker = +b.dataset.k; PC.root.querySelectorAll(".pc-jk button").forEach(x => x.classList.toggle("sel", x === b)); sfx("click"); });
 }
@@ -197,7 +262,7 @@ async function nextRound() {
   N.q = 0; N.mats = [1, 2, 3, 4]; N.right = 0;
   await wait(500);
   if (r.id === "fin") return finalBet();
-  rivalsPlay(N, r, N.qs);
+  if (r.id !== "est") rivalsPlay(N, r, N.qs); else N.rivals.forEach(R => R.pend = 0);
   askNext();
 }
 function askNext() {
@@ -221,7 +286,7 @@ async function showQ() {
     <div class="pc-qh"><span>${r.id === "fin" ? "The Final" : `Q${N.q + 1}`} · <b style="color:${PQ_COL[q.cat] || "#9aa8bc"}">${esc(q.cat)}</b></span>${q.mat ? `<span class="pc-mat sm m${q.mat}"><b>${q.mat}</b></span>` : r.id === "fin" ? `<span class="pc-wag">${N.wager} on it</span>` : ""}</div>
     ${fast ? `<div class="pc-timer"><i id="pcT"></i></div>` : ""}
     <div class="pc-body">${body}</div>
-    ${force ? "" : `<div class="pc-in"><input id="pcAns" autocomplete="off" spellcheck="false" placeholder="Write it on the answer sheet..."><button class="pxbtn" id="pcGo">Hand it in</button></div>`}
+    ${force ? "" : `<div class="pc-in"><input id="pcAns" autocomplete="off" spellcheck="false" ${q.kind === "est" ? `inputmode="decimal" placeholder="${q.year ? "Your year..." : "Your best guess..."}"` : `placeholder="Write it on the answer sheet..."`}><button class="pxbtn" id="pcGo">${q.kind === "est" ? "Lock in the guess" : "Hand it in"}</button></div>`}
     <div class="pc-ch" id="pcCh">${force ? choicesHTML(q) : ""}</div>
     <div class="pc-act">${force || !q.mc ? "" : `<button class="tnav" id="pcShow">${fast ? "Choices" : "Show choices (half points)"}</button>`}<button class="tnav" id="pcPass">Pass</button></div>
     <div class="pc-res" id="pcRes"></div></div>`;
@@ -238,8 +303,12 @@ const choicesHTML = q => `<div class="pc-chs">${(q.mc || []).map(o => `<button d
 function bindCh() { $("#pcPlay").querySelectorAll(".pc-chs button").forEach(b => b.onclick = () => answer(b.dataset.v, true)); }
 function stopTimer() { clearInterval(PC.timer); PC.timer = null; }
 async function answer(raw, picked) {
-  const N = PC.N, r = ROUNDS[N.r], q = N.qs[N.q]; if (!q || q.done) return; q.done = 1; stopTimer();
-  const ok = !!raw && (picked ? String(raw) === String(q.answer) || q.check(raw) : q.check(raw));
+  const N = PC.N, r = ROUNDS[N.r], q = N.qs[N.q]; if (!q || q.done) return;
+  if (q.kind === "est") return estAnswer(raw);
+  q.done = 1; stopTimer();
+  const how = !raw ? "" : picked && String(raw) === String(q.answer) ? "exact" : q.it && typeof pqJudge === "function" ? pqJudge(q.it, raw) : q.check(raw) ? "exact" : "";
+  const ok = !!how; q.raw = raw; q.picked = picked;
+  if (q.it && typeof pqCrawl === "function") pqCrawl(q.it, ok);   // misses go to Pub Quiz > Reviews
   let pts = 0;
   if (r.id === "fin") { pts = ok ? N.wager : -N.wager; N.finPts = pts; }
   else if (ok) { pts = r.mats ? q.mat : 1; if (q.half && !q.mco && r.mats) pts = Math.floor(pts / 2); if (q.half && !q.mco) N.half = 1; if (q.half && r.id === "fast") pts = 0; }
@@ -251,9 +320,54 @@ async function answer(raw, picked) {
   $("#pcPlay").querySelectorAll(".pc-chs button").forEach(b => { b.disabled = true; b.classList.toggle("right", b.dataset.v === String(q.answer)); b.classList.toggle("wrong", b.dataset.v === String(raw) && !ok); });
   if ($("#pcAns")) $("#pcAns").disabled = true;
   $("#pcPlay .pc-act")?.remove(); $("#pcGo")?.remove();
-  box.innerHTML = `<div class="${ok ? "ok" : "no"}">${ok ? "Correct!" : raw ? "Not quite." : "Passed."} <span>The answer: <b>${esc(q.answer)}</b></span>${q.fact ? `<small>${esc(q.fact)}</small>` : ""}</div>
+  q.pts = pts;
+  box.innerHTML = `<div class="${ok ? "ok" : "no"}">${ok ? (how === "close" ? "Close enough, we'll accept that!" : "Correct!") : raw ? "Not quite." : "Passed."} <span>The answer: <b>${esc(q.answer)}</b></span>${(q.it?.alts || []).length ? `<small>Also accepted: ${q.it.alts.slice(0, 4).map(esc).join(" · ")}</small>` : ""}${q.fact ? `<small>${esc(q.fact)}</small>` : ""}${!ok && raw ? `<small>You wrote: ${esc(raw)}${q.it ? " · saved to your Pub Quiz reviews" : ""}</small>` : !ok && q.it ? `<small>Saved to your Pub Quiz reviews.</small>` : ""}${!ok && raw && !picked ? `<button class="tnav pc-iwr" id="pcIWR">I was right</button>` : ""}</div>
     <div class="pc-pts ${pts > 0 ? "up" : pts < 0 ? "down" : ""}">${pts > 0 ? "+" + pts : pts < 0 ? pts : "0"}</div><button class="pxbtn" id="pcNext">${N.q + 1 >= N.qs.length ? (r.id === "fin" ? "Final scores" : "Scores on the doors") : "Next question"} &rarr;</button>`;
   sfx(ok ? "ok" : "bad"); if (ok && pts > 0) floatTxt(box, "+" + pts, "good"); else if (!ok) shake($("#pcPlay .pc-card"));
+  tables();
+  const go = () => { document.removeEventListener("keydown", kn); N.q++; askNext(); };
+  const kn = e => { if (e.key === "Enter" && !e.target.closest?.("input")) { e.preventDefault(); go(); } };
+  setTimeout(() => document.addEventListener("keydown", kn), 250);
+  $("#pcNext").onclick = go; $("#pcNext").focus();
+  $("#pcIWR") && ($("#pcIWR").onclick = () => iWasRight(q));
+}
+function iWasRight(q) {   // flip a wrong verdict: score it as right, take it back out of reviews, accept that answer from now on
+  const N = PC.N, r = ROUNDS[N.r]; if (!q || q.ok2) return; q.ok2 = 1;
+  let pts = r.id === "fin" ? N.wager : r.mats ? q.mat : 1; if (q.half && !q.mco && r.mats) pts = Math.floor(pts / 2); if (q.half && r.id === "fast") pts = 0;
+  if (r.id !== "fin" && N.r === N.joker) pts *= 2;
+  const was = q.pts || 0; N.me = Math.max(0, N.me - was + pts); N.myRound += Math.max(0, pts) - Math.max(0, was); N.right++; if (r.id === "fin") N.finPts = pts;
+  const lg = N.log[N.log.length - 1]; if (lg) lg.ok = true;
+  if (q.it && typeof pqCrawlUndo === "function") pqCrawlUndo(q.it, q.raw);
+  q.pts = pts; sfx("ok");
+  const box = $("#pcRes"); box.querySelector("div").className = "ok"; box.querySelector("div").innerHTML = `Fair enough, that counts! <span>The answer: <b>${esc(q.answer)}</b></span><small>We'll accept "${esc(q.raw)}" for this question from now on.</small>`;
+  const pe = box.querySelector(".pc-pts"); if (pe) { pe.className = "pc-pts up"; pe.textContent = "+" + pts; }
+  tables();
+}
+function estAnswer(raw) {   // reveal everyone's guesses on a number line; closest 3, second 1 (ties share), spot on +1
+  const N = PC.N, r = ROUNDS[N.r], q = N.qs[N.q]; q.done = 1; stopTimer();
+  const mine = raw ? estParse(raw) : null;
+  const teams = [{name: "You", you: 1, g: mine}, ...N.rivals.map(R => ({name: R.name, R, g: estRival(R, q)}))];
+  teams.forEach(t => t.e = estErr(q, t.g));
+  const errs = [...new Set(teams.map(t => t.e).filter(e => e < Infinity))].sort((a, b) => a - b);
+  teams.forEach(t => { t.pts = t.e === errs[0] ? 3 : t.e === errs[1] ? 1 : 0; if (t.pts && (q.year ? t.e === 0 : t.e < .01)) t.pts++; });
+  const dbl = N.r === N.joker ? 2 : 1;
+  teams.forEach(t => { if (t.R) t.R.pend = (t.R.pend || 0) + t.pts * (t.R.joker === N.r ? 2 : 1); });
+  const me = teams[0], pts = me.pts * dbl; N.me += pts; N.myRound += pts; if (me.pts >= 3) N.right++;
+  N.log.push({q: EST[q.k][0], a: q.answer, ok: me.pts >= 3});
+  const st = ST(); (st.est ||= []).push(q.k); if (st.est.length > 60) st.est.splice(0, st.est.length - 60);
+  // number line: log scale (or years), the true answer marked
+  const xs = teams.filter(t => t.g != null).map(t => t.g).concat([q.val]), tf = v => q.year ? v : Math.log10(Math.max(v, 1e-9));
+  let lo = Math.min(...xs.map(tf)), hi = Math.max(...xs.map(tf)); const pad = (hi - lo) * .12 || (q.year ? 10 : .3); lo -= pad; hi += pad;
+  const X = v => (100 * (tf(v) - lo) / (hi - lo)).toFixed(2);
+  const sorted = [...teams].sort((a, b) => a.e - b.e);
+  const box = $("#pcRes");
+  $("#pcAns") && ($("#pcAns").disabled = true); $("#pcPlay .pc-act")?.remove(); $("#pcGo")?.remove();
+  box.innerHTML = `<div class="${me.pts >= 3 ? "ok" : me.pts ? "ok" : "no"}">${me.g == null ? "No guess." : me.pts >= 3 ? (me.pts === 4 ? "Spot on! Closest by a mile." : "Closest team!") : me.pts ? "Second closest." : "Not the closest this time."} <span>The answer: <b>${esc(q.answer)}</b></span></div>
+    <div class="pc-pts ${pts > 0 ? "up" : ""}">${pts > 0 ? "+" + pts : "0"}</div>
+    <div class="pc-est"><div class="pc-eline"><i class="truth" style="left:${X(q.val)}%"><b>${esc(estFmt(q.val, q.year))}</b></i>${sorted.filter(t => t.g != null).map(t => `<i class="g ${t.you ? "you" : ""}" style="left:${X(t.g)}%" title="${esc(t.name)}"></i>`).join("")}</div>
+      ${sorted.map((t, k) => `<div class="pc-erow ${t.you ? "you" : ""}"><span>${t.e === Infinity ? "–" : k + 1}</span><b>${esc(t.name)}</b><em>${t.g == null ? "–" : esc(estFmt(t.g, q.year))}</em><small>${esc(estOff(q, t.g))}</small><strong>${t.pts ? "+" + t.pts * (t.you ? dbl : (t.R?.joker === N.r ? 2 : 1)) : ""}</strong></div>`).join("")}</div>
+    <button class="pxbtn" id="pcNext">${N.q + 1 >= N.qs.length ? "Scores on the doors" : "Next question"} &rarr;</button>`;
+  sfx(me.pts >= 3 ? "ok" : me.pts ? "coin" : "bad"); if (pts > 0) floatTxt(box, "+" + pts, "good");
   tables();
   const go = () => { document.removeEventListener("keydown", kn); N.q++; askNext(); };
   const kn = e => { if (e.key === "Enter" && !e.target.closest?.("input")) { e.preventDefault(); go(); } };
