@@ -5897,7 +5897,7 @@ function pubSave() {
 }
 const pubKnown = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 1).length + Object.keys(PUB?.seen || {}).length - Object.keys(PUB?.cards || {}).length;
 const pubMastered = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 21).length;
-const pubDue = () => { const now = Date.now(); return Object.values(pubLoad().cards).filter(c => c[0] <= now).length; };
+const pubDue = () => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (!PQB || PQB.items[k])).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
 async function pubBank() {
   if (PQB) return PQB;
   const [j, tj] = await Promise.all([fetch("pubquiz.json").then(r => r.json()), fetch("trivia.json").then(r => r.json()).catch(() => ({facts: []}))]);
