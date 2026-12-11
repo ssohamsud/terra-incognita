@@ -498,8 +498,9 @@ async function mpEnter(room, host) {
     for (const [k, arr] of Object.entries(st)) { const p = arr[0] || {}; MP.players[String(k).slice(0, 40)] = {name: mpName(p.name) || "Player", eq: p.eq && typeof p.eq === "object" ? p.eq : null, host: !!p.host, at: mpNum(p.at)}; }
     if (MP.host) { if (MP.S) { mpJoinScores(); mpPush(); MP.last = MP.S.phase === "q" ? MP.last : ""; mpRender(); } else mpLobby(); mpMaybeReveal(); } else { if (MP.S && MP.S.host && !MP.players[MP.S.host] && MP.S.phase !== "end") mpGone(); else mpRender(); } });
   ch.on("broadcast", {event: "pc"}, ({payload: m}) => { if (!m || typeof m !== "object") return;
-    if (m.t === "state" && !MP.host && m.s && typeof m.s === "object") { MP.S = m.s; mpRender(); }
+    if (m.t === "state" && !MP.host && m.s && typeof m.s === "object") { if (m.s.gid !== MP.S?.gid) { MP.my = {joker: 1}; MP.last = ""; } MP.S = m.s; if (isFinite(+m.s.now)) MP.skew = Date.now() - m.s.now; mpRender(); }   // new game (Play again): forget the last game's answers
     else if (m.t === "hello" && MP.host && MP.S) mpPush();
+    else if (m.t === "again" && !MP.host) { MP.S = null; MP.my = {joker: 1}; MP.last = ""; mpRender(); }
     else if (m.t === "ans" && MP.host) mpGotAns(m); });
   await new Promise((res, rej) => ch.subscribe(async s => { if (s === "SUBSCRIBED") { await ch.track({name: MP.name, eq, host: host, at: Date.now()}); res(); } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") rej(new Error(s)); }))
     .catch(e => { mpScreen(`<button class="gback" data-do="pcHub">&larr; Map</button><div class="pc-mpbox"><h2 class="pxh">Couldn't reach the table</h2><p class="mut">${esc(String(e.message || e))}. Check your connection and try the link again.</p></div>`); throw e; });
@@ -542,12 +543,14 @@ function mpPickQs(R) {
 function mpStart() {
   if (!MP.host) return; sfx("click");
   const R = mpRoundsFor(MP.fmt), ids = Object.keys(MP.players);
-  MP.S = {v: 1, host: MP.me, room: MP.room, fmt: MP.fmt || "full", rounds: R, qs: mpPickQs(R), r: 0, q: 0, phase: "joker", deadline: Date.now() + 20000,
+  MP.my = {joker: 1}; MP.last = "";
+  MP.S = {v: 1, gid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), host: MP.me, room: MP.room, fmt: MP.fmt || "full", rounds: R, qs: mpPickQs(R), r: 0, q: 0, phase: "joker", deadline: Date.now() + 20000,
     scores: Object.fromEntries(ids.map(id => [id, 0])), names: Object.fromEntries(ids.map(id => [id, MP.players[id].name])), jokers: {}, rev: null, wagers: {}};
   MP.ans = {}; mpPush(); mpRender(); mpClock();
 }
 function mpJoinScores() { if (!MP.S) return; for (const id of Object.keys(MP.players)) { if (!(id in MP.S.scores)) MP.S.scores[id] = 0; MP.S.names[id] = MP.players[id].name; } }
-function mpPush() { if (!MP.host || !MP.ch || !MP.S) return; MP.ch.send({type: "broadcast", event: "pc", payload: {t: "state", s: MP.S}}); }
+function mpPush() { if (!MP.host || !MP.ch || !MP.S) return; MP.S.now = Date.now(); MP.ch.send({type: "broadcast", event: "pc", payload: {t: "state", s: MP.S}}); }
+const mpNow = () => Date.now() - (MP.host ? 0 : MP.skew || 0);   // the host's clock, as seen from this device
 function mpClock() {   // host drives time: auto-reveal on the deadline
   clearInterval(MP.tick); MP.tick = setInterval(() => { const S = MP.S; if (!S || !MP.host) return clearInterval(MP.tick);
     if (S.phase === "joker" && Date.now() > S.deadline) mpGoQ(0, 0);
@@ -597,7 +600,7 @@ function mpNext(auto) {
 }
 function mpBoardGo() { const S = MP.S; if (!MP.host || !S || S.phase !== "board") return; mpGoQ(S.nextR, 0); }
 /* ---------- everyone: render the shared state */
-function mpTimerBar() { const S = MP.S, b = $("#mpT"); if (!S || !b) return; const tot = (S.tot || 30000), left = Math.max(0, S.deadline - Date.now()); b.style.transform = `scaleX(${Math.min(1, left / (b.dataset.tot || 30000))})`; const s = $("#mpS"); if (s) s.textContent = Math.ceil(left / 1000) + "s"; }
+function mpTimerBar() { const S = MP.S, b = $("#mpT"); if (!S || !b) return; const left = Math.max(0, S.deadline - mpNow()); b.style.transform = `scaleX(${Math.min(1, left / (b.dataset.tot || 30000))})`; const s = $("#mpS"); if (s) s.textContent = Math.ceil(left / 1000) + "s"; }
 function mpTop() { const S = MP.S; return `<div class="pc-mptop"><button class="gback sm" data-do="mpLeave" title="Leave the table">&larr;</button><div><b>Quiz night</b><small>Table ${esc(MP.room)}${S ? ` · ${S.phase === "end" ? "Finished" : `Round ${S.r + 1} of ${S.rounds.length}: ${esc(S.rounds[S.r]?.name || "")}`}` : ""}</small></div>${mpPlayersHTML(S?.scores)}</div>`; }
 function mpRender() {
   const S = MP.S; if (!PC.root || !MP.room) return;
@@ -683,7 +686,7 @@ Object.assign(ACT, {pcFriends, pcJoin, mpLeave, mpStart, mpNext, mpBoardGo,
   mpFmt: f => { MP.fmt = f; mpLobby(); }, mpJoker: k => { sfx("click"); mpSend({kind: "joker", r: +k}); },
   mpCopy: () => { const i = $("#mpLink"); i?.select(); try { navigator.clipboard.writeText(i.value); } catch { document.execCommand("copy"); } toastF?.("Link copied. Send it to your friends."); },
   mpShare: () => { try { navigator.share({title: "Quiz night", text: "Join my quiz table on Incognita", url: mpLink(MP.room)}); } catch {} },
-  mpAgain: () => { if (!MP.host) return; MP.S = null; MP.my = {joker: 1}; MP.last = ""; mpLobby(); },
+  mpAgain: () => { if (!MP.host) return; MP.S = null; MP.my = {joker: 1}; MP.last = ""; try { MP.ch?.send({type: "broadcast", event: "pc", payload: {t: "again"}}); } catch {} mpLobby(); },
   mpSignIn: () => { location.href = mpLink(MP.room); }});
 
 Object.assign(ACT, {pcPub, pcStart, pcQuit, pcHub, pcSel: i => selPub(+i), pcDebug: () => PC});
