@@ -1303,6 +1303,14 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .gx-purse{display:flex;align-items:center;gap:10px;margin-top:10px;padding:6px 14px 6px 8px;cursor:pointer;color:var(--ink);pointer-events:auto}.gx-purse svg.avs{width:30px;height:45px}.gx-purse>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.gx-purse small{font:10px var(--pxlab);color:var(--mut)}
 .gx-purse:hover{filter:brightness(1.12)}
 .beanrow{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:8px 0;border:1px solid #f2c14e66;border-radius:10px;background:linear-gradient(90deg,#f2c14e22,transparent)}.beanrow>div{flex:1}.beanrow b{color:#f2c14e}.beancoin{filter:drop-shadow(0 0 8px #f2c14e88)}
+.mqpop{position:fixed;z-index:120;width:300px;max-height:min(560px,80vh);display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45);animation:tin .15s both}
+.mqnow{display:flex;gap:10px;align-items:center}.mqnow b{display:block;font-size:15px}.mqnow small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.mqdot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mc,var(--accent));opacity:.45}.mqdot.on{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--mc,var(--accent)) 25%,transparent)}
+.mqctl{display:flex;gap:8px;justify-content:center;align-items:center}.mqctl .btn{min-width:90px}
+.mqvol{display:flex;gap:10px;align-items:center}.mqvol input{flex:1}
+.mqlist{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:2px;padding-right:4px}.mqlist .kick{margin:8px 0 2px}
+.mqt{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:8px;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}.mqt:hover{background:var(--panel2)}.mqt.cur{background:var(--panel2)}.mqt b{flex:1;font-weight:600}
+.mqamb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 </style>
 
 <div id="app">
@@ -1319,7 +1327,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musToggle" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -8638,7 +8646,8 @@ function musPlay(t) {
 function musToggle() { if (MX.playing) { MU.on = false; musSave(); musStop(); } else musPlay(); }
 function musVol(v) { MU.vol = +v; musSave(); if (MX.out) MX.out.gain.setTargetAtTime(MU.vol * MU.vol * 3, MX.ctx.currentTime, .05); }
 function musUI() {
-  const b = $("#navMus"); if (b) { b.classList.toggle("on", MX.playing); b.title = MX.playing ? `Playing: ${TRACKS[MU.t].name} (click to pause)` : "Rest here, traveller (music)"; }
+  const b = $("#navMus"); if (b) { b.classList.toggle("on", MX.playing); b.title = MX.playing ? `Playing: ${TRACKS[MU.t].name}` : "Music"; }
+  if (MUPOP) musPopRender();
   if (!$("#setv")?.hidden && SETTAB === "music") { const M = $("#setmain"); if (M) { M.innerHTML = musHTML(); musWire(); } }
 }
 const FIRE = `<span class="mfire"><i></i><i></i><i></i><b></b></span>`;
@@ -8655,8 +8664,32 @@ function musHTML() {
 }
 function musWire() { const r = $("#musvol"); if (r) r.oninput = () => musVol(r.value); }
 Object.assign(ACT, {musAmbPick: k => { MU.amb = k || ""; musSave(); if (MX.playing) musPlay(); else musUI(); }, musToggle: () => musToggle(), musPick: i => musPlay(+i), musNext: () => musPlay(MU.t + 1), musPrev: () => musPlay(MU.t - 1)});
+
+/* ---- music quick player (11 Dec): the top-bar music button opens this popover (play/pause, skip, volume, every track, sounds underneath) */
+let MUPOP = null;
+function musPopRender() {
+  const el = MUPOP; if (!el) return; const tr = TRACKS[MU.t], list = el.querySelector(".mqlist"), top = list ? list.scrollTop : null;
+  el.innerHTML = `<div class="mqnow" style="--mc:${tr.col}"><span class="mqdot ${MX.playing ? "on" : ""}"></span><div><small class="mut">${MX.playing ? "Now playing" : "Paused"}</small><b>${esc(tr.name)}</b><span class="mut tiny">${esc(tr.sub)}</span></div></div>
+    <div class="mqctl"><button class="tnav" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="tnav" data-do="musNext" aria-label="Next">&#9654;&#9654;</button></div>
+    <label class="mqvol"><span class="mut tiny">Volume</span><input type="range" id="mqvol" min="0" max="1" step=".01" value="${MU.vol}"></label>
+    <div class="mqlist">${Object.entries(MUCAT).map(([c, cn]) => `<div class="kick">${cn}</div>${TRACKS.map((t, i) => t.cat !== c ? "" : `<button class="mqt ${i === MU.t ? "cur" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}"><span class="mqdot ${i === MU.t && MX.playing ? "on" : ""}"></span><b>${esc(t.name)}</b>${i === MU.t && MX.playing ? `<i class="meq"><b></b><b></b><b></b></i>` : ""}</button>`).join("")}`).join("")}</div>
+    <div class="mqamb"><span class="mut tiny">Sound underneath</span>${MUAMB.map(([k, n]) => `<button class="chip ${(MU.amb || "") === k ? "on" : ""}" data-do="musAmbPick" data-arg="${k}">${n}</button>`).join("")}</div>`;
+  const r = el.querySelector("#mqvol"); r.oninput = () => musVol(r.value);
+  if (top != null) el.querySelector(".mqlist").scrollTop = top;
+}
+function musPopClose() { if (!MUPOP) return; MUPOP.remove(); MUPOP = null; document.removeEventListener("pointerdown", musPopOut, true); document.removeEventListener("keydown", musPopEsc); }
+function musPopOut(e) { if (MUPOP && !MUPOP.contains(e.target) && !e.target.closest?.("#navMus")) musPopClose(); }
+function musPopEsc(e) { if (e.key === "Escape") musPopClose(); }
+function musPop() {
+  if (MUPOP) return musPopClose();
+  const b = $("#navMus"), r = b.getBoundingClientRect(); MUPOP = document.createElement("div"); MUPOP.className = "mqpop";
+  MUPOP.style.top = (r.bottom + 8) + "px"; MUPOP.style.right = Math.max(8, innerWidth - r.right - 60) + "px";
+  document.body.appendChild(MUPOP); musPopRender();
+  setTimeout(() => { document.addEventListener("pointerdown", musPopOut, true); document.addEventListener("keydown", musPopEsc); }, 0);
+}
+Object.assign(ACT, {musPop});
 // browsers block sound until a click: if music was on last time, start it on the first click anywhere
-if (MU.on) { const go = e => { if (e.target.closest?.('[data-do="musToggle"],[data-do="musPick"]')) return; document.removeEventListener("pointerdown", go, true); if (!MX.playing) musPlay(); };
+if (MU.on) { const go = e => { if (e.target.closest?.('[data-do="musToggle"],[data-do="musPick"],[data-do="musPop"],.mqpop')) return; document.removeEventListener("pointerdown", go, true); if (!MX.playing) musPlay(); };
   document.addEventListener("pointerdown", go, true); }
 setTimeout(musUI, 0);
 
@@ -8716,9 +8749,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=19">
-<script>window.GAMES_V = 19;</script>
-<script src="games.js?v=19"></script>
+<link rel="stylesheet" href="games.css?v=20">
+<script>window.GAMES_V = 20;</script>
+<script src="games.js?v=20"></script>
 
 
 </body></html>
