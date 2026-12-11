@@ -6064,7 +6064,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797032473";
+const SITE_BUILD = "1797032487";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -6541,6 +6541,8 @@ const AB_JP = [   // quizzes whose answer lists, spellings and maps the decks ar
   ["Constellations (names)", "Name the constellations", "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations"]];
 const AB_SRC = [
   ["Music", "Kevin MacLeod (incompetech.com): Gymnopedie No. 1, Clear Waters, Moonstone, Late Night Radio, Study And Relax, Night in Venice, Windswept, Clear Air, Midnight Tale, Floating Cities, Frozen Star, Ishikari Lore", "https://incompetech.com", "CC BY 4.0"],
+  ["Geographic Tube map", "Station positions and line routes from metro-memory.com by Benjamin Tran Dinh (go play it!)", "https://metro-memory.com/london", "MIT"],
+  ["Thames on the geographic map", "OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"],
   ["Trivia questions", "The Trivia API", "https://the-trivia-api.com", "CC BY-NC 4.0"],
   ["Quiz bowl questions", "ACF Regionals 2018, via the Quizbowl open data project", "https://github.com/qbreader", "ODbL"],
   ["Country shapes, places, coastlines", "Natural Earth", "https://www.naturalearthdata.com", "public domain"],
