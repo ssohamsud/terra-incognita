@@ -4585,9 +4585,9 @@ const XP_GEN = {
         .filter(w => { const n = T.answers.filter(a => norm(a.n).includes(w) && new RegExp(`\\b${w}`, "i").test(a.n)).length; return n >= 5 && n <= 60; }));
       return w && {text: `A station with "${w[0] + w.slice(1).toLowerCase()}" in its name`, sub: "Underground, Overground, Elizabeth line, DLR or tram", pool: xpT(a => new RegExp(`\\b${w}`, "i").test(a.n))}; },
     r => { const T = XPD.tube, L = xpPick(r, [..."ABCDEFGHIKLMNOPRSTUVWY"].filter(L => { const n = T.answers.filter(a => xpKey(a.n)[0] === L).length; return n >= 8 && n <= 70; }));
-      return L && {text: `A station starting with ${L}`, sub: "Any of the game's 507 London stations", pool: xpT(a => xpKey(a.n)[0] === L)}; },
-    r => ({text: "A station on three or more lines", sub: "Counting Tube, Elizabeth line, Overground, DLR and tram lines (not Thameslink)", pool: xpT(a => a.ls.length >= 3)}),
-    r => ({text: "A station whose name is one word of six letters or fewer", sub: "Like Bank. Any of the game's 507 London stations", pool: xpT(a => xpWords(a.n) === 1 && xpKey(a.n).length <= 6)}),
+      return L && {text: `A station starting with ${L}`, sub: "Any of the game's 459 London stations", pool: xpT(a => xpKey(a.n)[0] === L)}; },
+    r => ({text: "A station on three or more lines", sub: "Counting Tube, Elizabeth line, Overground, DLR and tram lines", pool: xpT(a => a.ls.length >= 3)}),
+    r => ({text: "A station whose name is one word of six letters or fewer", sub: "Like Bank. Any of the game's 459 London stations", pool: xpT(a => xpWords(a.n) === 1 && xpKey(a.n).length <= 6)}),
   ],
   elem: [
     r => { const k = 1 + Math.floor(r() * 6); return {text: `An element in period ${k + 1}`, sub: k >= 5 ? `Row ${k + 1}, including the ${k === 5 ? "lanthanides" : "actinides"}` : `Row ${k + 1} of the table`, pool: xpE(a => a.c === k || (k === 5 && a.c === 7) || (k === 6 && a.c === 8))}; },
@@ -5215,7 +5215,7 @@ function xpSubmit() {
   XP.miss++;
   const hid = P.full && xpCheck({pool: P.full}, raw);
   const box = $("#xpbox"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
-  $("#xpmsg").textContent = hid ? (XP.filt === "seen" ? "Right, but you haven't studied that one yet. Use one you've studied." : "You've already studied that one. Go further into the unknown.") : (real => real ? `${real} is real, but it doesn't fit this one.` : P.m === "tube" ? "Not one of the game's 507 stations. Check the spelling." : "Not on the map. Check the spelling or try another.")(xpReal(P, raw));
+  $("#xpmsg").textContent = hid ? (XP.filt === "seen" ? "Right, but you haven't studied that one yet. Use one you've studied." : "You've already studied that one. Go further into the unknown.") : (real => real ? `${real} is real, but it doesn't fit this one.` : P.m === "tube" ? "Not one of the game's 459 stations. Check the spelling." : "Not on the map. Check the spelling or try another.")(xpReal(P, raw));
   inp.select();
 }
 function xpAnswer(it) {
@@ -5491,7 +5491,7 @@ const SECTIONS = [
   {id: "music", name: "Music", col: "#e66fff", blurb: "Scales, sounds and the stories behind them", icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', decks: [
     {soon: "Composers", lat: "Compositores Incogniti"}, {soon: "Instruments", lat: "Instrumenta Incognita"}]},   // archived: {g: "raga", name: "Indian ragas", lat: "Ragas Incogniti", sub: "34 Hindustani ragas on the 12-note wheel"}
 ];
-const DECK_N = {world: 4299, cur: 248, tube: 507, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243};
+const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
@@ -6036,7 +6036,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797018477";
+const SITE_BUILD = "1797031937";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
