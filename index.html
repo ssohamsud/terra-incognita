@@ -6036,7 +6036,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797015359";
+const SITE_BUILD = "1797015459";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -8457,7 +8457,7 @@ function globalStats() {
     known += d.st.known;
     xp += d.g === GAME ? (G ? xpBreakdown().total : 0) : (d.st.xpT ?? (d.st.seen ? xpFor(d.st.level) : 0));
   }
-  try { xp += pubLoad().xp || 0; } catch {}
+  try { xp += pubLoad().xp || 0; known += Math.max(0, pubKnown()); } catch {}   // Pub Quiz questions you know count too (11 Dec)
   const L = glevelOf(xp), lo = gxpFor(L), hi = gxpFor(L + 1);
   return {decks, xp: Math.round(xp), known, L, f: (xp - lo) / (hi - lo), toNext: Math.round(hi - xp), rank: grankOf(L), next: GRANKS.find(r => r[0] > L), info: rankInfo(L)};
 }
