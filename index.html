@@ -488,6 +488,25 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .legend{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;background:rgba(12,18,25,.85);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--mut);max-width:calc(100% - 70px)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .zoomctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.tmapsw{position:absolute;right:12px;bottom:136px;display:flex;background:rgba(18,27,37,.92);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;z-index:3}
+.tmapsw button{background:none;border:0;border-radius:6px;padding:6px 11px;font-size:12px;color:var(--mut);cursor:pointer}
+.pc-map .tmapsw.pcsw{top:12px;bottom:auto;left:12px;right:auto}
+.tmapsw button.on{background:var(--accent);color:var(--bg);font-weight:600}
+#world.tgeo .sea{fill:var(--bg)}
+#world.tgeo .ldn{fill:color-mix(in srgb,var(--ink) 5%,var(--bg));stroke:color-mix(in srgb,var(--ink) 16%,var(--bg));stroke-width:.6}
+#world.tgeo .thm{fill:none;stroke:color-mix(in srgb,#4f9de8 38%,var(--bg));stroke-linecap:round;stroke-linejoin:round}
+#world.tgeo .wa{fill:color-mix(in srgb,#4f9de8 38%,var(--bg))}
+#world.tgeo .lines path{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#world.tgeo .water,#world.tgeo .ldn{pointer-events:none}
+#world.tgeo circle.r{stroke:var(--bg);stroke-width:.55;fill-opacity:1}
+#world.tgeo.tube circle.r.s0{fill:color-mix(in srgb,var(--ink) 50%,var(--bg))}
+#world.tgeo.tube.play circle.r{fill:color-mix(in srgb,var(--ink) 45%,var(--bg));fill-opacity:1}
+#world.tgeo.tube.play circle.r.tgt{fill:color-mix(in srgb,var(--ink) 75%,var(--bg))}
+#world.tgeo.tube.play circle.r.cty{fill:var(--accent)}
+#world.tgeo.tube.play circle.r.ok{fill:var(--good)}
+#world.tgeo.tube.play circle.r.miss{fill:var(--bad)}
+#world.tgeo text.lbl{font:600 3.1px "Inter",system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:.8px;stroke-linejoin:round;pointer-events:none}
+#world.tgeo.play .ask{stroke:var(--ink);stroke-width:.8px}
 .zoomctl button{width:34px;height:34px;border-radius:8px;background:rgba(18,27,37,.92);border:1px solid var(--line);font-size:17px}
 #tip{position:absolute;pointer-events:none;background:#0a0f15;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;z-index:5;white-space:nowrap}
 #tip b{display:block;font-size:13.5px}
@@ -1417,6 +1436,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
         <span><i style="background:var(--cont)"></i>Contested</span>
       </div>
       <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Whole world">&#8962;</button></div>
+      <div class="tmapsw" id="tmapsw" hidden><button data-m="dia">Diagram</button><button data-m="geo">Geographic</button></div>
     </section>
     <div id="setv" hidden><div class="setbox"><div class="setside"><div class="kick">Settings</div>
       <button data-do="setTab" data-arg="profile">Profile</button><button data-do="setTab" data-arg="theme">Themes</button><button data-do="setTab" data-arg="build">Build a theme</button><button data-do="setTab" data-arg="music">Music</button></div>
@@ -1684,6 +1704,7 @@ function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.re
 const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel"];
 const ARCHIVED = new Set(["raga"]);   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : "world"; } catch { return "world"; } })();
+const TGEO = GAME === "tube" && (() => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } })();   // 11 Dec: geographic Tube map (metro-memory.com data)
 const TUBE = GAME === "tube", ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
 const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
 const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_"}[GAME];   // leaderboard column prefix
@@ -2505,7 +2526,7 @@ function checkEvents() {
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg"}[GAME])).text();
+  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg"}[GAME])).text();
   svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); svg.classList.toggle("body", BODYG); if (PORTG) fillPortraits(); if (ASTG && G?.kind) svg.classList.add("sky");
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -2574,6 +2595,13 @@ function wireMap() {
   m.addEventListener("mouseleave", () => { tip.hidden = true; });
   $("#zin").onclick = () => zoomAt(1 / 1.5); $("#zout").onclick = () => zoomAt(1.5);
   $("#zhome").onclick = () => flyTo(FMODE ? FHOME : WORLD);
+  if (TUBE && $("#tmapsw")) { const sw = $("#tmapsw"); sw.hidden = false;
+    sw.querySelectorAll("button").forEach(b => { b.classList.toggle("on", (b.dataset.m === "geo") === TGEO);
+      b.onclick = () => { if ((b.dataset.m === "geo") === TGEO || SWITCHING) return;
+        if (play) { toastF("Finish this run first, then switch maps."); return; }
+        try { localStorage.setItem("terra-tube-map", b.dataset.m === "geo" ? "geo" : "dia"); } catch {}
+        SWITCHING = true; if (STORE.dirty.size || STORE.busy) banner("Saving your progress...");
+        Promise.all([flushAll(), new Promise(r => setTimeout(r, 150))]).finally(() => location.reload()); }; }); }
 }
 function tipFor(n) {
   const a = G.answers[n], c = G.countries[a.c];
@@ -6036,7 +6064,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797031937";
+const SITE_BUILD = "1797032473";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -9100,7 +9128,7 @@ document.addEventListener("mouseover", e => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; RUNVIEW = null; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible" && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json"}[GAME]).then(r => r.json()), loadStore()]);
+  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: TGEO ? "tubegeo.json" : "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json"}[GAME]).then(r => r.json()), loadStore()]);
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
   else { try { localStorage.setItem(FL_LS, JSON.stringify(FLIGHTS)); } catch {} }
   loadFlightData().catch(() => {});
@@ -9138,9 +9166,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=20">
-<script>window.GAMES_V = 20;</script>
-<script src="games.js?v=20"></script>
+<link rel="stylesheet" href="games.css?v=21">
+<script>window.GAMES_V = 21;</script>
+<script src="games.js?v=21"></script>
 
 
 </body></html>

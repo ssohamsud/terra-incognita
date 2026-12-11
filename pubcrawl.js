@@ -41,8 +41,20 @@ const starsOf = i => rec(i)?.stars || 0;
 /* ---------------------------------------------------------------- data */
 async function loadAll() {
   if (!PC.bank) { const b = await pubBank(); PC.bank = Object.values(b.items).filter(it => !it.list && it.d <= 3 && !it.ctx); }
-  if (!PM) { PM = await (await fetch("pubs.json")).json(); PUBS = PM.pubs; }
+  if (!PM) { PM = await (await fetch("pubs.json")).json(); PUBS = PM.pubs; PM.dia = {xy: PUBS.map(p => [p.x, p.y]), areas: PM.areas.map(a => [a.x, a.y])}; }
+  await pcSetMap(pcGeo());
 }
+/* 11 Dec: Diagram | Geographic map (same setting as the Tube deck, localStorage terra-tube-map). pubgeo.json = each pub's spot on the
+   geographic map (metro-memory.com data, MIT), in pubs.json order, so crawl progress is untouched. */
+const pcGeo = () => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } };
+async function pcSetMap(geo) {
+  if (geo && !PM.geo) { try { PM.geo = await (await fetch("pubgeo.json")).json(); } catch { geo = false; } }
+  const m = geo ? {xy: PM.geo.xy, areas: PM.geo.areas} : PM.dia;
+  PUBS.forEach((p, i) => { [p.x, p.y] = m.xy[i]; }); PM.areas.forEach((a, k) => { [a.x, a.y] = m.areas[k]; });
+  PM.isGeo = geo;
+}
+const pcImg = () => PM.isGeo ? `<image href="pubmapgeo.svg" x="${PM.geo.img[0]}" y="${PM.geo.img[1]}" width="${PM.geo.img[2]}" height="${PM.geo.img[3]}" class="pc-tube"/>`
+  : `<image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/>`;
 const tierOf = i => { const lv = PUBS[i]?.lv || 1; return lv <= 6 ? 0 : lv <= 13 ? 1 : 2; };
 const dPick = i => { const t = tierOf(i), r = Math.random(); return t === 0 ? (r < .45 ? 1 : 2) : t === 1 ? (r < .15 ? 1 : r < .7 ? 2 : 3) : (r < .45 ? 2 : 3); };
 function pubQ(N, cat, d) {
@@ -179,7 +191,8 @@ function hub() {
     <div class="pc-hh"><div><div class="kick">The Quiz Crawl</div><h2 class="pxh">Conquer London, one pub at a time</h2>
       <p class="mut">A pub at every Underground station. Finish in the top two to open the pubs next door; win to conquer it, and win big for more stars.</p></div>
       <div class="pc-tots"><button class="pxbtn pc-fr" data-do="pcFriends" title="Make a table and send friends a link">Play with friends</button><div class="pc-tot"><b>${won}</b><small>of ${PUBS.length} conquered</small></div><div class="pc-tot st"><b>${stars}</b><small>of ${PUBS.length * 3} stars</small></div></div></div>
-    <div class="pc-mapwrap"><div class="pc-map big" id="pcMap"><svg id="pcSvg" viewBox="0 0 990 645" preserveAspectRatio="xMidYMid meet"><image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/><rect class="pc-veil" x="-50" y="-50" width="1100" height="750"/><g class="pc-glows">${glow}</g><g class="pc-areas">${areaLbl}</g>${nodes}</svg>
+    <div class="pc-mapwrap"><div class="pc-map big" id="pcMap"><svg id="pcSvg" viewBox="0 0 990 645" preserveAspectRatio="xMidYMid meet">${pcImg()}<rect class="pc-veil" x="-2000" y="-2000" width="5000" height="5000"/><g class="pc-glows">${glow}</g><g class="pc-areas">${areaLbl}</g>${nodes}</svg>
+        <div class="tmapsw pcsw"><button data-m="dia" class="${PM.isGeo ? "" : "on"}">Diagram</button><button data-m="geo" class="${PM.isGeo ? "on" : ""}">Geographic</button></div>
         <div class="pc-zoom"><button data-z="1.4">+</button><button data-z="0.7">&minus;</button><button data-z="0">&#8962;</button></div>
         <div class="pc-key"><span><i class="k open"></i>Open</span><span><i class="k silver"></i>Through</span><span><i class="k gold"></i>Conquered</span><span><i class="k lock"></i>Locked</span></div></div>
       <div class="pc-side"><div id="pcSel"></div>
@@ -202,6 +215,8 @@ function hub() {
   window.addEventListener("pointermove", PC.pm = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = 1; if (!drag.moved) return; PC.vb = [drag.vb[0] - dx * drag.s, drag.vb[1] - dy * drag.s, drag.vb[2], drag.vb[3]]; setVB(); });
   window.addEventListener("pointerup", PC.pu = e => { if (drag && !drag.moved) { const n = e.target.closest?.(".pc-node"); if (n) selPub(+n.dataset.i); } drag = null; }, {once: false});
   svg.addEventListener("dblclick", e => { const n = e.target.closest(".pc-node"); if (n && unlocked(+n.dataset.i)) pcPub(+n.dataset.i); });
+  PC.root.querySelectorAll(".pcsw button").forEach(b => b.onclick = async () => { const g = b.dataset.m === "geo"; if (g === PM.isGeo) return;
+    try { localStorage.setItem("terra-tube-map", g ? "geo" : "dia"); } catch {} await pcSetMap(g); PC.vb = null; hub(); });
   PC.root.querySelectorAll(".pc-zoom button").forEach(b => b.onclick = () => { const z = +b.dataset.z; if (z) zoom(z); else { PC.vb = fit(PUBS.map((p, i) => i)); setVB(); } });
   // an area opens a dropdown of its pubs (open / through / conquered / locked); clicking a pub selects it and flies there
   const areaList = k => { const mem = PUBS.map((p, i) => i).filter(i => PUBS[i].area === k).sort((a, b) => (unlocked(b) - unlocked(a)) || PUBS[a].lv - PUBS[b].lv);
