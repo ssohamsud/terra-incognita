@@ -1385,6 +1385,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .pqnoteb{margin-top:10px;border:0;background:none;color:var(--mut);cursor:pointer;font:600 12.5px var(--sans,system-ui)}.pqnoteb:hover{color:var(--ink)}
 .pqhintbox{max-width:480px;margin:10px auto 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--sc,var(--accent)) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--sc,var(--accent)) 40%,var(--line));font-size:14px}
 .pqhintbox span{display:block;font:700 10.5px var(--sans,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.newver{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px;color:var(--ink)}
 </style>
 
 <div id="app">
@@ -6033,6 +6034,20 @@ function pqTodayHTML(due) {
       <div class="pqtd-steps">${steps.map(([x, d], i) => `<span class="${d ? "d" : ""}">${i + 1}. ${x}</span>`).join("")}</div></div></div>`;
 }
 
+/* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
+   wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
+const SITE_BUILD = "1797015359";
+(() => {
+  if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
+  let shown = false;
+  const check = async () => {
+    if (shown || document.hidden) return;
+    try { const t = await (await fetch(location.pathname + "?v=" + Date.now(), {cache: "no-store"})).text(); const m = t.match(/const SITE_BUILD = "(\d+)"/);
+      if (m && m[1] !== SITE_BUILD) { shown = true; const d = document.createElement("div"); d.className = "newver";
+        d.innerHTML = `<span>A new version of the site is ready.</span><button class="btn">Refresh</button>`; d.querySelector("button").onclick = async () => { try { await flushAll?.(); } catch {} location.reload(); }; document.body.appendChild(d); } } catch {}
+  };
+  setInterval(check, 180e3); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); }); setTimeout(check, 20e3);
+})();
 /* ---- MY HINT + MY NOTE (11 Dec, Soham's idea): P.mn[key] = {h: hint, n: note, at}. The hint can be shown before answering (Hint button);
    using it and getting it right counts as Hard. The note shows under the answer. Saved with the pub doc as you type. */
 const pqMine = k => pubLoad().mn?.[k] || {};
