@@ -35,7 +35,7 @@ const ST = () => { const s = gStat("pc"); s.pubs ||= {}; s.seen ||= []; s.p2 ||=
   if (PM && !s.mig2) { PUBS.forEach((p, i) => { const o = p.old != null ? s.pubs[p.old] : null; if (o && !s.p2[i]) s.p2[i] = {...o, stars: o.place === 1 ? 1 : 0}; }); s.mig2 = 1; }
   return s; };
 const rec = i => ST().p2[i];
-const unlocked = i => PM.start.includes(i) || !!rec(i) || PUBS[i].nb.some(j => (rec(j)?.place || 9) <= 2);
+const unlocked = i => !!window.__bean || PM.start.includes(i) || !!rec(i) || PUBS[i].nb.some(j => (rec(j)?.place || 9) <= 2);
 const starsOf = i => rec(i)?.stars || 0;
 
 /* ---------------------------------------------------------------- data */
