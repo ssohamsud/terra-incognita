@@ -1373,6 +1373,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .mqnow{display:flex;gap:10px;align-items:center}.mqnow b{display:block;font-size:15px}.mqnow small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 .mqdot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mc,var(--accent));opacity:.45}.mqdot.on{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--mc,var(--accent)) 25%,transparent)}
 .mqctl{display:flex;gap:8px;justify-content:center;align-items:center}.mqctl .btn{min-width:90px}
+.mrep{white-space:nowrap}.mrep.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
 .mqvol{display:flex;gap:10px;align-items:center}.mqvol input{flex:1}
 .mqlist{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:2px;padding-right:4px}.mqlist .kick{margin:8px 0 2px}
 .mqt{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:8px;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}.mqt:hover{background:var(--panel2)}.mqt.cur{background:var(--panel2)}.mqt b{flex:1;font-weight:600}
@@ -6250,7 +6251,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797094258";
+const SITE_BUILD = "1797118532";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -9125,7 +9126,7 @@ Object.assign(ACT, {
 const MUSK = "terra-music";
 let MU = (() => { try { const o = {on: false, t: 0, vol: .45, amb: "", ...JSON.parse(localStorage.getItem(MUSK) || "{}")}; if (o.v !== 2) { o.t = 0; o.v = 2; } return o; } catch { return {on: false, t: 0, vol: .45, amb: "", v: 2}; } })();
 const MX = {ctx: null, out: null, rev: null, bus: null, timer: null, step: 0, next: 0, amb: [], playing: false, kc: {}};
-const musSave = () => { try { localStorage.setItem(MUSK, JSON.stringify({on: MU.on, t: MU.t, vol: MU.vol, amb: MU.amb || "", v: 2})); } catch {} };
+const musSave = () => { try { localStorage.setItem(MUSK, JSON.stringify({on: MU.on, t: MU.t, vol: MU.vol, amb: MU.amb || "", rep: !!MU.rep, v: 2})); } catch {} };
 const mHz = m => 440 * 2 ** ((m - 69) / 12);
 const mRnd = a => a[Math.floor(Math.random() * a.length)];
 function musCtx(C0) {
@@ -9233,7 +9234,7 @@ const MUAMB = [["", "None"], ["rain", "Rain"], ["fire", "Campfire"], ["waves", "
 function musFile(tr) {   // a real recording (Kevin MacLeod, incompetech.com, CC BY 4.0) streamed through the same bus, so volume and crossfades still work
   const a = new Audio("music/" + tr.file + ".mp4"); a.preload = "auto";
   try { const src = MX.ctx.createMediaElementSource(a); src.connect(MX.bus.g); } catch {}
-  MX.bus.wet.gain.value = 0;
+  MX.bus.wet.gain.value = 0; a.loop = !!MU.rep;   // loop this song (MU.rep) or play on into the next
   a.onended = () => { if (MX.audio === a && MX.playing) musPlay(MU.t + 1); };
   a.play().catch(() => {}); MX.audio = a;
 }
@@ -9254,6 +9255,8 @@ function musPlay(t) {
   if (tr.file) musFile(tr); else { MX.step = 0; MX.next = C.currentTime + .1; mel = 5; musSched(); MX.timer = setInterval(musSched, 120); }
   musUI();
 }
+function musRep() { MU.rep = !MU.rep; musSave(); if (MX.audio) MX.audio.loop = MU.rep; musUI(); }
+const musRepBtn = cls => `<button class="${cls} mrep ${MU.rep ? "on" : ""}" data-do="musRep" aria-pressed="${!!MU.rep}" title="${MU.rep ? "Looping this song (click to play on)" : "Playing on (click to loop this song)"}">&#10227; Loop</button>`;
 function musToggle() { if (MX.playing) { MU.on = false; musSave(); musStop(); } else musPlay(); }
 function musVol(v) { MU.vol = +v; musSave(); if (MX.out) MX.out.gain.setTargetAtTime(MU.vol * MU.vol * 3, MX.ctx.currentTime, .05); }
 function musUI() {
@@ -9266,22 +9269,22 @@ function musHTML() {
   const tr = TRACKS[MU.t];
   return `<div class="mrest" style="--mc:${tr.col}"><div class="mscene ${MX.playing ? "on" : ""}">${FIRE}${buddy("idle", "msit")}<div class="mstars"></div></div>
       <div class="mnow"><div class="kick">${MX.playing ? "Now playing" : "Rest here, traveller"}</div><h3>${esc(tr.name)}</h3><div class="mut">${esc(tr.sub)}</div>
-      <div class="mctl"><button class="btn sec" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="btn sec" data-do="musNext" aria-label="Next">&#9654;&#9654;</button></div>
+      <div class="mctl"><button class="btn sec" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="btn sec" data-do="musNext" aria-label="Next">&#9654;&#9654;</button>${musRepBtn("btn sec")}</div>
       <label class="mvol">Volume <input type="range" id="musvol" min="0" max="1" step=".01" value="${MU.vol}"></label></div></div>
     <div class="mamb"><span class="mut tiny">Add a sound underneath</span>${MUAMB.map(([k, n]) => `<button class="chip ${(MU.amb || "") === k ? "on" : ""}" data-do="musAmbPick" data-arg="${k}">${n}</button>`).join("")}</div>
     ${Object.entries(MUCAT).map(([c, cn]) => `<div class="kick mcat">${cn}</div><div class="mlist">${TRACKS.map((t, i) => t.cat !== c ? "" : `<button class="mutrack ${i === MU.t ? "cur" : ""} ${i === MU.t && MX.playing ? "play" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}">
       <span class="mdot"></span><b>${esc(t.name)}</b><span class="mut tiny">${esc(t.sub)}</span>${i === MU.t && MX.playing ? `<i class="meq"><b></b><b></b><b></b></i>` : ""}</button>`).join("")}</div>`).join("")}
-    <div class="mut tiny" style="margin-top:12px">Recordings by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0. The last group is played live by your browser, so it never loops the same way twice. Tracks play on into the next one. Switching decks reloads the page, so the music picks up again on your next click.</div>`;
+    <div class="mut tiny" style="margin-top:12px">Recordings by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0. The last group is played live by your browser, so it never loops the same way twice. Tracks play on into the next one unless Loop is on. Switching decks reloads the page, so the music picks up again on your next click.</div>`;
 }
 function musWire() { const r = $("#musvol"); if (r) r.oninput = () => musVol(r.value); }
-Object.assign(ACT, {musAmbPick: k => { MU.amb = k || ""; musSave(); if (MX.playing) musPlay(); else musUI(); }, musToggle: () => musToggle(), musPick: i => musPlay(+i), musNext: () => musPlay(MU.t + 1), musPrev: () => musPlay(MU.t - 1)});
+Object.assign(ACT, {musAmbPick: k => { MU.amb = k || ""; musSave(); if (MX.playing) musPlay(); else musUI(); }, musToggle: () => musToggle(), musRep, musPick: i => musPlay(+i), musNext: () => musPlay(MU.t + 1), musPrev: () => musPlay(MU.t - 1)});
 
 /* ---- music quick player (11 Dec): the top-bar music button opens this popover (play/pause, skip, volume, every track, sounds underneath) */
 let MUPOP = null;
 function musPopRender() {
   const el = MUPOP; if (!el) return; const tr = TRACKS[MU.t], list = el.querySelector(".mqlist"), top = list ? list.scrollTop : null;
   el.innerHTML = `<div class="mqnow" style="--mc:${tr.col}"><span class="mqdot ${MX.playing ? "on" : ""}"></span><div><small class="mut">${MX.playing ? "Now playing" : "Paused"}</small><b>${esc(tr.name)}</b><span class="mut tiny">${esc(tr.sub)}</span></div></div>
-    <div class="mqctl"><button class="tnav" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="tnav" data-do="musNext" aria-label="Next">&#9654;&#9654;</button></div>
+    <div class="mqctl"><button class="tnav" data-do="musPrev" aria-label="Previous">&#9664;&#9664;</button><button class="btn" data-do="musToggle">${MX.playing ? "Pause" : "Play"}</button><button class="tnav" data-do="musNext" aria-label="Next">&#9654;&#9654;</button>${musRepBtn("tnav")}</div>
     <label class="mqvol"><span class="mut tiny">Volume</span><input type="range" id="mqvol" min="0" max="1" step=".01" value="${MU.vol}"></label>
     <div class="mqlist">${Object.entries(MUCAT).map(([c, cn]) => `<div class="kick">${cn}</div>${TRACKS.map((t, i) => t.cat !== c ? "" : `<button class="mqt ${i === MU.t ? "cur" : ""}" data-do="musPick" data-arg="${i}" style="--mc:${t.col}"><span class="mqdot ${i === MU.t && MX.playing ? "on" : ""}"></span><b>${esc(t.name)}</b>${i === MU.t && MX.playing ? `<i class="meq"><b></b><b></b><b></b></i>` : ""}</button>`).join("")}`).join("")}</div>
     <div class="mqamb"><span class="mut tiny">Sound underneath</span>${MUAMB.map(([k, n]) => `<button class="chip ${(MU.amb || "") === k ? "on" : ""}" data-do="musAmbPick" data-arg="${k}">${n}</button>`).join("")}</div>`;
