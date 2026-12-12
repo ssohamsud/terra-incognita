@@ -493,20 +493,43 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .pc-map .tmapsw.pcsw{top:12px;bottom:auto;left:12px;right:auto}
 .tmapsw button.on{background:var(--accent);color:var(--bg);font-weight:600}
 #world.tgeo .sea{fill:var(--bg)}
-#world.tgeo .ldn{fill:color-mix(in srgb,var(--ink) 5%,var(--bg));stroke:color-mix(in srgb,var(--ink) 16%,var(--bg));stroke-width:.6}
-#world.tgeo .thm{fill:none;stroke:color-mix(in srgb,#4f9de8 38%,var(--bg));stroke-linecap:round;stroke-linejoin:round}
-#world.tgeo .wa{fill:color-mix(in srgb,#4f9de8 38%,var(--bg))}
-#world.tgeo .lines path{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#world.tgeo .water,#world.tgeo .ldn{pointer-events:none}
-#world.tgeo circle.r{stroke:var(--bg);stroke-width:.55;fill-opacity:1}
-#world.tgeo.tube circle.r.s0{fill:color-mix(in srgb,var(--ink) 50%,var(--bg))}
-#world.tgeo.tube.play circle.r{fill:color-mix(in srgb,var(--ink) 45%,var(--bg));fill-opacity:1}
+#world.tgeo .ldn{fill:color-mix(in srgb,var(--ink) 5%,var(--bg));stroke:color-mix(in srgb,var(--ink) 22%,var(--bg));stroke-width:.8;pointer-events:none}
+#world.tgeo .thm{fill:none;stroke:color-mix(in srgb,#4f9de8 42%,var(--bg));stroke-linecap:round;stroke-linejoin:round}
+#world.tgeo .wa{fill:color-mix(in srgb,#4f9de8 42%,var(--bg))}
+#world.tgeo .water,#world.tgeo #tgbg{pointer-events:none}
+#world.tgeo .lines path{fill:none;stroke-width:var(--tglw,1.5);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#world.tgeo .lines.case path{stroke:var(--bg);stroke-width:var(--tgcw,2.6);opacity:.9}
+/* map style: OpenStreetMap layers, coloured from the theme */
+#world.tgeo.bg-map .ldn{fill:color-mix(in srgb,var(--ink) 4%,var(--bg))}
+#world.tgeo.bg-map .water .thm{display:none}
+#world.tgeo .bgst .gn{fill:color-mix(in srgb,#5cb85c 24%,var(--bg))}
+#world.tgeo .bgst .wd{fill:color-mix(in srgb,#2f8f46 30%,var(--bg))}
+#world.tgeo .bgst .wt{fill:color-mix(in srgb,#4f9de8 45%,var(--bg))}
+#world.tgeo .bgst .sc,#world.tgeo .bgst .pr,#world.tgeo .bgst .tr,#world.tgeo .bgst .mw{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#world.tgeo .bgst .sc{stroke:color-mix(in srgb,var(--ink) 11%,var(--bg));stroke-width:.55}
+#world.tgeo .bgst .pr{stroke:color-mix(in srgb,var(--ink) 17%,var(--bg));stroke-width:.8}
+#world.tgeo .bgst .tr{stroke:color-mix(in srgb,#f0a640 34%,var(--bg));stroke-width:1.05}
+#world.tgeo .bgst .mw{stroke:color-mix(in srgb,#f0a640 50%,var(--bg));stroke-width:1.35}
+#world.tgeo.tgfar .bgst .sc{display:none}
+/* satellite: imagery, dimmed a touch so the lines pop; dark casings and labels with a dark halo */
+#world.tgeo.bg-sat .ldn{fill:none;stroke:rgba(255,255,255,.35)}
+#world.tgeo.bg-sat .water,#world.tgeo.bg-sat .sea{display:none}
+#world.tgeo.bg-sat .satdim{fill:#05080c;opacity:.22}
+#world.tgeo.bg-sat .lines.case path{stroke:#05080c;opacity:.85}
+#world.tgeo.bg-sat text.lbl{fill:#fff!important;stroke:#05080c}
+#world.tgeo.bg-sat circle.r.s0,#world.tgeo.bg-sat.play circle.r{fill:#c9d1db}
+/* stations: dots with a white ring, a constant size on screen */
+#world.tgeo circle.r{r:var(--tgr,1.6px);stroke:#fff;stroke-width:1.6px;vector-effect:non-scaling-stroke;fill-opacity:1;paint-order:stroke}
+#world.tgeo.tube circle.r.s0{fill:color-mix(in srgb,var(--ink) 42%,var(--bg))}
+#world.tgeo.tube.play circle.r{fill:color-mix(in srgb,var(--ink) 40%,var(--bg));fill-opacity:1}
 #world.tgeo.tube.play circle.r.tgt{fill:color-mix(in srgb,var(--ink) 75%,var(--bg))}
 #world.tgeo.tube.play circle.r.cty{fill:var(--accent)}
 #world.tgeo.tube.play circle.r.ok{fill:var(--good)}
 #world.tgeo.tube.play circle.r.miss{fill:var(--bad)}
-#world.tgeo text.lbl{font:600 3.1px "Inter",system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:.8px;stroke-linejoin:round;pointer-events:none}
-#world.tgeo.play .ask{stroke:var(--ink);stroke-width:.8px}
+#world.tgeo.tube.play circle.r.ask{r:calc(var(--tgr,1.6px) * 1.7);stroke:#fff;stroke-width:2.4px}
+#world.tgeo circle.r.hov,#world.tgeo circle.r.sel{stroke:var(--accent)!important;stroke-width:2.6px!important}
+#world.tgeo text.lbl{font:600 var(--tgfs,3.1px) "Inter",system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+.tgcred{position:absolute;right:58px;bottom:12px;font-size:10px;color:var(--mut);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 7px;border-radius:6px;pointer-events:none;z-index:2}
 .zoomctl button{width:34px;height:34px;border-radius:8px;background:rgba(18,27,37,.92);border:1px solid var(--line);font-size:17px}
 #tip{position:absolute;pointer-events:none;background:#0a0f15;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;z-index:5;white-space:nowrap}
 #tip b{display:block;font-size:13.5px}
@@ -1436,7 +1459,8 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
         <span><i style="background:var(--cont)"></i>Contested</span>
       </div>
       <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zhome" aria-label="Whole world">&#8962;</button></div>
-      <div class="tmapsw" id="tmapsw" hidden><button data-m="dia">Diagram</button><button data-m="geo">Geographic</button></div>
+      <div class="tmapsw" id="tmapsw" hidden><button data-m="dia">Diagram</button><button data-m="map">Map</button><button data-m="sat">Satellite</button><button data-m="plain">Plain</button></div>
+      <div class="tgcred" id="tgcred" hidden></div>
     </section>
     <div id="setv" hidden><div class="setbox"><div class="setside"><div class="kick">Settings</div>
       <button data-do="setTab" data-arg="profile">Profile</button><button data-do="setTab" data-arg="theme">Themes</button><button data-do="setTab" data-arg="build">Build a theme</button><button data-do="setTab" data-arg="music">Music</button></div>
@@ -2524,12 +2548,58 @@ function checkEvents() {
   if (changed) markDirty("profile");
 }
 
+/* ================================================================== geographic Tube map: styles + zoom-aware sizes (11 Dec)
+   Backgrounds (jarvis/geo/tube/build_tube_geo_bg.py): "map" = OpenStreetMap roads/parks/water (tubegeo_streets.svg, no names so nothing gives answers away),
+   "sat" = Sentinel-2 cloudless 2024 by EOX (tubegeo_sat.json + tubegeo_sat/*.webp), "plain" = outline + Thames only. localStorage terra-tube-bg. */
+const TG_BGS = ["map", "sat", "plain"];
+const tgBg = () => { try { const b = localStorage.getItem("terra-tube-bg"); return TG_BGS.includes(b) ? b : "map"; } catch { return "map"; } };
+const TG_CRED = {map: "Map data &copy; OpenStreetMap contributors", sat: "Sentinel-2 cloudless 2024 by EOX (s2maps.eu) &middot; Copernicus Sentinel data", plain: ""};
+const TGC = {};
+function tgDecorate() {
+  const NS = "http://www.w3.org/2000/svg", lines = svg.querySelector(".lines");
+  if (lines && !svg.querySelector(".lines.case")) { const c = lines.cloneNode(true); c.classList.add("case"); c.querySelectorAll("path").forEach(p => p.removeAttribute("stroke")); lines.before(c); }
+  if (!svg.querySelector("#tgbg")) { const g = document.createElementNS(NS, "g"); g.id = "tgbg"; (svg.querySelector(".ldn") || svg.querySelector(".sea")).after(g); }
+  tgSetBg(tgBg());
+}
+async function tgSetBg(b) {
+  try { localStorage.setItem("terra-tube-bg", b); } catch {}
+  if (!svg || !TGEO) return;
+  TG_BGS.forEach(k => svg.classList.toggle("bg-" + k, k === b));
+  const cr = $("#tgcred"); if (cr) { cr.innerHTML = TG_CRED[b]; cr.hidden = !TG_CRED[b]; }
+  const host = svg.querySelector("#tgbg"); if (!host) return;
+  host.querySelectorAll(":scope > g").forEach(g => g.style.display = g.dataset.bg === b ? "" : "none");
+  if (b === "plain" || host.querySelector(`:scope > g[data-bg="${b}"]`)) return;
+  const NS = "http://www.w3.org/2000/svg", g = document.createElementNS(NS, "g"); g.dataset.bg = b; host.appendChild(g);
+  try {
+    if (b === "map") {
+      const t = await (await fetch("tubegeo_streets.svg?v=" + (window.GAMES_V || 1))).text();
+      const doc = new DOMParser().parseFromString(t, "image/svg+xml"), src = doc.querySelector(".bgst");
+      if (src) g.appendChild(document.importNode(src, true));
+    } else if (b === "sat") {
+      const j = await (await fetch("tubegeo_sat.json?v=" + (window.GAMES_V || 1))).json();
+      g.innerHTML = j.tiles.map(([n, x, y, w, h]) => `<image href="tubegeo_sat/${n}" x="${x}" y="${y}" width="${w + .4}" height="${h + .4}" preserveAspectRatio="none"/>`).join("")
+        + `<rect class="satdim" x="-2000" y="-2000" width="9000" height="9000"/>`;
+    }
+  } catch (e) { g.remove(); toastF("Couldn't load that map style. Check your connection."); }
+  g.style.display = tgBg() === b ? "" : "none";
+}
+function tgZoom(v) {   // keep lines, dots and names a readable size on screen at every zoom
+  const pw = svg.clientWidth || 1000, ph = svg.clientHeight || 700, upp = Math.max(v.w / pw, v.h / ph);
+  const st = svg.style;
+  st.setProperty("--tglw", Math.max(1.3, 2.4 * upp).toFixed(3));
+  st.setProperty("--tgcw", (Math.max(1.3, 2.4 * upp) + 2.2 * upp).toFixed(3));
+  st.setProperty("--tgr", Math.max(1.15, 4.6 * upp).toFixed(3) + "px");
+  st.setProperty("--tgfs", (11.5 * upp).toFixed(3) + "px");
+  svg.classList.toggle("tgfar", upp > 1.6);
+}
+
 /* ================================================================== map */
 async function loadMap() {
   $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg"}[GAME])).text();
   svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); svg.classList.toggle("body", BODYG); if (PORTG) fillPortraits(); if (ASTG && G?.kind) svg.classList.add("sky");
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  if (TGEO) tgDecorate();
   const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   ring.id = "ring"; ring.setAttribute("r", 0); svg.appendChild(ring);
   if (TUBE) svg.insertAdjacentHTML("beforeend", `<g id="arrow" style="display:none"><g class="bob"><path d="M0 0 L-.55 -.72 L-.2 -.72 L-.2 -1.6 L.2 -1.6 L.2 -.72 L.55 -.72Z"/></g></g>`);
@@ -2538,7 +2608,7 @@ async function loadMap() {
   setVB({x: WORLD[0], y: WORLD[1], w: WORLD[2], h: WORLD[3]});
   wireMap();
 }
-function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); }
+function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); if (TGEO) tgZoom(v); }
 let anim;
 function flyTo(v, ms = 600) {
   cancelAnimationFrame(anim);
@@ -2596,12 +2666,15 @@ function wireMap() {
   $("#zin").onclick = () => zoomAt(1 / 1.5); $("#zout").onclick = () => zoomAt(1.5);
   $("#zhome").onclick = () => flyTo(FMODE ? FHOME : WORLD);
   if (TUBE && $("#tmapsw")) { const sw = $("#tmapsw"); sw.hidden = false;
-    sw.querySelectorAll("button").forEach(b => { b.classList.toggle("on", (b.dataset.m === "geo") === TGEO);
-      b.onclick = () => { if ((b.dataset.m === "geo") === TGEO || SWITCHING) return;
-        if (play) { toastF("Finish this run first, then switch maps."); return; }
-        try { localStorage.setItem("terra-tube-map", b.dataset.m === "geo" ? "geo" : "dia"); } catch {}
-        SWITCHING = true; if (STORE.dirty.size || STORE.busy) banner("Saving your progress...");
-        Promise.all([flushAll(), new Promise(r => setTimeout(r, 150))]).finally(() => location.reload()); }; }); }
+    const cur = () => TGEO ? tgBg() : "dia";
+    const mark = () => sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === cur()));
+    mark();
+    sw.querySelectorAll("button").forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === cur() || SWITCHING) return;
+      if (TGEO && m !== "dia") { tgSetBg(m); mark(); return; }   // geographic styles swap the picture behind, no reload
+      if (play) { toastF("Finish this run first, then switch maps."); return; }
+      try { localStorage.setItem("terra-tube-map", m === "dia" ? "dia" : "geo"); if (m !== "dia") localStorage.setItem("terra-tube-bg", m); } catch {}
+      SWITCHING = true; if (STORE.dirty.size || STORE.busy) banner("Saving your progress...");
+      Promise.all([flushAll(), new Promise(r => setTimeout(r, 150))]).finally(() => location.reload()); }); }
 }
 function tipFor(n) {
   const a = G.answers[n], c = G.countries[a.c];
@@ -6064,7 +6137,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797032487";
+const SITE_BUILD = "1797033777";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -6542,7 +6615,8 @@ const AB_JP = [   // quizzes whose answer lists, spellings and maps the decks ar
 const AB_SRC = [
   ["Music", "Kevin MacLeod (incompetech.com): Gymnopedie No. 1, Clear Waters, Moonstone, Late Night Radio, Study And Relax, Night in Venice, Windswept, Clear Air, Midnight Tale, Floating Cities, Frozen Star, Ishikari Lore", "https://incompetech.com", "CC BY 4.0"],
   ["Geographic Tube map", "Station positions and line routes from metro-memory.com by Benjamin Tran Dinh (go play it!)", "https://metro-memory.com/london", "MIT"],
-  ["Thames on the geographic map", "OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"],
+  ["Streets, parks and the Thames on the geographic map", "OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"],
+  ["Satellite view of London", "Sentinel-2 cloudless 2024 by EOX IT Services (s2maps.eu), contains modified Copernicus Sentinel data 2024", "https://s2maps.eu", "CC BY-NC-SA 4.0"],
   ["Trivia questions", "The Trivia API", "https://the-trivia-api.com", "CC BY-NC 4.0"],
   ["Quiz bowl questions", "ACF Regionals 2018, via the Quizbowl open data project", "https://github.com/qbreader", "ODbL"],
   ["Country shapes, places, coastlines", "Natural Earth", "https://www.naturalearthdata.com", "public domain"],
@@ -9168,9 +9242,9 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=21">
-<script>window.GAMES_V = 21;</script>
-<script src="games.js?v=21"></script>
+<link rel="stylesheet" href="games.css?v=22">
+<script>window.GAMES_V = 22;</script>
+<script src="games.js?v=22"></script>
 
 
 </body></html>

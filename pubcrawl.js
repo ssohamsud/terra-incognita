@@ -49,12 +49,23 @@ async function loadAll() {
 const pcGeo = () => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } };
 async function pcSetMap(geo) {
   if (geo && !PM.geo) { try { PM.geo = await (await fetch("pubgeo.json")).json(); } catch { geo = false; } }
+  if (geo && pcBg() === "sat" && !PM.sat) { try { PM.sat = await (await fetch("tubegeo_sat.json")).json(); PM.satW = (await (await fetch("tubegeo_xy.json")).json()).world[2]; } catch {} }
   const m = geo ? {xy: PM.geo.xy, areas: PM.geo.areas} : PM.dia;
   PUBS.forEach((p, i) => { [p.x, p.y] = m.xy[i]; }); PM.areas.forEach((a, k) => { [a.x, a.y] = m.areas[k]; });
   PM.isGeo = geo;
 }
-const pcImg = () => PM.isGeo ? `<image href="pubmapgeo.svg" x="${PM.geo.img[0]}" y="${PM.geo.img[1]}" width="${PM.geo.img[2]}" height="${PM.geo.img[3]}" class="pc-tube"/>`
-  : `<image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/>`;
+const pcBg = () => { try { const b = localStorage.getItem("terra-tube-bg"); return ["map", "sat", "plain"].includes(b) ? b : "map"; } catch { return "map"; } };
+const pcStyle = () => PM.isGeo ? pcBg() : "dia";
+function pcImg() {
+  if (!PM.isGeo) return `<image href="pubmap.svg" x="0" y="0" width="990.34" height="644.61" class="pc-tube"/>`;
+  const [x, y, w, h] = PM.geo.img, at = f => `<image href="${f}" x="${x}" y="${y}" width="${w}" height="${h}" class="pc-tube"/>`, b = pcBg();
+  if (b === "map") return at("pubmapgeo_streets.svg");
+  if (b === "sat" && PM.sat) { const k = w / PM.satW;
+    return `<g transform="translate(${x} ${y}) scale(${k})">${PM.sat.tiles.map(([n, tx, ty, tw, th]) => `<image href="tubegeo_sat/${n}" x="${tx}" y="${ty}" width="${tw + .4}" height="${th + .4}" preserveAspectRatio="none"/>`).join("")}</g>`
+      + `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#05080c" opacity=".18"/>` + at("pubmapgeo_lines.svg")
+      + `<style>#pcSvg .pc-veil{opacity:0}#pcSvg .pc-node .nm{fill:#fff;stroke:#05080c}</style>`; }
+  return at("pubmapgeo.svg");
+}
 const tierOf = i => { const lv = PUBS[i]?.lv || 1; return lv <= 6 ? 0 : lv <= 13 ? 1 : 2; };
 const dPick = i => { const t = tierOf(i), r = Math.random(); return t === 0 ? (r < .45 ? 1 : 2) : t === 1 ? (r < .15 ? 1 : r < .7 ? 2 : 3) : (r < .45 ? 2 : 3); };
 function pubQ(N, cat, d) {
@@ -192,7 +203,7 @@ function hub() {
       <p class="mut">A pub at every Underground station. Finish in the top two to open the pubs next door; win to conquer it, and win big for more stars.</p></div>
       <div class="pc-tots"><button class="pxbtn pc-fr" data-do="pcFriends" title="Make a table and send friends a link">Play with friends</button><div class="pc-tot"><b>${won}</b><small>of ${PUBS.length} conquered</small></div><div class="pc-tot st"><b>${stars}</b><small>of ${PUBS.length * 3} stars</small></div></div></div>
     <div class="pc-mapwrap"><div class="pc-map big" id="pcMap"><svg id="pcSvg" viewBox="0 0 990 645" preserveAspectRatio="xMidYMid meet">${pcImg()}<rect class="pc-veil" x="-2000" y="-2000" width="5000" height="5000"/><g class="pc-glows">${glow}</g><g class="pc-areas">${areaLbl}</g>${nodes}</svg>
-        <div class="tmapsw pcsw"><button data-m="dia" class="${PM.isGeo ? "" : "on"}">Diagram</button><button data-m="geo" class="${PM.isGeo ? "on" : ""}">Geographic</button></div>
+        <div class="tmapsw pcsw">${[["dia", "Diagram"], ["map", "Map"], ["sat", "Satellite"], ["plain", "Plain"]].map(([m, t]) => `<button data-m="${m}" class="${pcStyle() === m ? "on" : ""}">${t}</button>`).join("")}</div>
         <div class="pc-zoom"><button data-z="1.4">+</button><button data-z="0.7">&minus;</button><button data-z="0">&#8962;</button></div>
         <div class="pc-key"><span><i class="k open"></i>Open</span><span><i class="k silver"></i>Through</span><span><i class="k gold"></i>Conquered</span><span><i class="k lock"></i>Locked</span></div></div>
       <div class="pc-side"><div id="pcSel"></div>
@@ -215,8 +226,9 @@ function hub() {
   window.addEventListener("pointermove", PC.pm = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = 1; if (!drag.moved) return; PC.vb = [drag.vb[0] - dx * drag.s, drag.vb[1] - dy * drag.s, drag.vb[2], drag.vb[3]]; setVB(); });
   window.addEventListener("pointerup", PC.pu = e => { if (drag && !drag.moved) { const n = e.target.closest?.(".pc-node"); if (n) selPub(+n.dataset.i); } drag = null; }, {once: false});
   svg.addEventListener("dblclick", e => { const n = e.target.closest(".pc-node"); if (n && unlocked(+n.dataset.i)) pcPub(+n.dataset.i); });
-  PC.root.querySelectorAll(".pcsw button").forEach(b => b.onclick = async () => { const g = b.dataset.m === "geo"; if (g === PM.isGeo) return;
-    try { localStorage.setItem("terra-tube-map", g ? "geo" : "dia"); } catch {} await pcSetMap(g); PC.vb = null; hub(); });
+  PC.root.querySelectorAll(".pcsw button").forEach(b => b.onclick = async () => { const m = b.dataset.m, g = m !== "dia"; if (m === pcStyle()) return;
+    try { localStorage.setItem("terra-tube-map", g ? "geo" : "dia"); if (g) localStorage.setItem("terra-tube-bg", m); } catch {}
+    const keep = g === PM.isGeo; await pcSetMap(g); if (!keep) PC.vb = null; hub(); });
   PC.root.querySelectorAll(".pc-zoom button").forEach(b => b.onclick = () => { const z = +b.dataset.z; if (z) zoom(z); else { PC.vb = fit(PUBS.map((p, i) => i)); setVB(); } });
   // an area opens a dropdown of its pubs (open / through / conquered / locked); clicking a pub selects it and flies there
   const areaList = k => { const mem = PUBS.map((p, i) => i).filter(i => PUBS[i].area === k).sort((a, b) => (unlocked(b) - unlocked(a)) || PUBS[a].lv - PUBS[b].lv);
