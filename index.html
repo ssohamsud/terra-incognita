@@ -534,19 +534,22 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 #world.tgeo.rail .ldn,#world.tgeo.rail.bg-map .ldn{fill:color-mix(in srgb,var(--ink) 8%,var(--bg));stroke-width:1px;vector-effect:non-scaling-stroke}
 #world.tgeo.rail .water .thm{stroke-width:1.2px;vector-effect:non-scaling-stroke}
 #world.tgeo.rail.bg-map .water .thm{display:inline}
-#world.tgeo.rail .lines path.tm{stroke:color-mix(in srgb,var(--ink) 62%,var(--bg))}
+#world.tgeo.rail .lines path.tm{stroke:color-mix(in srgb,var(--ink) 50%,var(--bg));stroke-width:calc(var(--tglw,1.5) * .8)}
 #world.tgeo.rail .lines path.tb{stroke:color-mix(in srgb,var(--ink) 45%,var(--bg));stroke-width:calc(var(--tglw,1.5) * .7)}
-#world.tgeo.rail .lines path.ts{stroke:#dc241f;stroke-width:calc(var(--tglw,1.5) * .8)}
-#world.tgeo.rail .lines path.tl{stroke:#00a4a7;stroke-width:calc(var(--tglw,1.5) * .75)}
-#world.tgeo.rail .lines path.tt{stroke:#5cb85c;stroke-width:calc(var(--tglw,1.5) * .7)}
+#world.tgeo.rail .lines path.ts{stroke:color-mix(in srgb,var(--ink) 40%,var(--bg));stroke-width:calc(var(--tglw,1.5) * .6)}
+#world.tgeo.rail .lines path.tl{stroke:color-mix(in srgb,var(--ink) 40%,var(--bg));stroke-width:calc(var(--tglw,1.5) * .6)}
+#world.tgeo.rail .lines path.tt{stroke:color-mix(in srgb,var(--ink) 40%,var(--bg));stroke-width:calc(var(--tglw,1.5) * .6)}
+#world.tgeo.rail .lines path.lc{stroke-width:calc(var(--tglw,1.5) * 1.5)}
+#world.tgeo.rail .lines path.lc.tram,#world.tgeo.rail .lines path.lc.metro{stroke-width:calc(var(--tglw,1.5) * 1.35)}
 #world.tgeo.rail .lines.case path{stroke-width:var(--tgcw,2.6)}
-#world.tgeo.rail.tgfar .lines.case{display:none}
+#world.tgeo.rail .lines.case{display:none}
+#world.tgeo.rail .lines path.lc[data-ln$="Northern line"]{stroke:var(--ink)}
 #world.tgeo.rail .bgst .ub{fill:color-mix(in srgb,var(--ink) 13%,var(--bg))}
 #world.tgeo.rail .bgst .cb{fill:none;stroke:color-mix(in srgb,var(--ink) 20%,var(--bg));stroke-width:.8px;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 #world.tgeo.rail .bgst .nb{fill:none;stroke:color-mix(in srgb,var(--ink) 38%,var(--bg));stroke-width:1.4px;vector-effect:non-scaling-stroke}
 #world.tgeo.rail.bg-sat .ldo{fill:none}
 #world.tgeo.rail.bg-sat .sea{display:inline;fill:#142a55}
-#world.tgeo.rail.bg-sat .lines path.tm,#world.tgeo.rail.bg-sat .lines path.tb{stroke:#eef1f4}
+#world.tgeo.rail.bg-sat .lines path:not(.lc){stroke:#eef1f4}
 #world.tgeo.rail:not(.tgnear) text.lbl.on{display:none}
 #world.tgeo text.lbl{font:600 var(--tgfs,3.1px) "Inter",system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
 .tgcred{position:absolute;right:58px;bottom:12px;font-size:10px;color:var(--mut);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 7px;border-radius:6px;pointer-events:none;z-index:2}
@@ -6174,7 +6177,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797041583";
+const SITE_BUILD = "1797091635";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
