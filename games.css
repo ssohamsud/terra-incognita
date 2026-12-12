@@ -344,6 +344,9 @@
 .qp-riv .rv.qp-hi{fill:none !important;stroke:#f2c84b;stroke-width:3px}.qp-riv .rvhit.qp-hi{fill:none !important;stroke:none;animation:none}
 .qp-sea .globe{fill:#14324d}.qp-sea .land{fill:#2b3440;stroke:#45505e;stroke-width:.4px;vector-effect:non-scaling-stroke}.qp-sea .r{fill:#1d4466}.qp-sea .lk{fill:#25557d}
 .qp-mus{background:#20161a}.qp-mus .r{fill:#8c4440;stroke:#2a1a1c}
+.qp-rail .sea{fill:#0d1b2a}.qp-rail .ldn,.qp-rail .ldo{fill:#1b2a3d;stroke:none}.qp-rail .water,.qp-rail .labels{display:none}
+.qp-rail .lines path{fill:none;stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}.qp-rail .lines .tm,.qp-rail .lines .tb{stroke:#6c7a8c}
+.qp-rail circle.r{r:.35px;fill:#c9d1db;stroke:#0d1b2a;stroke-width:1px;vector-effect:non-scaling-stroke}.qp-rail circle.r.qp-hi{r:.7px;stroke:#fff;stroke-width:2px}
 .qp-tube{background:#f6f4ef}.qp-tube .r{fill:#fff;stroke:#1b1f2a;stroke-width:.8px}.qp-tube .lbl,.qp-tube text{display:none}
 .qp-deck{font:700 10px var(--pxlab,Inter);letter-spacing:.06em;text-transform:uppercase;color:var(--dc);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--dc) 16%,transparent)}
 .qp-text{font:700 21px var(--serif,Georgia);line-height:1.25;max-width:520px}

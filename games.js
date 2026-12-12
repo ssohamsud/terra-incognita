@@ -90,9 +90,9 @@ window.GAMEKIT = {gEarn, gStat, gToday, gSave, sfx, SND, burst, floatTxt, shake,
    [due, ivl, ease, reps, lapses, step]: lapses weigh most, then low ease, short interval, still learning, overdue.
    Prompts: a text clue where the deck has one; a flag picture (Flags); or a small map with the place lit up (map decks).
    Answers are checked with the deck's own spellings (okAns). Nothing here changes your SRS cards: it's practice. */
-const QP_JSON = {world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json"};
-const QP_MAP = {world: "world.svg", riv: "rivers.svg", sea: "seas.svg", mus: "muscles.svg", tube: "tube.svg"};
-const QP_NAME = {world: "Subdivisions", tube: "Tube", elem: "Elements", cur: "Currencies", cap: "Capitals", flag: "Flags", city: "Cities", riv: "Rivers", mtn: "Mountains", pop: "Populations", astra: "Constellations", pres: "US presidents", apt: "Airports", ukpm: "UK PMs", sci: "Scientists", lm: "Landmarks", ev: "Key events", sp: "Space", bone: "Bones", mus: "Muscles", sea: "Seas & lakes", iso: "Country codes", tel: "Dialling codes"};
+const QP_JSON = {rail: "rail.json", world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json"};
+const QP_MAP = {world: "world.svg", riv: "rivers.svg", sea: "seas.svg", mus: "muscles.svg", tube: "tube.svg", rail: "rail.svg"};
+const QP_NAME = {rail: "UK stations", world: "Subdivisions", tube: "Tube", elem: "Elements", cur: "Currencies", cap: "Capitals", flag: "Flags", city: "Cities", riv: "Rivers", mtn: "Mountains", pop: "Populations", astra: "Constellations", pres: "US presidents", apt: "Airports", ukpm: "UK PMs", sci: "Scientists", lm: "Landmarks", ev: "Key events", sp: "Space", bone: "Bones", mus: "Muscles", sea: "Seas & lakes", iso: "Country codes", tel: "Dialling codes"};
 const QP = {json: {}, svg: {}};
 async function qpJSON(g) { if (!QP.json[g]) QP.json[g] = fetch(QP_JSON[g]).then(r => r.json()).catch(() => null); return QP.json[g]; }
 async function qpSVG(g) { if (!QP.svg[g]) QP.svg[g] = fetch(QP_MAP[g]).then(r => r.text()).then(t => t.replace(/^[\s\S]*?(<svg)/, "$1").replace(/\sid="[^"]*"/, "")).catch(() => ""); return QP.svg[g]; }
@@ -120,6 +120,7 @@ function qpPrompt(g, a, D) {
     case "flag": return {text: "Whose flag is this?", kind: "flag", code: a.code};
     case "world": return {text: a.t ? `A ${a.t.toLowerCase()} of ${grp}` : grp, kind: "map"};
     case "tube": return {text: "Which station?", sub: grp ? `${grp} line` : "", kind: "map"};
+    case "rail": return {text: "Which station?", sub: grp, kind: "map"};
     case "riv": return {text: "Which river?", sub: a.t, kind: "map"};
     case "sea": return {text: `Which ${a.t.toLowerCase()}?`, sub: grp, kind: "map"};
     case "mus": return {text: "Which muscle?", sub: a.t, kind: "map"};
@@ -144,7 +145,7 @@ async function qpPromptHTML(q, cls = "") {   // the prompt block (text / flag / 
   if (P.kind === "flag") vis = `<div class="qp-vis">${flagEl(P.code, "qp-flag")}</div>`;
   if (P.kind === "map") {
     const t = await qpSVG(q.g), b = q.a.b || [0, 0, 100, 100], w0 = Math.max(b[2] - b[0], 1), h0 = Math.max(b[3] - b[1], 1);
-    const k = q.g === "tube" ? 9 : q.g === "mus" ? 2.2 : 3.2, w = Math.max(w0 * k, q.g === "world" ? 12 : q.g === "tube" ? 60 : 24), h = Math.max(h0 * k, w * .62);
+    const k = q.g === "tube" ? 9 : q.g === "mus" ? 2.2 : 3.2, w = q.g === "rail" ? (q.a.vw || 20) * .7 : Math.max(w0 * k, q.g === "world" ? 12 : q.g === "tube" ? 60 : 24), h = Math.max(h0 * k, w * .62);
     const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, vb = [cx - w / 2, cy - h / 2, w, Math.max(h, w * .62)];
     vis = `<div class="qp-vis qp-map qp-${q.g}">${t.replace(/<svg\b[^>]*?viewBox="[^"]*"/, m => m.replace(/viewBox="[^"]*"/, `viewBox="${vb.map(v => v.toFixed(2)).join(" ")}"`)).replace(/(<svg\b)/, `$1 preserveAspectRatio="xMidYMid meet" data-n="${q.n}"`)}</div>`;
   }
