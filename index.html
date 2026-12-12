@@ -1801,7 +1801,7 @@ const T = TELG
   : ELEM
   ? {brand: "Elementa Incognita", sub: "The periodic table", cont: "section", Cont: "Section", ctry: "row", ctries: "rows", Ctry: "Row", item: "element", items: "elements", tour: "Full Table"}
   : RAILG
-  ? {brand: "Ferroviae Incognitae", sub: "Every station in Great Britain", cont: "region", Cont: "Region", ctry: "area", ctries: "areas", Ctry: "Area", item: "station", items: "stations", tour: "Grand Tour", groupsName: "By area"}
+  ? {brand: "Ferroviae Incognitae", sub: "Every station in Great Britain", cont: "network", Cont: "Network", ctry: "line", ctries: "lines", Ctry: "Line", item: "station", items: "stations", tour: "Grand Tour", groupsName: "By line"}
   : TUBE
   ? {brand: "Tube Incognita", sub: "London tube stations", cont: "network", Cont: "Network", ctry: "line", ctries: "lines", Ctry: "Line", item: "station", items: "stations", tour: "Tube Tour"}
   : {brand: "Terra Incognita", sub: "World subdivisions campaign", cont: "continent", Cont: "Continent", ctry: "country", ctries: "countries", Ctry: "Country", item: "region", items: "regions", tour: "World Tour"};
@@ -2757,7 +2757,7 @@ function ring(n, view) {
   const b = G.answers[n].b;
   if (TUBE && ar) {   // a bouncing arrow above the station being asked
     const k = 0.07 * view[2] / 1.6;
-    ar.setAttribute("transform", `translate(${(b[0] + b[2]) / 2} ${b[1] - 0.6}) scale(${k})`); ar.style.display = "";
+    ar.setAttribute("transform", `translate(${(b[0] + b[2]) / 2} ${RAILG ? (b[1] + b[3]) / 2 - 0.012 * view[2] : b[1] - 0.6}) scale(${k})`); ar.style.display = "";
     r.setAttribute("r", 0); return;
   }
   if (Math.max(b[2] - b[0], b[3] - b[1]) < 0.025 * view[2]) {
@@ -6177,7 +6177,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797091635";
+const SITE_BUILD = "1797092125";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
