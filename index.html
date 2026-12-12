@@ -515,6 +515,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 #world.tgeo.bg-sat .ldn{fill:none;stroke:rgba(255,255,255,.35)}
 #world.tgeo.bg-sat .water,#world.tgeo.bg-sat .sea{display:none}
 #world.tgeo.bg-sat .satdim{fill:#05080c;opacity:.22}
+#world.tgeo .satlive{filter:saturate(1.12) contrast(1.06)}
 #world.tgeo.bg-sat .lines.case path{stroke:#05080c;opacity:.85}
 #world.tgeo.bg-sat text.lbl{fill:#fff!important;stroke:#05080c}
 #world.tgeo.bg-sat circle.r.s0,#world.tgeo.bg-sat.play circle.r{fill:#c9d1db}
@@ -2597,6 +2598,7 @@ async function tgSetBg(b) {
   const cr = $("#tgcred"); if (cr) { cr.innerHTML = TG_CRED[b]; cr.hidden = !TG_CRED[b]; }
   const host = svg.querySelector("#tgbg"); if (!host) return;
   host.querySelectorAll(":scope > g").forEach(g => g.style.display = g.dataset.bg === b ? "" : "none");
+  if (b === "sat" && SATL.grid) satLive();
   if (b === "plain" || host.querySelector(`:scope > g[data-bg="${b}"]`)) return;
   const NS = "http://www.w3.org/2000/svg", g = document.createElementNS(NS, "g"); g.dataset.bg = b; host.appendChild(g);
   try {
@@ -2607,10 +2609,56 @@ async function tgSetBg(b) {
     } else if (b === "sat") {
       const j = await (await fetch(TG_FILE.sat + "?v=" + (window.GAMES_V || 1))).json();
       g.innerHTML = j.tiles.map(([n, x, y, w, h]) => `<image href="${TG_FILE.dir}${n}" x="${x}" y="${y}" width="${w + .4}" height="${h + .4}" preserveAspectRatio="none"/>`).join("")
-        + `<rect class="satdim" x="-2000" y="-2000" width="9000" height="9000"/>`;
+        + (j.fwd ? `<g class="satlive"></g>` : "") + `<rect class="satdim" x="-2000" y="-2000" width="9000" height="9000"/>`;
+      if (j.fwd) { SATL.grid = j; satLive(); }
     }
   } catch (e) { g.remove(); toastF("Couldn't load that map style. Check your connection."); }
   g.style.display = tgBg() === b ? "" : "none";
+}
+/* Live satellite detail (UK stations map): the baked layer is ~170 m a pixel, so when zoomed in we load EOX Sentinel-2 cloudless
+   web tiles (zoom 11-14, ~10 m) for the visible area. Tiles are Web Mercator, the map is the British National Grid: each tile is placed
+   with an affine transform from its corners, projected with the bilinear lookup grids in railgeo_sat.json (fwd: lon/lat -> map km,
+   inv: map km -> lon/lat; built by geo/rail/sat_grid.py, error < 6 m). */
+const SATL = {grid: null, t: 0, have: new Set(), z: 0};
+function satBil(g, a, b, ka, kb) {
+  let fi = (a - g[ka]) / g.d, fj = (b - g[kb]) / g.d;
+  fi = Math.max(0, Math.min(g.nx - 1.001, fi)); fj = Math.max(0, Math.min(g.ny - 1.001, fj));
+  const i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j, V = g.v;
+  const k = (ii, jj) => 2 * (jj * g.nx + ii), p0 = k(i, j), p1 = k(i + 1, j), p2 = k(i, j + 1), p3 = k(i + 1, j + 1);
+  return [0, 1].map(c => (1 - u) * (1 - v) * V[p0 + c] + u * (1 - v) * V[p1 + c] + (1 - u) * v * V[p2 + c] + u * v * V[p3 + c]);
+}
+function satLive() {
+  clearTimeout(SATL.t);
+  SATL.t = setTimeout(() => {
+    const host = svg && svg.querySelector(".satlive"); const j = SATL.grid;
+    if (!host || !j || tgBg() !== "sat" || !VB) return;
+    const pw = svg.clientWidth || 1000, ph = svg.clientHeight || 700, upp = Math.max(VB.w / pw, VB.h / ph);   // km per screen px
+    const mpp = upp * 1000 / Math.min(2, window.devicePixelRatio || 1);
+    let z = 0;
+    if (upp < 0.13) { const lat = satBil(j.inv, VB.x + VB.w / 2, VB.y + VB.h / 2, "x0", "y0")[1]; z = Math.max(11, Math.min(14, Math.round(Math.log2(156543 * Math.cos(lat * Math.PI / 180) / mpp)))); }
+    host.querySelectorAll(":scope > g").forEach(gz => gz.style.display = +gz.dataset.z === z ? "" : "none");
+    if (!z) return;
+    let gz = host.querySelector(`:scope > g[data-z="${z}"]`);
+    if (!gz) { gz = document.createElementNS("http://www.w3.org/2000/svg", "g"); gz.dataset.z = z; host.appendChild(gz); }
+    const cs = [[VB.x, VB.y], [VB.x + VB.w, VB.y], [VB.x, VB.y + VB.h], [VB.x + VB.w, VB.y + VB.h]].map(([x, y]) => satBil(j.inv, x, y, "x0", "y0"));
+    const n = 2 ** z, tx = lo => (lo + 180) / 360 * n, ty = la => { const r = la * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n; };
+    const lon = c => c / n * 360 - 180, lat = r => Math.atan(Math.sinh(Math.PI * (1 - 2 * r / n))) * 180 / Math.PI;
+    const x0 = Math.floor(Math.min(...cs.map(c => tx(c[0])))), x1 = Math.floor(Math.max(...cs.map(c => tx(c[0]))));
+    const y0 = Math.floor(Math.min(...cs.map(c => ty(c[1])))), y1 = Math.floor(Math.max(...cs.map(c => ty(c[1]))));
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 120) return;
+    let html = "";
+    for (let c = x0; c <= x1; c++) for (let r = y0; r <= y1; r++) {
+      const key = z + "/" + r + "/" + c; if (SATL.have.has(key)) continue; SATL.have.add(key);
+      const tl = satBil(j.fwd, lon(c), lat(r), "lon0", "lat0"), tr = satBil(j.fwd, lon(c + 1), lat(r), "lon0", "lat0"), bl = satBil(j.fwd, lon(c), lat(r + 1), "lon0", "lat0");
+      const e = 1.004;   // a hair of overlap hides seams
+      html += `<image href="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${key}.jpg" width="${e}" height="${e}" preserveAspectRatio="none" transform="matrix(${tr[0] - tl[0]} ${tr[1] - tl[1]} ${bl[0] - tl[0]} ${bl[1] - tl[1]} ${tl[0]} ${tl[1]})"/>`;
+    }
+    if (html) gz.insertAdjacentHTML("beforeend", html);
+    if (SATL.have.size > 900) {   // keep memory in check: drop tiles of other zooms
+      host.querySelectorAll(`:scope > g:not([data-z="${z}"])`).forEach(o => o.remove());
+      SATL.have = new Set([...SATL.have].filter(k => k.startsWith(z + "/")));
+    }
+  }, 220);
 }
 function tgZoom(v) {   // keep lines, dots and names a readable size on screen at every zoom
   const pw = svg.clientWidth || 1000, ph = svg.clientHeight || 700, upp = Math.max(v.w / pw, v.h / ph);
@@ -2622,6 +2670,7 @@ function tgZoom(v) {   // keep lines, dots and names a readable size on screen a
     st.setProperty("--tgr", (rk * upp).toFixed(4) + "px");
     st.setProperty("--tgfs", (11.5 * upp).toFixed(4) + "px");
     svg.classList.toggle("tgfar", upp > .9); svg.classList.toggle("tgnear", upp < .25);
+    if (SATL.grid) satLive();
     return;
   }
   st.setProperty("--tglw", Math.max(1.3, 2.4 * upp).toFixed(3));
@@ -6177,7 +6226,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797092125";
+const SITE_BUILD = "1797093548";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
