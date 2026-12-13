@@ -885,6 +885,23 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 #homeview .lbin{max-width:none;padding:0;height:100%}
 .gx{position:absolute;inset:0;overflow:hidden}
 .gx-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}.gx-cv:active{cursor:grabbing}
+/* 13 Dec home: Today (left), Continue (right), compass row */
+body.athome .hstat:has(#hStreak),body.athome .hstat:has(#hToday),body.athome .hstat:has(#hDue){display:none}
+.gx-today,.gx-cont{position:absolute;z-index:2;width:270px;padding:16px 16px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gx-today{left:36px;bottom:34px}.gx-cont{right:28px;top:50%;transform:translateY(-50%);max-height:70vh;overflow:auto;transition:opacity .3s}
+.gx:has(.gx-panel.open) .gx-cont{opacity:0;pointer-events:none}
+.gxt-row{display:flex;gap:14px;align-items:center;margin:8px 0 12px}.gxt-ring{position:relative;width:74px;height:74px;flex:none;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
+.gxt-ring svg{width:74px;height:74px;transform:rotate(-90deg)}.gxt-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.gxt-ring b{font:800 19px var(--sans,Inter)}.gxt-ring small{font-size:10px;color:var(--mut)}
+.gxr-b{fill:none;stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:5}.gxr-f{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .8s}
+.gxt-st{display:flex;flex-direction:column;gap:5px}.gxt-st div{display:flex;align-items:baseline;gap:6px}.gxt-st b{font:800 15px var(--sans,Inter);min-width:30px}.gxt-st small{font-size:11.5px;color:var(--mut)}
+.gx-today .gx-cta{width:100%;justify-content:space-between}
+.gxc-row{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;margin-top:4px;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.gxc-row:hover{background:color-mix(in srgb,var(--rc) 12%,transparent)}.gxc-row div{flex:1;min-width:0}.gxc-row b{display:block;font-size:13.5px}.gxc-row small{color:var(--mut);font-size:11px}
+.gxc-row em{font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#ffd45a 18%,transparent)}
+.gxr{width:34px;height:34px;flex:none;transform:rotate(-90deg)}.gxr .gxr-b,.gxr .gxr-f{stroke-width:4}
+.gxc-more{margin-top:10px;width:100%;border:0;background:none;color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.gx-compass{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.gx-compass .gx-land em{font-style:normal;font-size:11px;font-weight:800;color:#ffd45a;margin-left:2px}
+@media (max-width:760px){.gx-today{left:12px;right:12px;width:auto;bottom:96px}.gx-cont{display:none}}
 .gx-top,.gx-lands,.gx-bottom{position:absolute;z-index:2;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .gx:not(.ready) .gx-top,.gx:not(.ready) .gx-lands,.gx:not(.ready) .gx-bottom{opacity:0;transform:translateY(12px)}
 .gx-top{left:36px;top:30px;max-width:340px;pointer-events:none}.gx-top>*{pointer-events:auto}
@@ -6971,7 +6988,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797130943";
+const SITE_BUILD = "1797131442";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -9470,23 +9487,46 @@ const GX_SHOP = [["hat", "Hats", "#e8c15a"], ["coat", "Coats", "#d4574e"], ["leg
 function gxGamesList() { try { return window.GAMES_LIST.filter(g => !g.soon); } catch { return [{id: "bp", name: "Border Patrol", col: "#e0574a"}, {id: "way", name: "Wayfinder", col: "#4fb3e8"}, {id: "dep", name: "The Forgotten Depths", col: "#9b6bff"}, {id: "wat", name: "Still Waters", col: "#2ed3c6"}]; } }
 function gxGame(id) { try { ACT.openGames(); if (id && document.body.classList.contains("ingames")) ACT.gPlay(id); } catch {} }
 function gxShop(tab) { openShop(tab || undefined); }
-function gxLandsSpec() {
+function gxLandsSpec() {   // 13 Dec: land = what you learn (subjects only); Games, the Outpost and Focus & flights orbit in the sky (GX_ORB)
   const sec = id => SECTIONS.find(s => s.id === id);
   const decks = sc => sc.decks.map(d => d.g ? {key: d.g, name: d.name, g: d.g, col: DECKCOL[d.g] || sc.col} : {key: "soon:" + d.soon, name: d.soon, soon: true, url: d.url, col: "#5b6577"});
   const pqCats = ["Film & TV", "Music", "Sport", "History", "Books", "Myth & Legend", "Food & Drink", "Science"];
+  const size = sc => { const n = sc.decks.filter(d => d.g).length, m = sc.decks.length - n; return Math.round(13 + 5.2 * Math.sqrt(n + m * .35)); };
   return [
-    // 10 Dec: learning continents clustered a little closer; Games + the Outpost are continents on the far side (positions from a spacing search: every gap >= 7 deg beyond 1.25 r)
-    {id: "geo", name: "Geography", kind: "sec", col: sec("geo").col, lat: 8, lon: 0, r: 33, regions: decks(sec("geo")), seed: 11},
-    {id: "travel", name: "Travel", kind: "sec", col: sec("travel").col, lat: 44, lon: 80, r: 21, regions: decks(sec("travel")), seed: 23},
-    {id: "hist", name: "History & Politics", kind: "sec", col: sec("hist").col, lat: -46, lon: 74, r: 27, regions: decks(sec("hist")), seed: 37},
-    {id: "sci", name: "Science", kind: "sec", col: sec("sci").col, lat: -2, lon: -86, r: 25, regions: decks(sec("sci")), seed: 41},
-    {id: "music", name: "Music", kind: "sec", col: sec("music").col, lat: 62, lon: -80, r: 19, regions: decks(sec("music")), seed: 89},
-    {id: "games", name: "Games", kind: "games", col: "#9b6bff", lat: -17, lon: 159, r: 22, regions: gxGamesList().map(g => ({key: "game:" + g.id, name: g.name, game: g.id, col: g.col})), seed: 97},
-    {id: "shop", name: "The Outpost", kind: "shop", col: "#e07a3f", lat: -62, lon: -125, r: 16, regions: GX_SHOP.map(([k, n, c]) => ({key: "shop:" + k, name: n, shop: k, col: c})), seed: 103},
-    {id: "pub", name: "Pub Quiz", kind: "pub", col: "#ffb347", lat: 44, lon: 169, r: 17, regions: pqCats.map(c => ({key: "pq:" + c, name: c, cat: c, col: PQ_COL[c] || "#ffb347"})), seed: 53},
-    !XP_OFF && {id: "exp", name: "Expedition", kind: "exp", col: "#b07cff", lat: -21, lon: -143, r: 11, regions: [{key: "exp", name: "Today's Expedition", col: "#b07cff"}], seed: 67},
-    {id: "rev", name: "Reviews", kind: "rev", col: "#e8c15a", lat: 20, lon: -141, r: 11, regions: [{key: "rev", name: "Reviews", col: "#e8c15a"}], seed: 79},
+    {id: "geo", name: "Geography", kind: "sec", col: sec("geo").col, lat: 8, lon: 0, r: size(sec("geo")), regions: decks(sec("geo")), seed: 11},
+    {id: "travel", name: "Travel", kind: "sec", col: sec("travel").col, lat: 44, lon: 80, r: size(sec("travel")), regions: decks(sec("travel")), seed: 23},
+    {id: "hist", name: "History & Politics", kind: "sec", col: sec("hist").col, lat: -46, lon: 74, r: size(sec("hist")), regions: decks(sec("hist")), seed: 37},
+    {id: "sci", name: "Science", kind: "sec", col: sec("sci").col, lat: -2, lon: -86, r: size(sec("sci")), regions: decks(sec("sci")), seed: 41},
+    sec("music")?.decks.some(d => d.g) && {id: "music", name: "Music", kind: "sec", col: sec("music").col, lat: 62, lon: -80, r: size(sec("music")), regions: decks(sec("music")), seed: 89},
+    {id: "pub", name: "Pub Quiz", kind: "pub", col: "#ffb347", lat: 40, lon: 165, r: 24, regions: pqCats.map(c => ({key: "pq:" + c, name: c, cat: c, col: PQ_COL[c] || "#ffb347"})), seed: 53},
   ].filter(Boolean);
+}
+const GX_ORB = [   // the sky: things you DO, not subjects. ph = where on the orbit, sp = speed
+  {id: "games", name: "Games", col: "#b48cff", ph: .4, sp: .05, kind: "moon"},
+  {id: "shop", name: "The Outpost", col: "#e8a15a", ph: 2.5, sp: .05, kind: "station"},
+  {id: "fly", name: "Focus & flights", col: "#7fd3ff", ph: 4.5, sp: .05, kind: "plane"},
+];
+function gxProgress() {   // how lit each region is (known / total) and what's due where; refreshed on every home render
+  let P = {}; try { P = pubLoad(); } catch {}
+  for (const L of GX.lands) {
+    L.due = 0;
+    for (const g of L.regions) {
+      g.prog = 0; g.due = 0;
+      if (g.g) { try { const st = deckStats(g.g); g.prog = st.total ? st.known / st.total : 0; g.due = deckDue(g.g); } catch {} }
+      else if (g.cat) { const c = P.cs?.[g.cat]; g.prog = c && c[1] ? Math.min(1, c[0] / 150) : 0; }
+      L.due += g.due;
+    }
+    if (L.kind === "pub") { try { L.pdue = pubDue(); L.due += L.pdue; } catch {} }
+  }
+}
+function gxDayStats() {   // across every deck: a streak of days with any reviews, and cards answered today
+  const days = new Set(), T = dayKey(); let today = 0;
+  const add = (k, n) => { if (n > 0) days.add(k); };
+  for (const sc of SECTIONS_ALL) for (const d of sc.decks) if (d.g) { try { const L2 = d.g === GAME ? LOG : deckDocs(d.g).log; for (const [k, r] of Object.entries(L2?.days || {})) add(k, r?.[0] || 0); today += (L2?.days?.[T]?.[0] || 0); } catch {} }
+  try { const P = pubLoad(); for (const [k, r] of Object.entries(P.days || {})) add(k, r?.[0] || 0); today += P.days?.[xpToday()]?.[0] || 0; } catch {}
+  let d = T, n = 0; if (!days.has(d)) d = addDays(d, -1); while (days.has(d)) { n++; d = addDays(d, -1); }
+  let goal = 100; try { goal = +localStorage.getItem("terra-daygoal") || 100; } catch {}
+  return {streak: n, today, goal};
 }
 function gxBuild() {
   if (GX.built) return; GX.built = true;
@@ -9586,10 +9626,10 @@ function gxFrame(now) {
   const ink = css.getPropertyValue("--ink").trim() || "#e8eef5", mut = css.getPropertyValue("--mut").trim() || "#8a96a8", acc = css.getPropertyValue("--accent").trim() || "#e8c15a";
   const ti = GX.intro ? (now - GX.t0) / 2600 : 1, e = gxEase(ti), mobile = W / dpr < 760;
   // layout: the globe slides left when a panel is open
-  const left = mobile ? 0 : 330 * dpr, right = GX.sel && !mobile ? Math.min(424 * dpr, W * .42) : 0;
-  const tx = GX.sel && !mobile ? left + (W - left - right) / 2 : W / 2, ty = (mobile ? (GX.sel ? .33 : .52) : .48) * H;
+  const left = mobile ? 0 : 330 * dpr, right = mobile ? 0 : GX.sel ? Math.min(424 * dpr, W * .42) : 300 * dpr;
+  const tx = !mobile ? left + (W - left - right) / 2 : W / 2, ty = (mobile ? (GX.sel ? .33 : .52) : .48) * H;
   GX.cx += (tx - GX.cx) * Math.min(1, dt * 6); GX.cy += (ty - GX.cy) * Math.min(1, dt * 6);
-  const Rt = mobile ? Math.min(W * .4, H * (GX.sel ? .2 : .3)) : Math.min((W - left - right) * (GX.sel ? .46 : .4), H * .37);
+  const Rt = mobile ? Math.min(W * .4, H * (GX.sel ? .2 : .3)) : Math.min((W - left - right) * (GX.sel ? .46 : .34), H * .34);
   GX.R += (Rt * (.72 + .28 * e) - GX.R) * Math.min(1, dt * 8);
   // motion: intro spin, focus fly-to, drag inertia, idle drift
   if (GX.focus) {
@@ -9606,6 +9646,7 @@ function gxFrame(now) {
   const lightPage = gxLightPage();
   gxSky(ctx, W, H, dpr, now, dt, e, lightPage);
   const {cx, cy, R} = GX;
+  gxOrbit(ctx, now, dpr, e, 0);
   // atmosphere (outside the rim) + an opaque ocean body with a soft light from the upper left
   const rim = "#5fa8ff";
   let g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.28); g.addColorStop(0, hexA(rim, .22 * e)); g.addColorStop(.35, hexA(rim, .07 * e)); g.addColorStop(1, hexA(rim, 0));
@@ -9625,7 +9666,8 @@ function gxFrame(now) {
     const rev = Math.max(0, Math.min(1, (ti * 1.5 - d.r * .9) * 3)); if (rev <= 0) continue;
     proj.push([x, y, d]);
     const sel = GX.sel === d.L, hov = GX.hover && (GX.hover.g ? GX.hover.g === d.g : GX.hover.L === d.L);
-    const col = sel || (hov && GX.hover.g) ? d.g.col : d.L.col, dim = GX.sel && !sel ? .35 : 1;
+    const lit = !d.g.soon && d.r < .16 + .84 * Math.sqrt(d.g.prog || 0);   // the land fills in as you learn it
+    const col = sel || (hov && GX.hover.g) || lit ? d.g.col : d.L.col, dim = (GX.sel && !sel ? .35 : 1) * (lit ? 1 : .5);
     const a = Math.round(((.22 + .78 * z * z) * (hov ? 1 : .9) * dim * rev) * 10) / 10;
     const k = col + "|" + a + "|" + (d.g.soon ? 1 : 0); let b = buckets.get(k); if (!b) buckets.set(k, b = []);
     b.push(x, y, (.55 + 1.25 * z) * dpr * (d.coast ? .85 : 1) * (hov ? 1.15 : 1));
@@ -9656,9 +9698,61 @@ function gxFrame(now) {
       }
     }
   }
+  gxBeacons(ctx, now, dpr, la);
   gxBuddy(ctx, now, dpr, la);
-  if (ti >= 1 && GX.intro) { GX.intro = 0; document.querySelector(".gx")?.classList.add("ready"); }
+  gxOrbit(ctx, now, dpr, e, 1);
+  if (ti >= 1 && GX.intro) { GX.intro = 0; document.querySelector(".gx")?.classList.add("ready"); if (GX.face) { GX.focus = GX.face; GX.face = null; } }
 }
+function gxBeacons(ctx, now, dpr, la) {   // a pulsing beacon + count wherever reviews are waiting
+  if (la <= 0) return;
+  const t = now / 1000, acc = "#ffd45a";
+  for (const L of GX.lands) for (const g of L.kind === "pub" ? [{at: L.at, due: L.pdue || 0}] : L.regions) {
+    if (!g.due || !g.at) continue;
+    const [x, y, z] = gxProject(g.at); if (z < .3) continue;
+    const a = la * Math.min(1, (z - .3) * 3), ph = (t * .8 + (g.at[0] + 1) * 3) % 1;
+    ctx.strokeStyle = hexA(acc, a * (1 - ph) * .9); ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(x, y, (5 + 16 * ph) * dpr, 0, 7); ctx.stroke();
+    ctx.fillStyle = hexA(acc, a); ctx.beginPath(); ctx.arc(x, y, 4.5 * dpr, 0, 7); ctx.fill();
+    ctx.font = `800 ${11 * dpr}px Inter, system-ui, sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    gxText(fmt(g.due), x + 9 * dpr, y - 9 * dpr, a, acc, dpr); ctx.textAlign = "center";
+  }
+}
+function gxOrbit(ctx, now, dpr, e, front) {   // Games (a moon), the Outpost (a station), Focus & flights (a plane) circle the planet; drawn behind or in front
+  if (front === 0) GX.orbHit = [];
+  const {cx, cy, R} = GX, t = now / 1000;
+  for (const o of GX_ORB) {
+    if (GX.orbHover !== o.id) o.a = (o.a ?? o.ph) + (GX.last2 ? Math.min(.05, (now - GX.last2) / 1000) : 0) * o.sp * 2 * Math.PI * .1;
+    const a = o.a, x = cx + Math.cos(a) * R * 1.42, y = cy + Math.sin(a) * R * .34 - R * .08, inFront = Math.sin(a) > 0;
+    if (inFront !== !!front) continue;
+    const s = (inFront ? 1 : .72) * dpr * (GX.orbHover === o.id ? 1.2 : 1), al = e * (inFront ? 1 : .55);
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y);
+    if (o.kind === "moon") {
+      const r = 15 * s, g = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r); g.addColorStop(0, "#e6e0f2"); g.addColorStop(1, "#7c7391");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(70,60,90,.45)";
+      [[.3, -.2, .22], [-.35, .25, .17], [.1, .45, .12]].forEach(([u, v, w]) => { ctx.beginPath(); ctx.arc(u * r, v * r, w * r, 0, 7); ctx.fill(); });
+      ctx.strokeStyle = hexA(o.col, .8); ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(0, 0, r + 3 * dpr, 0, 7); ctx.stroke();
+    } else if (o.kind === "station") {
+      ctx.rotate(Math.sin(t * .4) * .25); ctx.fillStyle = "#3a6fb0"; ctx.fillRect(-26 * s, -5 * s, 15 * s, 10 * s); ctx.fillRect(11 * s, -5 * s, 15 * s, 10 * s);
+      ctx.strokeStyle = "rgba(180,210,255,.6)"; ctx.lineWidth = .8 * dpr; for (const sx of [-22, -17, 15, 20]) { ctx.beginPath(); ctx.moveTo(sx * s, -5 * s); ctx.lineTo(sx * s, 5 * s); ctx.stroke(); }
+      ctx.fillStyle = "#d9d4c8"; ctx.fillRect(-11 * s, -2 * s, 22 * s, 4 * s); ctx.fillStyle = o.col; ctx.beginPath(); ctx.arc(0, 0, 7 * s, 0, 7); ctx.fill();
+      if (Math.floor(t * 1.5) % 2) { ctx.fillStyle = "#ff5a5a"; ctx.fillRect(-1 * s, -9 * s, 2 * s, 2 * s); }
+    } else {
+      ctx.rotate(Math.atan2(Math.cos(a) * .34, -Math.sin(a) * 1.42)); ctx.fillStyle = "#eef3fa";
+      ctx.beginPath(); ctx.moveTo(14 * s, 0); ctx.lineTo(-12 * s, -3 * s); ctx.lineTo(-12 * s, 3 * s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(2 * s, 0); ctx.lineTo(-6 * s, -13 * s); ctx.lineTo(-9 * s, -13 * s); ctx.lineTo(-5 * s, 0); ctx.lineTo(-9 * s, 13 * s); ctx.lineTo(-6 * s, 13 * s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-9 * s, 0); ctx.lineTo(-14 * s, -6 * s); ctx.lineTo(-15 * s, -6 * s); ctx.lineTo(-13 * s, 0); ctx.lineTo(-15 * s, 6 * s); ctx.lineTo(-14 * s, 6 * s); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = hexA(o.col, .5); ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(-14 * s, 0); ctx.lineTo(-40 * s, 0); ctx.stroke();
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+    ctx.font = `800 ${10.5 * dpr}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${1.5 * dpr}px`;
+    gxText(o.name.toUpperCase(), x, y + 26 * s, al * (inFront ? .95 : .5), o.col, dpr);
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
+    GX.orbHit.push([x, y, 26 * s, o.id]);
+  }
+  if (front) GX.last2 = now;
+}
+function gxOrbPick(mx, my) { for (const [x, y, r, id] of GX.orbHit || []) if ((x - mx) ** 2 + (y - my) ** 2 < r * r) return id; return null; }
+function gxOrbGo(id) { if (id === "games") gxGame(""); else if (id === "shop") gxShop(); else if (id === "fly") { try { closeHome(); ACT.openFocus(); } catch {} } }
 function gxBuddy(ctx, now, dpr, la) {
   if (la <= 0) return;
   const eq = buddyEq(), key = JSON.stringify(eq) + GAME;
@@ -9751,23 +9845,33 @@ function renderHome() {
   const who = STORE.mode === "supa" && STORE.username ? STORE.username : "explorer";
   let first = false; try { first = !sessionStorage.getItem("terra-intro"); sessionStorage.setItem("terra-intro", "1"); } catch {}
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) first = false;
-  gxBuild();
+  gxBuild(); gxProgress();
   $("#homein").innerHTML = `<div class="gx ${first ? "" : "ready"}">
     <canvas class="gx-cv" aria-label="A globe of everything you can learn: drag to spin, click a land"></canvas>
     <div class="gx-top"><div class="kick">${greet}</div><h1>${esc(who)}</h1>
       <button class="gx-rank" data-do="openPB" style="--ec:${g.rank[2]}">${emblem(g.L, g.rank[2])}<div><b style="color:${g.rank[2]}">${g.rank[1]}</b><span class="mut"> · level ${g.L}</span>
         <div class="hx-bar"><i style="--w:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div><small class="mut">${fmt(g.xp)} XP · ${fmt(g.known)} known</small></div></button>
       <button class="gx-purse px" data-do="openShop" title="Spend your Aurei at the Outpost">${avatarSVG(shLoad().eq, false, "avs")}<span>${auAmt(wallet().bal)}<small>The Outpost</small></span></button></div>
-    <nav class="gx-lands">${(() => { const btn = (L, i) => `<button class="gx-land" style="--sc:${L.col};--i:${i}" data-do="gxGo" data-arg="${L.id}"><i></i>${esc(L.name)}</button>`;
-      // decluttered (Soham, 10 Dec): two short groups; the Outpost (purse, top) and Reviews (Study today, bottom) already have their own buttons
-      const learn = GX.lands.filter(L => SECTIONS.some(sc => sc.id === L.id)), play = ["pub", "exp", "games"].map(id => GX.lands.find(L => L.id === id || L.kind === id)).filter(Boolean);
-      return `<div class="gx-lg"><small>Learn</small>${learn.map(btn).join("")}</div><div class="gx-lg"><small>Play</small>${play.map(btn).join("")}</div>`; })()}</nav>
-    <div class="gx-bottom"><button class="gx-cta" data-do="studyToday"><span>${due ? "Study today" : "Learn something new"}</span>${due ? `<b>${fmt(due)} due</b>` : ""}<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <div class="gx-hint mut">Drag to spin · click a land to explore</div></div>
+    ${(() => {   // 13 Dec: TODAY (left) + CONTINUE (right) + a compass row under the globe
+      const ds = gxDayStats(), pct = Math.min(1, ds.today / ds.goal), C = 2 * Math.PI * 26;
+      let nw = 0; try { nw = counts(null).newLeft; } catch {}
+      const cont = homeDecks(g).slice(0, 5);
+      const ring = (p, col) => `<svg class="gxr" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="gxr-b"/><circle cx="18" cy="18" r="15" class="gxr-f" style="stroke:${col};stroke-dasharray:${(94.2 * p).toFixed(1)} 94.2"/></svg>`;
+      return `<div class="gx-today"><div class="kick">Today</div>
+        <div class="gxt-row"><button class="gxt-ring" data-do="gxGoal" title="Change your daily goal"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gxr-b"/><circle cx="32" cy="32" r="26" class="gxr-f" style="stroke:var(--accent);stroke-dasharray:${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${fmt(ds.today)}</b><small>of ${fmt(ds.goal)}</small></span></button>
+          <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div><div><b>${fmt(nw)}</b><small>new in ${esc(SECTIONS.flatMap(x => x.decks).find(d => d.g === GAME)?.name || "this deck")}</small></div></div></div>
+        <button class="gx-cta" data-do="studyToday"><span>${due ? `Review ${fmt(due)}` : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <div class="gx-cont"><div class="kick">Continue</div>${cont.length ? cont.map(d => { const n = deckDue(d.g), p = d.st.total ? d.st.known / d.st.total : 0;
+        return `<button class="gxc-row" data-do="homeGo" data-arg="${d.g}" style="--rc:${DECKCOL[d.g] || d.sec.col}">${ring(p, DECKCOL[d.g] || d.sec.col)}<div><b>${esc(d.name)}</b><small>${Math.round(p * 100)}% known</small></div>${n ? `<em class="hdue">${fmt(n)}</em>` : ""}</button>`; }).join("") : `<p class="mut tiny">Start a deck and it shows up here.</p>`}
+        <button class="gxc-more" data-do="openLib">All decks · pin your favourites</button></div>`; })()}
+    <div class="gx-bottom"><nav class="gx-compass">${GX.lands.map((L, i) => `<button class="gx-land" style="--sc:${L.col};--i:${i}" data-do="gxGo" data-arg="${L.id}"><i></i>${esc(L.name)}${L.due ? ` <em>${fmt(L.due)}</em>` : ""}</button>`).join("")}</nav>
+      <div class="gx-hint mut">Lights up as you learn · beacons = due</div></div>
     <aside class="gx-panel" id="gxpanel"></aside><div class="gx-tip" id="gxtip" hidden></div></div>`;
   GX.cv = $(".gx-cv"); GX.ctx = GX.cv.getContext("2d"); gxSize();
   GX.intro = first ? 1 : 0; GX.t0 = performance.now(); GX.last = 0;
   if (GX.sel) { const id = GX.sel.id; GX.sel = null; gxSelect(GX.lands.find(L => L.id === id)); }
+  else { const busy = [...GX.lands].sort((a, b) => b.due - a.due)[0], mine = GX.lands.find(L => L.regions.some(r => r.g === GAME)), L0 = busy?.due ? busy : mine;   // face your busiest continent
+    if (L0) { const f = {lon: L0.flon, lat: Math.max(-35, Math.min(35, L0.flat * .7))}; if (GX.intro) GX.face = f; else GX.focus = f; } }
   const cv = GX.cv, pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * GX.dpr, (e.clientY - r.top) * GX.dpr]; };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); GX.drag = {x: e.clientX, y: e.clientY, moved: 0, t: performance.now()}; GX.focus = null; };
   cv.onpointermove = e => {
@@ -9777,7 +9881,9 @@ function renderHome() {
       GX.lon -= dx * k; GX.lat += dy * k; GX.vlon = -dx * k / dtm * .6; GX.vlat = dy * k / dtm * .6;
       GX.drag.moved += Math.abs(dx) + Math.abs(dy); GX.drag.x = e.clientX; GX.drag.y = e.clientY; GX.drag.t = performance.now(); tip.hidden = true; return;
     }
-    const [mx, my] = pos(e), d = gxPick(mx, my);
+    const [mx, my] = pos(e), ob = gxOrbPick(mx, my); GX.orbHover = ob;
+    if (ob) { const o = GX_ORB.find(x => x.id === ob); GX.hover = null; cv.style.cursor = "pointer"; tip.hidden = false; tip.textContent = o.name; tip.style.left = (e.clientX - cv.getBoundingClientRect().left + 14) + "px"; tip.style.top = (e.clientY - cv.getBoundingClientRect().top + 14) + "px"; return; }
+    const d = gxPick(mx, my);
     GX.hover = d ? {L: d.L, g: GX.sel === d.L && d.L.regions.length > 1 ? d.g : null} : null;
     cv.style.cursor = d ? "pointer" : "grab";
     if (d) { tip.hidden = false; tip.textContent = GX.hover.g ? d.g.name + (d.g.soon ? " · uncharted" : "") : d.L.name; tip.style.left = (e.clientX - cv.getBoundingClientRect().left + 14) + "px"; tip.style.top = (e.clientY - cv.getBoundingClientRect().top + 14) + "px"; }
@@ -9785,7 +9891,8 @@ function renderHome() {
   };
   cv.onpointerup = e => {
     const dr = GX.drag; GX.drag = null; if (!dr || dr.moved > 6) return;
-    const [mx, my] = pos(e), d = gxPick(mx, my);
+    const [mx, my] = pos(e), ob = gxOrbPick(mx, my); if (ob) return gxOrbGo(ob);
+    const d = gxPick(mx, my);
     if (!d) return gxSelect(null);
     if (GX.sel === d.L && d.L.regions.length > 1) {   // a region of the open land: go straight there
       const g = d.g; if (g.g) ACT.homeGo(g.g); else if (g.game) gxGame(g.game); else if (g.shop) gxShop(g.shop); else if (g.cat) { openPQ().then(() => pqStart("endless", g.cat)); } else if (g.url) open(g.url, "_blank", "noopener");
@@ -9793,7 +9900,7 @@ function renderHome() {
     }
     gxSelect(d.L);
   };
-  cv.onpointerleave = () => { GX.hover = null; $("#gxtip").hidden = true; };
+  cv.onpointerleave = () => { GX.hover = null; GX.orbHover = null; $("#gxtip").hidden = true; };
   if (!GX.ro) { GX.ro = new ResizeObserver(() => gxSize()); }
   GX.ro.disconnect(); GX.ro.observe(cv);
   $("#gxpanel").onmouseover = e => { const r = e.target.closest("[data-hreg]"); if (!r || !GX.sel) return; const g = GX.sel.regions.find(x => x.key === r.dataset.hreg || x.g === r.dataset.hreg); GX.hover = g ? {L: GX.sel, g} : null; };
@@ -9802,6 +9909,7 @@ function renderHome() {
 }
 Object.assign(ACT, {
   gxGo: id => gxSelect(GX.lands.find(L => L.id === id)),
+  gxGoal: () => { const v = prompt("Cards a day you're aiming for (across every deck and the Pub Quiz)", localStorage.getItem("terra-daygoal") || "100"); const n = parseInt(v, 10); if (n > 0) { localStorage.setItem("terra-daygoal", n); renderHome(); } },
   gxClose: () => gxSelect(null),
   gxPqCat: c => { openPQ().then(() => pqStart("endless", c)); },
   gxPqRev: () => { openPQ().then(() => pqStart("review")); },
