@@ -430,6 +430,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .atldrillhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .ppbtn.weak{margin-top:8px}.ppbtn.weak .ppico{background:color-mix(in srgb,#d64545 20%,transparent);color:#d64545}.ppbtn:disabled{opacity:.5;cursor:default}
 .atlsug{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;min-height:0}.atlsug button{background:var(--bg);border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:2px 9px;font-size:12px;cursor:pointer}.atlsug button.top{color:var(--ink);border-color:var(--pc)}.atlsug kbd{font-size:10px;opacity:.7}
+#atlglobe{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;z-index:1}#atlglobe:active{cursor:grabbing}#atlgsw{bottom:136px}
 .fhsec{margin-top:14px}.fhgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:6px}
 .fhit{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.fhit.now{border-color:var(--pc,var(--accent))}
 .fhit b{font-size:13px;line-height:1.2}.fhit small{display:block;color:var(--mut);font-size:11px;line-height:1.25}.fhnow{font-size:10px;color:#2f9e68;text-transform:uppercase;letter-spacing:.08em}
@@ -2812,6 +2813,7 @@ async function loadMap() {
   if (ATLG) G.nations.forEach(nt => { const ids = Object.values(nt.f); if (!ids.length) return; const f0 = Math.min(...ids); ids.forEach(i => { EL[i] = EL[f0]; }); });
   setVB({x: WORLD[0], y: WORLD[1], w: WORLD[2], h: WORLD[3]});
   wireMap();
+  if (ATLG) setTimeout(glInit, 0);
 }
 /* ================================================================== ATLAS (trial v2, 13 Dec): one PASSPORT PAGE per place.
    atlas.json: nations[k] {code, n, cont, c, f: {field: answer idx}, kind, sov, city, high, popn, island};
@@ -3138,9 +3140,171 @@ function fhBtnHTML() {
   const H = G.answers.filter(a => a.f === "hist"); if (!H.length) return "";
   const V = vs(), known = H.filter(a => atlKnown(V[G.answers.indexOf(a)])).length;
   return `<button class="ppbtn fh" data-do="fhStart"><span class="ppico"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>
-    <span><b>Flag history</b><small>${H.length.toLocaleString()} old flags: name the place and when · ${known} known</small></span></button>`;
+    <span><b>Flag history</b><small>${H.length.toLocaleString()} old flags: name the place and whose flag it was · ${known} known</small></span></button>`;
 }
 setTimeout(() => Object.assign(ACT, {fhStart, fhCheck, fhNext}), 0);
+
+/* ---------------- ATLAS GLOBE (13 Dec): Map | Globe toggle for the Atlas. A canvas orthographic globe textured with NASA Blue Marble (globe_bm.jpg),
+   the atlas shapes read straight from the svg (paths are "M x y l dx dy ... z" in our linear projection) and coloured with the svg's own computed fills,
+   so every state class (known, ask, atlpk...) shows. The globe is driven by VB: setVB -> globe centre + zoom, so flyTo / zoom buttons just work;
+   drag and wheel write VB back. Clicks go through onRegionClick like the map. localStorage "terra-atlas-view" = map | globe. */
+const GL = {on: false, cv: null, tex: null, texD: null, shapes: null, dots: null, dirty: true, raf: 0, lam: 0, phi: 0, R: 1, W: 0, H: 0, tc: null};
+const glLon = x => (x - 380.552) / 2.2513, glLat = y => (261.237 - y) / 3.353, glX = lon => 2.2513 * lon + 380.552, glY = lat => -3.353 * lat + 261.237;
+function glShapes() {
+  if (GL.shapes) return;
+  GL.shapes = []; GL.dots = [];
+  svg.querySelectorAll("path[data-a]").forEach(p => {
+    const n = p._n ?? +p.dataset.a, d = p.getAttribute("d") || "", rings = [];
+    let ring = null, x = 0, y = 0;
+    for (const m of d.matchAll(/([Mlz])([^Mlz]*)/g)) {
+      const nums = (m[2].match(/-?\d*\.?\d+(?:e-?\d+)?/g) || []).map(Number);
+      if (m[1] === "M") { x = nums[0]; y = nums[1]; ring = [[x, y]]; rings.push(ring); for (let i = 2; i + 1 < nums.length; i += 2) { x = nums[i]; y = nums[i + 1]; ring.push([x, y]); } }
+      else if (m[1] === "l") for (let i = 0; i + 1 < nums.length; i += 2) { x += nums[i]; y += nums[i + 1]; ring.push([x, y]); }
+    }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const ll = rings.map(r => r.map(([px, py]) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); return [glLon(px) * Math.PI / 180, glLat(py) * Math.PI / 180]; }));
+    GL.shapes.push({n, el: p, rings, ll, b: [x0, y0, x1, y1], small: (x1 - x0) * (y1 - y0) < 1.2, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2});
+  });
+  svg.querySelectorAll("circle[data-a]").forEach(c => { const cx = +c.getAttribute("cx"), cy = +c.getAttribute("cy");
+    GL.dots.push({n: c._n ?? +c.dataset.a, el: c, cx, cy, lon: glLon(cx) * Math.PI / 180, lat: glLat(cy) * Math.PI / 180}); });
+}
+function glFromVB(v) {   // the svg view decides where the globe looks and how close
+  const cx = v.x + v.w / 2, cy = v.y + v.h / 2;
+  GL.lam = glLon(cx) * Math.PI / 180; GL.phi = Math.max(-80, Math.min(80, glLat(cy))) * Math.PI / 180;
+  const base = Math.min(GL.W, GL.H) * .44, k = 810 / Math.max(.5, v.w);
+  GL.R = base * Math.max(1, k * .62);
+  GL.dirty = true; glKick();
+}
+function glToVB(lam, phi, R) {   // globe state -> a VB centred there (keeps the svg, flyTo and the zoom buttons in step)
+  const base = Math.min(GL.W, GL.H) * .44, k = Math.max(1, R / base) / .62, w = Math.min(810, 810 / Math.max(1, k)), asp = (VB.h / VB.w) || (450 / 810);
+  let lon = lam * 180 / Math.PI; lon = ((lon + 540) % 360) - 180;
+  const cx = glX(lon), cy = glY(Math.max(-80, Math.min(80, phi * 180 / Math.PI)));
+  setVB({x: cx - w / 2, y: cy - w * asp / 2, w, h: w * asp});
+}
+function glProj(lam, phi) {
+  const cp = Math.cos(phi), dl = lam - GL.lam, s0 = Math.sin(GL.phi), c0 = Math.cos(GL.phi);
+  return [GL.R * cp * Math.sin(dl), -GL.R * (c0 * Math.sin(phi) - s0 * cp * Math.cos(dl)), s0 * Math.sin(phi) + c0 * cp * Math.cos(dl)];
+}
+function glInv(px, py) {   // screen offset from centre -> [lam, phi] or null (off the globe)
+  const x = px / GL.R, y = -py / GL.R, rho = Math.hypot(x, y); if (rho > 1) return null;
+  const c = Math.asin(rho), sc = Math.sin(c), cc = Math.cos(c), s0 = Math.sin(GL.phi), c0 = Math.cos(GL.phi);
+  if (rho < 1e-9) return [GL.lam, GL.phi];
+  return [GL.lam + Math.atan2(x * sc, rho * cc * c0 - y * sc * s0), Math.asin(cc * s0 + y * sc * c0 / rho)];
+}
+function glTex() {
+  if (GL.tex) return;
+  GL.tex = new Image(); GL.tex.onload = () => { const c = document.createElement("canvas"); c.width = GL.tex.width; c.height = GL.tex.height; const x = c.getContext("2d"); x.drawImage(GL.tex, 0, 0);
+    GL.texD = x.getImageData(0, 0, c.width, c.height); GL.dirty = true; glKick(); };
+  GL.tex.src = "globe_bm.jpg";
+}
+const glFillCache = new Map();
+function glFill(el) {
+  const c = el.getAttribute("class") || "";
+  if (!/\b(s[1-9]|ask|atlpk|sel|hov)\b/.test(c)) return null;
+  if (!glFillCache.has(c)) glFillCache.set(c, getComputedStyle(el).fill);
+  return glFillCache.get(c);
+}
+function glRender() {
+  GL.raf = 0; if (!GL.on || !GL.cv) return;
+  const cv = GL.cv, dpr = Math.min(2, devicePixelRatio || 1), W = GL.W, H = GL.H, ctx = cv.getContext("2d");
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2, R = GL.R;
+  // atmosphere
+  const g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.12); g.addColorStop(0, "rgba(90,160,255,.45)"); g.addColorStop(1, "rgba(90,160,255,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, 7); ctx.fill();
+  // textured sphere, sampled at half resolution (only the visible part of the disc)
+  if (GL.texD) {
+    const sc = GL.fast ? .3 : .55, tw = Math.ceil(W * sc), th = Math.ceil(H * sc);
+    if (!GL.tc || GL.tc.width !== tw || GL.tc.height !== th) { GL.tc = document.createElement("canvas"); GL.tc.width = tw; GL.tc.height = th; }
+    const tx = GL.tc.getContext("2d"), img = tx.createImageData(tw, th), o = img.data, T = GL.texD, TW = T.width, TH = T.height, td = T.data;
+    const s0 = Math.sin(GL.phi), c0 = Math.cos(GL.phi), x0 = Math.max(0, Math.floor((cx - R) * sc)), x1 = Math.min(tw, Math.ceil((cx + R) * sc)), y0 = Math.max(0, Math.floor((cy - R) * sc)), y1 = Math.min(th, Math.ceil((cy + R) * sc));
+    for (let j = y0; j < y1; j++) {
+      const y = -((j + .5) / sc - cy) / R;
+      for (let i = x0; i < x1; i++) {
+        const x = ((i + .5) / sc - cx) / R, r2 = x * x + y * y; if (r2 > 1) continue;
+        const z = Math.sqrt(1 - r2), lat = Math.asin(z * s0 + y * c0), lon = GL.lam + Math.atan2(x, z * c0 - y * s0);
+        let u = (lon / (2 * Math.PI) + .5) % 1; if (u < 0) u += 1;
+        const ti = ((Math.min(TH - 1, Math.max(0, ((.5 - lat / Math.PI) * TH) | 0)) * TW + ((u * TW) | 0)) << 2), p = (j * tw + i) << 2, sh = .55 + .45 * z;
+        o[p] = td[ti] * sh; o[p + 1] = td[ti + 1] * sh; o[p + 2] = td[ti + 2] * sh; o[p + 3] = 255;
+      }
+    }
+    tx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(GL.tc, 0, 0, W, H);
+  } else { ctx.fillStyle = "#0d2a4a"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); }
+  // shapes: fill by state, thin borders; points behind the horizon are pushed onto the rim
+  glShapes();
+  const lw = Math.max(.35, Math.min(1.2, R / 900));
+  for (const s of GL.shapes) {
+    const f = glFill(s.el); ctx.beginPath(); let any = false;
+    for (const r of s.ll) {
+      let first = true, vis = false; const pts = [];
+      for (let i = 0; i < r.length; i += r.length > 400 && R < 900 ? 2 : 1) { const q = glProj(r[i][0], r[i][1]); if (q[2] > 0) vis = true; else { const m = Math.hypot(q[0], q[1]) || 1; q[0] = q[0] / m * R; q[1] = q[1] / m * R; } pts.push(q); }
+      if (!vis) continue; any = true;
+      for (const q of pts) { const X = cx + q[0], Y = cy + q[1]; if (X < -2 * W || X > 3 * W || Y < -2 * H || Y > 3 * H) continue; if (first) { ctx.moveTo(X, Y); first = false; } else ctx.lineTo(X, Y); }
+      ctx.closePath();
+    }
+    if (!any) continue;
+    if (f) { ctx.globalAlpha = /\bask|atlpk\b/.test(s.el.getAttribute("class")) ? .85 : .55; ctx.fillStyle = f; ctx.fill("evenodd"); ctx.globalAlpha = 1; }
+    ctx.lineWidth = lw; ctx.strokeStyle = "rgba(255,255,255,.38)"; ctx.stroke();
+  }
+  // small places: a ring so they can be found and clicked
+  const tiny = [...GL.dots.map(d => ({n: d.n, el: d.el, lon: d.lon, lat: d.lat})), ...GL.shapes.filter(s => s.small).map(s => ({n: s.n, el: s.el, lon: glLon(s.cx) * Math.PI / 180, lat: glLat(s.cy) * Math.PI / 180}))];
+  GL.tiny = [];
+  for (const d of tiny) {
+    const q = glProj(d.lon, d.lat); if (q[2] <= 0.05) continue;
+    const X = cx + q[0], Y = cy + q[1], f = glFill(d.el), rr = Math.max(3, Math.min(7, R / 160));
+    ctx.beginPath(); ctx.arc(X, Y, rr, 0, 7); ctx.fillStyle = f || "rgba(255,255,255,.15)"; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.stroke();
+    GL.tiny.push([X, Y, d.n, rr]);
+  }
+  // terminator-free soft light from the top left
+  const hl = ctx.createRadialGradient(cx - R * .45, cy - R * .5, R * .1, cx, cy, R * 1.05); hl.addColorStop(0, "rgba(255,255,255,.10)"); hl.addColorStop(.6, "rgba(255,255,255,0)"); hl.addColorStop(1, "rgba(0,0,0,.35)");
+  ctx.fillStyle = hl; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+}
+function glKick() { if (GL.on && !GL.raf) GL.raf = requestAnimationFrame(glRender); }
+function glFast() { GL.fast = true; clearTimeout(GL.ft); GL.ft = setTimeout(() => { GL.fast = false; GL.dirty = true; glKick(); }, 160); }
+function glPick(mx, my) {
+  for (const [X, Y, n, rr] of GL.tiny || []) if (Math.hypot(mx - X, my - Y) <= rr + 3) return n;
+  const ll = glInv(mx - GL.W / 2, my - GL.H / 2); if (!ll) return undefined;
+  let lon = ll[0] * 180 / Math.PI; lon = ((lon + 540) % 360) - 180;
+  const px = glX(lon), py = glY(ll[1] * 180 / Math.PI);
+  for (const s of GL.shapes) {
+    if (px < s.b[0] || px > s.b[2] || py < s.b[1] || py > s.b[3]) continue;
+    let ins = false; for (const r of s.rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) ins = !ins; }
+    if (ins) return s.n;
+  }
+  // sea: nearest place within a few degrees (like the map's sea-click snap)
+  let best = null, bd = Math.max(3, 1200 / GL.R * 8);
+  for (const s of GL.shapes) { const d = Math.hypot(s.cx - px, s.cy - py); if (d < bd) { bd = d; best = s.n; } }
+  return best ?? null;
+}
+function glSet(on) {
+  GL.on = on; localStorage.setItem("terra-atlas-view", on ? "globe" : "map");
+  const wrap = $("#mapwrap");
+  if (on && !GL.cv) {
+    const cv = GL.cv = document.createElement("canvas"); cv.id = "atlglobe"; wrap.insertBefore(cv, wrap.querySelector(".zoomctl"));
+    let drag = null, moved = false;
+    cv.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, lam: GL.lam, phi: GL.phi}; moved = false; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; if (!moved) return;
+      cancelAnimationFrame(anim); glFast(); glToVB(drag.lam - dx / GL.R, Math.max(-1.4, Math.min(1.4, drag.phi + dy / GL.R)), GL.R); });
+    cv.addEventListener("pointerup", e => { const was = drag; drag = null; if (!was || moved) return; const r = cv.getBoundingClientRect(), n = glPick(e.clientX - r.left, e.clientY - r.top);
+      if (n === undefined) return; if (n === null) { if (ATLG && study?.pg) toastMsg("Click on a place"); return; } onRegionClick(n); });
+    cv.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(anim); glFast(); glToVB(GL.lam, GL.phi, Math.max(Math.min(GL.W, GL.H) * .44, Math.min(60000, GL.R * Math.exp(-e.deltaY * .0015)))); }, {passive: false});
+    new ResizeObserver(() => { const r = wrap.getBoundingClientRect(); GL.W = r.width; GL.H = r.height; glFromVB(VB); }).observe(wrap);
+    new MutationObserver(() => { GL.dirty = true; glKick(); }).observe(svg, {attributes: true, attributeFilter: ["class"], subtree: true});
+  }
+  if (GL.cv) GL.cv.hidden = !on;
+  svg.style.visibility = on ? "hidden" : "";
+  document.querySelectorAll("#atlgsw button").forEach(b => b.classList.toggle("on", (b.dataset.v === "globe") === on));
+  if (on) { glTex(); const r = wrap.getBoundingClientRect(); GL.W = r.width; GL.H = r.height; glFromVB(VB); }
+}
+function glInit() {
+  if (!ATLG || $("#atlgsw")) return;
+  const sw = document.createElement("div"); sw.className = "tmapsw"; sw.id = "atlgsw";
+  sw.innerHTML = `<button data-v="map">Map</button><button data-v="globe">Globe</button>`;
+  sw.onclick = e => { const b = e.target.closest("button"); if (b) glSet(b.dataset.v === "globe"); };
+  $("#mapwrap").appendChild(sw);
+  glSet(localStorage.getItem("terra-atlas-view") === "globe");
+}
 
 // ---- passport book + the place's hub page
 function atlBookBtn() {
@@ -3244,7 +3408,7 @@ function olDetail(v) {
       OLC[i] ??= P[i].getAttribute("d"); P[i].setAttribute("d", OLF.d[i]); OLON.add(i); });
   }, 150);
 }
-function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG || OUTG || ATLG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); if (TGEO) tgZoom(v); if (OUTG || ATLG) olDetail(v); }
+function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG || OUTG || ATLG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); if (TGEO) tgZoom(v); if (OUTG || ATLG) olDetail(v); if (ATLG && GL.on) glFromVB(v); }
 let anim;
 function flyTo(v, ms = 600) {
   cancelAnimationFrame(anim);
@@ -6788,7 +6952,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797130126";
+const SITE_BUILD = "1797130356";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -7265,6 +7429,7 @@ const AB_JP = [   // quizzes whose answer lists, spellings and maps the decks ar
   ["Seas and lakes", "Bodies of Water on the World Map", "https://www.jetpunk.com/user-quizzes/1314339/bodies-of-water-on-the-world-map"],
   ["Constellations (names)", "Name the constellations", "https://www.jetpunk.com/user-quizzes/2344839/name-the-constellations"]];
 const AB_SRC = [
+  ["Atlas globe imagery", "NASA Earth Observatory, Blue Marble: Next Generation (Reto Stöckli)", "https://visibleearth.nasa.gov/collection/1484/blue-marble", "Public domain"],
   ["Music", "Kevin MacLeod (incompetech.com): Gymnopedie No. 1, Clear Waters, Moonstone, Late Night Radio, Study And Relax, Night in Venice, Windswept, Clear Air, Midnight Tale, Floating Cities, Frozen Star, Ishikari Lore", "https://incompetech.com", "CC BY 4.0"],
   ["Geographic Tube map", "Station positions and line routes from metro-memory.com by Benjamin Tran Dinh (go play it!)", "https://metro-memory.com/london", "MIT"],
   ["Streets, parks and the Thames on the geographic map", "OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"],
