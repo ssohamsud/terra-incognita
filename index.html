@@ -3256,7 +3256,7 @@ function atlCheck() {
     if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = req ? got / req : 1; pg.res[f] = part >= 1 ? 1 : part >= .6 ? .5 : 0; }
     else if (f === "pop") { const x = atlNum(raw), v = a.num; pg.res[f] = x == null ? 0 : v === 0 ? (x === 0 ? 1 : 0) : (x / v <= 1.25 && x / v >= .8 ? 1 : x / v <= 1.6 && x / v >= .6 ? .5 : 0); }
-    else if (f === "fh") { pg.fhr = {}; let t = 0; for (const i of a.rows) { const r = nt.fh[i], v = (pg.fhv?.[i] || "").trim(); const sc = !v ? 0 : r[3] ? fhEraOK(r[3], v, a.id + i) : (matches(G.answers[nt.f.loc], v) ? 1 : 0); pg.fhr[i] = sc; t += sc; } const m = t / a.rows.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
+    else if (f === "fh") { pg.fhr = {}; let t = 0; for (const i of a.rows) { const r = nt.fh[i], v = (pg.fhv?.[i] || "").trim(); const sc = !v ? 0 : fhRowOK(nt, r, v, a.id + i); pg.fhr[i] = sc; t += sc; } const m = t / a.rows.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (f === "ind") { const y = parseInt(raw.replace(/[^\d-]/g, ""), 10), d = isNaN(y) ? 1e9 : Math.min(...(a.yrs || [a.num]).map(v => Math.abs(v - y))); pg.res[f] = d <= 1 ? 1 : d <= 5 ? .5 : 0; }
     else if (f === "tel") pg.res[f] = raw && a.ti.some(t => t[1] === atlTel(raw)) ? 1 : 0;
     else pg.res[f] = raw && matches(a, raw) ? 1 : 0;
@@ -3310,7 +3310,7 @@ const fhImg = (key, cls) => FHIMG?.[key] ? `<img class="${cls}" alt="A historica
 /* 13 Dec: context line per state (flaghist/notes_src.py, from each state's Wikipedia lead) + the player's own note (S.fhn["code|img"]) */
 const fhKey = (nt, r) => nt.code + "|" + r[0];
 function fhCtxHTML(nt, r) {
-  const n = r[3] && FHNOTES?.[r[3]]; if (!n) return "";
+  const n = r[3] && (FHNOTES?.[nt.code + "|" + r[3]] || FHNOTES?.[r[3]]); if (!n) return "";
   return `<div class="fhctx">${esc(n[0])} <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(n[1].replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a></div>`;
 }
 const fhMyHTML = (nt, r) => `<textarea class="fhmy" data-k="${esc(fhKey(nt, r))}" rows="1" placeholder="+ my note (my own way to remember it)">${esc(S?.fhn?.[fhKey(nt, r)] || "")}</textarea>`;
@@ -3364,6 +3364,12 @@ function fhRender() {
     if (autoKb()) p.focus({preventScroll: true});
   } else $("#pane").focus({preventScroll: true});
 }
+function fhRowOK(nt, r, v, id) {   // r = [image, from, to, state name | null (same name as the place), today, other accepted names]
+  const bare = v.replace(/^.*\b(Kingdom|Empire|Republic|Emirate|Sultanate|State|Principality|Colony|Protectorate) of (the )?/i, "").trim();
+  const tv = pqNorm(v).replace(/^the /, ""); if (!tv) return 0;
+  if ((r[5] || []).some(x => { const t = pqNorm(x); return t === tv || (t.length > 6 && atlLev(t, tv) <= 1); })) return 1;   // other names must be spelled (nearly) right: no loose word matching, or "Nazi Germany" passes for the German Empire
+  return r[3] ? fhEraOK(r[3], v, id) : matches(G.answers[nt.f.loc], v) || matches(G.answers[nt.f.loc], bare) ? 1 : 0;
+}
 function fhEraOK(era, typed, id) {   // lenient: pub quiz judge (typos, "the", word cover) + forms without "Kingdom of"/"Republic of"... style prefixes
   if (!String(typed || "").trim()) return 0;
   const core = era.replace(/^(the )?/i, "").replace(/\b(Kingdom|Empire|Republic|Federation|Union|Dominion|Colony|Protectorate|Mandate|Emirate|Sultanate|State|Principality|Duchy|Grand Duchy) of (the )?/i, "").trim();
@@ -3379,7 +3385,7 @@ function fhCheck() {
   const q = study?.hq; if (!q || q.checked) return;
   const a = G.answers[q.n], nt = G.nations[a.k], r = nt.fh[a.h], v = q.v.trim(), y = parseInt(q.y, 10);
   q.rp = v && (matches(G.answers[nt.f.loc], v) || G.nations.some((x, i) => i !== a.k && x.fh?.some(z => z[0] === r[0]) && matches(G.answers[x.f.loc], v))) ? 1 : 0;   // the same flag can belong to two places (e.g. a predecessor state)
-  q.ry = !r[3] ? q.rp : fhEraOK(r[3], q.y, a.id);
+  q.ry = !r[3] ? q.rp : fhRowOK(nt, r, q.y, a.id);
   q.checked = true; study.shown = true;
   const n0 = nt.f.loc, w = windowFor(n0); EL[n0].forEach(e => e.classList.add("ask")); ring(n0, w); flyTo(w, 600);
   render();
@@ -7238,7 +7244,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797193333";
+const SITE_BUILD = "1797195824";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
