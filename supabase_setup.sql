@@ -99,6 +99,10 @@ alter table public.leaderboard
   add column if not exists out_known int not null default 0,
   add column if not exists out_mastered int not null default 0,
   add column if not exists out_map text,
+  add column if not exists atlas_xp int not null default 0,
+  add column if not exists atlas_known int not null default 0,
+  add column if not exists atlas_mastered int not null default 0,
+  add column if not exists atlas_map text,
   add column if not exists rail_xp int not null default 0,
   add column if not exists rail_known int not null default 0,
   add column if not exists rail_mastered int not null default 0,
@@ -141,6 +145,7 @@ alter table public.focus_day
   add column if not exists iso int default 0,
   add column if not exists tel int default 0,
   add column if not exists out int default 0,
+  add column if not exists atlas int default 0,
   add column if not exists rail int default 0;
 alter table public.focus_day enable row level security;
 drop policy if exists "focus read" on public.focus_day;
