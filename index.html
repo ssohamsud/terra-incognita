@@ -423,6 +423,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .dsst{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .dsst.s1{color:#e8823a;border-color:#e8823a}.dsst.s2{color:var(--good);border-color:var(--good)}.dsst.s3{color:#f2c84b;border-color:#f2c84b}.dsst.s4{color:var(--bad);border-color:var(--bad)}
 @media (max-width:640px){.dsr{grid-template-columns:1fr auto}.dsr .dsv{grid-column:1/-1;order:3}.pphead{flex-wrap:wrap}}
+#world .par{fill:none !important;stroke:none !important;pointer-events:none}#world .par.ask,#world .par.hov{fill:var(--hi) !important;fill-opacity:.4}
 .outq{display:block;width:100%;max-width:320px;height:220px;margin:14px auto 6px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));box-shadow:0 0 0 1px var(--line);overflow:visible}.outq path{fill:var(--accent);stroke:color-mix(in srgb,var(--accent) 60%,var(--ink));stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}div.outq{display:grid;place-items:center}
 .flagq{display:block;width:100%;max-width:300px;max-height:190px;object-fit:contain;margin:14px auto 4px;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35),0 0 0 1px var(--line)}
 .flagt{width:22px;height:15px;object-fit:cover;border-radius:2px;vertical-align:-3px;margin-right:5px;box-shadow:0 0 0 1px var(--line)}
@@ -2782,7 +2783,11 @@ async function loadMap() {
    atlas.json: answers = this deck's own cards (f: bord | lang | high | city; list cards carry L = [[name, [accepted...], extra?]]),
    nations = one dossier per country/territory {code, n, cont, c, f: {facet: answer idx}, x: {deck: [card id, value]}, city, high, island}.
    The dossier also reads the other country decks' saved progress (deckCards), read-only: those decks are untouched. */
-const ATL_F = {bord: "Borders", lang: "Languages", high: "Highest point", city: "Biggest city"};
+const ATL_F = {oflag: "Flag", osil: "Outline", cap: "Main town", sov: "Belongs to", bord: "Borders", lang: "Languages", high: "Highest point", city: "Biggest city"};
+const ATL_SOV = {dep: "Belongs to", part: "Recognised as part of", claim: "Claimed by", ctrl: "Controlled by", lease: "Run by", isl: "Part of"};
+let ATLIMG = null;
+if (ATLG) fetch("atlasimg.json").then(r => r.json()).then(d => { ATLIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => {});
+const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}">` : FLAGIMG?.[code] ? flagImg(code, cls) : ""; };
 const ATL_X = {flag: ["Flag", "Flags"], out: ["Outline", "Outlines"], cap: ["Capital", "Capitals"], pop: ["Population", "Populations"], cur: ["Currency", "Currencies"], iso: ["ISO code", "Country codes"], tel: ["Dialling code", "Dialling codes"]};
 const ATL_COL = {Europe: "#3d6fd1", Asia: "#c0392b", Africa: "#d68a1c", "North America": "#2e8b57", "South America": "#8e44ad", Oceania: "#1a9aa3", Antarctica: "#6b7c93"};
 const atlCol = c => ATL_COL[c] || "#8a6a3c";
@@ -2792,7 +2797,8 @@ function atlOther() { if (!ATLXC) { ATLXC = {}; for (const g of Object.keys(ATL_
 function atlFacets(nt) {
   const V = vs(), O = atlOther(), out = [];
   for (const [g, [lab, dn]] of Object.entries(ATL_X)) if (nt.x?.[g]) { const [id, val] = nt.x[g]; out.push({lab, dn, deck: g, st: stateOf(O[g]?.[id]), val}); }
-  for (const f of ["bord", "lang", "high", "city"]) if (nt.f[f] != null) { const a = G.answers[nt.f[f]]; out.push({lab: ATL_F[f], deck: "atlas", st: V[nt.f[f]] || 0, val: a.L || a.n, extra: f === "high" ? a.t : ""}); }
+  for (const f of ["oflag", "osil", "cap", "sov", "bord", "lang", "high", "city"]) if (nt.f[f] != null) { const a = G.answers[nt.f[f]];
+    out.push({lab: f === "sov" && nt.sov ? ATL_SOV[nt.sov[0]] : ATL_F[f], deck: "atlas", f, st: V[nt.f[f]] || 0, val: a.L || a.n, extra: f === "high" ? a.t : ""}); }
   return out;
 }
 function atlDone(nt) { return atlFacets(nt).filter(f => atlKnown(f.st)).length; }
@@ -2821,6 +2827,8 @@ function atlGotHTML(a, s) {
 }
 function atlPrompt(a, s) {
   const extra = a.L && a.L.some(x => x[2]);
+  if (a.f === "osil" || a.f === "oflag") return `<div class="atlq"><span class="atlf">${ATL_F[a.f]}</span>${a.f === "osil" ? (atlSil(a.code, "outq") || `<div class="outq mut">loading outline...</div>`) : (atlFlag(a.code, "flagq") || `<div class="flagq mut">loading flag...</div>`)}
+    <div class="mut">${s.shown ? "" : `${esc(a.cont)} · `}${esc(a.t)} · ${esc(a.q.toLowerCase())}</div></div>`;
   return `<div class="atlq"><span class="atlf">${ATL_F[a.f]}</span><div class="qt" style="font-size:18px;margin-top:8px">${esc(a.q)}</div>
     <div class="mut">${a.f === "high" || a.L ? esc(a.t) : ""}${extra ? " · borders through its overseas territories count as a bonus" : ""}</div>
     ${a.L && !s.shown ? `<div class="atlgot" id="atlgot">${atlGotHTML(a, s)}</div>` : ""}</div>`;
@@ -2852,7 +2860,7 @@ function atlListHTML(a, s) {
 // ---- passport book + dossiers
 let BOOK = {cont: "All", filt: "all"}, DOSS = null, ATLFLAG = null;
 function atlFlags() { if (FLAGIMG || ATLFLAG) return; ATLFLAG = fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; renderBook(); renderDossier(); }).catch(() => { ATLFLAG = null; }); }
-function atlSil(code, cls) { const o = OUTIMG?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
+function atlSil(code, cls) { const o = OUTIMG?.[code] || ATLIMG?.sil?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
 function atlBookBtn() {
   const N = G.nations || [], n = N.filter(atlStamped).length;
   return `<button class="ppbtn" data-do="openBook"><span class="ppico"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg></span>
@@ -2866,8 +2874,9 @@ function openBook() {
 function closeBook() { const v = $("#ppview"); if (v) v.hidden = true; DOSS = null; }
 function stampHTML(nt, k, f) {
   const d = f.filter(x => atlKnown(x.st)).length, done = d === f.length, rot = ((k * 37) % 13) - 6;
+  if (!f.length) return "";
   return `<button class="pst ${done ? "on" : d ? "mid" : ""}" style="--pc:${atlCol(nt.cont)};--rot:${rot}deg" data-do="openDossier" data-arg="${k}" title="${esc(nt.n)}">
-    <span class="pstr">${atlSil(nt.code, "pss") || (FLAGIMG ? flagImg(nt.code, "psf") : "")}</span>
+    <span class="pstr">${atlSil(nt.code, "pss") || atlFlag(nt.code, "psf")}</span>
     <b>${esc(nt.n)}</b><small>${done ? "Admitted" : `${d} / ${f.length}`}</small>${done ? "" : `<i class="psbar"><i style="width:${(100 * d / f.length).toFixed(0)}%"></i></i>`}</button>`;
 }
 function renderBook() {
@@ -2890,17 +2899,20 @@ function closeDossier() { DOSS = null; const d = $("#dossier"); if (d) d.hidden 
 function renderDossier() {
   const d = $("#dossier"); if (!d || DOSS == null) return;
   const nt = G.nations[DOSS], f = atlFacets(nt), k = f.filter(x => atlKnown(x.st)).length, done = k === f.length;
-  const val = x => x.deck === "flag" ? (FLAGIMG ? flagImg(nt.code, "dsflag") : `<span class="mut">loading...</span>`) : x.deck === "out" ? atlSil(nt.code, "dsout")
+  const val = x => x.deck === "flag" || x.f === "oflag" ? (atlFlag(nt.code, "dsflag") || `<span class="mut">loading...</span>`) : x.deck === "out" || x.f === "osil" ? atlSil(nt.code, "dsout")
     : Array.isArray(x.val) ? x.val.map(y => `<span class="chip ${y[2] ? "atlex" : ""}">${esc(y[0])}${y[2] ? " <small>bonus</small>" : ""}</span>`).join(" ")
     : `${esc(x.val ?? "")}${x.extra ? ` <span class="mut">· ${esc(x.extra)}</span>` : ""}`;
   const pill = v => `<span class="dsst s${v}">${["Not started", "Learning", "Known", "Mastered", "Slipped"][v]}</span>`;
   d.hidden = false;
   d.innerHTML = `<div class="dsbox" style="--pc:${atlCol(nt.cont)}"><button class="dsx tnav" data-do="closeDossier" aria-label="Close">&#10005;</button>
     <div class="dstop"><div class="dsvis">${atlSil(nt.code, "dssil") || (FLAGIMG ? flagImg(nt.code, "dsflag") : "")}</div>
-      <div style="flex:1"><div class="kick">${esc(nt.cont)} · ${esc(G.countries[nt.c]?.name || "")}</div><h2>${esc(nt.n)}</h2>
+      <div style="flex:1"><div class="kick">${nt.kind ? esc(nt.kind) + " · " : ""}${esc(nt.cont)} · ${esc(G.countries[nt.c]?.name || "")}</div><h2>${esc(nt.n)}</h2>
       <div class="mut">${k} of ${f.length} facts known${nt.island ? " · an island: no land borders" : ""}</div>
       ${done ? `<div class="dsstamp">Admitted</div>` : `<i class="psbar big"><i style="width:${(100 * k / f.length).toFixed(0)}%"></i></i>`}</div></div>
     <div class="dsrows">${f.map(x => `<div class="dsr ${atlKnown(x.st) ? "k" : ""}"><span class="dsl">${esc(x.lab)}${x.deck !== "atlas" ? `<small>${esc(x.dn)} deck</small>` : ""}</span><span class="dsv">${val(x)}</span>${pill(x.st)}</div>`).join("")}
+      ${nt.pop ? `<div class="dsr"><span class="dsl">Population<small>for reference</small></span><span class="dsv">${esc(nt.pop)}</span><span></span></div>` : ""}
+      ${nt.f.oflag == null && !nt.x?.flag && nt.extra ? `<div class="dsr"><span class="dsl">Flag<small>no flag of its own</small></span><span class="dsv">${nt.sov ? `flies the flag of ${esc(nt.sov[1][0])}` : "none"}</span><span></span></div>` : ""}
+      ${nt.extra && !nt.f.high && !nt.high ? "" : ""}
       ${nt.city && nt.f.city == null ? `<div class="dsr"><span class="dsl">Biggest city<small>no card: it's the capital</small></span><span class="dsv">${esc(nt.city)}</span><span></span></div>` : ""}</div>
     <div class="btns"><button class="btn sec" data-do="dossierMap" data-arg="${DOSS}">Show on the map</button></div></div>`;
 }
@@ -2919,7 +2931,7 @@ function olDetail(v) {
   clearTimeout(OLT); OLT = setTimeout(() => {
     const P = [...document.querySelectorAll("#world #land path")];
     if (v.w > 30) { OLON.forEach(i => P[i]?.setAttribute("d", OLC[i])); OLON.clear(); return; }
-    if (!OLF) { if (!OLLOAD) { OLLOAD = true; fetch("outlinesfine.json").then(r => r.json()).then(j => { OLF = j; olDetail(VB); }).catch(() => { OLLOAD = false; }); } return; }
+    if (!OLF) { if (!OLLOAD) { OLLOAD = true; fetch(ATLG ? "atlasfine.json" : "outlinesfine.json").then(r => r.json()).then(j => { OLF = j; olDetail(VB); }).catch(() => { OLLOAD = false; }); } return; }
     const x1 = v.x + v.w, y1 = v.y + v.h;
     OLF.b.forEach((b, i) => { if (!P[i] || OLON.has(i) || !(b[0] < x1 && b[2] > v.x && b[1] < y1 && b[3] > v.y)) return;
       OLC[i] ??= P[i].getAttribute("d"); P[i].setAttribute("d", OLF.d[i]); OLON.add(i); });
@@ -3008,7 +3020,7 @@ function tipFor(n) {
 }
 let LBL = [];
 const lbl = (n, on) => LBL[n]?.classList.toggle("on", !!on);
-const baseCls = e => ["m", "cap", "rv", "rvhit", "mt", "cn", "pf", "rg"].find(k => e.classList.contains(k)) || (e.classList.contains("lk") ? "r lk" : "r");   // the shape kind survives repainting
+const baseCls = e => e.classList.contains("par") ? "r par" : ["m", "cap", "rv", "rvhit", "mt", "cn", "pf", "rg"].find(k => e.classList.contains(k)) || (e.classList.contains("lk") ? "r lk" : "r");   // the shape kind survives repainting
 function paintOne(n) { const v = ATLG ? atlV(n) : vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${baseCls(p)} s${v}`)); if (LBLD) lbl(n, v === 2 || v === 3); }
 function paint() {
   const t = $("#peekTag"); if (t) { t.hidden = !PEEK?.s; if (PEEK?.s) t.textContent = `Viewing ${PEEK.row.username}'s map`; }
@@ -3161,7 +3173,7 @@ function showStudy(n) {
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
   study.n = n; study.shown = false; study.typed = null; study.cnote = false;
   if (LBLD) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
-  if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { ring(null); flyTo(WORLD, 500); }   // flags: don't give the country away before you answer
+  if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG || (ATLG && /^o(sil|flag)$/.test(a.f))) { ring(null); flyTo(WORLD, 500); }   // flags: don't give the country away before you answer
   else {
     ownGrp(study.focus, n, c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
     EL[n].forEach(e => e.classList.add("ask"));
@@ -3233,7 +3245,7 @@ function reveal(raw) {
   const s = study; if (!s || s.shown) return;
   s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
   if (ATLG && G.answers[s.n].L) atlReveal(s);
-  if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
+  if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG || (ATLG && /^o(sil|flag)$/.test(G.answers[s.n].f))) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
   if (MTNG && G.kind !== "mtnmap") setTimeout(() => mtMini(G.answers[s.n]), 0);
   if (LBLD) lbl(s.n, true);
   render();
@@ -5917,7 +5929,7 @@ const SECTIONS = [
   {id: "music", name: "Music", col: "#e66fff", blurb: "Scales, sounds and the stories behind them", icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', decks: [
     {soon: "Composers", lat: "Compositores Incogniti"}, {soon: "Instruments", lat: "Instrumenta Incognita"}]},   // archived: {g: "raga", name: "Indian ragas", lat: "Ragas Incogniti", sub: "34 Hindustani ragas on the 12-note wheel"}
 ];
-const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 713, rail: 3174};
+const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 1107, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
@@ -6462,7 +6474,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797122483";
+const SITE_BUILD = "1797123385";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
