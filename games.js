@@ -90,10 +90,11 @@ window.GAMEKIT = {gEarn, gStat, gToday, gSave, sfx, SND, burst, floatTxt, shake,
    [due, ivl, ease, reps, lapses, step]: lapses weigh most, then low ease, short interval, still learning, overdue.
    Prompts: a text clue where the deck has one; a flag picture (Flags); or a small map with the place lit up (map decks).
    Answers are checked with the deck's own spellings (okAns). Nothing here changes your SRS cards: it's practice. */
-const QP_JSON = {rail: "rail.json", world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json"};
+const QP_JSON = {rail: "rail.json", world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", atlas: "atlas.json"};
 const QP_MAP = {world: "world.svg", riv: "rivers.svg", sea: "seas.svg", mus: "muscles.svg", tube: "tube.svg", rail: "rail.svg"};
-const QP_NAME = {rail: "UK stations", world: "Subdivisions", tube: "Tube", elem: "Elements", cur: "Currencies", cap: "Capitals", flag: "Flags", city: "Cities", riv: "Rivers", mtn: "Mountains", pop: "Populations", astra: "Constellations", pres: "US presidents", apt: "Airports", ukpm: "UK PMs", sci: "Scientists", lm: "Landmarks", ev: "Key events", sp: "Space", bone: "Bones", mus: "Muscles", sea: "Seas & lakes", iso: "Country codes", tel: "Dialling codes"};
+const QP_NAME = {rail: "UK stations", world: "Subdivisions", tube: "Tube", elem: "Elements", cur: "Currencies", cap: "Capitals", flag: "Flags", city: "Cities", riv: "Rivers", mtn: "Mountains", pop: "Populations", astra: "Constellations", pres: "US presidents", apt: "Airports", ukpm: "UK PMs", sci: "Scientists", lm: "Landmarks", ev: "Key events", sp: "Space", bone: "Bones", mus: "Muscles", sea: "Seas & lakes", iso: "Country codes", tel: "Dialling codes", atlas: "Atlas"};
 const QP = {json: {}, svg: {}};
+const QP_ATL = new Set(["flag", "cap", "city", "cur", "high", "sov"]);
 async function qpJSON(g) { if (!QP.json[g]) QP.json[g] = fetch(QP_JSON[g]).then(r => r.json()).catch(() => null); return QP.json[g]; }
 async function qpSVG(g) { if (!QP.svg[g]) QP.svg[g] = fetch(QP_MAP[g]).then(r => r.text()).then(t => t.replace(/^[\s\S]*?(<svg)/, "$1").replace(/\sid="[^"]*"/, "")).catch(() => ""); return QP.svg[g]; }
 const qpWeak = r => { const [due, ivl, ease, reps, lapses, step] = r; const od = Math.max(0, (Date.now() - due) / 864e5);
@@ -124,6 +125,15 @@ function qpPrompt(g, a, D) {
     case "riv": return {text: "Which river?", sub: a.t, kind: "map"};
     case "sea": return {text: `Which ${a.t.toLowerCase()}?`, sub: grp, kind: "map"};
     case "mus": return {text: "Which muscle?", sub: a.t, kind: "map"};
+    case "atlas": { const pl = D.nations?.[a.k]?.n || "";   // 13 Dec: Atlas facts (the per-country decks were archived into it)
+      if (a.f === "flag") return {text: "Whose flag is this?", kind: "flag", code: D.nations[a.k].code};
+      if (a.f === "cap") return {text: `Capital of ${pl}`, kind: "text"};
+      if (a.f === "city") return {text: `Biggest city of ${pl}`, kind: "text"};
+      if (a.f === "cur") return {text: `Currency of ${pl}`, kind: "text"};
+      if (a.f === "high") return {text: `Highest point of ${pl}`, kind: "text"};
+      if (a.f === "sov") return {text: `${pl}: ${a.q.toLowerCase()}?`, kind: "text"};
+      if (a.f === "iso") return {text: a.n.split(" ")[0], sub: `Country code · ${a.cont}. Which place?`, kind: "code", ans: pl};
+      if (a.f === "tel") return {text: a.n, sub: `Dialling code · ${a.cont}. Which place?`, kind: "code", ans: pl}; }
   }
   return {text: a.q || a.t || "?", kind: "text"};
 }
@@ -133,10 +143,10 @@ async function qpBuild(opt = {}) {   // -> [{g, a, r, w, D, n}] sorted weakest f
   await Promise.all(decks.map(async g => {
     const D = await qpJSON(g); if (!D) return;
     const byId = new Map(D.answers.map((a, n) => [a.id, n])), cards = deckCards(g);
-    for (const [id, r] of Object.entries(cards)) { const n = byId.get(id); if (n == null || !r) continue; out.push({g, n, a: D.answers[n], r, w: qpWeak(r), D}); }
+    for (const [id, r] of Object.entries(cards)) { const n = byId.get(id); if (n == null || !r) continue; if (g === "atlas" && (!QP_ATL.has(D.answers[n].f) || (D.answers[n].f === "flag" && D.answers[n].img !== "f"))) continue; out.push({g, n, a: D.answers[n], r, w: qpWeak(r), D}); }
   }));
   out.sort((x, y) => y.w - x.w);
-  if (out.some(q => q.g === "flag")) { try { await bpLoad(); } catch {} }
+  if (out.some(q => q.g === "flag" || (q.g === "atlas" && q.a.f === "flag"))) { try { await bpLoad(); } catch {} }
   return out;
 }
 async function qpPromptHTML(q, cls = "") {   // the prompt block (text / flag / mini map with the place lit up)

@@ -1835,8 +1835,8 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
 const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "atlas", "rail"];
-const ARCHIVED = new Set(["raga"]);   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
-const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : "world"; } catch { return "world"; } })();
+const ARCHIVED = new Set(["raga", "cap", "flag", "out", "pop", "cur", "iso", "tel"]);   // 13 Dec: the Atlas covers capitals, flags, outlines, populations, currencies, ISO + dialling codes (progress imported by atlImport)   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
+const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : ["cap", "flag", "out", "pop", "cur", "iso", "tel"].includes(l) ? "atlas" : "world"; } catch { return "world"; } })();
 const RAILG = GAME === "rail";   // 12 Dec: Ferroviae Incognitae = every UK station (runs on the geographic Tube engine)
 const TGEO = RAILG || GAME === "tube" && (() => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } })();   // 11 Dec: geographic Tube map (metro-memory.com data)
 const TUBE = GAME === "tube" || RAILG, ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", OUTG = GAME === "out", ATLG = GAME === "atlas", BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG || OUTG || ATLG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
@@ -3306,6 +3306,23 @@ function glInit() {
   glSet(localStorage.getItem("terra-atlas-view") === "globe");
 }
 
+/* 13 Dec: one-off import when the 7 per-country decks were archived: their cards -> the matching Atlas fields (atlasimp.json {deck: {card id: [atlas ids]}}),
+   keeping whichever record has more reps. Runs once per account (S.atlImp). */
+async function atlImport() {
+  if (!ATLG || !S || S.atlImp >= 1) return;
+  let M; try { M = await fetch("atlasimp.json").then(r => r.json()); } catch { return; }
+  const idx = new Map(G.answers.map((a, n) => [a.id, n])), dirty = new Set(); let moved = 0;
+  for (const [g, m] of Object.entries(M)) {
+    let C; try { C = deckCards(g); } catch { continue; }
+    for (const [sid, r] of Object.entries(C || {})) {
+      const tg = m[sid]; if (!r || !tg) continue;
+      for (const aid of tg) { const n = idx.get(aid); if (n == null) continue; const cur = REC[aid]; if (cur && cur[3] >= r[3]) continue;
+        REC[aid] = [...r]; st[n] = stateOf(REC[aid]); dirty.add("c" + G.answers[n].c); moved++; }
+    }
+  }
+  S.atlImp = 1; markDirty(...dirty, "profile");
+  if (moved) { paint(); render(); toastMsg(`Moved ${moved.toLocaleString()} facts into your Atlas from the old Capitals, Flags, Outlines, Populations, Currencies and code decks`); }
+}
 // ---- passport book + the place's hub page
 function atlBookBtn() {
   const N = G.nations || [], n = N.filter(atlStamped).length;
@@ -6386,11 +6403,11 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 /* ================================================================== Library (sections and decks) + profile board */
 const SECTIONS = [
   {id: "geo", name: "Geography", col: "#4f9de8", blurb: "The world, region by region", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
-    {g: "world", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "cur", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
+    {g: "world", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "atlas", name: "Atlas", lat: "Atlas Incognitus", sub: "Every place: where, flag, capital, currency, borders... one passport page each"}, {g: "cur", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
     {g: "cap", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "flag", name: "Flags", lat: "Vexilla Incognita", sub: "All 255 Flagpedia flags"}, 
     {g: "city", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
     {g: "sea", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
-    {g: "pop", name: "Populations", lat: "Populi Incogniti", sub: "Every country, by population"}, {g: "iso", name: "Country codes", lat: "Notae Incognitae", sub: "All 252 ISO codes, territories too"}, {g: "tel", name: "Dialling codes", lat: "Numeri Incogniti", sub: "+44, +1 876... every country and territory"}, {g: "out", name: "Outlines", lat: "Formae Incognitae", sub: "Every country and territory by its shape"}, {g: "atlas", name: "Atlas (trial)", lat: "Atlas Incognitus", sub: "A passport page per place: fill in everything at once"}]},
+    {g: "pop", name: "Populations", lat: "Populi Incogniti", sub: "Every country, by population"}, {g: "iso", name: "Country codes", lat: "Notae Incognitae", sub: "All 252 ISO codes, territories too"}, {g: "tel", name: "Dialling codes", lat: "Numeri Incogniti", sub: "+44, +1 876... every country and territory"}, {g: "out", name: "Outlines", lat: "Formae Incognitae", sub: "Every country and territory by its shape"}]},
   {id: "travel", name: "Travel", col: "#ff7a90", blurb: "Lines, airports and the places worth going", icon: '<path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/>', decks: [
     {g: "tube", name: "London stations", lat: "Tube Incognita", sub: "The Tube, Overground, DLR and more"},
     {g: "rail", name: "UK stations", lat: "Ferroviae Incognitae", sub: "Every station in Great Britain, trams and metros too"},
@@ -6407,6 +6424,8 @@ const SECTIONS = [
   {id: "music", name: "Music", col: "#e66fff", blurb: "Scales, sounds and the stories behind them", icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', decks: [
     {soon: "Composers", lat: "Compositores Incogniti"}, {soon: "Instruments", lat: "Instrumenta Incognita"}]},   // archived: {g: "raga", name: "Indian ragas", lat: "Ragas Incogniti", sub: "34 Hindustani ragas on the 12-note wheel"}
 ];
+const SECTIONS_ALL = SECTIONS.map(sc => ({...sc, decks: [...sc.decks]}));   // 13 Dec: archived decks leave every list but keep their XP (globalStats)
+SECTIONS.forEach(sc => { sc.decks = sc.decks.filter(d => !ARCHIVED.has(d.g)); });
 const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 4100, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
@@ -6952,7 +6971,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797130356";
+const SITE_BUILD = "1797130943";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -8252,7 +8271,9 @@ const EARN = {
   pint: ["Get 500 pub quiz answers right", () => { try { return [pubLoad().right || 0, 500]; } catch { return [0, 500]; } }],
   sash: ["Know 2,500 cards across every deck", () => { try { return [globalStats().known, 2500]; } catch { return [0, 2500]; } }],
   crown: ["Be number 1 on the overall leaderboard", () => [shLoad().own.crown ? 1 : 0, 1]],
+  stampcap: ["Know 2,000 Atlas facts", EARN_N("atlas", 2000)],
 };
+SHOP.push(["stampcap", "hat", "Globetrotter's cap", -1, 1, "l", "Stamped in every corner of the world.", HAT([null, null, ".....KKKKKK.....", "....KGGRRGGK....", "....KgggggggK...", "....KGGYYGGK....", "...KKKKKKKKKKK.."], {G: "#2f7d5b", g: "#3fa070", R: "#d9534f", Y: "#e8c15a"}), "Earned"]);
 SHOP.push(
   ["laurel", "hat", "Golden laurel", -1, 1, "l", "Worn by those who know a thousand things.", HAT([null, null, null, "....GG....GG....", "...GgK....KgG...", "...Gg......gG...", "....G......G...."], {G: "#e8c15a", g: "#a8862a"}), "Earned"],
   ["roundel", "hat", "Roundel cap", -1, 1, "l", "Mind the gap.", HAT([null, null, ".....KKKKKK.....", "....KBBRRBBK....", "....KbbbbbbK....", "....KBBRRBBK....", "...KKKKKKKKKKK.."], {B: "#1f2a6b", R: "#dc241f", b: "#2f62d8"}), "Earned"],
@@ -9167,6 +9188,8 @@ for (const g of Object.keys(ARTEFACTS)) {
     {id: g + "_b", name: n2, deck: g, kind: "deck", need: .5, price: 900, rows: rows2, pal: pal2, rar: "e"},
     {id: g + "_gold", name: "Gilded " + n.replace(/^(Roman|Explorer's|Old) /, "").toLowerCase(), deck: g, kind: "deck", need: 1, price: 2500, rows, pal: gildPal(pal), rar: "l", gild: true});
 }
+ART.push({id: "atlas_c", name: "Pocket compass", deck: "atlas", kind: "deck", need: .25, price: 600, rar: "r", rows: ["..KKKK..", ".KYYYYK.", "KYWRWWYK", "KYWRWWYK", "KYWWBWYK", "KYWWBWYK", ".KYYYYK.", "..KKKK.."], pal: {Y: "#d9a35b", W: "#f4efe2", R: "#d9534f", B: "#3f6fb5"}},
+  {id: "atlas_d", name: "Explorer's sextant", deck: "atlas", kind: "deck", need: .75, price: 1800, rar: "e", rows: ["...KK...", "..KYYK..", ".KYKKYK.", "KYK..KYK", "KYKKKKYK", "KYYYYYYK", ".K.KK.K.", "...KK..."], pal: {Y: "#e8c15a"}});   // 13 Dec: the Atlas absorbed 7 decks, so it gets 5 artefacts
 for (const [id, name, kind, need, price, rows, pal] of ART_MILES) ART.push({id, name, kind, need, price, rows, pal, rar: price >= 3000 ? "l" : price >= 1000 ? "e" : "r"});
 const ARTI = Object.fromEntries(ART.map(a => [a.id, a]));
 const artefactSVG = id => { const a = ARTI[id]; return a ? pxSVG(pxRows(a.rows, {K: a.gild ? "#5a3a12" : "#1b1420", ...a.pal}), "art" + (a.gild ? " gild" : "")) : ""; };
@@ -9378,7 +9401,7 @@ Object.assign(ACT, {beanRedeem});
 setTimeout(() => { if (!isBean()) return; window.__bean = 1; beanGrant(); beanIntro(); }, 2500);
 /* the cabinet shelf (profile) */
 function cabinetHTML() {
-  const sh = shLoad(), live = ART.filter(a => a.kind !== "deck" || !ARCHIVED.has(a.deck)), n = live.filter(a => sh.own["art_" + a.id]).length;
+  const sh = shLoad(), live = ART.filter(a => a.kind !== "deck" || !ARCHIVED.has(a.deck) || sh.own["art_" + a.id]), n = live.filter(a => sh.own["art_" + a.id]).length;
   return `<div class="card cab"><div class="row" style="justify-content:space-between"><div class="kick">Cabinet of curiosities</div><span class="mut tiny">${n} of ${live.length}</span></div>
     ${beanShelfHTML()}<div class="shelf">${live.map(a => sh.own["art_" + a.id] ? `<div class="cabslot" title="${esc(a.name)}">${artefactSVG(a.id)}</div>` : `<div class="cabslot empty" title="${esc(a.name)}: not collected yet"></div>`).join("")}</div>
     <div class="btns"><button class="pxbtn sec" data-do="openShopArt">Visit the Outpost</button></div></div>`;
@@ -9390,10 +9413,10 @@ const gxpFor = L => Math.round(10 * Math.pow(L - 1, 2.2));   // 9 Dec: gentler c
 const glevelOf = xp => { let L = 1; while (gxpFor(L + 1) <= xp) L++; return L; };
 const grankOf = L => { const r = rankInfo(L); return [r.start, r.full, r.col, r.name, r.div]; };   // [from level, "Name II", colour, base name, division]
 function globalStats() {
-  const decks = SECTIONS.flatMap(sc => sc.decks.filter(d => d.g).map(d => ({...d, sec: sc, st: deckStats(d.g)})));
+  const all = SECTIONS_ALL.flatMap(sc => sc.decks.filter(d => d.g).map(d => ({...d, sec: sc, st: deckStats(d.g)}))), decks = all.filter(d => !ARCHIVED.has(d.g));
   let xp = 0, known = 0;
-  for (const d of decks) {
-    known += d.st.known;
+  for (const d of all) {
+    if (!ARCHIVED.has(d.g)) known += d.st.known;   // archived decks' facts now live in the Atlas: their XP stays, their cards aren't counted twice
     xp += d.g === GAME ? (G ? xpBreakdown().total : 0) : (d.st.xpT ?? (d.st.seen ? xpFor(d.st.level) : 0));
   }
   try { xp += pubLoad().xp || 0; known += Math.max(0, pubKnown()); } catch {}   // Pub Quiz questions you know count too (11 Dec)
@@ -10069,11 +10092,12 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (tidy.size) markDirty(...tidy);
   await loadMap();
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
+  if (ATLG) setTimeout(atlImport, 1200);
 })();
 </script>
-<link rel="stylesheet" href="games.css?v=23">
-<script>window.GAMES_V = 23;</script>
-<script src="games.js?v=23"></script>
+<link rel="stylesheet" href="games.css?v=24">
+<script>window.GAMES_V = 24;</script>
+<script src="games.js?v=24"></script>
 
 
 </body></html>
