@@ -1,0 +1,91 @@
+/* ==== PHONE LAYOUT (13 Dec) ==== phone.js puts .ph on <body> for phone-sized screens; nothing here touches the laptop layout.
+   Shell: slim top bar, map, sheet, bottom bar. While studying (.phs) the bars go away and the question sits under the map; .phk = keyboard is up. */
+#phnav,#phbar,#phsize{display:none}
+#offpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:9998;padding:4px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mut);font:600 11.5px var(--sans);pointer-events:none}
+.ph{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--nav:calc(56px + var(--sb));position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.ph *{-webkit-tap-highlight-color:transparent}
+.ph button,.ph a,.ph summary,.ph label,.ph select{touch-action:manipulation}.ph button{-webkit-user-select:none;user-select:none}
+.ph input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.ph textarea,.ph select{font-size:16px !important}   /* smaller makes iPhones zoom in */
+.ph kbd,.ph #tip,.ph .brand small,.ph .lvl,.ph .hstats,.ph #navMus,.ph #navFs{display:none !important}
+.ph #app{height:var(--vh,100dvh);min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
+.ph header{position:relative;flex-wrap:nowrap;gap:10px;padding:calc(var(--st) + 6px) 12px 6px;min-height:calc(var(--st) + 50px)}
+.ph header .topnav{position:static;gap:8px}.ph .aupill{padding:5px 10px}
+.ph .brand{display:flex;align-items:center;min-width:0}.ph .brand .modesel{display:none}.ph #deckBtn{margin:0;max-width:56vw;overflow:hidden;padding:8px 13px}.ph #deckBtn #deckSec{display:none}.ph #deckBtn b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph:not(.phdeck) #deckBtn{display:none}.ph.phdeck #brandName{display:none}
+.ph main{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:var(--mh,40%) minmax(0,1fr);height:auto;min-height:0;overflow:hidden}
+.ph aside{min-height:0;border-left:0;border-top:1px solid var(--line);position:relative;z-index:2}
+.ph .pane{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px 22px}
+.ph .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}.ph .tabs::-webkit-scrollbar{display:none}.ph .tabs button{padding:13px 12px !important;font-size:13px}
+.ph .zoomctl button{width:40px;height:40px}.ph .zoomctl{right:10px;bottom:10px}.ph .zoomctl #zin,.ph .zoomctl #zout{display:none}   /* pinch instead */
+.ph .tmapsw,.ph #atlgsw{bottom:10px;right:58px}.ph .tmapsw button{padding:9px 11px}.ph .legend{display:none !important}
+.ph #prompt{top:8px;min-width:0;width:max-content;padding:7px 14px}.ph #prompt .n{font-size:19px}.ph #banner{top:8px}
+.ph .tgcred{font-size:8.5px;max-width:55%}
+/* bottom bar */
+.ph #phnav{display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav);padding-bottom:var(--sb);background:var(--panel);border-top:1px solid var(--line);position:relative;z-index:60}
+#phnav button{position:relative;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 10.5px var(--sans);padding:0}
+#phnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#phnav button.on{color:var(--acct)}#phnav button:active{opacity:.6}
+#phnav em{position:absolute;top:5px;left:calc(50% + 7px);min-width:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--onaccent);font:700 10.5px/17px var(--sans);text-align:center}
+/* big tap targets */
+.ph .btn{min-height:46px;padding:11px 18px;font-size:15.5px;border-radius:12px}.ph .btns{gap:9px}.ph .tnav.tiny,.ph .chip[data-do]{min-height:34px}
+.ph input.type{padding:13px 14px;font-size:17px !important;border-radius:12px}.ph select{padding:10px;min-height:44px}
+.ph .setting{gap:10px}.ph .setting select{flex:1;min-width:0}
+/* ---- studying and timed runs */
+.ph.phs header,.ph.phs #phnav,.ph.phs .tabs{display:none}
+.ph.phs #app{grid-template-rows:auto minmax(0,1fr)}
+.ph.phs #phbar{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 5px) 10px 5px;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+#phbar button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--panel2);color:var(--ink);display:grid;place-items:center}#phbar button:disabled{opacity:.25}
+#phbar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#phbar .phn{flex:1;display:flex;justify-content:center;gap:18px;font:700 16px var(--sans);font-variant-numeric:tabular-nums}#phbar .phn span{display:flex;align-items:baseline;gap:5px}#phbar .phn small{font:600 10.5px var(--sans);color:var(--mut)}
+.ph.phs #pane>.row:has(>.counts),.ph.phs #pane>.undob,.ph.phs #pane .btns [data-do=endStudy]{display:none}
+.ph.phs .pane{padding:10px 12px calc(var(--sb) + 12px)}
+.ph.phs .qcard{padding:12px 12px 14px;margin:0;border:0;background:none}.ph.phs .ppage{margin:0}
+.ph.phs .qcard .qn{font-size:26px}.ph.phs .buddy{display:none}
+.ph.phs .qcard #ans{margin-top:8px !important}.ph.phs .qcard .btns{margin-top:9px}.ph.phs .qcard .btns .btn{flex:1}
+.ph.phs .rate{position:sticky;bottom:calc(-1*(var(--sb) + 12px));z-index:4;gap:7px;margin:12px -12px 0;padding:10px 12px calc(var(--sb) + 12px);background:linear-gradient(transparent,var(--panel) 22%)}
+.ph .rate button{min-height:58px;font-size:15.5px;border-radius:13px;background:var(--panel2)}
+.ph .notehd{margin-top:12px;text-align:left}
+.ph.phs #phsize{display:grid;place-items:center;position:absolute;left:10px;bottom:10px;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 93%,transparent);color:var(--ink);z-index:3}
+#phsize svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Atlas passport pages */
+.ph .atlrow{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:10px 0}.ph .atlrow>.atll{grid-column:1/-1}.ph .atlrow>.atll:empty{display:none}
+.ph .atlin,.ph .fhin{min-height:44px}.ph .atlch button{min-height:54px}
+.ph.phs .ppage>.btns{position:sticky;bottom:calc(-1*(var(--sb) + 12px));z-index:4;margin:10px -12px 0;padding:10px 12px calc(var(--sb) + 12px);background:linear-gradient(transparent,var(--panel) 22%)}.ph.phs .ppage>.btns .btn{flex:1}
+/* keyboard up: every pixel counts */
+.ph.phk #phnav,.ph.phk header{display:none}.ph.phk.phs #phbar{padding-top:calc(var(--st) + 2px);padding-bottom:2px}
+.ph.phk #app{grid-template-rows:auto minmax(0,1fr)}
+.ph.phk.phs main{grid-template-rows:minmax(0,1fr) auto}.ph.phk.phs aside{max-height:min(62vh,calc(var(--vh) - 130px))}
+.ph.phk.phs .pane{padding-bottom:8px}.ph.phk.phs .ppage>.btns{position:static;padding:0;margin:8px 0 0;background:none}.ph.phk .mut.tiny{display:none}.ph.phk #phsize,.ph.phk .zoomctl,.ph.phk .tmapsw{display:none !important}
+/* full-screen views fill the phone */
+.ph #homeview,.ph #pqview,.ph #libview,.ph #pbview,.ph #shopview,.ph #lbview,.ph #aboutview,.ph #frview,.ph #gamesview{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ph .lbin{padding:14px 14px 30px}
+.ph #setv{padding:0;z-index:90;background:var(--bg)}.ph .setbox{width:100%;min-height:100%;border:0;border-radius:0;grid-template-rows:auto 1fr;box-shadow:none}
+.ph .setside{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:calc(var(--st) + 10px) 60px 10px 12px;position:sticky;top:0;z-index:3;background:var(--panel)}.ph .setside button{white-space:nowrap;flex:none}.ph .setx{position:fixed;top:calc(var(--st) + 8px);right:10px;z-index:4;background:var(--panel2)}
+.ph .setmain{padding:16px 14px calc(var(--sb) + 30px);min-width:0}.ph .tagrid{grid-template-columns:1fr}
+.ph #modal{padding:calc(var(--st) + 10px) 12px calc(var(--sb) + 10px)}.ph #modal .box{padding:20px 16px;max-height:100%}
+.ph .gmenu{position:fixed;left:10px;right:10px;top:auto;bottom:calc(var(--nav) + 8px);width:auto;padding:10px;border-radius:20px;z-index:95}.ph .gmenu .tnav.gmi{padding:13px 12px !important;font-size:15.5px}.ph .gmenu .tnav.gmi svg{width:19px;height:19px}
+.ph .gmewrap{position:static}.ph .topnav{z-index:auto}
+.ph #deckdd{position:fixed;left:8px !important;right:8px;top:calc(var(--st) + 54px) !important;width:auto;max-height:70vh;max-width:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ph .newver{left:10px;right:10px;bottom:calc(var(--nav) + 10px);transform:none;justify-content:space-between}
+.ph .toast{max-width:none}
+.ph #dossier>*{max-width:100%}
+/* home */
+.ph .gx-top{left:16px;top:10px}.ph .gx-top h1{font-size:27px;margin:2px 0}.ph .gx-today{left:12px;right:12px;width:auto;bottom:64px;padding:13px 14px}.ph .gx-cont,.ph .gx-hint{display:none}
+.ph .gxt-row{margin:4px 0 10px}.ph .gx-bottom{left:0;right:0;bottom:8px;transform:none}.ph .gx:not(.ready) .gx-bottom{transform:translateY(12px)}
+.ph .gx-compass{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:100%;padding:0 10px;scrollbar-width:none}.ph .gx-compass::-webkit-scrollbar{display:none}.ph .gx-compass .gx-land{flex:none;padding:10px 11px;font-size:13.5px}
+.ph .gx-panel{left:8px;right:8px;bottom:8px;top:auto;width:auto;max-height:66%;border-radius:20px;padding:18px 15px}.ph .gx-row{min-height:54px}
+#phinstall{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:70;display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--accent);box-shadow:0 12px 34px rgba(0,0,0,.45);font-size:14px;color:var(--ink)}
+#phinstall img{width:42px;height:42px;border-radius:10px;flex:none}#phinstall div{flex:1}#phinstall svg,.phsh svg{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:var(--acct);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#phinstall>button{border:0;background:none;color:var(--mut);font-size:22px;width:36px;height:36px}
+.offbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 6px}.offbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* sideways */
+@media (orientation:landscape) and (max-height:500px){
+  .ph main{grid-template-columns:minmax(0,1fr) minmax(290px,42%) !important;grid-template-rows:minmax(0,1fr) !important}.ph aside{border-top:0;border-left:1px solid var(--line);max-height:none !important}
+  .ph{--nav:calc(44px + var(--sb))}#phnav button{flex-direction:row;gap:7px}.ph.phs #phsize{display:none}.ph .gx-today{right:auto;width:300px;bottom:54px}.ph header{padding-left:calc(env(safe-area-inset-left,0px) + 12px);padding-right:calc(env(safe-area-inset-right,0px) + 12px)}.ph .pane{padding-right:calc(env(safe-area-inset-right,0px) + 14px) !important}
+}
+.ph .pqq{font-size:19px;margin:4px 0 12px}.ph .pqcard{padding:18px 14px}.ph.phk .pqq{font-size:17px}.ph.phk .pqcard .buddy{display:none}
+/* Wayfinder: map on top, the route and the answer box straight under it, settings further down */
+.ph .wy{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:44% minmax(0,1fr);height:100%;min-height:0}.ph .wy-map{order:-1;min-height:0}
+.ph .wy-side{border:0;border-top:1px solid var(--line);min-height:0;padding:12px 14px 22px;overscroll-behavior:contain}.ph .wy-side>*{order:5;flex:none}.ph .wy-side .wy-route{order:1;padding:9px 12px}.ph .wy-side .wy-form{order:2}.ph .wy-side .wy-acts{order:3}.ph .wy-side .wy-guesses{order:4;max-height:none}.ph .wy-side .wy-title{order:5}
+.ph .wy-map .wy-zoom{display:none}.ph .wy-form .btn,.ph .wy-form button{min-height:44px}.ph.phk .wy{grid-template-rows:minmax(0,1fr) auto}.ph.phk .wy-side{max-height:150px}
+.ph .gback{white-space:nowrap}.ph .wy-legend{left:8px;right:8px;bottom:8px;gap:4px 10px;padding:5px 9px;font-size:10.5px}
+.ph .pc-hub *:has(>.pc-tots){display:block}.ph .pc-tots{flex-wrap:wrap;margin-top:12px}.ph .pc-tots .pc-fr{flex:1 1 100%}.ph .pc-tot{flex:1}.ph .pc-hub{padding:12px 14px 28px}
