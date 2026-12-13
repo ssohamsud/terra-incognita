@@ -1029,6 +1029,8 @@ body.athome .hstat:has(#hStreak),body.athome .hstat:has(#hToday),body.athome .hs
 .pqseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:24px 0 12px;padding:5px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
 .pqseg button{padding:10px;border-radius:12px;border:0;background:transparent;color:var(--mut);cursor:pointer;font:800 15px var(--serif);transition:background .2s,color .2s}
 .pqseg button small{display:block;font:500 11px var(--sans,Inter);margin-top:2px;opacity:.75}.pqseg button.on{background:color-mix(in srgb,#ffb347 16%,var(--panel));color:var(--ink)}
+.pqjc{display:table;margin:10px auto 8px;padding:7px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent);font:800 17px var(--serif);color:var(--ink);line-height:1.25}
+.pqjc small{display:block;font:500 11px var(--sans,Inter);color:var(--mut);margin-bottom:1px}
 .pqctx{font-size:13px;color:var(--mut);font-style:italic;max-width:560px;margin:4px auto 0;line-height:1.45}
 .pqrev{width:100%;display:flex;align-items:center;gap:14px;margin:6px 0 4px;padding:14px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--panel2));color:var(--ink);cursor:pointer;text-align:left}
 .pqrev b{font:800 18px var(--serif)}.pqrev>span:nth-of-type(1){flex:1;color:var(--mut);font-size:13px}.pqrev .hx-arrow{width:40px;height:40px;color:var(--acct);background:color-mix(in srgb,var(--accent) 18%,transparent);animation:none}
@@ -2629,6 +2631,19 @@ function matches(a, raw) {
   if (!v1) return false;
   return a.full.includes(v1) || a.full.includes(v2) || a.tests.some(t => t(v1) || t(v2));
 }
+/* JetPunk's patterns are loose ("Leytonstone" passes for Leyton, "Rupiah" for Indian rupee). When one card is being answered, typing the exact name
+   of a DIFFERENT answer is wrong, unless it's also one of this answer's own names or parts. World is left out: a region and its city often share a name. */
+let NAMEK = null;
+const nameParts = n => n.split(/\s*[,\/&()]\s*|\s+(?:or|and)\s+|^and\s+/).map(x => strip(norm(x))).filter(Boolean);
+function rightFor(a, raw) {
+  if (!matches(a, raw)) return false;
+  if (GAME === "world") return true;
+  if (NAMEK?.g !== G) { NAMEK = {g: G, m: new Map()}; for (const b of G.answers) if (!b.L) NAMEK.m.set((b.f || "") + "|" + strip(norm(b.n)), b.n); }
+  const k = strip(norm(raw)), other = NAMEK.m.get((a.f || "") + "|" + k);
+  if (!other || a.full.includes(k) || a.full.includes(norm(raw))) return true;
+  const P = nameParts(a.n), Q = nameParts(other);
+  return P.some(x => x.endsWith(k)) || (Q.length > 1 && Q.length === P.length && Q.every(x => P.includes(x))) || a.ti.some(([m, v]) => m === "s" && strip(v) === k);
+}
 
 /* ================================================================== XP, levels, ranks */
 const RANKS = [[1, "Stowaway"], [5, "Deckhand"], [10, "Scout"], [15, "Pathfinder"], [20, "Surveyor"], [30, "Cartographer"],
@@ -2784,7 +2799,7 @@ function ctx() {
   const conq = cs.filter(([, s]) => s.done);
   const golds = k => Object.values(S.medals).filter(m => m[k]?.medal === 3).length;
   return {known, mastered, conq: conq.length, giant: conq.some(([c]) => c.a.length >= (CUR ? 15 : ELEM ? 18 : TUBE ? 30 : 60)),
-    tierDone: G.tiers.map((_, t) => cs.filter(([c]) => c.tier === t).every(([, s]) => s.done)),
+    tierDone: G.tiers.map((_, t) => { const x = cs.filter(([c]) => c.tier === t); return x.length > 0 && x.every(([, s]) => s.done); }),
     streak: streak().best, maxDay: Math.max(0, ...Object.values(LOG.days).map(d => d[2])),
     gr: Object.entries(S.medals).filter(([k, m]) => k[0] !== "@" && m.r?.medal === 3).length, gl: golds("l"), tour: (S.tour.best || 0) / G.answers.length,
     contDone: G.conts.map((_, k) => contStats(k).done), contGold: G.conts.map(k => S.medals["@" + k.name]?.r?.medal === 3)};
@@ -2833,7 +2848,7 @@ function buildAch() {
      : CUR ? [[1, "Flag Planted", 50], [5, "Five Regions", 200], [10, "Ten Regions", 500], [NC, "Every Region", 1500]]
      : [[1, "Flag Planted", 50], [3, "Three Flags", 150], [6, "Six Flags", 400], [12, "Twelve Flags", 800], [NC, "Every Flag", 2500]]).forEach(([n, nm, xp]) =>
     A("c" + n, nm, `Conquer ${n} ${n > 1 ? T.ctries : T.ctry}`, xp, c => c.conq >= n, n, "#4f9de8"));
-  ["Warm-up Done", "Easy Street", "Middle Ground", "Hard Yards", "Very Hard Indeed", "Into the Unknown"].forEach((nm, t) =>
+  ["Warm-up Done", "Easy Street", "Middle Ground", "Hard Yards", "Very Hard Indeed", "Into the Unknown"].forEach((nm, t) => G.countries.some(c => c.tier === t) &&   // no award for a tier with nothing in it
     A("t" + t, nm, `Conquer every ${["Trivial", "Easy", "Medium", "Hard", "Very Hard", "Extreme"][t]} ${T.ctry}`, (W ? [300, 500, 800, 1200, 1600, 2500] : [200, 300, 500, 700, 900, 1200])[t], c => c.tierDone[t], "T" + (t + 1), `var(--t${t})`));
   [[3, "Three in a Row", 50], [7, "Week Warrior", 150], [14, "Fortnight", 300], [30, "Month of Maps", 700], [100, "Hundred Days", 2500]].forEach(([n, nm, xp]) =>
     A("s" + n, nm, `${n}-day study streak`, xp, c => c.streak >= n, n + "d", "#f0913a"));
@@ -3259,7 +3274,7 @@ function atlCheck() {
     else if (f === "fh") { pg.fhr = {}; let t = 0; for (const i of a.rows) { const r = nt.fh[i], v = (pg.fhv?.[i] || "").trim(); const sc = !v ? 0 : fhRowOK(nt, r, v, a.id + i); pg.fhr[i] = sc; t += sc; } const m = t / a.rows.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (f === "ind") { const y = parseInt(raw.replace(/[^\d-]/g, ""), 10), d = isNaN(y) ? 1e9 : Math.min(...(a.yrs || [a.num]).map(v => Math.abs(v - y))); pg.res[f] = d <= 1 ? 1 : d <= 5 ? .5 : 0; }
     else if (f === "tel") pg.res[f] = raw && a.ti.some(t => t[1] === atlTel(raw)) ? 1 : 0;
-    else pg.res[f] = raw && matches(a, raw) ? 1 : 0;
+    else pg.res[f] = raw && rightFor(a, raw) ? 1 : 0;
   }
   pg.checked = true; s.shown = true;
   if (pg.fields.includes("loc") && (!pg.one || pg.blank.has("loc") || !REC[G.answers[nt.f.loc].id] || !atlDueSet(pg).has("loc"))) { const n0 = nt.f.loc, v = windowFor(n0); EL[n0].forEach(e => e.classList.add("ask")); ring(n0, v); flyTo(v, 600); }
@@ -3991,7 +4006,7 @@ function renderStudy() {
   } else {
     const ok = s.typed === null ? null : s.typed;
     const sug = ATLG && s.part != null ? (s.part >= 1 ? 3 : s.part >= .6 ? 2 : 1) : ok === true ? 3 : ok === false ? 1 : 0;
-    h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}${ATLG && a.L ? atlListHTML(a, s) : `<div class="qn" style="margin-top:10px">${esc(a.n)}</div>`}<div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG || ISOG || TELG || OUTG || ATLG ? "" : a.terr ? " · territory / dependency" : ` · ${a.p}% of JetPunk players get this`}</div>
+    h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}${ATLG && a.L ? atlListHTML(a, s) : `<div class="qn" style="margin-top:10px">${esc(a.n)}</div>`}<div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG || ISOG || TELG || OUTG || ATLG ? "" : a.terr ? " · territory / dependency" : ""}</div>
       ${ATLG && s.part != null ? `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "All of them!" : `${s.gotN} of ${s.reqN}`}</div>` : ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
       <div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>
       <div class="notehd"><span>Your note on ${esc(ATLG ? G.nations[a.k].n : a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
@@ -4011,7 +4026,7 @@ function renderStudy() {
 }
 function reveal(raw) {
   const s = study; if (!s || s.shown) return;
-  s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
+  s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? rightFor(G.answers[s.n], s.raw) : null;
   if (ATLG && G.answers[s.n].L) atlReveal(s);
   if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
   if (MTNG && G.kind !== "mtnmap") setTimeout(() => mtMini(G.answers[s.n]), 0);
@@ -6180,7 +6195,7 @@ const XP_FUN4 = {
       ["George Washington", "Commander of the Continental Army"], ["Andrew Jackson", "Hero of the Battle of New Orleans, 1815"], ["William Henry Harrison", "Won at Tippecanoe in 1811"],
       ["Zachary Taylor", "'Old Rough and Ready' of the Mexican–American War"], ["Franklin Pierce", "A brigadier general in the Mexican–American War"], ["Ulysses S. Grant", "Led the Union to victory in the Civil War"],
       ["Rutherford B. Hayes", "A Union general, wounded five times"], ["James A. Garfield", "A Union major general"], ["Benjamin Harrison", "A Union brigadier general"],
-      ["Dwight D. Eisenhower", "Supreme Allied Commander in Europe in WWII"]])}),
+      ["Dwight D. Eisenhower", "Supreme Allied Commander in Europe in the Second World War"]])}),
     r => ({fun: 1, text: "A president carved on Mount Rushmore", sub: "Each face is about 18 m high", pool: xpFunG("pres", [
       ["George Washington", "For the birth of the nation"], ["Thomas Jefferson", "For its growth (the Louisiana Purchase)"], ["Theodore Roosevelt", "For its development"], ["Abraham Lincoln", "For its preservation"]])}),
   ],
@@ -6192,7 +6207,7 @@ const XP_FUN4 = {
       ["Henry Pelham", "Died in 1754"], ["Marquess of Rockingham", "Died of influenza in 1782"], ["William Pitt the Younger", "Died in 1806, aged 46"],
       ["Spencer Perceval", "Shot in the House of Commons lobby in 1812: the only PM ever assassinated"], ["George Canning", "Died in 1827 after 119 days, the shortest premiership"], ["Viscount Palmerston", "Died in 1865, two days before his 81st birthday"]])}),
     r => ({fun: 1, text: "A prime minister during a world war", sub: "1914–18 or 1939–45", pool: xpFunG("ukpm", [
-      ["H. H. Asquith", "Took Britain into WWI in 1914"], ["David Lloyd George", "Led Britain to victory in WWI"], ["Neville Chamberlain", "Declared war on Germany in 1939"], ["Winston Churchill", "Led Britain from May 1940"]])}),
+      ["H. H. Asquith", "Took Britain into the First World War in 1914"], ["David Lloyd George", "Led Britain to victory in the First World War"], ["Neville Chamberlain", "Declared war on Germany in 1939"], ["Winston Churchill", "Led Britain from May 1940"]])}),
     r => ({fun: 1, text: "A prime minister who served more than once", sub: "Non-consecutive spells in office", pool: xpFunG("ukpm", [
       ["William Gladstone", "Four times, the last at 84"], ["Marquess of Salisbury", "Three times"], ["Stanley Baldwin", "Three times"], ["Earl of Derby", "Three times"],
       ["Benjamin Disraeli", "Twice"], ["Ramsay MacDonald", "Twice"], ["Winston Churchill", "Twice"], ["Harold Wilson", "Twice"], ["Robert Peel", "Twice"], ["Viscount Melbourne", "Twice"],
@@ -6699,7 +6714,7 @@ const SECTIONS = [
 ];
 const SECTIONS_ALL = SECTIONS.map(sc => ({...sc, decks: [...sc.decks]}));   // 13 Dec: archived decks leave every list but keep their XP (globalStats)
 SECTIONS.forEach(sc => { sc.decks = sc.decks.filter(d => !ARCHIVED.has(d.g)); });
-const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3863, rail: 3174};
+const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3853, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
@@ -7244,7 +7259,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797195824";
+const SITE_BUILD = "1797197832";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -7305,6 +7320,13 @@ function jpAdd(eps) {
   if (!PQB) return;
   for (const [, , cl] of eps) for (const c of cl) { const [id, t, d, cat, q, a, alts, v, rnd] = c; if (!PQB.items[id]) PQB.keys.push(id); PQB.items[id] = jpFromX(id, [JP.idx.topics[t], d, cat, q, a, alts, v, rnd]); }
 }
+async function jpRefresh(pack) {   // a newer pack: saved missed clues take its text, answers and topic; clues it no longer has are dropped
+  const P = pubLoad(), want = new Set(Object.keys(P.jx || {})), got = {};
+  if (want.size) for (const ch of pack.chunks) for (const [, , cl] of await jpUnzip(ch.z)) for (const [id, t, d, cat, q, a, alts, v, rnd] of cl) if (want.has(id)) got[id] = [pack.topics[t], d, cat, q, a, alts, v, rnd];
+  for (const id of want) if (got[id]) P.jx[id] = got[id]; else { delete P.jx[id]; delete P.cards[id]; }
+  if (PQB) { for (const k of PQB.keys) if (PQB.items[k]?.jep) delete PQB.items[k]; PQB.keys = PQB.keys.filter(k => PQB.items[k]); for (const [k, x] of Object.entries(P.jx || {})) { PQB.items[k] = jpFromX(k, x); PQB.keys.push(k); } }
+  if (want.size) pubSave();
+}
 function jpChunk(id) {
   if (JP.chunks[id]) return Promise.resolve(JP.chunks[id]);
   return JP.loading[id] ||= (async () => { try { const d = await jpGetDoc(id); if (!d?.z) throw new Error("missing " + id); const eps = await jpUnzip(d.z); JP.chunks[id] = eps; jpAdd(eps); return eps; } finally { delete JP.loading[id]; } })();
@@ -7330,7 +7352,7 @@ async function jpImport() {
       }
       const {chunks, ...idx} = pack; idx.imported = new Date().toISOString();
       const {error} = await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: "pk_jep_index", data: idx, updated_at: idx.imported}); if (error) throw error;
-      JP.up = null; JP.tried = false; JP.chunks = {}; await jpInit(); jpMore(); toastF(`Jeopardy! pack imported: ${fmt(idx.n)} clues, private to your account.`);
+      JP.up = null; JP.tried = false; JP.chunks = {}; await jpRefresh(pack); await jpInit(); jpMore(); toastF(`Jeopardy! pack imported: ${fmt(idx.n)} clues, private to your account.`);
     } catch (e) { JP.up = {err: e?.message || String(e)}; }
     renderPQ();
   };
@@ -7403,14 +7425,17 @@ function jpView(el, head) {
   const P = pubLoad(), H = P.jep || [];
   if (!JP.idx) {
     el.innerHTML = head + pqTodayHTML(pubDue()) + pqSegHTML() + `<div class="card jpintro"><div class="kick">Jeopardy! · private to your account</div><h3>Bring in the archive</h3>
-      <p class="mut">The pack is on your Mac: <b>Desktop/Life/jarvis/geo/jeopardy/jeopardy_pack.json</b> (396,330 real clues from 8,567 episodes, 34 MB). Importing copies it into your own saves on this account. Nobody else can read it, and it is not part of the website's files.</p>
+      <p class="mut">The pack is on your Mac: <b>Desktop/Life/jarvis/geo/jeopardy/jeopardy_pack.json</b> (385,018 real clues from 8,567 episodes, 33 MB). Importing copies it into your own saves on this account. Nobody else can read it, and it is not part of the website's files.</p>
       ${JP.up ? JP.up.err ? `<div class="pqlock">Import failed: ${esc(JP.up.err)}</div>` : `<div class="jpup"><i style="width:${JP.up.n ? (100 * JP.up.i / JP.up.n).toFixed(1) : 2}%"></i></div><div class="mut tiny">${esc(JP.up.msg)} · keep this tab open</div>` : ""}
       <div class="btns"><button class="btn" data-do="jpImport" ${JP.up && !JP.up.err ? "disabled" : ""}>Import my pack</button></div></div>`;
     return;
   }
   const best = H.length ? Math.max(...H.map(x => x.p)) : null, last10 = H.slice(-10), avg = last10.length ? Math.round(last10.reduce((s, x) => s + x.p, 0) / last10.length / 100) * 100 : null;
   const spark = H.slice(-30).map(x => `<i style="height:${Math.max(4, Math.min(100, 100 * Math.max(0, x.p) / 30000)).toFixed(0)}%" title="${x.d}: ${jpMoney(x.p)}"></i>`).join("");
-  el.innerHTML = head + pqTodayHTML(pubDue()) + pqSegHTML() + `<div class="jphero"><div><span class="kick">Jeopardy! · ${fmt(JP.idx.n)} clues · ${fmt(JP.idx.eps)} episodes</span><h3>Play a real episode</h3>
+  const old = (JP.idx.jeopardy_pack || 1) < 3, upd = old || JP.up ? `<div class="card jpintro"><div class="kick">A better pack is ready</div><p class="mut">Topics re-sorted, cut-off and picture clues removed. Choose <b>Desktop/Life/jarvis/geo/jeopardy/jeopardy_pack.json</b>. Your scores and reviews are kept.</p>
+      ${JP.up ? JP.up.err ? `<div class="pqlock">Import failed: ${esc(JP.up.err)}</div>` : `<div class="jpup"><i style="width:${JP.up.n ? (100 * JP.up.i / JP.up.n).toFixed(1) : 2}%"></i></div><div class="mut tiny">${esc(JP.up.msg)} · keep this tab open</div>` : ""}
+      <div class="btns"><button class="btn" data-do="jpImport" ${JP.up && !JP.up.err ? "disabled" : ""}>Update my pack</button></div></div>` : "";
+  el.innerHTML = head + pqTodayHTML(pubDue()) + pqSegHTML() + upd + `<div class="jphero"><div><span class="kick">Jeopardy! · ${fmt(JP.idx.n)} clues · ${fmt(JP.idx.eps)} episodes</span><h3>Play a real episode</h3>
       <div class="mut">A real board from the archive. Your <b>Coryat</b> score is how contestants are measured without the betting: + the clue's value when you're right, − when you're wrong, nothing for a pass.
       Anything you miss goes into your reviews.</div></div><button class="btn pqgo" data-do="jpEp">Deal me a board &rarr;</button></div>
     <div class="pqstg"><div class="card"><div class="kick">Your Coryat (scaled to a full board)</div>${H.length ? `<div class="jpnums"><div><b>${jpMoney(avg)}</b><small>average, last ${last10.length}</small></div><div><b>${jpMoney(best)}</b><small>best</small></div><div><b>${H.length}</b><small>episodes played</small></div><div><b>${jpPct(avg)}%</b><small>of real contestants beaten (average)</small></div></div>
@@ -8228,7 +8253,7 @@ function renderPQ0() {
   const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
   el.innerHTML = head + `<div class="pqcard ${PQ.done ? "" : "in"}" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${buddy(!PQ.done ? "idle" : PQ.right ? "ok" : "no", "qb", !PQ.done ? "" : PQ.right ? buddyLine(BUDDY_OK) : buddyLine(BUDDY_NO), "pub")}${prog}
       <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.isRetry ? " · again" : PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
-      ${it.ctx ? `<div class="pqctx">${esc(it.ctx)}</div>` : ""}<div class="pqq">${esc(it.q)}</div>${PQ.hint && !PQ.done && pqMine(it.k).h ? `<div class="pqhintbox"><span>Your hint</span>${esc(pqMine(it.k).h)}</div>` : ""}
+      ${it.jep ? `<div class="pqjc"><small>Jeopardy! category${it.rnd === 3 ? " · Final" : it.v ? " · $" + it.v : ""}</small>${esc(it.jcat)}</div>` : it.ctx ? `<div class="pqctx">${esc(it.ctx)}</div>` : ""}<div class="pqq">${esc(it.q)}</div>${PQ.hint && !PQ.done && pqMine(it.k).h ? `<div class="pqhintbox"><span>Your hint</span>${esc(pqMine(it.k).h)}</div>` : ""}
       ${PQ.done ? verdict : it.mco ? `${choices}<div class="btns" style="justify-content:center"><button class="btn sec" data-do="pqSkip">Don't know</button></div>` : `${choices}<input id="pqans" class="type" placeholder="Type your answer, Enter to submit" autocomplete="off" spellcheck="false">
         <div class="btns" style="justify-content:center"><button class="btn" data-do="pqSubmit">Answer</button>${pqMine(it.k).h && !PQ.hint ? `<button class="btn sec" data-do="pqHint">Hint</button>` : ""}${it.mc && PQ.how !== "mc" ? `<button class="btn sec" data-do="pqChoices">Show choices (half XP)</button>` : ""}<button class="btn sec" data-do="pqSkip">Don't know</button></div>`}
     </div>`;
