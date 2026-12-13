@@ -2587,6 +2587,9 @@ function stateOf(r) {
   if (r[5] >= 0) return r[4] > 0 ? 4 : 1;
   return r[1] >= 21 ? 3 : 2;
 }
+/* A REVIEW = something you've got right at least once (Soham, 13 Dec). Cards only ever missed or left blank stay "learning": they come up in normal
+   study, not in reviews or the due count. */
+const gotOnce = r => r[5] !== 0 || r[4] > 0 || r[6] === 1;
 function schedule(r, g, now = Date.now()) {
   r = r ? [...r] : [0, 0, NEW_EASE, 0, 0, 0];
   let [d, ivl, e, reps, lapses, s] = r;
@@ -2606,7 +2609,7 @@ function schedule(r, g, now = Date.now()) {
       d = dayStart(ivl);
     }
   }
-  return [d, ivl, e, reps, lapses, s];
+  return s === 0 && !lapses && (g === 3 || (r[3] && gotOnce(r))) ? [d, ivl, e, reps, lapses, s, 1] : [d, ivl, e, reps, lapses, s];   // 7th value: got right before, then missed while still learning
 }
 function ivlLabel(r, g) {
   const n = schedule(r, g), ms = n[0] - Date.now();
@@ -2753,13 +2756,13 @@ function newQueue(focus) {
 }
 function counts(focus) {
   const now = Date.now(), endDay = dayStart(1);
-  let lrn = 0, due = 0;
+  let lrn = 0, due = 0, rl = 0;   // rl = the learning cards that count as reviews
   const pool = focus != null ? grp(focus).a : null;
-  const check = n => { const r = REC[G.answers[n].id]; if (!r || (ATLG && !atlOn(n))) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) lrn++; } else if (r[0] < endDay) due++; };
+  const check = n => { const r = REC[G.answers[n].id]; if (!r || (ATLG && !atlOn(n))) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) { lrn++; if (gotOnce(r)) rl++; } } else if (r[0] < endDay) due++; };
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
   const left = Math.max(0, S.settings.goal + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
-  return {lrn, due, newLeft: focus === "*" ? newAvail : Math.min(left, newAvail), newAvail};   // whole deck: no daily new-card limit, keep going
+  return {lrn, due, rl, newLeft: focus === "*" ? newAvail : Math.min(left, newAvail), newAvail};   // whole deck: no daily new-card limit, keep going
 }
 function nextCard(focus, reviewsOnly = false) {
   const now = Date.now(), endDay = dayStart(1);
@@ -2774,7 +2777,7 @@ function nextCard(focus, reviewsOnly = false) {
   }
   if (reviewsOnly) {   // reviews only: no new cards, but a review you fail (Again) comes back while it relearns
     let rlNow = null, rlSoon = null;
-    for (const n of pool) { const r = REC[G.answers[n].id]; if (!r || r[5] < 0 || (ATLG && !atlOn(n))) continue;   // every learning card that's due counts as a review (it's in the due number too)
+    for (const n of pool) { const r = REC[G.answers[n].id]; if (!r || r[5] < 0 || !gotOnce(r) || (ATLG && !atlOn(n))) continue;   // same rule as counts().rl, so the number matches what's served
       if (r[0] <= now) { if (rlNow == null || r[0] < REC[G.answers[rlNow].id][0]) rlNow = n; }
       else if (r[0] <= now + 20 * MIN && (rlSoon == null || r[0] < REC[G.answers[rlSoon].id][0])) rlSoon = n; }
     return rlNow ?? rev ?? rlSoon;
@@ -2789,8 +2792,8 @@ function nextCard(focus, reviewsOnly = false) {
 /* ================================================================== quests + awards */
 const QUESTS = [
   {id: "new", xp: 50, name: () => `Learn ${S.settings.goal} new regions`, prog: () => [today()[1], S.settings.goal]},
-  {id: "due", xp: 30, name: () => "Clear every due review", prog: () => { const c = counts(null); return [c.due === 0 && c.lrn === 0 && today()[0] > 0 ? 1 : 0, 1]; },
-   sub: () => { const c = counts(null); return c.due + c.lrn ? `${c.due + c.lrn} still due` : (today()[0] ? "All clear" : "Do at least one review"); }},
+  {id: "due", xp: 30, name: () => "Clear every due review", prog: () => { const c = counts(null); return [c.due === 0 && c.rl === 0 && today()[0] > 0 ? 1 : 0, 1]; },
+   sub: () => { const c = counts(null); return c.due + c.rl ? `${c.due + c.rl} still due` : (today()[0] ? "All clear" : "Do at least one review"); }},
   {id: "medal", xp: 40, name: () => "Win or improve a medal", prog: () => [S.runs.some(r => r.day === dayKey() && r.improved) ? 1 : 0, 1]},
 ];
 function ctx() {
@@ -3112,8 +3115,8 @@ function atlQ(nt, f, a) { const q = f === "sov" ? ATL_SOVQ[a.t] || ATL_SOVQ["bel
   const [x, y] = q.split("%"); return `${esc(x)}<b>${esc(nt.n)}</b>${esc(y)}`; }
 function atlMix(n) {   // reviews hop between places: of the cards as urgent as n, take one from a different place than the last question
   const r0 = REC[G.answers[n].id], now = Date.now(), endDay = dayStart(1); if (!r0 || G.answers[n].k !== study.lastK) return n;
-  const lrn = r0[5] >= 0, pool = study.focus != null ? grp(study.focus).a : G.answers.map((_, i) => i);
-  const c = pool.filter(i => { const r = REC[G.answers[i].id]; return r && atlOn(i) && G.answers[i].k !== study.lastK && (lrn && r0[0] <= now ? r[5] >= 0 && r[0] <= now : r[5] < 0 && r[0] < endDay); });
+  const lrn = r0[5] >= 0, ro = study.reviewsOnly, pool = study.focus != null ? grp(study.focus).a : G.answers.map((_, i) => i);
+  const c = pool.filter(i => { const r = REC[G.answers[i].id]; return r && atlOn(i) && G.answers[i].k !== study.lastK && (lrn && r0[0] <= now ? r[5] >= 0 && r[0] <= now && (!ro || gotOnce(r)) : r[5] < 0 && r[0] < endDay); });
   return c.length ? c.reduce((a, b) => REC[G.answers[b].id][0] < REC[G.answers[a].id][0] ? b : a) : n;
 }
 function atlShow(n, keep, opt = {}) {   // open the passport page of the place that card n belongs to
@@ -3172,7 +3175,7 @@ function atlRender() {
   const nNew = pg.fields.filter(f => !REC[G.answers[nt.f[f]].id]).length, B = pg.fields.filter(f => pg.blank.has(f));
   let h = s.drill ? `<div class="atldrillhd"><div><div class="kick">Weak spots drill</div><b>${s.drill.q.length + 1} left</b><small class="mut"> · ${s.drill.right} right, ${s.drill.wrong} wrong so far</small></div><button class="btn sec" data-do="endStudy">Stop</button></div>`
     : `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
-      <div${s.reviewsOnly ? ' style="opacity:.45"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new facts</span></div><div><b class="c-lrn">${cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>`;
+      <div${s.reviewsOnly ? ' style="opacity:.45"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new facts</span></div><div><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>`;
   if (pg.one) { const f = B[0], a = G.answers[nt.f[f]], res = pg.over[f] ?? pg.res[f];
     h += `<div class="ppage one" style="--pc:${atlCol(nt.cont)}"><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}</div><div class="atlq">${atlQ(nt, f, a)}</div><div class="atlrows">${atlRowHTML(pg, f)}</div>
       ${!pg.checked ? `<div class="btns"><button class="btn" data-do="atlCheck">Check <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
@@ -3847,7 +3850,7 @@ function renderCore() {
   $("#xpBar").style.width = (f * 100).toFixed(1) + "%"; $("#xpNext").textContent = `${fmt(hi - xp.total)} XP to level ${L + 1}`;
   $("#hKnown").textContent = fmt(st.filter(s => s === 2 || s === 3).length); $("#rank").style.color = "";
   const c = counts(null);
-  $("#hStreak").textContent = streak().cur; $("#hToday").textContent = today()[1]; $("#hDue").textContent = c.due + c.lrn;
+  $("#hStreak").textContent = streak().cur; $("#hToday").textContent = today()[1]; $("#hDue").textContent = c.due + c.rl;
   if (study) return renderStudy();
   if (play) return renderPlay();
   ({study: renderStudyHome, campaign: renderCampaign, quests: renderQuests, awards: renderAwards, stats: renderStats, notes: renderNotes, ranks: renderRanks, flights: renderFlights, pomo: () => { tab = "flights"; FPANE = "focus"; setTabs(); renderFlights(); }})[tab]();
@@ -3885,7 +3888,7 @@ function renderStudyHome() {
     ${RAGAG ? `<button class="rllaunch" data-do="openRL"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>Explore, compare, the raga clock, build a raga by ear</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
     ${ATLG ? atlBookBtn() : ""}
     ${focus !== "*" ? (() => { const w = counts("*"), left = w.newAvail + w.lrn + w.due; return `<div class="btns"><button class="btn sec wide" id="allgo" ${left ? "" : "disabled style='opacity:.5'"} title="Every card in this deck in one go: reviews first, then every new card, no daily limit">${left ? `Study the whole deck (${fmt(left)} left)` : "Whole deck done"}</button></div>`; })() : ""}
-    ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
+    ${(() => { const c0 = counts(null), r = c0.due + c0.rl; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
     <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : ATLG ? "One passport page per place (333 countries, territories, disputed areas, remote islands and Antarctic claims). You fill in the whole page at once: click it on the map, pick its flag and outline, type the rest. Each field is remembered on its own, so a page comes back when any of its fields is due. Switch off any category you don't want right now" : OUTG ? "A country or territory appears as a silhouette, drawn to its own shape with the width in km. Type its name; the map shows it once you answer" : TELG ? "An international dialling code appears with its continent (+44, +1 876...). Type the country; the map shows it once you answer" : ISOG ? "A 3-letter ISO country code appears, with its 2-letter code and continent. Type the country; the map shows it once you answer" : SEAG ? "A sea, gulf, strait or lake lights up on the map. Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the map (mountain regions drawn in shaded relief), with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
@@ -3987,7 +3990,7 @@ function renderStudy() {
   if (s.n == null) {
     const c = counts(s.focus);
     $("#pane").innerHTML = (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard">${buddy("cheer", "qb", "All done!")}<div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
-      <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : RAGAG && rgUnlocked() && !c.newAvail ? "New ragas unlock as you finish lessons." : "Nothing else is due right now."}</div>
+      <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." + (c.lrn > c.rl ? ` ${fmt(c.lrn - c.rl)} card${c.lrn - c.rl === 1 ? "" : "s"} you haven't got right yet will come up when you study this deck normally.` : "") : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : RAGAG && rgUnlocked() && !c.newAvail ? "New ragas unlock as you finish lessons." : "Nothing else is due right now."}</div>
       ${RAGAG && rgUnlocked() && !c.newAvail ? (() => { const nx = RG_LESSONS.find(l => !rgPath().done.includes(l.id)); return nx ? `<div class="btns" style="justify-content:center"><button class="btn" data-do="rgOpenLesson" data-arg="${nx.id}">Lesson ${RG_LESSONS.indexOf(nx) + 1}: ${esc(nx.title)}</button></div>` : ""; })() : ""}
       ${s.reviewsOnly ? revNextHTML() : ""}
       <div class="btns" style="justify-content:center">${c.newAvail && !c.newLeft && !s.reviewsOnly ? `<button class="btn" data-do="moreNext">10 more new</button>` : ""}<button class="btn sec" data-do="endStudy">Back to the map</button></div></div>`;
@@ -3997,7 +4000,7 @@ function renderStudy() {
   const cc = ownGrp(s.focus, s.n, c);
   const isNew = !r;
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
-      <div${s.reviewsOnly ? ' style="opacity:.45" title="New cards are paused while you do reviews"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>${s.reviewsOnly ? "new (paused)" : "new"}</span></div><div><b class="c-lrn">${cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
+      <div${s.reviewsOnly ? ' style="opacity:.45" title="New cards are paused while you do reviews"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>${s.reviewsOnly ? "new (paused)" : "new"}</span></div><div><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
     <div class="card qcard">${buddy(!s.shown ? "idle" : s.typed === true ? "ok" : s.typed === false ? "no" : "idle", "qb", !s.shown ? "" : s.typed === true ? buddyLine(BUDDY_OK) : s.typed === false ? buddyLine(BUDDY_NO) : "")}<div class="kick" style="color:color-mix(in srgb,${colOf(cc)} var(--cmix),var(--ink))">${LBLD ? "" : FLAGG && !s.shown ? "Flag" : RAGAG && !s.shown ? "Raga" : (POPG || APTG || LMG || ISOG || TELG || OUTG) && !s.shown ? esc(a.cont) : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !RAILG && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
       ${ATLG ? atlPrompt(a, s) : OUTG ? `${outImg(a.code)}<div class="mut">${s.shown ? "" : `${esc(a.cont)} · `}about ${a.km.toLocaleString()} km across · which country or territory?</div>` : TELG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">dialling code · which country? · ${esc(a.cont)}</div>` : ISOG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">2-letter ${esc(a.a2)} · which country? · ${esc(a.cont)}</div>` : APTG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">which city does it serve? · ${esc(a.cont)}</div>` : POPG ? `<div class="popq">${esc(a.q)}</div><div class="mut">people · which country in ${esc(a.cont)}?</div>` : `<div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : RAILG ? "Name this station" : `Name this ${esc(a.t.toLowerCase())}`}</div>`}${FLAGG ? flagImg(a.code) : ""}${LMG ? lmImg(a.code) : ""}${RAGAG ? rgCard(a, s.shown) : ""}${PORTG && (!SCIG || s.shown) ? presImg(a.code) : ""}`;
   if (!s.shown) {
@@ -7259,7 +7262,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797197832";
+const SITE_BUILD = "1797198822";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -9738,9 +9741,10 @@ function hudGlobal() {   // the header shows the global level while you're on th
 const PINS = { get() { try { return JSON.parse(localStorage.getItem("terra-pins") || "null"); } catch { return null; } },
   set(v) { try { localStorage.setItem("terra-pins", JSON.stringify(v)); } catch {} } };
 function deckDue(g) {   // cards to review today (+ learning cards due within 20 min) for any deck
-  if (g === GAME) { try { const c = counts(null); return c.due + c.lrn; } catch { return 0; } }
+  if (g === GAME) { try { const c = counts(null); return c.due + c.rl; } catch { return 0; } }
   const now = Date.now(), end = dayStart(1); let n = 0;
-  for (const r of Object.values(deckCards(g))) if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < end) n++;
+  let off = null; if (g === "atlas") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); } catch {} }   // Atlas fields you've switched off don't count
+  for (const [id, r] of Object.entries(deckCards(g))) if (!(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
   return n;
 }
 function homeDecks(g) {   // pinned decks, or (until you pin some) the decks you've started, biggest first
@@ -10143,13 +10147,13 @@ function renderHome() {
 </div>
     ${(() => {   // 13 Dec: TODAY (left) + CONTINUE (right) + a compass row under the globe
       const ds = gxDayStats(), pct = Math.min(1, ds.today / ds.goal), C = 2 * Math.PI * 26;
-      let nw = 0; try { nw = counts(null).newLeft; } catch {}
+      let nw = 0, lr = 0; try { const c = counts(null); nw = c.newLeft; lr = c.lrn - c.rl; } catch {}
       const cont = homeDecks(g).slice(0, 5);
       const ring = (p, col) => `<svg class="gxr" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="gxr-b"/><circle cx="18" cy="18" r="15" class="gxr-f" style="stroke:${col};stroke-dasharray:${(94.2 * p).toFixed(1)} 94.2"/></svg>`;
       return `<div class="gx-today"><div class="kick">Today</div>
         <div class="gxt-row"><button class="gxt-ring" data-do="gxGoal" title="Change your daily goal"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gxr-b"/><circle cx="32" cy="32" r="26" class="gxr-f" style="stroke:var(--accent);stroke-dasharray:${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${fmt(ds.today)}</b><small>of ${fmt(ds.goal)}</small></span></button>
           <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div><div><b>${fmt(nw)}</b><small>new in ${esc(SECTIONS.flatMap(x => x.decks).find(d => d.g === GAME)?.name || "this deck")}</small></div></div></div>
-        <button class="gx-cta" data-do="studyToday"><span>${due ? `Review ${fmt(due)}` : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <button class="gx-cta" data-do="studyToday"><span>${due ? `Review ${fmt(due)}` : lr ? "Keep learning" : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
       <div class="gx-cont"><div class="kick">Continue</div>${cont.length ? cont.map(d => { const n = deckDue(d.g), p = d.st.total ? d.st.known / d.st.total : 0;
         return `<button class="gxc-row" data-do="homeGo" data-arg="${d.g}" style="--rc:${DECKCOL[d.g] || d.sec.col}">${ring(p, DECKCOL[d.g] || d.sec.col)}<div><b>${esc(d.name)}</b><small>${Math.round(p * 100)}% known</small></div>${n ? `<em class="hdue">${fmt(n)}</em>` : ""}</button>`; }).join("") : `<p class="mut tiny">Start a deck and it shows up here.</p>`}
         <button class="gxc-more" data-do="openLib">All decks · pin your favourites</button></div>`; })()}
@@ -10237,7 +10241,8 @@ Object.assign(ACT, {
   homeGo: g => { try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { closeHome(); leaveAddon(); } else setGame(g); },
   studyToday: () => {   // go to the deck with most due (reviews only); if nothing's due, learn new cards in your first deck
     const g = globalStats(), due = g.decks.map(d => ({g: d.g, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
-    const tgt = due[0]?.g || (homeDecks(g)[0] || g.decks[0]).g, mode = due.length ? "rev" : "new";
+    let lr = 0; try { const c = counts(null); lr = c.lrn - c.rl; } catch {}
+    const tgt = due[0]?.g || (lr ? GAME : (homeDecks(g)[0] || g.decks[0]).g), mode = due.length ? "rev" : "new";
     try { sessionStorage.setItem("terra-in", "1"); } catch {}
     if (tgt === GAME) { closeHome(); startStudy(null, mode === "rev"); }
     else { try { sessionStorage.setItem("terra-auto", mode); } catch {} setGame(tgt); }
@@ -10498,11 +10503,11 @@ function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); rep
   try { const h = auAmt(wallet().bal); if (b.innerHTML !== h) b.innerHTML = h; } catch {}
 }
 </script>
-<link rel="stylesheet" href="games.css?v=26">
-<link rel="stylesheet" href="phone.css?v=26">
-<script>window.GAMES_V = 26;</script>
-<script src="games.js?v=26"></script>
-<script src="phone.js?v=26"></script>
+<link rel="stylesheet" href="games.css?v=27">
+<link rel="stylesheet" href="phone.css?v=27">
+<script>window.GAMES_V = 27;</script>
+<script src="games.js?v=27"></script>
+<script src="phone.js?v=27"></script>
 
 
 </body></html>

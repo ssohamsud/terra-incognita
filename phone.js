@@ -23,7 +23,7 @@
     let mh = 40; if (run) { const pg = study?.pg; mh = pg ? (pg.one ? (pg.blank?.has?.("loc") ? 56 : 30) : 34) : play ? (play.mode === "locate" ? 72 : 44) : 46; if (SZ === 2) mh = 68; if (SZ === 0) mh = 16; }
     root.style.setProperty("--mh", mh + "%");
     if (run) {
-      let n = ""; try { if (study) { const c = counts(study.focus), L = study.drill ? [["left", study.drill.q.length + 1, "due"]] : [["new", study.reviewsOnly ? 0 : c.newLeft, "new"], ["learning", c.lrn, "lrn"], ["review", c.due, "due"]]; n = L.map(([t, v, k]) => `<span><b class="c-${k}">${v}</b><small>${t}</small></span>`).join(""); } } catch {}
+      let n = ""; try { if (study) { const c = counts(study.focus), L = study.drill ? [["left", study.drill.q.length + 1, "due"]] : [["new", study.reviewsOnly ? 0 : c.newLeft, "new"], ["learning", study.reviewsOnly ? c.rl : c.lrn, "lrn"], ["review", c.due, "due"]]; n = L.map(([t, v, k]) => `<span><b class="c-${k}">${v}</b><small>${t}</small></span>`).join(""); } } catch {}
       const undo = !!(study && typeof UNDO !== "undefined" && UNDO.length), key = n + undo + !!study;
       if (bar.dataset.k !== key) { bar.dataset.k = key; bar.innerHTML = `<button data-phx="x" aria-label="${study ? "End session" : "Quit"}">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</button><div class="phn">${n}</div><button data-phx="undo" aria-label="Undo" ${undo ? "" : "disabled"}>${ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')}</button>`; }
     }
@@ -58,7 +58,7 @@
   document.addEventListener("click", e => { if (e.target.closest?.('[data-do="setTab"],[data-do="gSettings"],.setside')) setTimeout(() => document.querySelector(".setside .on")?.scrollIntoView({block: "nearest", inline: "center"}), 30); });
   mq.addEventListener("change", sync); setInterval(sync, 400); document.addEventListener("click", () => setTimeout(sync, 0)); window.phSync = sync; sync(); fit();
   // due badges on the bottom bar
-  const badge = () => { const set = (k, n) => { const e = nav.querySelector(`[data-ph="${k}"] em`); e.hidden = !n; e.textContent = n > 99 ? "99+" : n; }; try { const c = counts(null); set("learn", c.due + c.lrn); } catch {} try { if (typeof PUB !== "undefined" && PUB) set("pub", pubDue()); } catch {} };
+  const badge = () => { const set = (k, n) => { const e = nav.querySelector(`[data-ph="${k}"] em`); e.hidden = !n; e.textContent = n > 99 ? "99+" : n; }; try { const c = counts(null); set("learn", c.due + c.rl); } catch {} try { if (typeof PUB !== "undefined" && PUB) set("pub", pubDue()); } catch {} };
   setInterval(badge, 5000); setTimeout(badge, 3500);
 
   /* ---- the app: service worker, updates, offline download */
