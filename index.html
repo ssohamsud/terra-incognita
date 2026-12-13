@@ -424,6 +424,12 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .dsst.s1{color:#e8823a;border-color:#e8823a}.dsst.s2{color:var(--good);border-color:var(--good)}.dsst.s3{color:#f2c84b;border-color:#f2c84b}.dsst.s4{color:var(--bad);border-color:var(--bad)}
 @media (max-width:640px){.dsr{grid-template-columns:1fr auto}.dsr .dsv{grid-column:1/-1;order:3}.pphead{flex-wrap:wrap}}
 #world .par{fill:none !important;stroke:none !important;pointer-events:none}#world .par.ask,#world .par.hov{fill:var(--hi) !important;fill-opacity:.4}
+.atlrows.pre .atlrow{padding:4px 0;opacity:.62}.atlrows.pre .atlrow:hover{opacity:.9}.atlrows.pre .dsflag,.atlrows.pre .dsout{max-height:26px;width:auto}
+.atlpreh{margin:12px 0 2px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
+.atltest{background:none;border:1px solid var(--line);color:var(--mut);border-radius:20px;font-size:10px;padding:2px 8px;cursor:pointer;white-space:nowrap}.atltest:hover{color:var(--ink);border-color:var(--pc)}
+.atldrillhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.ppbtn.weak{margin-top:8px}.ppbtn.weak .ppico{background:color-mix(in srgb,#d64545 20%,transparent);color:#d64545}.ppbtn:disabled{opacity:.5;cursor:default}
+.atlsug{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;min-height:0}.atlsug button{background:var(--bg);border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:2px 9px;font-size:12px;cursor:pointer}.atlsug button.top{color:var(--ink);border-color:var(--pc)}.atlsug kbd{font-size:10px;opacity:.7}
 .atlfcard{margin-top:10px;padding:12px 14px}.atlfs{display:flex;flex-wrap:wrap;gap:6px}.atlfs .chip{font-size:12px}.atlfs .chip:not(.on){opacity:.55;text-decoration:line-through}
 .ppage{position:relative;border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:14px;padding:14px 14px 12px;background:
   repeating-linear-gradient(135deg,color-mix(in srgb,var(--pc) 5%,transparent) 0 2px,transparent 2px 9px),var(--panel2)}
@@ -2869,11 +2875,15 @@ function atlChoices(k, f) {   // the right one + 5 look-alikes (same continent f
   const dec = atlPick(nt.code + f + "a", same, 5); if (dec.length < 5) dec.push(...atlPick(nt.code + f + "b", rest, 5 - dec.length));
   return atlPick(nt.code + f + "c", [k, ...dec], 6);
 }
-function atlShow(n, keep) {   // open the passport page of the place that card n belongs to
+function atlShow(n, keep, opt = {}) {   // open the passport page of the place that card n belongs to
   const k = G.answers[n].k, nt = G.nations[k], old = study.pg;
   st.forEach((_, i) => EL[i].forEach(e => e.setAttribute("class", baseCls(e))));
   study.n = n; study.shown = false;
   study.pg = keep && old && old.k === k ? {...old, fields: atlFields(nt)} : {k, fields: atlFields(nt), v: {}, got: {}, pick: {}, checked: false, res: {}, over: {}};
+  const pg = study.pg;   // only what's due (or new) is blank; what you already know is written in, faded (click "test me" to cover it)
+  if (keep && old?.blank) pg.blank = new Set([...old.blank].filter(f => pg.fields.includes(f)));
+  else pg.blank = new Set(opt.all ? pg.fields : opt.only ? opt.only.filter(f => pg.fields.includes(f)) : [...atlDueSet(pg)]);
+  if (!pg.blank.size) pg.blank = new Set(pg.fields);
   if (!keep) { ring(null); flyTo(WORLD, 500); }
   render();
 }
@@ -2884,6 +2894,8 @@ function atlDueSet(pg) {   // which of the page's cards are due (or new) right n
 }
 function atlRowHTML(pg, f) {
   const nt = G.nations[pg.k], a = G.answers[nt.f[f]], res = pg.checked ? (pg.over[f] ?? pg.res[f]) : null, V = vs()[nt.f[f]] || 0;
+  if (!pg.blank.has(f)) return `<div class="atlrow pre" data-f="${f}"><div class="atll"><span>${esc(f === "sov" ? (ATL_SOV[a.t] || "Belongs to") : ATL_F[f])}</span><i class="atldot s${V}"></i></div>
+    <div class="atlb">${f === "loc" ? `<span class="mut">you know where it is</span>` : atlValHTML(nt, f)}</div>${pg.checked ? "<span></span>" : `<button class="atltest" data-do="atlTest" data-arg="${f}" title="Cover it and test yourself">test me</button>`}</div>`;
   const mark = res == null ? "" : `<button class="atlmk m${res === 1 ? "ok" : res > 0 ? "half" : "no"}" data-do="atlOver" data-arg="${f}" title="Click to change: right / partly / wrong">${res === 1 ? "✓" : res > 0 ? "~" : "✕"}</button>`;
   const lab = f === "sov" ? (ATL_SOV[a.t] || "Belongs to") : f === "cap" && a.t === "main town" ? "Main town" : ATL_F[f];
   let body = "";
@@ -2905,19 +2917,21 @@ function atlRowHTML(pg, f) {
 }
 function atlRender() {
   const s = study, pg = s.pg, nt = G.nations[pg.k], cn = counts(s.focus), due = atlDueSet(pg);
-  const nNew = pg.fields.filter(f => !REC[G.answers[nt.f[f]].id]).length;
-  let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
-      <div${s.reviewsOnly ? ' style="opacity:.45"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new facts</span></div><div><b class="c-lrn">${cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
-    <div class="ppage" style="--pc:${atlCol(nt.cont)}"><div class="pphd"><div><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}${nNew ? ` · ${nNew === pg.fields.length ? "new page" : `${nNew} new`}` : ""}</div>
+  const nNew = pg.fields.filter(f => !REC[G.answers[nt.f[f]].id]).length, B = pg.fields.filter(f => pg.blank.has(f));
+  let h = s.drill ? `<div class="atldrillhd"><div><div class="kick">Weak spots drill</div><b>${s.drill.q.length + 1} left</b><small class="mut"> · ${s.drill.right} right, ${s.drill.wrong} wrong so far</small></div><button class="btn sec" data-do="endStudy">Stop</button></div>`
+    : `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
+      <div${s.reviewsOnly ? ' style="opacity:.45"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new facts</span></div><div><b class="c-lrn">${cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>`;
+  h += `<div class="ppage" style="--pc:${atlCol(nt.cont)}"><div class="pphd"><div><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}${nNew ? ` · ${nNew === pg.fields.length ? "new page" : `${nNew} new`}` : ""}</div>
       <div class="ppname">${esc(nt.n)}</div></div><button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button></div>
       ${s.fpop ? atlFieldsHTML() : ""}
-      <div class="atlrows">${pg.fields.map(f => atlRowHTML(pg, f)).join("")}</div>`;
+      <div class="atlrows">${B.map(f => atlRowHTML(pg, f)).join("")}</div>
+      ${B.length < pg.fields.length ? `<div class="atlpreh">${pg.checked || s.drill ? "The rest of the page" : "Already on your page (you know these)"}</div><div class="atlrows pre">${pg.fields.filter(f => !pg.blank.has(f)).map(f => atlRowHTML(pg, f)).join("")}</div>` : ""}`;
   if (!pg.checked) h += `<div class="btns" style="justify-content:center"><button class="btn" data-do="atlCheck">Check my page <kbd>⌘↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
       <div class="mut tiny" style="text-align:center">Enter moves to the next box. Leave anything you don't know blank.</div></div>`;
   else {
-    const tot = pg.fields.reduce((t, f) => t + (pg.over[f] ?? pg.res[f]), 0), all = tot === pg.fields.length;
-    h += `<div class="ppres ${all ? "all" : ""}">${all ? `<span class="ppstamp">Admitted</span>` : `<b>${Math.round(tot * 10) / 10} of ${pg.fields.length}</b> right`}
-        <span class="mut tiny">${due.size < pg.fields.length ? `${due.size} of these were due; a fact that wasn't due only changes if you got it wrong.` : "Each field is scheduled on its own."} Click ✓ / ✕ to correct a mark.</span></div>
+    const tot = B.reduce((t, f) => t + (pg.over[f] ?? pg.res[f]), 0), all = tot === B.length;
+    h += `<div class="ppres ${all ? "all" : ""}">${all ? `<span class="ppstamp">Admitted</span>` : `<b>${Math.round(tot * 10) / 10} of ${B.length}</b> right`}
+        <span class="mut tiny">Click ✓ / ✕ to correct a mark.${B.some(f => !due.has(f)) ? " Fields that weren't due only change if you got them wrong." : ""}</span></div>
       <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
       <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc].id, nt.c, "Anything that helps you remember this place (saved automatically)")}</div>`;
   }
@@ -2925,18 +2939,37 @@ function atlRender() {
   if (!pg.checked) atlWirePage();
   else $("#pane").focus({preventScroll: true});
 }
+// list fields: suggestions from EVERY place / language name (so they don't hint at the answer); Enter takes the top one
+let ATLSUG = {};
+function atlSugPool(f) {
+  if (ATLSUG[f]) return ATLSUG[f];
+  const m = new Map(), add = x => { const k = strip(norm(x)); if (k && !m.has(k)) m.set(k, x); };
+  if (f === "bord") G.nations.forEach(nt => add(nt.n));
+  G.answers.forEach(a => { if (a.f === f && a.L) a.L.forEach(x => add(x[0])); });
+  return ATLSUG[f] = [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+}
+function atlSuggest(f, raw) {
+  const q = strip(norm(raw)); if (q.length < 2) return [];
+  const pool = atlSugPool(f), wq = norm(raw).trim();
+  const pre = pool.filter(([k]) => k.startsWith(q)), word = pool.filter(([k, x]) => !k.startsWith(q) && norm(x).split(/\s+/).some(w => !/^(AND|OF|THE|DE|DU|LA)$/i.test(strip(w)) && strip(w).startsWith(q)));
+  const ex = pool.find(([k]) => k === q), out = [...(ex ? [ex] : []), ...pre.filter(x => x !== ex), ...word].slice(0, 6).map(x => x[1]);
+  out.one = !!ex || pre.length === 1 || out.length === 1;   // Enter can take it without guessing
+  return out;
+}
 function atlWirePage() {
   const s = study, pg = s.pg, ins = [...document.querySelectorAll("#pane .atlin")];
   ins.forEach((inp, i) => {
     const f = inp.dataset.f, a = G.answers[G.nations[pg.k].f[f]];
-    inp.oninput = () => { if (!a.L) pg.v[f] = inp.value; };
+    inp.oninput = () => { if (!a.L) pg.v[f] = inp.value; else atlSugShow(inp, f); };
     inp.onkeydown = e => {
+      if (e.key === "Tab" && a.L && inp.value.trim()) { const sg = atlSuggest(f, inp.value); if (sg.length) { e.preventDefault(); inp.value = sg[0]; e.key2 = 1; inp.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", bubbles: true})); return; } }
       if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
       if (e.metaKey || e.ctrlKey) return atlCheck();
       if (a.L) {
-        const v = inp.value.trim(); if (v) { const got = pg.got[f] ||= new Set(), j = atlHit(a, v, got);
+        let v = inp.value.trim(); if (v && atlHit(a, v, pg.got[f] || new Set()) === -1) { const sg = atlSuggest(f, v); if (sg.one) v = sg[0]; else if (sg.length > 1) { inp.classList.remove("atlshake"); void inp.offsetWidth; inp.classList.add("atlshake"); return; } }
+        if (v) { const got = pg.got[f] ||= new Set(), j = atlHit(a, v, got);
           if (j >= 0) { got.add(j); inp.value = ""; } else if (j === -2) inp.value = ""; else { inp.classList.remove("atlshake"); void inp.offsetWidth; inp.classList.add("atlshake"); inp.select(); return; }
-          const box = inp.parentElement; box.querySelectorAll(".chip").forEach(c => c.remove()); a.L.forEach((x, jj) => { if (got.has(jj)) { const c = document.createElement("span"); c.className = "chip atlok"; c.textContent = x[0]; box.insertBefore(c, inp); } });
+          atlSugShow(inp, f); const box = inp.parentElement; box.querySelectorAll(".chip").forEach(c => c.remove()); a.L.forEach((x, jj) => { if (got.has(jj)) { const c = document.createElement("span"); c.className = "chip atlok"; c.textContent = x[0]; box.insertBefore(c, inp); } });
           return; }
       }
       const nx = ins[i + 1]; if (nx) nx.focus(); else atlCheck();
@@ -2944,8 +2977,15 @@ function atlWirePage() {
   });
   const first = ins.find(x => !x.value); if (first && !matchMedia("(pointer: coarse)").matches) first.focus({preventScroll: true});
 }
+function atlSugShow(inp, f) {
+  let el = inp.parentElement.parentElement.querySelector(".atlsug");
+  if (!el) { el = document.createElement("div"); el.className = "atlsug"; inp.parentElement.after(el); }
+  const sg = inp.value.trim() ? atlSuggest(f, inp.value) : [];
+  el.innerHTML = sg.map((x, i) => `<button tabindex="-1" class="${i ? "" : "top"}">${i ? "" : `<kbd>${sg.one ? "↵" : "Tab"}</kbd> `}${esc(x)}</button>`).join("");
+  el.querySelectorAll("button").forEach((b, i) => b.onmousedown = e => { e.preventDefault(); inp.value = sg[i]; inp.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", bubbles: true})); inp.focus(); });
+}
 function atlMapClick(n, e) {
-  const pg = study?.pg; if (!pg || pg.checked || !pg.fields.includes("loc")) return;
+  const pg = study?.pg; if (!pg || pg.checked || !pg.blank.has("loc")) return;
   let k = n != null ? G.answers[n].k : null;
   if (k == null && e) {   // clicked the sea: take the nearest place within a small radius (tiny islands)
     const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()), tol = VB.w * .025;
@@ -2964,7 +3004,7 @@ function atlCheck() {
   const s = study, pg = s?.pg; if (!pg || pg.checked) return;
   document.querySelectorAll("#pane .atlin").forEach(inp => { const f = inp.dataset.f, a = G.answers[G.nations[pg.k].f[f]]; if (a.L && inp.value.trim()) { const got = pg.got[f] ||= new Set(), j = atlHit(a, inp.value, got); if (j >= 0) got.add(j); } else if (!a.L) pg.v[f] = inp.value; });
   const nt = G.nations[pg.k];
-  for (const f of pg.fields) {
+  for (const f of pg.fields.filter(x => pg.blank.has(x))) {
     const a = G.answers[nt.f[f]], raw = (pg.v[f] || "").trim();
     if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = req ? got / req : 1; pg.res[f] = part >= 1 ? 1 : part >= .6 ? .5 : 0; }
@@ -2980,8 +3020,10 @@ function atlOver(f) { const pg = study?.pg; if (!pg?.checked) return; const cur 
 function atlStamp() {
   const s = study, pg = s?.pg; if (!pg?.checked) return;
   const nt = G.nations[pg.k], due = atlDueSet(pg);
-  for (const f of pg.fields) {
+  const D = s.drill;
+  for (const f of pg.fields.filter(x => pg.blank.has(x))) {
     const n = nt.f[f], a = G.answers[n], res = pg.over[f] ?? pg.res[f], wasNew = !REC[a.id];
+    if (D) { if (res === 1) D.right++; else { D.wrong++; D.q.splice(Math.min(3, D.q.length), 0, [n]); } }
     const g = due.has(f) ? (res === 1 ? 3 : res > 0 ? 2 : 1) : (res === 0 ? 1 : 0);
     if (!g) continue;
     const nr = schedule(REC[a.id], g); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
@@ -2990,11 +3032,31 @@ function atlStamp() {
   document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
   s.pg = null; checkEvents(); nextStudy();
 }
+// ---- weak spots drill: the fields you keep missing, across every place; each comes up on its own page with the rest written in
+function atlWeak() {
+  const out = [];
+  G.answers.forEach((a, n) => { if (!atlOn(n)) return; const r = REC[a.id]; if (!r) return;
+    const relearn = r[5] >= 0 && r[4] > 0, stuck = r[5] >= 0 && r[3] >= 3, low = r[2] <= 2300;
+    if (r[4] > 0 || stuck || low) out.push([n, (relearn ? 100 : 0) + r[4] * 10 + (stuck ? 5 : 0) + (2500 - r[2]) / 100]); });
+  return out.sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+function atlDrill() {
+  const w = atlWeak(); if (!w.length) return toastMsg("No weak spots yet: they show up once you've missed something");
+  if (!study) startStudy(null); if (!study) return;
+  const by = new Map(); w.forEach(n => { const k = G.answers[n].k; by.has(k) ? by.get(k).push(n) : by.set(k, [n]); });
+  study.drill = {q: [...by.values()], right: 0, wrong: 0}; atlDrillNext();
+}
+function atlDrillNext() {
+  const d = study.drill; if (!d.q.length) { study.drill = null; study.pg = null; return showStudy(null); }
+  const ns = d.q.shift(); atlShow(ns[0], false, {only: ns.map(n => G.answers[n].f)});
+}
 // ---- passport book + the place's hub page
 function atlBookBtn() {
   const N = G.nations || [], n = N.filter(atlStamped).length;
   return `<button class="ppbtn" data-do="openBook"><span class="ppico"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg></span>
-    <span><b>Passport book</b><small>${n} of ${N.length} stamped · every place's page</small></span></button>${atlFieldsHTML()}`;
+    <span><b>Passport book</b><small>${n} of ${N.length} stamped · every place's page</small></span></button>
+    ${(() => { const w = atlWeak().length; return `<button class="ppbtn weak" data-do="atlDrill" ${w ? "" : "disabled"}><span class="ppico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg></span>
+    <span><b>Weak spots drill</b><small>${w ? `${w} fact${w === 1 ? "" : "s"} you keep missing, one at a time` : "Nothing yet: misses collect here"}</small></span></button>`; })()}${atlFieldsHTML()}`;
 }
 function openBook() {
   if (play) return;
@@ -3056,7 +3118,7 @@ function dossierMap(k) {
 }
 function atlStudyPage(k) {
   const nt = G.nations[+k]; closeBook(); if (!study) startStudy(nt.c); if (!study) return;
-  atlShow(nt.f.loc ?? Object.values(nt.f)[0]);
+  atlShow(nt.f.loc ?? Object.values(nt.f)[0], false, {all: true});
 }
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const v = $("#ppview"); if (!v || v.hidden) return; e.stopPropagation(); if (DOSS != null) closeDossier(); else closeBook(); }, true);
 document.addEventListener("keydown", e => {   // on a passport page: Cmd/Ctrl+Enter checks, Enter (outside a box) goes to the next page
@@ -3066,7 +3128,8 @@ document.addEventListener("keydown", e => {   // on a passport page: Cmd/Ctrl+En
   else if (study.pg.checked && !inField && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) atlStamp(); }
   else if (!study.pg.checked && !inField) { e.preventDefault(); e.stopPropagation(); }
 }, true);
-setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage,
+setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill,
+  atlTest: f => { const pg = study?.pg; if (!pg || pg.checked) return; pg.blank.add(f); render(); },
   atlFieldsPop: () => { study.fpop = !study.fpop; render(); },
   bookCont: c => { BOOK.cont = c; renderBook(); }, bookFilt: f => { BOOK.filt = f; renderBook(); }}), 0);
 
@@ -3154,7 +3217,8 @@ function wireMap() {
 }
 function tipFor(n) {
   const a = G.answers[n], c = G.countries[a.c];
-  if (ATLG) { const nt = G.nations[a.k]; return `<b>${esc(nt.n)}</b><span>${atlDone(nt)} of ${atlFacets(nt).length} facts known · click for the dossier</span>`; }
+  if (ATLG) { const nt = G.nations[a.k]; if (study && !(study.pg?.checked)) return null;   // no names while you fill in a page (it would give "Where is it?" away)
+    return `<b>${esc(nt.n)}</b><span>${atlDone(nt)} of ${atlFacets(nt).length} facts known${study ? "" : " · click for its page"}</span>`; }
   if (study) return study.shown || st[n] ? (n === study.n && !study.shown ? null : `<b>${esc(a.n)}</b><span>${esc(a.t)}</span>`) : `<b>${esc(c.name)}</b>`;
   if (play) {
     if (play.mode === "locate") return null;
@@ -3311,6 +3375,7 @@ function undoGrade() {
   showStudy(u.n); reveal(u.raw);   // back on that card, answer showing, ready to grade again
 }
 function nextStudy() {
+  if (ATLG && study.drill) return atlDrillNext();
   const n = nextCard(study.focus, study.reviewsOnly);
   showStudy(n);
 }
@@ -6623,7 +6688,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797124228";
+const SITE_BUILD = "1797124996";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
