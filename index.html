@@ -886,6 +886,8 @@ table.rh tr[data-do]{cursor:pointer}table.rh tr[data-do]:hover td{background:var
 .gx{position:absolute;inset:0;overflow:hidden}
 .gx-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}.gx-cv:active{cursor:grabbing}
 /* 13 Dec home: Today (left), Continue (right), compass row */
+#gtabs{display:none !important}header>.topnav{margin-left:auto !important}
+.aupill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--ink);cursor:pointer;font:700 13px var(--sans,Inter)}.aupill:hover{border-color:var(--accent)}.aupill .aum{display:flex;align-items:center;gap:5px}
 body.athome .hstat:has(#hStreak),body.athome .hstat:has(#hToday),body.athome .hstat:has(#hDue){display:none}
 .gx-today,.gx-cont{position:absolute;z-index:2;width:270px;padding:16px 16px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .gx-today{left:36px;bottom:34px}.gx-cont{right:28px;top:50%;transform:translateY(-50%);max-height:70vh;overflow:auto;transition:opacity .3s}
@@ -6988,7 +6990,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797131442";
+const SITE_BUILD = "1797131754";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -9629,7 +9631,7 @@ function gxFrame(now) {
   const left = mobile ? 0 : 330 * dpr, right = mobile ? 0 : GX.sel ? Math.min(424 * dpr, W * .42) : 300 * dpr;
   const tx = !mobile ? left + (W - left - right) / 2 : W / 2, ty = (mobile ? (GX.sel ? .33 : .52) : .48) * H;
   GX.cx += (tx - GX.cx) * Math.min(1, dt * 6); GX.cy += (ty - GX.cy) * Math.min(1, dt * 6);
-  const Rt = mobile ? Math.min(W * .4, H * (GX.sel ? .2 : .3)) : Math.min((W - left - right) * (GX.sel ? .46 : .34), H * .34);
+  const Rt = mobile ? Math.min(W * .4, H * (GX.sel ? .2 : .3)) : Math.min((W - left - right) * (GX.sel ? .46 : .3), H * .33);
   GX.R += (Rt * (.72 + .28 * e) - GX.R) * Math.min(1, dt * 8);
   // motion: intro spin, focus fly-to, drag inertia, idle drift
   if (GX.focus) {
@@ -9717,13 +9719,16 @@ function gxBeacons(ctx, now, dpr, la) {   // a pulsing beacon + count wherever r
   }
 }
 function gxOrbit(ctx, now, dpr, e, front) {   // Games (a moon), the Outpost (a station), Focus & flights (a plane) circle the planet; drawn behind or in front
-  if (front === 0) GX.orbHit = [];
   const {cx, cy, R} = GX, t = now / 1000;
+  if (front === 0) { GX.orbHit = []; ctx.save(); ctx.strokeStyle = `rgba(160,190,255,${.12 * e})`; ctx.lineWidth = 1 * dpr; ctx.setLineDash([3 * dpr, 6 * dpr]);
+    ctx.beginPath(); ctx.ellipse(cx, cy - R * .06, R * 1.55, R * .46, 0, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+  if (front === 1) { ctx.save(); ctx.strokeStyle = `rgba(160,190,255,${.16 * e})`; ctx.lineWidth = 1 * dpr; ctx.setLineDash([3 * dpr, 6 * dpr]);
+    ctx.beginPath(); ctx.ellipse(cx, cy - R * .06, R * 1.55, R * .46, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); }
   for (const o of GX_ORB) {
     if (GX.orbHover !== o.id) o.a = (o.a ?? o.ph) + (GX.last2 ? Math.min(.05, (now - GX.last2) / 1000) : 0) * o.sp * 2 * Math.PI * .1;
-    const a = o.a, x = cx + Math.cos(a) * R * 1.42, y = cy + Math.sin(a) * R * .34 - R * .08, inFront = Math.sin(a) > 0;
+    const a = o.a, x = cx + Math.cos(a) * R * 1.55, y = cy + Math.sin(a) * R * .46 - R * .06, inFront = Math.sin(a) > 0;
     if (inFront !== !!front) continue;
-    const s = (inFront ? 1 : .72) * dpr * (GX.orbHover === o.id ? 1.2 : 1), al = e * (inFront ? 1 : .55);
+    const s = (inFront ? 1.5 : 1.15) * dpr * (GX.orbHover === o.id ? 1.15 : 1), al = e * (inFront ? 1 : .6);
     ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y);
     if (o.kind === "moon") {
       const r = 15 * s, g = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r); g.addColorStop(0, "#e6e0f2"); g.addColorStop(1, "#7c7391");
@@ -9747,7 +9752,7 @@ function gxOrbit(ctx, now, dpr, e, front) {   // Games (a moon), the Outpost (a 
     if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${1.5 * dpr}px`;
     gxText(o.name.toUpperCase(), x, y + 26 * s, al * (inFront ? .95 : .5), o.col, dpr);
     if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
-    GX.orbHit.push([x, y, 26 * s, o.id]);
+    GX.orbHit.push([x, y, 30 * s, o.id]);
   }
   if (front) GX.last2 = now;
 }
@@ -9849,9 +9854,7 @@ function renderHome() {
   $("#homein").innerHTML = `<div class="gx ${first ? "" : "ready"}">
     <canvas class="gx-cv" aria-label="A globe of everything you can learn: drag to spin, click a land"></canvas>
     <div class="gx-top"><div class="kick">${greet}</div><h1>${esc(who)}</h1>
-      <button class="gx-rank" data-do="openPB" style="--ec:${g.rank[2]}">${emblem(g.L, g.rank[2])}<div><b style="color:${g.rank[2]}">${g.rank[1]}</b><span class="mut"> · level ${g.L}</span>
-        <div class="hx-bar"><i style="--w:${(g.f * 100).toFixed(1)}%;background:${g.rank[2]}"></i></div><small class="mut">${fmt(g.xp)} XP · ${fmt(g.known)} known</small></div></button>
-      <button class="gx-purse px" data-do="openShop" title="Spend your Aurei at the Outpost">${avatarSVG(shLoad().eq, false, "avs")}<span>${auAmt(wallet().bal)}<small>The Outpost</small></span></button></div>
+</div>
     ${(() => {   // 13 Dec: TODAY (left) + CONTINUE (right) + a compass row under the globe
       const ds = gxDayStats(), pct = Math.min(1, ds.today / ds.goal), C = 2 * Math.PI * 26;
       let nw = 0; try { nw = counts(null).newLeft; } catch {}
@@ -10201,7 +10204,13 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   await loadMap();
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
   if (ATLG) setTimeout(atlImport, 1200);
+  auPill(); setInterval(auPill, 4000);
 })();
+function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); replaces the Study / Games / Outpost tabs
+  let b = $("#navAu"); const mus = $("#navMus");
+  if (!b) { if (!mus) return; b = document.createElement("button"); b.id = "navAu"; b.className = "aupill"; b.dataset.do = "openShop"; b.title = "Your Aurei: spend them at the Outpost"; mus.parentNode.insertBefore(b, mus); }
+  try { const h = auAmt(wallet().bal); if (b.innerHTML !== h) b.innerHTML = h; } catch {}
+}
 </script>
 <link rel="stylesheet" href="games.css?v=24">
 <script>window.GAMES_V = 24;</script>
