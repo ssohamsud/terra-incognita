@@ -376,6 +376,53 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 #world .sci.s2 .pimg,#world .sci.s3 .pimg{filter:none}#world .sci.ask .pimg{filter:blur(2.5px) grayscale(1) brightness(.6)}
 .lmq{display:block;width:100%;max-width:340px;max-height:240px;object-fit:cover;margin:14px auto 2px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.4),0 0 0 1px var(--line)}div.lmq{height:180px;display:flex;align-items:center;justify-content:center}
 .lmcred{font-size:10px;color:var(--mut);text-align:center;margin-bottom:4px;opacity:.7}
+/* Atlas (trial): list cards, passport book, dossiers */
+.atlf{display:inline-block;font:700 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:999px;padding:4px 9px}
+.atlgot,.atllist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;min-height:24px;align-items:center}
+.chip.atlok{background:color-mix(in srgb,var(--good) 22%,var(--panel));border-color:var(--good);color:var(--ink)}
+.chip.atlmiss{background:color-mix(in srgb,var(--bad) 18%,var(--panel));border-color:var(--bad);color:var(--ink)}
+.chip.atlex{opacity:.6;border-style:dashed}.chip small{opacity:.7;font-size:10px}
+.atlcnt{margin-left:6px}
+@keyframes atlsh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}.atlshake{animation:atlsh .35s;border-color:var(--bad) !important}
+.ppbtn{display:flex;gap:12px;align-items:center;width:100%;margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#d9a35b 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#1f3f78 55%,var(--panel)),color-mix(in srgb,#d9a35b 18%,var(--panel)));color:var(--ink);cursor:pointer;text-align:left}
+.ppbtn b{display:block;font-size:15px}.ppbtn small{color:var(--mut);font-size:12px}
+.ppico svg{width:34px;height:34px;fill:none;stroke:#f2c84b;stroke-width:1.6;stroke-linejoin:round}
+.ppview{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);overflow:auto}
+.ppin{max-width:1200px;margin:0 auto;padding:22px 22px 60px}
+.pphead{display:flex;gap:18px;align-items:flex-start;justify-content:space-between}.pphead h2{margin:2px 0 4px}
+.ppsum{text-align:right;min-width:170px}.ppsum b{font-size:30px;display:block;line-height:1}.ppsum span{color:var(--mut);font-size:12px}
+.psbar{display:block;height:4px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:6px}.psbar>i{display:block;height:100%;background:var(--pc,var(--accent));border-radius:9px}
+.psbar.big{height:7px;margin-top:8px}
+.ppchips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 14px}
+.ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:14px;padding:16px;border-radius:16px;
+  background:repeating-linear-gradient(0deg,transparent 0 26px,color-mix(in srgb,var(--ink) 4%,transparent) 26px 27px),color-mix(in srgb,#efe3c4 7%,var(--panel));box-shadow:inset 0 0 0 1px var(--line)}
+.pst{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 9px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent);background:transparent;color:var(--mut);cursor:pointer;transition:transform .15s}
+.pst:hover{transform:translateY(-2px) rotate(var(--rot))}
+.pst .pstr{display:grid;place-items:center;width:64px;height:54px}
+.pst .pss{width:60px;height:50px}.pst .pss path{fill:color-mix(in srgb,var(--ink) 16%,transparent)}
+.pst .psf{max-width:58px;max-height:40px;opacity:.35;filter:grayscale(1)}
+.pst b{font-size:11.5px;line-height:1.15;text-align:center;color:var(--ink);opacity:.8;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pst small{font-size:10px;letter-spacing:.06em}.pst .psbar{width:70%}
+.pst.mid .pss path{fill:color-mix(in srgb,var(--pc) 45%,transparent)}
+.pst.on{border:3px double var(--pc);transform:rotate(var(--rot));color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 30%,transparent)}
+.pst.on .pss path{fill:var(--pc);opacity:.85}.pst.on b{color:var(--pc);opacity:1;text-transform:uppercase;letter-spacing:.04em}
+.pst.on small{font-weight:800;text-transform:uppercase;letter-spacing:.18em}
+#dossier{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:18px}#dossier[hidden]{display:none}
+.dsbox{position:relative;width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--pc);border-radius:16px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dsx{position:absolute;top:12px;right:12px}
+.dstop{display:flex;gap:18px;align-items:center;margin-bottom:12px}.dstop h2{margin:2px 0}
+.dsvis{width:130px;height:110px;display:grid;place-items:center;flex:none}
+.dssil{width:120px;height:100px}.dssil path{fill:var(--pc);stroke:color-mix(in srgb,var(--pc) 60%,var(--ink));stroke-width:4;stroke-linejoin:round}
+.dsstamp{display:inline-block;margin-top:8px;padding:4px 12px;border:3px double var(--pc);color:var(--pc);font-weight:800;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-4deg);border-radius:6px}
+.dsrows{display:flex;flex-direction:column;gap:2px}
+.dsr{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
+.dsl{font-weight:700;font-size:13px}.dsl small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.dsv{font-size:14px}.dsv .chip{margin:2px 2px 2px 0}
+.dsflag{max-height:44px;max-width:80px;border-radius:4px;box-shadow:0 0 0 1px var(--line);vertical-align:middle}
+.dsout{width:70px;height:44px;vertical-align:middle}.dsout path{fill:var(--pc)}
+.dsst{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.dsst.s1{color:#e8823a;border-color:#e8823a}.dsst.s2{color:var(--good);border-color:var(--good)}.dsst.s3{color:#f2c84b;border-color:#f2c84b}.dsst.s4{color:var(--bad);border-color:var(--bad)}
+@media (max-width:640px){.dsr{grid-template-columns:1fr auto}.dsr .dsv{grid-column:1/-1;order:3}.pphead{flex-wrap:wrap}}
 .outq{display:block;width:100%;max-width:320px;height:220px;margin:14px auto 6px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));box-shadow:0 0 0 1px var(--line);overflow:visible}.outq path{fill:var(--accent);stroke:color-mix(in srgb,var(--accent) 60%,var(--ink));stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}div.outq{display:grid;place-items:center}
 .flagq{display:block;width:100%;max-width:300px;max-height:190px;object-fit:contain;margin:14px auto 4px;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35),0 0 0 1px var(--line)}
 .flagt{width:22px;height:15px;object-fit:cover;border-radius:2px;vertical-align:-3px;margin-right:5px;box-shadow:0 0 0 1px var(--line)}
@@ -1460,7 +1507,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
   <header>
     <div class="brand"><button class="logo" id="brandName" data-do="logoHome" title="Home" aria-label="Incognita: home"><span class="lgm" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><clipPath id="lgc"><circle cx="20" cy="20" r="15"/></clipPath></defs><circle class="lgo" cx="20" cy="20" r="15"/><g clip-path="url(#lgc)"><g class="lgspin"><ellipse cx="20" cy="20" rx="6" ry="15"/><ellipse cx="20" cy="20" rx="12" ry="15"/><path d="M20 5v30"/><ellipse cx="44" cy="20" rx="6" ry="15"/><ellipse cx="44" cy="20" rx="12" ry="15"/><path d="M44 5v30"/></g><path d="M5 14h30M5 26h30M5 20h30" class="lglat"/></g><circle class="lgr" cx="20" cy="20" r="18.5"/><circle class="lgsat" cx="20" cy="1.5" r="1.6"/></svg></span><span class="lgw">Incognita</span></button><small id="brandSub">World subdivisions campaign</small>
       <button class="deckbtn" id="deckBtn" data-do="deckDD" title="Switch deck"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
-      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="rail">Ferroviae · UK stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="sea">Maria · Seas & lakes</option><option value="iso">Notae · Country codes</option><option value="tel">Numeri · Dialling codes</option><option value="out">Formae · Country outlines</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="raga">Ragas · Hindustani ragas</option><option value="sp">Caelum · Space</option><option value="bone">Ossa · Bones</option><option value="mus">Musculi · Muscles</option></select></label></div>
+      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="rail">Ferroviae · UK stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="sea">Maria · Seas & lakes</option><option value="iso">Notae · Country codes</option><option value="tel">Numeri · Dialling codes</option><option value="out">Formae · Country outlines</option><option value="atlas">Atlas · Country dossiers</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="raga">Ragas · Hindustani ragas</option><option value="sp">Caelum · Space</option><option value="bone">Ossa · Bones</option><option value="mus">Musculi · Muscles</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -1751,15 +1798,17 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
   return {name: o.name, vars: o.vars};
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
-const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "rail"];
+const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "atlas", "rail"];
 const ARCHIVED = new Set(["raga"]);   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : "world"; } catch { return "world"; } })();
 const RAILG = GAME === "rail";   // 12 Dec: Ferroviae Incognitae = every UK station (runs on the geographic Tube engine)
 const TGEO = RAILG || GAME === "tube" && (() => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } })();   // 11 Dec: geographic Tube map (metro-memory.com data)
-const TUBE = GAME === "tube" || RAILG, ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", OUTG = GAME === "out", BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG || OUTG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
-const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", rail: "q_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
-const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", rail: "rail_"}[GAME];   // leaderboard column prefix
-const T = OUTG
+const TUBE = GAME === "tube" || RAILG, ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", OUTG = GAME === "out", ATLG = GAME === "atlas", BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG || OUTG || ATLG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
+const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", rail: "q_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
+const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", rail: "rail_"}[GAME];   // leaderboard column prefix
+const T = ATLG
+  ? {brand: "Atlas Incognitus", sub: "Every country and territory: borders, languages, peaks, cities", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "fact", items: "facts", tour: "Grand Tour"}
+  : OUTG
   ? {brand: "Formae Incognitae", sub: "Country outlines", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "outline", items: "outlines", tour: "Shape Tour"}
   : TELG
   ? {brand: "Numeri Incogniti", sub: "Dialling codes", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "code", items: "codes", tour: "Switchboard"}
@@ -1823,7 +1872,7 @@ if (PORTG) fetch(PRESG ? "presimg.json" : PMG ? "pmimg.json" : EVG ? "evimg.json
 if (LMG) fetch("lmimg.json").then(r => r.json()).then(d => { LMIMG = d; if (study) render(); }).catch(() => {});
 let OUTIMG = null;
 const outImg = code => { const o = OUTIMG?.[code]; return o ? `<svg class="outq" viewBox="${o.v}" role="img" aria-label="A country outline"><path d="${o.d}" fill-rule="evenodd"/></svg>` : `<div class="outq mut">loading outline...</div>`; };
-if (OUTG) fetch("outlineimg.json").then(r => r.json()).then(d => { OUTIMG = d; if (study) render(); }).catch(() => {});
+if (OUTG || ATLG) fetch("outlineimg.json").then(r => r.json()).then(d => { OUTIMG = d; if (study) render(); }).catch(() => {});
 if (FLAGG) fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); }).catch(() => {});
 let MINIMAP = null;
 async function mtMini(a) {   // where a mountain is: a small world map (borders) zoomed to it, with a pulsing pin
@@ -1854,10 +1903,10 @@ function setGame(g) {
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {}; XP_ALL = entries;
-  for (const [k, v] of entries) { if (k.startsWith("pk_")) continue; if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_pub") { PUBDOC = v; continue; } if (k === "x_shop") { SHOPDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvcibnwdjqz]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
+  for (const [k, v] of entries) { if (k.startsWith("pk_")) continue; if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_pub") { PUBDOC = v; continue; } if (k === "x_shop") { SHOPDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvcibnwdjqzA]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
-const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", rail: "-rail"}[GAME];
+const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[GAME];
 /* ---- accounts + cloud saves on the GitHub copy (Supabase; each account can only read/write its own rows) */
 const SUPA = {url: "https://lcribzfqesdhyonaynjh.supabase.co", key: "sb_publishable_wUdi0M3loXOubqnID-Eo-w_FmoUWihC"};
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
@@ -2008,7 +2057,7 @@ function renderPeek() {
   $("#pane").innerHTML = h;
 }
 let LB = null, LBMODE = GAME, lbSort = LBK + "xp", LBOPEN = false;
-const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", rail: "rail_"})[m];
+const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", rail: "rail_"})[m];
 const ITEMSOF = {world: "Regions", tube: "Stations", elem: "Elements", cur: "Currencies"};
 async function loadRanks() {
   if (STORE.mode !== "supa") return;
@@ -2024,7 +2073,7 @@ var GLB = null;
 const LBCOLS = [["world", "", "Subdivisions"], ["cur", "cur_", "Currencies"], ["cap", "cap_", "Capitals"], ["flag", "flag_", "Flags"], ["city", "city_", "Cities"],
   ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"], ["bone", "bone_", "Bones"], ["mus", "mus_", "Muscles"], ["sea", "sea_", "Seas & lakes"], ["iso", "iso_", "Country codes"], ["tel", "tel_", "Dialling codes"], ["out", "out_", "Outlines"], ["rail", "rail_", "UK stations"], ["raga", "raga_", "Ragas"], ["pub", "pub_", "Pub quiz"]];
 const DECKCOL = {world: "#4f9de8", cur: "#e8c15a", cap: "#c77dff", flag: "#ff5d73", city: "#ff9f43", riv: "#2ed3c6", mtn: "#9aa8bc", pop: "#6ee07a",
-  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2", bone: "#efe6cf", mus: "#d4574e", sea: "#3fa7e0", iso: "#9fd36b", tel: "#ff9f5a", out: "#f2c84b", rail: "#56c2a8", raga: "#ff6fb5", pub: "#ffb347"};
+  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2", bone: "#efe6cf", mus: "#d4574e", sea: "#3fa7e0", iso: "#9fd36b", tel: "#ff9f5a", out: "#f2c84b", atlas: "#d9a35b", rail: "#56c2a8", raga: "#ff6fb5", pub: "#ffb347"};
 // a deck-coloured bar (biggest first) + a key that names every segment, so the colours always match the labels
 function deckBarHTML(parts, unit) {   // parts: [[deckKey, name, value]]
   const ps = parts.filter(p => p[2] > 0).sort((x, y) => y[2] - x[2]), tot = ps.reduce((t, p) => t + p[2], 0) || 1;
@@ -2510,6 +2559,7 @@ function buildAch() {
         [2150, "Halfway House", 800], [3000, "Three Thousand", 1000], [4299, "Terra Cognita", 5000]]
      : RAGAG ? [[1, "First note", 20], [5, "Sa found", 60], [12, "Thaat explorer", 120], [24, "Rasika", 250], [34, "Ustad", 1200]]
      : BONEG ? [[1, "First Bone", 20], [10, "Funny Bone", 100], [25, "Backbone", 150], [51, "Half a Skeleton", 300], [102, "Every Bone", 1500]]
+     : ATLG ? [[1, "First Entry", 20], [50, "Customs Officer", 150], [200, "Consul", 400], [450, "Ambassador", 1000], [700, "Every Dossier", 2500]]
      : OUTG ? [[1, "First Shape", 20], [25, "Silhouette", 100], [80, "Shape Shifter", 250], [160, "Cartographer's Eye", 600], [252, "Every Border", 2000]]
      : TELG ? [[1, "Dial Tone", 20], [25, "Operator", 100], [80, "Switchboard", 250], [160, "Long Distance", 600], [243, "Every Line", 2000]]
      : ISOG ? [[1, "Stamped", 20], [25, "Customs Clerk", 100], [80, "Passport Officer", 250], [160, "Consul", 600], [252, "Every Code", 2000]]
@@ -2714,7 +2764,7 @@ function tgZoom(v) {   // keep lines, dots and names a readable size on screen a
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg", out: "outlines.svg", rail: "rail.svg"}[GAME])).text();
+  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg", out: "outlines.svg", atlas: "atlas.svg", rail: "rail.svg"}[GAME])).text();
   svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); svg.classList.toggle("body", BODYG); if (PORTG) fillPortraits(); if (ASTG && G?.kind) svg.classList.add("sky");
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -2724,9 +2774,144 @@ async function loadMap() {
   if (TUBE) svg.insertAdjacentHTML("beforeend", `<g id="arrow" style="display:none"><g class="bob"><path d="M0 0 L-.55 -.72 L-.2 -.72 L-.2 -1.6 L.2 -1.6 L.2 -.72 L.55 -.72Z"/></g></g>`);
   EL = G.answers.map(() => []);
   svg.querySelectorAll("[data-a]").forEach(p => { const n = +p.dataset.a; p._n = n; EL[n].push(p); });
+  if (ATLG) G.nations.forEach(nt => { const ids = Object.values(nt.f); if (!ids.length) return; const f0 = Math.min(...ids); ids.forEach(i => { EL[i] = EL[f0]; }); });
   setVB({x: WORLD[0], y: WORLD[1], w: WORLD[2], h: WORLD[3]});
   wireMap();
 }
+/* ================================================================== ATLAS (trial, 13 Dec): country dossiers + passport book
+   atlas.json: answers = this deck's own cards (f: bord | lang | high | city; list cards carry L = [[name, [accepted...], extra?]]),
+   nations = one dossier per country/territory {code, n, cont, c, f: {facet: answer idx}, x: {deck: [card id, value]}, city, high, island}.
+   The dossier also reads the other country decks' saved progress (deckCards), read-only: those decks are untouched. */
+const ATL_F = {bord: "Borders", lang: "Languages", high: "Highest point", city: "Biggest city"};
+const ATL_X = {flag: ["Flag", "Flags"], out: ["Outline", "Outlines"], cap: ["Capital", "Capitals"], pop: ["Population", "Populations"], cur: ["Currency", "Currencies"], iso: ["ISO code", "Country codes"], tel: ["Dialling code", "Dialling codes"]};
+const ATL_COL = {Europe: "#3d6fd1", Asia: "#c0392b", Africa: "#d68a1c", "North America": "#2e8b57", "South America": "#8e44ad", Oceania: "#1a9aa3", Antarctica: "#6b7c93"};
+const atlCol = c => ATL_COL[c] || "#8a6a3c";
+const atlKnown = v => v === 2 || v === 3;
+let ATLXC = null;
+function atlOther() { if (!ATLXC) { ATLXC = {}; for (const g of Object.keys(ATL_X)) { try { ATLXC[g] = deckCards(g); } catch { ATLXC[g] = {}; } } } return ATLXC; }
+function atlFacets(nt) {
+  const V = vs(), O = atlOther(), out = [];
+  for (const [g, [lab, dn]] of Object.entries(ATL_X)) if (nt.x?.[g]) { const [id, val] = nt.x[g]; out.push({lab, dn, deck: g, st: stateOf(O[g]?.[id]), val}); }
+  for (const f of ["bord", "lang", "high", "city"]) if (nt.f[f] != null) { const a = G.answers[nt.f[f]]; out.push({lab: ATL_F[f], deck: "atlas", st: V[nt.f[f]] || 0, val: a.L || a.n, extra: f === "high" ? a.t : ""}); }
+  return out;
+}
+function atlDone(nt) { return atlFacets(nt).filter(f => atlKnown(f.st)).length; }
+function atlStamped(nt) { const f = atlFacets(nt); return f.length > 0 && f.every(x => atlKnown(x.st)); }
+function atlV(n) {   // a country's colour on the map = its weakest Atlas fact
+  const nt = G.nations[G.answers[n].k], V = vs(), x = Object.values(nt.f).map(i => V[i] || 0);
+  if (x.some(v => v === 4)) return 4;
+  if (x.every(v => v >= 2)) return Math.min(...x);
+  return x.some(v => v > 0) ? 1 : 0;
+}
+// ---- list cards (borders, languages): type them one at a time
+function atlLev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; let p = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; }
+function atlHit(a, raw, got) {
+  const v1 = norm(raw), v2 = strip(v1); if (!v2) return -1;
+  let best = -1, bd = 9;
+  a.L.forEach((x, i) => { for (const t of x[1]) { if (t === v1 || t === v2) { if (!got.has(i) || best < 0) { best = i; bd = 0; } return; }
+    const tol = t.length >= 9 ? 2 : t.length >= 5 ? 1 : 0, d = atlLev(v2, t); if (d <= tol && d < bd) { best = i; bd = d; } } });
+  return best >= 0 && got.has(best) ? -2 : best;
+}
+const atlReq = a => a.L.filter(x => !x[2]).length;
+const atlGotReq = (a, s) => [...(s.got || [])].filter(i => !a.L[i][2]).length;
+function atlGotHTML(a, s) {
+  const g = s.got || new Set();
+  return `${a.L.map((x, i) => g.has(i) ? `<span class="chip atlok">${esc(x[0])}</span>` : "").join("")}<span class="mut tiny atlcnt">${atlGotReq(a, s)} of ${atlReq(a)}${s.dup ? ` · already got ${esc(s.dup)}` : ""}</span>`;
+}
+function atlPrompt(a, s) {
+  const extra = a.L && a.L.some(x => x[2]);
+  return `<div class="atlq"><span class="atlf">${ATL_F[a.f]}</span><div class="qt" style="font-size:18px;margin-top:8px">${esc(a.q)}</div>
+    <div class="mut">${a.f === "high" || a.L ? esc(a.t) : ""}${extra ? " · borders through its overseas territories count as a bonus" : ""}</div>
+    ${a.L && !s.shown ? `<div class="atlgot" id="atlgot">${atlGotHTML(a, s)}</div>` : ""}</div>`;
+}
+function atlWire(s, inp) {
+  const a = G.answers[s.n]; s.got = s.got || new Set();
+  const b = $("#show"); if (b) b.textContent = "Done";
+  inp.placeholder = "Type one, press Enter (Enter on an empty box = done)";
+  inp.onkeydown = e => {
+    if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+    const v = inp.value.trim(); if (!v) return reveal("");
+    const i = atlHit(a, v, s.got);
+    s.dup = i === -2 ? v : "";
+    if (i >= 0) { s.got.add(i); inp.value = ""; if (atlGotReq(a, s) === atlReq(a) && !a.L.some((x, j) => x[2] && !s.got.has(j))) { reveal(""); return; } }
+    else if (i === -2) inp.value = "";
+    else { inp.classList.remove("atlshake"); void inp.offsetWidth; inp.classList.add("atlshake"); inp.select(); }
+    const g = $("#atlgot"); if (g) g.innerHTML = atlGotHTML(a, s);
+  };
+}
+function atlReveal(s) {
+  const a = G.answers[s.n]; s.got = s.got || new Set();
+  if (s.raw) { const i = atlHit(a, s.raw, s.got); if (i >= 0) s.got.add(i); }
+  s.reqN = atlReq(a); s.gotN = atlGotReq(a, s); s.part = s.reqN ? s.gotN / s.reqN : 1; s.typed = s.gotN === s.reqN;
+}
+function atlListHTML(a, s) {
+  const g = s.got || new Set();
+  return `<div class="atllist">${a.L.map((x, i) => `<span class="chip ${g.has(i) ? "atlok" : x[2] ? "atlex" : "atlmiss"}">${g.has(i) ? "✓ " : ""}${esc(x[0])}${x[2] ? " <small>bonus</small>" : ""}</span>`).join("")}</div>`;
+}
+// ---- passport book + dossiers
+let BOOK = {cont: "All", filt: "all"}, DOSS = null, ATLFLAG = null;
+function atlFlags() { if (FLAGIMG || ATLFLAG) return; ATLFLAG = fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; renderBook(); renderDossier(); }).catch(() => { ATLFLAG = null; }); }
+function atlSil(code, cls) { const o = OUTIMG?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
+function atlBookBtn() {
+  const N = G.nations || [], n = N.filter(atlStamped).length;
+  return `<button class="ppbtn" data-do="openBook"><span class="ppico"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg></span>
+    <span><b>Passport book</b><small>${n} of ${N.length} stamped · every country's dossier</small></span></button>`;
+}
+function openBook() {
+  if (play) return; ATLXC = null;
+  let v = $("#ppview"); if (!v) { v = document.createElement("div"); v.id = "ppview"; v.className = "ppview"; document.body.appendChild(v); }
+  v.hidden = false; atlFlags(); renderBook();
+}
+function closeBook() { const v = $("#ppview"); if (v) v.hidden = true; DOSS = null; }
+function stampHTML(nt, k, f) {
+  const d = f.filter(x => atlKnown(x.st)).length, done = d === f.length, rot = ((k * 37) % 13) - 6;
+  return `<button class="pst ${done ? "on" : d ? "mid" : ""}" style="--pc:${atlCol(nt.cont)};--rot:${rot}deg" data-do="openDossier" data-arg="${k}" title="${esc(nt.n)}">
+    <span class="pstr">${atlSil(nt.code, "pss") || (FLAGIMG ? flagImg(nt.code, "psf") : "")}</span>
+    <b>${esc(nt.n)}</b><small>${done ? "Admitted" : `${d} / ${f.length}`}</small>${done ? "" : `<i class="psbar"><i style="width:${(100 * d / f.length).toFixed(0)}%"></i></i>`}</button>`;
+}
+function renderBook() {
+  const v = $("#ppview"); if (!v || v.hidden) return;
+  const N = G.nations, conts = [...new Set(N.map(n => n.cont))], F = N.map(atlFacets), D = F.map(f => f.filter(x => atlKnown(x.st)).length);
+  const stamped = N.filter((_, k) => D[k] === F[k].length).length;
+  const ok = k => (BOOK.cont === "All" || N[k].cont === BOOK.cont) && (BOOK.filt === "all" || (BOOK.filt === "done" ? D[k] === F[k].length : BOOK.filt === "prog" ? D[k] && D[k] < F[k].length : !D[k]));
+  const list = N.map((_, k) => k).filter(ok).sort((a, b) => N[a].n.localeCompare(N[b].n));
+  v.innerHTML = `<div class="ppin"><div class="pphead"><div><div class="kick">Atlas · trial</div><h2>Passport book</h2>
+      <div class="mut tiny">A stamp means you know every fact in that dossier: the Atlas cards here plus its cards in the other country decks.</div></div>
+      <div class="ppsum"><b>${stamped}</b><span>of ${N.length} stamped</span><i class="psbar big"><i style="width:${(100 * stamped / N.length).toFixed(1)}%"></i></i></div>
+      <button class="tnav" data-do="closeBook">Close</button></div>
+    <div class="ppchips">${["All", ...conts].map(c => `<button class="chip ${BOOK.cont === c ? "on" : ""}" data-do="bookCont" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}<span style="flex:1"></span>
+      ${[["all", "Everything"], ["done", "Stamped"], ["prog", "In progress"], ["none", "Not started"]].map(([k, l]) => `<button class="chip ${BOOK.filt === k ? "on" : ""}" data-do="bookFilt" data-arg="${k}">${l}</button>`).join("")}</div>
+    <div class="ppgrid">${list.map(k => stampHTML(N[k], k, F[k])).join("") || `<div class="mut">Nothing here yet.</div>`}</div></div><div id="dossier" ${DOSS == null ? "hidden" : ""}></div>`;
+  if (DOSS != null) renderDossier();
+}
+function openDossier(k) { k = +k; const v = $("#ppview"); if (!v || v.hidden) openBook(); DOSS = k; renderDossier(); }
+function closeDossier() { DOSS = null; const d = $("#dossier"); if (d) d.hidden = true; }
+function renderDossier() {
+  const d = $("#dossier"); if (!d || DOSS == null) return;
+  const nt = G.nations[DOSS], f = atlFacets(nt), k = f.filter(x => atlKnown(x.st)).length, done = k === f.length;
+  const val = x => x.deck === "flag" ? (FLAGIMG ? flagImg(nt.code, "dsflag") : `<span class="mut">loading...</span>`) : x.deck === "out" ? atlSil(nt.code, "dsout")
+    : Array.isArray(x.val) ? x.val.map(y => `<span class="chip ${y[2] ? "atlex" : ""}">${esc(y[0])}${y[2] ? " <small>bonus</small>" : ""}</span>`).join(" ")
+    : `${esc(x.val ?? "")}${x.extra ? ` <span class="mut">· ${esc(x.extra)}</span>` : ""}`;
+  const pill = v => `<span class="dsst s${v}">${["Not started", "Learning", "Known", "Mastered", "Slipped"][v]}</span>`;
+  d.hidden = false;
+  d.innerHTML = `<div class="dsbox" style="--pc:${atlCol(nt.cont)}"><button class="dsx tnav" data-do="closeDossier" aria-label="Close">&#10005;</button>
+    <div class="dstop"><div class="dsvis">${atlSil(nt.code, "dssil") || (FLAGIMG ? flagImg(nt.code, "dsflag") : "")}</div>
+      <div style="flex:1"><div class="kick">${esc(nt.cont)} · ${esc(G.countries[nt.c]?.name || "")}</div><h2>${esc(nt.n)}</h2>
+      <div class="mut">${k} of ${f.length} facts known${nt.island ? " · an island: no land borders" : ""}</div>
+      ${done ? `<div class="dsstamp">Admitted</div>` : `<i class="psbar big"><i style="width:${(100 * k / f.length).toFixed(0)}%"></i></i>`}</div></div>
+    <div class="dsrows">${f.map(x => `<div class="dsr ${atlKnown(x.st) ? "k" : ""}"><span class="dsl">${esc(x.lab)}${x.deck !== "atlas" ? `<small>${esc(x.dn)} deck</small>` : ""}</span><span class="dsv">${val(x)}</span>${pill(x.st)}</div>`).join("")}
+      ${nt.city && nt.f.city == null ? `<div class="dsr"><span class="dsl">Biggest city<small>no card: it's the capital</small></span><span class="dsv">${esc(nt.city)}</span><span></span></div>` : ""}</div>
+    <div class="btns"><button class="btn sec" data-do="dossierMap" data-arg="${DOSS}">Show on the map</button></div></div>`;
+}
+function dossierMap(k) {
+  const nt = G.nations[+k], ids = Object.values(nt.f); closeBook();
+  if (ids.length) { const n = ids[0]; flyTo(windowFor(n), 700); EL[n].forEach(p => p.classList.add("hov")); setTimeout(() => EL[n].forEach(p => p.classList.remove("hov")), 2500); }
+}
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const v = $("#ppview"); if (!v || v.hidden) return; e.stopPropagation(); if (DOSS != null) closeDossier(); else closeBook(); }, true);
+setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap,
+  bookCont: c => { BOOK.cont = c; renderBook(); }, bookFilt: f => { BOOK.filt = f; renderBook(); }}), 0);
+
 /* Outlines map, level of detail: outlines.svg is light; once you zoom in, every path on screen gets its full-detail version
    from outlinesfine.json ({d: [...], b: [[x0,y0,x1,y1]...]} in the same order as the #land paths); zooming back out restores the light ones. */
 let OLF = null, OLLOAD = false, OLT = 0; const OLON = new Set(), OLC = [];
@@ -2740,7 +2925,7 @@ function olDetail(v) {
       OLC[i] ??= P[i].getAttribute("d"); P[i].setAttribute("d", OLF.d[i]); OLON.add(i); });
   }, 150);
 }
-function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG || OUTG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); if (TGEO) tgZoom(v); if (OUTG) olDetail(v); }
+function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG || OUTG || ATLG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); if (TGEO) tgZoom(v); if (OUTG || ATLG) olDetail(v); }
 let anim;
 function flyTo(v, ms = 600) {
   cancelAnimationFrame(anim);
@@ -2753,7 +2938,7 @@ function flyTo(v, ms = 600) {
 }
 function svgPt(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 function zoomAt(k, pt) {
-  const w = Math.min(1400, Math.max(OUTG ? .02 : 4, VB.w * k)), r = w / VB.w;
+  const w = Math.min(1400, Math.max(OUTG || ATLG ? .02 : 4, VB.w * k)), r = w / VB.w;
   pt ||= {x: VB.x + VB.w / 2, y: VB.y + VB.h / 2};
   setVB({x: pt.x - (pt.x - VB.x) * r, y: pt.y - (pt.y - VB.y) * r, w, h: VB.h * r});
 }
@@ -2811,6 +2996,7 @@ function wireMap() {
 }
 function tipFor(n) {
   const a = G.answers[n], c = G.countries[a.c];
+  if (ATLG) { const nt = G.nations[a.k]; return `<b>${esc(nt.n)}</b><span>${atlDone(nt)} of ${atlFacets(nt).length} facts known · click for the dossier</span>`; }
   if (study) return study.shown || st[n] ? (n === study.n && !study.shown ? null : `<b>${esc(a.n)}</b><span>${esc(a.t)}</span>`) : `<b>${esc(c.name)}</b>`;
   if (play) {
     if (play.mode === "locate") return null;
@@ -2823,13 +3009,14 @@ function tipFor(n) {
 let LBL = [];
 const lbl = (n, on) => LBL[n]?.classList.toggle("on", !!on);
 const baseCls = e => ["m", "cap", "rv", "rvhit", "mt", "cn", "pf", "rg"].find(k => e.classList.contains(k)) || (e.classList.contains("lk") ? "r lk" : "r");   // the shape kind survives repainting
-function paintOne(n) { const v = vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${baseCls(p)} s${v}`)); if (LBLD) lbl(n, v === 2 || v === 3); }
+function paintOne(n) { const v = ATLG ? atlV(n) : vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${baseCls(p)} s${v}`)); if (LBLD) lbl(n, v === 2 || v === 3); }
 function paint() {
   const t = $("#peekTag"); if (t) { t.hidden = !PEEK?.s; if (PEEK?.s) t.textContent = `Viewing ${PEEK.row.username}'s map`; }
   st.forEach((_, n) => paintOne(n));
   if (sel !== null) G.countries[sel].a.forEach(n => EL[n].forEach(p => p.classList.add("sel")));
 }
 function onRegionClick(n) {
+  if (ATLG && !study && !play) return openDossier(G.answers[n].k);
   if (study) return;
   if (play) return playClick(n);
   selectCountry(G.answers[n].c);
@@ -2837,7 +3024,7 @@ function onRegionClick(n) {
 function windowFor(n) {
   if (ELEM) return WORLD;
   if (TUBE) { const a = G.answers[n], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = a.vw || 240; return [cx - w / 2, cy - w * .375, w, w * .75]; }
-  if (OUTG) { const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = Math.max(b[2] - b[0], (b[3] - b[1]) * 4 / 3, .8) * 1.8; return [cx - w / 2, cy - w * .375, w, w * .75]; }   // outlines: fly right to the country, even a tiny island
+  if (OUTG || ATLG) { const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = Math.max(b[2] - b[0], (b[3] - b[1]) * 4 / 3, .8) * 1.8; return [cx - w / 2, cy - w * .375, w, w * .75]; }   // outlines: fly right to the country, even a tiny island
   const a = G.answers[n], c = G.countries[a.c], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, k = c.core;
   if (cx >= k[0] - 1 && cx <= k[2] + 1 && cy >= k[1] - 1 && cy <= k[3] + 1) return c.view;
   let w = Math.max(b[2] - b[0], 30), h = Math.max(b[3] - b[1], 22.5);
@@ -2910,11 +3097,12 @@ function renderStudyHome() {
     ${RAGAG && (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)); return !p.all && nx; })() ? (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)), i = RG_LESSONS.indexOf(nx);
       return `<button class="rllaunch start" data-do="rgOpenLesson" data-arg="${nx.id}"><span class="rlli">${i + 1}</span><div><b>${i ? "Next lesson" : "Start here"}: ${esc(nx.title)}</b><small>${p.done.length} of ${RG_LESSONS.length} lessons · new ragas unlock as you go</small><i class="gx-pb"><i style="width:${100 * p.done.length / RG_LESSONS.length}%"></i></i></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })() : ""}
     ${RAGAG ? `<button class="rllaunch" data-do="openRL"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>Explore, compare, the raga clock, build a raga by ear</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
+    ${ATLG ? atlBookBtn() : ""}
     ${focus !== "*" ? (() => { const w = counts("*"), left = w.newAvail + w.lrn + w.due; return `<div class="btns"><button class="btn sec wide" id="allgo" ${left ? "" : "disabled style='opacity:.5'"} title="Every card in this deck in one go: reviews first, then every new card, no daily limit">${left ? `Study the whole deck (${fmt(left)} left)` : "Whole deck done"}</button></div>`; })() : ""}
     ${(() => { const r = counts(null).due; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
-    <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : OUTG ? "A country or territory appears as a silhouette, drawn to its own shape with the width in km. Type its name; the map shows it once you answer" : TELG ? "An international dialling code appears with its continent (+44, +1 876...). Type the country; the map shows it once you answer" : ISOG ? "A 3-letter ISO country code appears, with its 2-letter code and continent. Type the country; the map shows it once you answer" : SEAG ? "A sea, gulf, strait or lake lights up on the map. Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the map (mountain regions drawn in shaded relief), with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
+    <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : ATLG ? "Every country and territory has a dossier. Cards here: name its land borders and main languages (type them one at a time, Enter after each), its highest point, and its biggest city where that isn't the capital. The Passport book shows the whole dossier, including what you know from the other country decks" : OUTG ? "A country or territory appears as a silhouette, drawn to its own shape with the width in km. Type its name; the map shows it once you answer" : TELG ? "An international dialling code appears with its continent (+44, +1 876...). Type the country; the map shows it once you answer" : ISOG ? "A 3-letter ISO country code appears, with its 2-letter code and continent. Type the country; the map shows it once you answer" : SEAG ? "A sea, gulf, strait or lake lights up on the map. Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the map (mountain regions drawn in shaded relief), with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
     <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
@@ -3016,17 +3204,17 @@ function renderStudy() {
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div${s.reviewsOnly ? ' style="opacity:.45" title="New cards are paused while you do reviews"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>${s.reviewsOnly ? "new (paused)" : "new"}</span></div><div><b class="c-lrn">${cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
     <div class="card qcard">${buddy(!s.shown ? "idle" : s.typed === true ? "ok" : s.typed === false ? "no" : "idle", "qb", !s.shown ? "" : s.typed === true ? buddyLine(BUDDY_OK) : s.typed === false ? buddyLine(BUDDY_NO) : "")}<div class="kick" style="color:${colOf(cc)}">${LBLD ? "" : FLAGG && !s.shown ? "Flag" : RAGAG && !s.shown ? "Raga" : (POPG || APTG || LMG || ISOG || TELG || OUTG) && !s.shown ? esc(a.cont) : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !RAILG && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
-      ${OUTG ? `${outImg(a.code)}<div class="mut">${s.shown ? "" : `${esc(a.cont)} · `}about ${a.km.toLocaleString()} km across · which country or territory?</div>` : TELG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">dialling code · which country? · ${esc(a.cont)}</div>` : ISOG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">2-letter ${esc(a.a2)} · which country? · ${esc(a.cont)}</div>` : APTG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">which city does it serve? · ${esc(a.cont)}</div>` : POPG ? `<div class="popq">${esc(a.q)}</div><div class="mut">people · which country in ${esc(a.cont)}?</div>` : `<div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : RAILG ? "Name this station" : `Name this ${esc(a.t.toLowerCase())}`}</div>`}${FLAGG ? flagImg(a.code) : ""}${LMG ? lmImg(a.code) : ""}${RAGAG ? rgCard(a, s.shown) : ""}${PORTG && (!SCIG || s.shown) ? presImg(a.code) : ""}`;
+      ${ATLG ? atlPrompt(a, s) : OUTG ? `${outImg(a.code)}<div class="mut">${s.shown ? "" : `${esc(a.cont)} · `}about ${a.km.toLocaleString()} km across · which country or territory?</div>` : TELG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">dialling code · which country? · ${esc(a.cont)}</div>` : ISOG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">2-letter ${esc(a.a2)} · which country? · ${esc(a.cont)}</div>` : APTG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">which city does it serve? · ${esc(a.cont)}</div>` : POPG ? `<div class="popq">${esc(a.q)}</div><div class="mut">people · which country in ${esc(a.cont)}?</div>` : `<div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : RAILG ? "Name this station" : `Name this ${esc(a.t.toLowerCase())}`}</div>`}${FLAGG ? flagImg(a.code) : ""}${LMG ? lmImg(a.code) : ""}${RAGAG ? rgCard(a, s.shown) : ""}${PORTG && (!SCIG || s.shown) ? presImg(a.code) : ""}`;
   if (!s.shown) {
     h += `<input class="type" id="ans" placeholder="Type the name, or leave blank" autocomplete="off" spellcheck="false" style="margin-top:14px">
       <div class="btns" style="justify-content:center"><button class="btn" id="show">Show answer</button><button class="btn sec" data-do="endStudy">End session</button></div></div>`;
   } else {
     const ok = s.typed === null ? null : s.typed;
-    const sug = ok === true ? 3 : ok === false ? 1 : 0;
-    h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}<div class="qn" style="margin-top:10px">${esc(a.n)}</div><div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG || ISOG || TELG || OUTG ? "" : a.terr ? " · territory / dependency" : ` · ${a.p}% of JetPunk players get this`}</div>
-      ${ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
+    const sug = ATLG && s.part != null ? (s.part >= 1 ? 3 : s.part >= .6 ? 2 : 1) : ok === true ? 3 : ok === false ? 1 : 0;
+    h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}${ATLG && a.L ? atlListHTML(a, s) : `<div class="qn" style="margin-top:10px">${esc(a.n)}</div>`}<div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG || ISOG || TELG || OUTG || ATLG ? "" : a.terr ? " · territory / dependency" : ` · ${a.p}% of JetPunk players get this`}</div>
+      ${ATLG && s.part != null ? `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "All of them!" : `${s.gotN} of ${s.reqN}`}</div>` : ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
       <div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>
-      <div class="notehd"><span>Your note on ${esc(a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
+      <div class="notehd"><span>Your note on ${esc(ATLG ? G.nations[a.k].n : a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
       ${noteBox(a.id, a.c, "Fun fact, memory hook, anything... (saved automatically)")}
       ${NOTES["C" + a.c] || s.cnote ? `<div class="notehd"><span>Note on ${esc(c.name)}</span></div>${noteBox("C" + a.c, a.c, "About the whole country")}` : ""}
       <div class="btns" style="justify-content:center"><button class="btn sec" data-do="endStudy">End session</button></div></div>`;
@@ -3038,11 +3226,13 @@ function renderStudy() {
     const inp = $("#ans"); if (!matchMedia("(pointer: coarse)").matches) inp.focus({preventScroll: true});
     inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) reveal(inp.value); } };
     $("#show").onclick = () => reveal(inp.value);
+    if (ATLG && G.answers[s.n].L) atlWire(s, inp);
   }
 }
 function reveal(raw) {
   const s = study; if (!s || s.shown) return;
   s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? matches(G.answers[s.n], s.raw) : null;
+  if (ATLG && G.answers[s.n].L) atlReveal(s);
   if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
   if (MTNG && G.kind !== "mtnmap") setTimeout(() => mtMini(G.answers[s.n]), 0);
   if (LBLD) lbl(s.n, true);
@@ -3378,7 +3568,7 @@ function renderPlay() {
   $("#pane").innerHTML = `<div class="card qcard"><div class="kick">${title}</div>${stageHTML()}<div class="row" style="justify-content:space-between;margin-top:6px">
     <div class="timer" id="ptimer">${fmtTime(p.secs || (performance.now() - p.t0) / 1000)}</div><div style="text-align:right"><div class="big" id="pscore">${p.found.size}<span class="mut" style="font-size:15px"> / ${fmt(tot)}</span></div><div class="mut tiny">found</div></div></div>
     <div class="bar" style="margin-top:12px"><i id="pbar" style="width:${100 * p.found.size / tot}%;background:var(--good)"></i></div>
-    <input class="type" id="ptype" placeholder="${BONEG ? "Type a bone" : MUSG ? "Type a muscle" : OUTG ? "Type the country" : TELG ? "Type the country" : ISOG ? "Type the country" : SEAG ? "Type a sea, gulf, strait or lake" : RAGAG ? "Type a raga" : SPG ? "Type a name" : EVG ? "Type the year" : LMG ? "Type a landmark" : SCIG ? "Type a scientist" : PMG ? "Type a prime minister" : APTG ? "Type the city" : PRESG ? "Type a president" : ASTG ? "Type a constellation" : POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : ckObj(p.ck).name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
+    <input class="type" id="ptype" placeholder="${BONEG ? "Type a bone" : MUSG ? "Type a muscle" : ATLG ? "Type the answer" : OUTG ? "Type the country" : TELG ? "Type the country" : ISOG ? "Type the country" : SEAG ? "Type a sea, gulf, strait or lake" : RAGAG ? "Type a raga" : SPG ? "Type a name" : EVG ? "Type the year" : LMG ? "Type a landmark" : SCIG ? "Type a scientist" : PMG ? "Type a prime minister" : APTG ? "Type the city" : PRESG ? "Type a president" : ASTG ? "Type a constellation" : POPG ? "Type a country" : MTNG ? "Type a mountain" : RIVG ? "Type a river" : CITYG ? "Type a city" : FLAGG ? "Type a country" : CAPG ? "Type a capital" : CUR ? "Type a currency" : LBLD ? `Type ${T.item === "element" ? "an" : "a"} ${T.item} name` : `Type a ${p.mode === "tour" ? "subdivision" : "region of " + esc(c ? c.name : ckObj(p.ck).name)}`}" autocomplete="off" spellcheck="false" style="margin-top:14px">
     <div class="last" id="plast">${esc(p.last)}</div>
     <div class="btns"><button class="btn sec" data-do="finish">Give up</button><button class="btn sec" data-do="exitPlay">Quit</button></div></div>
     ${p.ci == null ? `<div class="card"><div class="kick">${T.groupsName || (TUBE ? "By line" : "By group")}</div><div class="pgroups" id="pgroups">${pgroupsHTML()}</div></div>` : ""}
@@ -4640,7 +4830,7 @@ async function loadFocusBoard() {
   FB = error ? {error: error.message} : data;
   if (LBOPEN) renderLB();
 }
-const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"], ["astra", "Constellations"], ["pres", "Presidents"], ["apt", "Airports"], ["ukpm", "UK PMs"], ["sci", "Scientists"], ["lm", "Landmarks"], ["ev", "Key events"], ["sp", "Space"], ["bone", "Bones"], ["mus", "Muscles"], ["sea", "Seas & lakes"], ["iso", "Country codes"], ["tel", "Dialling codes"], ["out", "Outlines"], ["rail", "UK stations"], ["raga", "Ragas"]];
+const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"], ["astra", "Constellations"], ["pres", "Presidents"], ["apt", "Airports"], ["ukpm", "UK PMs"], ["sci", "Scientists"], ["lm", "Landmarks"], ["ev", "Key events"], ["sp", "Space"], ["bone", "Bones"], ["mus", "Muscles"], ["sea", "Seas & lakes"], ["iso", "Country codes"], ["tel", "Dialling codes"], ["out", "Outlines"], ["atlas", "Atlas"], ["rail", "UK stations"], ["raga", "Ragas"]];
 const focusTotal = r => (r.ext_min || 0) + (r.flight_min || 0) + (r.web_min || 0);
 function renderFocusBoard() {
   const f = focusToday();
@@ -4728,11 +4918,11 @@ const xpDayKey = (topic, day) => `${topic}@${day}`;   // history / leaderboard k
 const xpTopicOf = key => String(key).includes("@") ? key.split("@")[0] : null;
 const xpToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };   // local midnight, not the 4 am study reset
 let XPFILT = (() => { try { return ["all", "seen", "new"].includes(localStorage.getItem("terra-exp-filter")) ? localStorage.getItem("terra-exp-filter") : "all"; } catch { return "all"; } })();
-const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", rail: "q_"};
+const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", rail: "q_"};
 function xpSeenSets() {   // quiz ids you've studied in each game (any card with a review record)
   const docs = {};
   if (XP_ALL) for (const [k, v] of XP_ALL) docs[k] = v;
-  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", rail: "-rail"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
+  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
   try { for (const [k, v] of Object.entries(allProgress())) docs[PFX + k] = v; } catch {}
   const out = {};
   for (const [g, p] of Object.entries(XP_PRE)) { const s = new Set(), re = new RegExp(`^${p}c\\d+$`); for (const [k, v] of Object.entries(docs)) if (re.test(k)) for (const [q, r] of Object.entries(v?.cards || {})) if (r) s.add(q); out[g] = s; }
@@ -5633,11 +5823,11 @@ async function xpAddNote(m, a, fact) {
   let cur = null;
   if (STORE.mode === "supa") { const {data, error} = await STORE.sb.from("progress").select("data").eq("user_id", STORE.uid).eq("doc_id", id).maybeSingle(); if (error) throw error; cur = data?.data; }
   else if (STORE.mode === "db") cur = (XP_ALL || []).find(([k]) => k === id)?.[1];
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
   const body = {notes: {...(cur?.notes || {}), [a.id]: add(cur?.notes?.[a.id] || "")}};
   if (STORE.mode === "supa") { const {error} = await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: id, data: body, updated_at: new Date().toISOString()}); if (error) throw error; }
   else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(JSON.parse(JSON.stringify(body)));
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
   if (XP_ALL) { const e = XP_ALL.find(([k]) => k === id); if (e) e[1] = body; else XP_ALL.push([id, body]); }
 }
 function xpDist(i) {   // every valid answer for prompt i, grouped by tier
@@ -5710,7 +5900,7 @@ const SECTIONS = [
     {g: "cap", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "flag", name: "Flags", lat: "Vexilla Incognita", sub: "All 255 Flagpedia flags"}, 
     {g: "city", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
     {g: "sea", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
-    {g: "pop", name: "Populations", lat: "Populi Incogniti", sub: "Every country, by population"}, {g: "iso", name: "Country codes", lat: "Notae Incognitae", sub: "All 252 ISO codes, territories too"}, {g: "tel", name: "Dialling codes", lat: "Numeri Incogniti", sub: "+44, +1 876... every country and territory"}, {g: "out", name: "Outlines", lat: "Formae Incognitae", sub: "Every country and territory by its shape"}]},
+    {g: "pop", name: "Populations", lat: "Populi Incogniti", sub: "Every country, by population"}, {g: "iso", name: "Country codes", lat: "Notae Incognitae", sub: "All 252 ISO codes, territories too"}, {g: "tel", name: "Dialling codes", lat: "Numeri Incogniti", sub: "+44, +1 876... every country and territory"}, {g: "out", name: "Outlines", lat: "Formae Incognitae", sub: "Every country and territory by its shape"}, {g: "atlas", name: "Atlas (trial)", lat: "Atlas Incognitus", sub: "Country dossiers + passport book: borders, languages, peaks, cities"}]},
   {id: "travel", name: "Travel", col: "#ff7a90", blurb: "Lines, airports and the places worth going", icon: '<path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/>', decks: [
     {g: "tube", name: "London stations", lat: "Tube Incognita", sub: "The Tube, Overground, DLR and more"},
     {g: "rail", name: "UK stations", lat: "Ferroviae Incognitae", sub: "Every station in Great Britain, trams and metros too"},
@@ -5727,15 +5917,15 @@ const SECTIONS = [
   {id: "music", name: "Music", col: "#e66fff", blurb: "Scales, sounds and the stories behind them", icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', decks: [
     {soon: "Composers", lat: "Compositores Incogniti"}, {soon: "Instruments", lat: "Instrumenta Incognita"}]},   // archived: {g: "raga", name: "Indian ragas", lat: "Ragas Incogniti", sub: "34 Hindustani ragas on the 12-note wheel"}
 ];
-const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, rail: 3174};
+const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 124, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 713, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
 function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, profile...)
   if (g === GAME) { try { return allProgress(); } catch { return {}; } }
   const pre = XP_PRE[g], out = {};
-  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvcibnwdjqz]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
-  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", rail: "-rail"}[g]) || "{}"); } catch { return {}; }
+  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvcibnwdjqzA]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
+  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[g]) || "{}"); } catch { return {}; }
 }
 // Every saved card of a deck, ONE record per card. Old saves can hold the same card in two docs (the Tube moved from areas to lines);
 // counting raw docs double-counted those, and stale copies stayed "due" forever. Same rule as loading: keep the copy with the most reviews.
@@ -6272,7 +6462,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797121777";
+const SITE_BUILD = "1797122483";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -7318,6 +7508,7 @@ const DECK_ICON = {
   pres: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><path d="M12 13v3"/>',
   bone: '<path d="M7 4.5a2 2 0 1 0-2.5 2.5L17 19.5a2 2 0 1 0 2.5-2.5z"/><path d="M4.5 7a2 2 0 1 1 2.5-2.5M17 19.5a2 2 0 1 0 2.5-2.5"/>',
   mus: '<path d="M5 19c0-6 3-9 6-11l2-4 3 1-1 4c2 2 4 5 4 10"/><path d="M9 14c2-1 4-1 6 0"/>',
+  atlas: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="11" r="3"/>',
   out: '<path d="M7 4l5 2 6-1 2 6-3 4 1 5-6-2-4 3-3-5 1-5z"/>',
   tel: '<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   iso: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h7M15 10h2"/>',
@@ -7890,7 +8081,7 @@ const PROPS = {
   pint: [["WWWW...", "YYYYKK.", "YYYYK.K", "YYYYK.K", "YYYYKK.", "KKKK..."], {W: "#fffbe8", Y: "#d9932a"}],
 };
 const PROPOF = {tube: "card", elem: "flask", flag: "flag", world: "map", cap: "map", city: "map", riv: "map", mtn: "map", pop: "map", cur: "coin",
-  astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", bone: "book", mus: "book", sea: "map", iso: "ticket", tel: "ticket", out: "map", rail: "ticket", pub: "pint"};
+  astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", bone: "book", mus: "book", sea: "map", iso: "ticket", tel: "ticket", out: "map", atlas: "map", rail: "ticket", pub: "pint"};
 for (const [k, [rows, pal]] of Object.entries(PROPS)) SHOPI["prop_" + k] = ["prop_" + k, "gear", k, 0, 1, "c", "", HAT(rows, pal)];
 const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["legs", "Trousers"], ["feet", "Shoes"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
 const COLLS = [...new Set(SHOP.filter(it => it[8]).map(it => it[8]))];   // limited collections (own tab)
@@ -7914,6 +8105,7 @@ const ARTEFACTS = {
   elem: ["Alchemist's flask", ["...KK...", "...KK...", "...KK...", "..KWWK..", ".KWGGWK.", "KGGGGGGK", "KGGgGGGK", ".KKKKKK."], {W: "#cfe8f2", G: "#5ad18a", g: "#c9f27a"}],
   astra: ["Brass telescope", ["......KK", ".....KGK", "....KGK.", "...KGK..", "..KGK...", "...K....", "..K.K...", ".K...K.."], {G: "#e8c15a"}],
   bone: ["Anatomy skull", ["..KKKK..", ".KWWWWK.", "KWWWWWWK", "KWKKWKKK", "KWKKWKKK", ".KWWWWK.", "..KWKWK.", "..KKKK.."], {W: "#efe6cf"}],
+  atlas: ["Passport", ["KKKKKK..", "KBBBBBK.", "KBGGGBK.", "KBGBGBK.", "KBGGGBK.", "KBBBBBK.", "KBYYYBK.", "KKKKKKK."], {B: "#1f3f78", G: "#f2c84b", Y: "#c9b48a"}],
   out: ["Cut-out globe", ["..KKKK..", ".KBBGBK.", "KBGGGBBK", "KBBGGGBK", "KGBBBGBK", "KBBBGGBK", ".KBBBBK.", "..KKKK.."], {B: "#4f9de8", G: "#6ee07a"}],
   tel: ["Rotary phone", ["........", ".KKKKKK.", "KRRRRRRK", "KRKwwKRK", "KRwKKwRK", "KRKwwKRK", "KRRRRRRK", "KKKKKKKK"], {R: "#d4574e", w: "#f4efe2"}],
   iso: ["Rubber stamp", ["..KKKK..", "..KRRK..", "...KK...", "...KK...", ".KKKKKK.", "KRRRRRRK", "KKKKKKKK", ".KRRRRK."], {R: "#d4574e"}],
@@ -8456,6 +8648,7 @@ const ARTEFACTS2 = {
   elem: ["Atom model", ["...K....", "K..K..K.", ".KBKBK..", "..KRK...", ".KBKBK..", "K..K..K.", "...K....", "........"], {B: "#4fb3e8", R: "#e8452c"}],
   astra: ["Comet in a jar", ["..KKKK..", "..KooK..", ".KAAAAK.", "KAYAAAAK", "KAAYAAAK", "KAAAYYAK", "KAAAAAAK", ".KKKKKK."], {o: "#c9a26a", A: "#1d2550", Y: "#ffe680"}],
   bone: ["Femur on a stand", ["..KK....", ".KWWK...", "..KWWK..", "...KWWK.", "....KWWK", ".....KWK", "..KKKKKK", ".KBBBBBK"], {W: "#efe6cf", B: "#8a5a3b"}],
+  atlas: ["Entry stamp", [".KKKKKK.", "KRRRRRRK", "KR.RR.RK", "KRR..RRK", "KRR..RRK", "KR.RR.RK", "KRRRRRRK", ".KKKKKK."], {R: "#c0392b"}],
   out: ["Cartographer's stencil", ["KKKKKKKK", "KWWWWWWK", "KW.KK.WK", "KW.K..WK", "KWK...WK", "KW..K.WK", "KWWWWWWK", "KKKKKKKK"], {W: "#c9b48a"}],
   tel: ["Red phone box", ["..KKKK..", ".KRRRRK.", ".KRwwRK.", ".KRwwRK.", ".KRwwRK.", ".KRRRRK.", ".KRRRRK.", ".KKKKKK."], {R: "#d4574e", w: "#cfe8f5"}],
   iso: ["Passport", ["KKKKKKK.", "KBBBBBK.", "KBYYYBK.", "KBYBYBK.", "KBYYYBK.", "KBBBBBK.", "KBYYYBK.", "KKKKKKK."], {B: "#2c4a7a", Y: "#c9973a"}],
@@ -9349,7 +9542,7 @@ document.addEventListener("mouseover", e => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; RUNVIEW = null; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible" && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: TGEO ? "tubegeo.json" : "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", out: "outlines.json", rail: "rail.json"}[GAME]).then(r => r.json()), loadStore()]);
+  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: TGEO ? "tubegeo.json" : "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", out: "outlines.json", atlas: "atlas.json", rail: "rail.json"}[GAME]).then(r => r.json()), loadStore()]);
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
   else { try { localStorage.setItem(FL_LS, JSON.stringify(FLIGHTS)); } catch {} }
   loadFlightData().catch(() => {});
