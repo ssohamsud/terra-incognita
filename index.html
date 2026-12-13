@@ -2822,7 +2822,7 @@ const atlCol = c => ATL_COL[c] || "#8a6a3c";
 const atlKnown = v => v === 2 || v === 3;
 let ATLIMG = null;
 if (ATLG) fetch("atlasimg.json").then(r => r.json()).then(d => { ATLIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => {});
-let BOOK = {cont: "All", filt: "all"}, DOSS = null, ATLFLAG = null;
+let BOOK = {cont: "All", filt: "all", sort: "az", terr: true}, DOSS = null, ATLFLAG = null;
 function atlFlags() { if (FLAGIMG || ATLFLAG) return; ATLFLAG = fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => { ATLFLAG = null; }); }
 if (ATLG) setTimeout(atlFlags, 800);
 const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}">` : FLAGIMG?.[code] ? flagImg(code, cls) : ""; };
@@ -3076,13 +3076,18 @@ function renderBook() {
   const N = G.nations, conts = [...new Set(N.map(n => n.cont))], F = N.map(atlFacets), D = F.map(f => f.filter(x => atlKnown(x.st)).length);
   const real = N.map((_, k) => k).filter(k => F[k].length), stamped = real.filter(k => D[k] === F[k].length).length;
   const ok = k => F[k].length && (BOOK.cont === "All" || N[k].cont === BOOK.cont) && (BOOK.filt === "all" || (BOOK.filt === "done" ? D[k] === F[k].length : BOOK.filt === "prog" ? D[k] && D[k] < F[k].length : !D[k]));
-  const list = N.map((_, k) => k).filter(ok).sort((a, b) => N[a].n.localeCompare(N[b].n));
+  const isTerr = nt => !!(nt.kind && nt.kind !== "Country") || !!nt.f.sov;
+  const SORTS = {az: (a, b) => N[a].n.localeCompare(N[b].n), pop: (a, b) => (N[b].popn ?? -1) - (N[a].popn ?? -1), small: (a, b) => (N[a].popn ?? 1e12) - (N[b].popn ?? 1e12),
+    most: (a, b) => D[b] / F[b].length - D[a] / F[a].length || SORTS.az(a, b), least: (a, b) => D[a] / F[a].length - D[b] / F[b].length || SORTS.az(a, b)};
+  const list = N.map((_, k) => k).filter(k => ok(k) && (BOOK.terr || !isTerr(N[k]))).sort(SORTS[BOOK.sort] || SORTS.az);
   v.innerHTML = `<div class="ppin"><div class="pphead"><div><div class="kick">Atlas · trial</div><h2>Passport book</h2>
       <div class="mut tiny">One page per place. Open one to see everything about it; a stamp means you know every switched-on field.</div></div>
       <div class="ppsum"><b>${stamped}</b><span>of ${real.length} stamped</span><i class="psbar big"><i style="width:${(100 * stamped / Math.max(1, real.length)).toFixed(1)}%"></i></i></div>
       <button class="tnav" data-do="closeBook">Close</button></div>
     <div class="ppchips">${["All", ...conts].map(c => `<button class="chip ${BOOK.cont === c ? "on" : ""}" data-do="bookCont" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}<span style="flex:1"></span>
       ${[["all", "Everything"], ["done", "Stamped"], ["prog", "In progress"], ["none", "Not started"]].map(([k, l]) => `<button class="chip ${BOOK.filt === k ? "on" : ""}" data-do="bookFilt" data-arg="${k}">${l}</button>`).join("")}</div>
+    <div class="ppchips"><span class="mut tiny">Sort</span>${[["az", "A to Z"], ["pop", "Biggest population"], ["small", "Smallest population"], ["most", "Most known"], ["least", "Least known"]].map(([k, l]) => `<button class="chip ${BOOK.sort === k ? "on" : ""}" data-do="bookSort" data-arg="${k}">${l}</button>`).join("")}
+      <span style="flex:1"></span><button class="chip ${BOOK.terr ? "on" : ""}" data-do="bookTerr">${BOOK.terr ? "✓ " : ""}Include territories and other places</button></div>
     <div class="ppgrid">${list.map(k => stampHTML(N[k], k, F[k])).join("") || `<div class="mut">Nothing here yet.</div>`}</div></div><div id="dossier" ${DOSS == null ? "hidden" : ""}></div>`;
   if (DOSS != null) renderDossier();
 }
@@ -3131,7 +3136,7 @@ document.addEventListener("keydown", e => {   // on a passport page: Cmd/Ctrl+En
 setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill,
   atlTest: f => { const pg = study?.pg; if (!pg || pg.checked) return; pg.blank.add(f); render(); },
   atlFieldsPop: () => { study.fpop = !study.fpop; render(); },
-  bookCont: c => { BOOK.cont = c; renderBook(); }, bookFilt: f => { BOOK.filt = f; renderBook(); }}), 0);
+  bookCont: c => { BOOK.cont = c; renderBook(); }, bookSort: k => { BOOK.sort = k; renderBook(); }, bookTerr: () => { BOOK.terr = !BOOK.terr; renderBook(); }, bookFilt: f => { BOOK.filt = f; renderBook(); }}), 0);
 
 /* Outlines map, level of detail: outlines.svg is light; once you zoom in, every path on screen gets its full-detail version
    from outlinesfine.json ({d: [...], b: [[x0,y0,x1,y1]...]} in the same order as the #land paths); zooming back out restores the light ones. */
@@ -6688,7 +6693,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797124996";
+const SITE_BUILD = "1797125632";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
