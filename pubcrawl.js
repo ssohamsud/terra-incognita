@@ -250,7 +250,7 @@ function selPub(i, quiet) {
   PC.root.querySelectorAll(".pc-node.sel").forEach(n => n.classList.remove("sel")); PC.root.querySelector(`.pc-node[data-i="${i}"]`)?.classList.add("sel");
   if (!quiet) sfx("click");
   const nbOpen = p.nb.filter(j => !unlocked(j)).length;
-  $("#pcSel").innerHTML = `<div class="pc-card2 ${u ? "" : "lock"}"><div class="pc-c2h"><small style="color:${a.col}">${esc(a.name)} · level ${p.lv}</small><b>${esc(p.name)}</b><span>${esc(p.st)}</span>
+  $("#pcSel").innerHTML = `<div class="pc-card2 ${u ? "" : "lock"}"><div class="pc-c2h"><small style="color:color-mix(in srgb,${a.col} var(--cmix,100%),var(--ink))">${esc(a.name)} · level ${p.lv}</small><b>${esc(p.name)}</b><span>${esc(p.st)}</span>
       <div class="pc-lines">${p.cols.map(c => `<i style="background:${c}"></i>`).join("")}</div></div>
     <div class="pc-c2r"><div><small>Theme</small><b>${esc(p.theme)}</b></div><div><small>Stars</small><b class="pc-stars">${STAR(r?.stars || 0)}</b></div><div><small>Best</small><b>${r ? `${ord(r.place)} · ${r.best}` : "-"}</b></div></div>
     <div class="pc-c2t"><small>Tonight's rivals</small>${p.rivals.map(n => `<span>${esc(n)}</span>`).join("")}</div>
@@ -319,7 +319,7 @@ async function showQ() {
   const N = PC.N, r = ROUNDS[N.r], q = N.qs[N.q], fast = r.id === "fast";
   const body = q.htmlP ? await q.htmlP() : q.html, force = q.mco;
   $("#pcPlay").innerHTML = `<div class="pc-card in">
-    <div class="pc-qh"><span>${r.id === "fin" ? "The Final" : `Q${N.q + 1}`} · <b style="color:${PQ_COL[q.cat] || "#9aa8bc"}">${esc(q.cat)}</b></span>${q.mat ? `<span class="pc-mat sm m${q.mat}"><b>${q.mat}</b></span>` : r.id === "fin" ? `<span class="pc-wag">${N.wager} on it</span>` : ""}</div>
+    <div class="pc-qh"><span>${r.id === "fin" ? "The Final" : `Q${N.q + 1}`} · <b style="color:color-mix(in srgb,${PQ_COL[q.cat] || "#9aa8bc"} var(--cmix,100%),var(--ink))">${esc(q.cat)}</b></span>${q.mat ? `<span class="pc-mat sm m${q.mat}"><b>${q.mat}</b></span>` : r.id === "fin" ? `<span class="pc-wag">${N.wager} on it</span>` : ""}</div>
     ${fast ? `<div class="pc-timer"><i id="pcT"></i></div>` : ""}
     <div class="pc-body">${body}</div>
     ${force ? "" : `<div class="pc-in"><input id="pcAns" autocomplete="off" spellcheck="false" ${q.kind === "est" ? `inputmode="decimal" placeholder="${q.year ? "Your year..." : "Your best guess..."}"` : `placeholder="Write it on the answer sheet..."`}><button class="pxbtn" id="pcGo">${q.kind === "est" ? "Lock in the guess" : "Hand it in"}</button></div>`}
@@ -677,7 +677,7 @@ function mpRender() {
     if (qd.e != null) { const e = EST[qd.e]; body = `<div class="pc-qt">${esc(e[0])}</div><div class="mut tiny">${e[3] ? "Give a year." : `Answer in ${esc(e[2])}.`} Closest takes 3, second closest 1.</div>`; }
     else { it = PC.bank.find(x => x.k === qd.k); body = `<div class="pc-qt">${esc(it?.q || "?")}</div>`; }
     const force = it?.mco, tot = 1000 * (R.id === "fast" ? MP_T.fast : R.id === "est" ? MP_T.est : R.id === "fin" ? MP_T.fin : MP_T.q);
-    mpScreen(`${mpTop()}<div class="pc-card in"><div class="pc-qh"><span>${R.id === "fin" ? "The Final" : `Q${S.q + 1} of ${S.qs[S.r].length}`} · <b style="color:${PQ_COL[it?.cat] || "#9aa8bc"}">${esc(it?.cat || R.name)}</b>${S.jokers[MP.me] === S.r ? ` <span class="pc-jtag">Joker x2</span>` : ""}</span><span class="mut tiny" id="mpS"></span></div>
+    mpScreen(`${mpTop()}<div class="pc-card in"><div class="pc-qh"><span>${R.id === "fin" ? "The Final" : `Q${S.q + 1} of ${S.qs[S.r].length}`} · <b style="color:color-mix(in srgb,${PQ_COL[it?.cat] || "#9aa8bc"} var(--cmix,100%),var(--ink))">${esc(it?.cat || R.name)}</b>${S.jokers[MP.me] === S.r ? ` <span class="pc-jtag">Joker x2</span>` : ""}</span><span class="mut tiny" id="mpS"></span></div>
       <div class="pc-timer"><i id="mpT" data-tot="${tot}"></i></div><div class="pc-body">${body}</div>
       ${sent ? `<div class="pc-res"><div class="mut">Answer in${sent !== true ? `: <b>${esc(sent)}</b>` : ""}. Waiting for the others...</div></div>` :
         `${force ? "" : `<div class="pc-in"><input id="mpA" autocomplete="off" spellcheck="false" ${qd.e != null ? `inputmode="decimal" placeholder="Your best guess..."` : `placeholder="Your answer..."`}><button class="pxbtn" id="mpGo">Lock it in</button></div>`}
