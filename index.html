@@ -2727,7 +2727,20 @@ async function loadMap() {
   setVB({x: WORLD[0], y: WORLD[1], w: WORLD[2], h: WORLD[3]});
   wireMap();
 }
-function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG || OUTG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); if (TGEO) tgZoom(v); }
+/* Outlines map, level of detail: outlines.svg is light; once you zoom in, every path on screen gets its full-detail version
+   from outlinesfine.json ({d: [...], b: [[x0,y0,x1,y1]...]} in the same order as the #land paths); zooming back out restores the light ones. */
+let OLF = null, OLLOAD = false, OLT = 0; const OLON = new Set(), OLC = [];
+function olDetail(v) {
+  clearTimeout(OLT); OLT = setTimeout(() => {
+    const P = [...document.querySelectorAll("#world #land path")];
+    if (v.w > 30) { OLON.forEach(i => P[i]?.setAttribute("d", OLC[i])); OLON.clear(); return; }
+    if (!OLF) { if (!OLLOAD) { OLLOAD = true; fetch("outlinesfine.json").then(r => r.json()).then(j => { OLF = j; olDetail(VB); }).catch(() => { OLLOAD = false; }); } return; }
+    const x1 = v.x + v.w, y1 = v.y + v.h;
+    OLF.b.forEach((b, i) => { if (!P[i] || OLON.has(i) || !(b[0] < x1 && b[2] > v.x && b[1] < y1 && b[3] > v.y)) return;
+      OLC[i] ??= P[i].getAttribute("d"); P[i].setAttribute("d", OLF.d[i]); OLON.add(i); });
+  }, 150);
+}
+function setVB(v) { VB = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); if (CAPG || FLAGG || CITYG || APTG || LMG || ISOG || TELG || OUTG) svg.style.setProperty("--capr", (v.w / (CITYG ? 200 : 260)).toFixed(3) + "px"); if (MTNG) svg.style.setProperty("--mtk", (v.w / 576).toFixed(4)); if (TGEO) tgZoom(v); if (OUTG) olDetail(v); }
 let anim;
 function flyTo(v, ms = 600) {
   cancelAnimationFrame(anim);
@@ -2740,7 +2753,7 @@ function flyTo(v, ms = 600) {
 }
 function svgPt(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 function zoomAt(k, pt) {
-  const w = Math.min(1400, Math.max(4, VB.w * k)), r = w / VB.w;
+  const w = Math.min(1400, Math.max(OUTG ? .02 : 4, VB.w * k)), r = w / VB.w;
   pt ||= {x: VB.x + VB.w / 2, y: VB.y + VB.h / 2};
   setVB({x: pt.x - (pt.x - VB.x) * r, y: pt.y - (pt.y - VB.y) * r, w, h: VB.h * r});
 }
@@ -2824,6 +2837,7 @@ function onRegionClick(n) {
 function windowFor(n) {
   if (ELEM) return WORLD;
   if (TUBE) { const a = G.answers[n], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = a.vw || 240; return [cx - w / 2, cy - w * .375, w, w * .75]; }
+  if (OUTG) { const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = Math.max(b[2] - b[0], (b[3] - b[1]) * 4 / 3, .8) * 1.8; return [cx - w / 2, cy - w * .375, w, w * .75]; }   // outlines: fly right to the country, even a tiny island
   const a = G.answers[n], c = G.countries[a.c], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, k = c.core;
   if (cx >= k[0] - 1 && cx <= k[2] + 1 && cy >= k[1] - 1 && cy <= k[3] + 1) return c.view;
   let w = Math.max(b[2] - b[0], 30), h = Math.max(b[3] - b[1], 22.5);
@@ -6258,7 +6272,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797119173";
+const SITE_BUILD = "1797121777";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
