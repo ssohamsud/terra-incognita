@@ -431,11 +431,11 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .ppbtn.weak{margin-top:8px}.ppbtn.weak .ppico{background:color-mix(in srgb,#d64545 20%,transparent);color:#d64545}.ppbtn:disabled{opacity:.5;cursor:default}
 .atlsug{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;min-height:0}.atlsug button{background:var(--bg);border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:2px 9px;font-size:12px;cursor:pointer}.atlsug button.top{color:var(--ink);border-color:var(--pc)}.atlsug kbd{font-size:10px;opacity:.7}
 #atlglobe{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;z-index:1}#atlglobe:active{cursor:grabbing}#atlgsw{bottom:136px}
-.fhrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px 8px;width:100%}.fhc{display:flex;flex-direction:column;gap:3px;min-width:0}.fhc.now{opacity:.7}
+.fhrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,118px));gap:10px 8px;width:100%}.atlrow[data-f=fh]{align-items:flex-start}.atlrow[data-f=fh] .atll{padding-top:6px}.fhc{display:flex;flex-direction:column;gap:3px;min-width:0}.fhc.now{opacity:.7}
 .fhim2{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:4px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.fhc small{font-size:11px;line-height:1.25}
 .fhin{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px}.fhin:focus{outline:none;border-color:var(--accent)}
 .fhans{font-size:12px;font-weight:600;line-height:1.25}.fhans.ok{color:#2f9e68}.fhans.half{color:#d9a35b}.fhans.no{color:#e0574a}
-.fhrow.sm{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+.fhrow.sm{grid-template-columns:repeat(auto-fill,minmax(70px,96px))}
 .fhsec{margin-top:14px}.fhgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:6px}
 .fhit{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.fhit.now{border-color:var(--pc,var(--accent))}
 .fhit b{font-size:13px;line-height:1.2}.fhit small{display:block;color:var(--mut);font-size:11px;line-height:1.25}.fhnow{font-size:10px;color:#2f9e68;text-transform:uppercase;letter-spacing:.08em}
@@ -7007,7 +7007,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797132086";
+const SITE_BUILD = "1797132347";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
