@@ -460,6 +460,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .atldot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--line)}.atldot.new{background:none;border:1.5px solid var(--mut)}.atldot.s1{background:var(--learn,#e0a13a)}.atldot.s2{background:var(--known,#3fb27f)}.atldot.s3{background:var(--mast,#2f8fd6)}.atldot.s4{background:var(--hi,#e5484d)}
 .atlin{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);font:inherit;font-size:14px;min-width:80px}
 .atlin:focus{outline:none;border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 30%,transparent)}
+.atlmine{margin-top:6px;font-size:13px;color:var(--ink)}.atlmine b{color:color-mix(in srgb,#ef5b5b var(--cmix),var(--ink))}
 .atlgot{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.atlgot .atlin{flex:1 1 120px;width:auto}
 .atlans{font-weight:600}.atltyped{display:block;font-size:12px;color:var(--mut);text-decoration:line-through}
 .atlmk{width:26px;height:26px;border-radius:50%;border:none;font-weight:800;cursor:pointer;color:#fff}.atlmk.mok{background:#2f9e68}.atlmk.mhalf{background:#d08a1c}.atlmk.mno{background:#d64545}
@@ -3162,8 +3163,8 @@ function atlRowHTML(pg, f) {
     body = `<div class="fhrow">${cells}${now ? `<div class="fhc now">${fhImg(now[0], "fhim2")}<small class="mut">since ${now[1] ?? "today"}</small><span class="fhans">${esc(nt.n)} <i class="mut">today</i></span></div>` : ""}</div>`; }
   } else if (a.L) {
     const g = pg.got[f] || new Set();
-    body = pg.checked ? `<div class="atllist">${a.L.map((x, i) => `<span class="chip ${g.has(i) ? "atlok" : x[2] ? "atlex" : "atlmiss"}">${g.has(i) ? "✓ " : ""}${esc(x[0])}${x[2] ? " <small>bonus</small>" : ""}</span>`).join("")}</div>`
-      : `<div class="atlgot">${a.L.map((x, i) => g.has(i) ? `<span class="chip atlok">${esc(x[0])}</span>` : "").join("")}<input class="atlin" data-f="${f}" placeholder="${esc(a.t)} · Enter after each" autocomplete="off" spellcheck="false"></div>`;
+    body = pg.checked ? `<div class="atllist">${a.L.map((x, i) => `<span class="chip ${g.has(i) ? "atlok" : x[2] ? "atlex" : "atlmiss"}">${g.has(i) ? "✓ " : ""}${esc(x[0])}${x[2] ? " <small>bonus</small>" : ""}</span>`).join("")}</div>${pg.mine?.[f] ? atlMineHTML(f, pg.mine[f]) : ""}`
+      : `<div class="atlgot">${a.L.map((x, i) => g.has(i) ? `<span class="chip atlok">${esc(x[0])}</span>` : "").join("")}${pg.mine?.[f] ? "" : `<input class="atlin" data-f="${f}" placeholder="${esc(a.t)} · Enter after each" autocomplete="off" spellcheck="false">`}</div>${pg.mine?.[f] ? atlMineHTML(f, pg.mine[f]) : ""}`;
   } else {
     body = pg.checked ? `<span class="atlans">${esc(a.n)}${f === "high" && a.el ? ` <span class="mut">· ${a.el.toLocaleString()} m</span>` : ""}${f === "iso" ? ` <span class="mut">· ${esc(a.t.split("· ")[1] || "")}</span>` : ""}</span>${pg.v[f] && res < 1 ? `<span class="atltyped">you: ${esc(pg.v[f])}</span>` : ""}`
       : `<input class="atlin" data-f="${f}" value="${esc(pg.v[f] || "")}" placeholder="${esc(ATL_HOW[f] || lab)}" autocomplete="off" spellcheck="false">`;
@@ -3179,7 +3180,7 @@ function atlRender() {
   if (pg.one) { const f = B[0], a = G.answers[nt.f[f]], res = pg.over[f] ?? pg.res[f];
     h += `<div class="ppage one" style="--pc:${atlCol(nt.cont)}"><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}</div><div class="atlq">${atlQ(nt, f, a)}</div><div class="atlrows">${atlRowHTML(pg, f)}</div>
       ${!pg.checked ? `<div class="btns"><button class="btn" data-do="atlCheck">Check <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
-        <div class="mut tiny">${a.L ? "Enter after each one. Enter on an empty box checks." : f === "loc" ? matchMedia("(pointer: coarse)").matches ? "Tap the map. Zoom in with two fingers for small islands." : "Click the map, then Enter." : ""}</div>`
+        <div class="mut tiny">${a.L ? "Enter after each one; Enter on an empty box checks. Careful: one that isn't right and the card is marked wrong." : f === "loc" ? matchMedia("(pointer: coarse)").matches ? "Tap the map. Zoom in with two fingers for small islands." : "Click the map, then Enter." : ""}</div>`
       : `<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button><button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button><button class="btn sec" data-do="endStudy">End session</button></div>
         <div class="mut tiny">${res === 1 ? "" : res > 0 ? "Partly right: it comes back a bit sooner. " : "It comes back in a moment. "}Click the mark to change it.</div>
         <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc ?? nt.f[f]].id, nt.c, "Anything that helps you remember this place (saved automatically)")}`}</div>`;
@@ -3221,6 +3222,39 @@ function atlSuggest(f, raw) {
   out.one = !!ex || pre.length === 1 || out.length === 1;   // Enter can take it without guessing
   return out;
 }
+/* LANDMINES (14 Dec, Soham): in the borders / languages boxes, naming a real place or language that isn't one of the answers marks the field wrong at once,
+   so you can't guess your way through. Text that isn't any name (a bad typo) only shakes. Unofficial / disputed areas only shake too: they're arguable. */
+let ATLNAMES = {};
+function atlNames(f) {   // every accepted spelling -> the name it belongs to
+  if (ATLNAMES[f]) return ATLNAMES[f];
+  const m = new Map(), soft = new Set(), add = (k, n) => { if (k && !m.has(k)) m.set(k, n); };
+  for (const [k, n] of atlSugPool(f)) add(k, n);
+  if (f === "bord") G.nations.forEach(nt => { const a = G.answers[nt.f.loc]; if (nt.extra) soft.add(nt.n); a?.ti.forEach(([t, v]) => t === "s" && add(v, nt.n)); });
+  G.answers.forEach(a => { if (a.f === f && a.L) a.L.forEach(x => x[1].forEach(k => add(k, x[0]))); });
+  return ATLNAMES[f] = {m, soft};
+}
+function atlEntry(f, a, raw, got) {   // -> {j: index in the list (-2 = already there, -1 = not one of them), mine: the wrong name, or null}
+  const k = strip(norm(raw)), {m, soft} = atlNames(f); let name = m.get(k);
+  const own = a.L.findIndex(x => x[1].includes(k) || strip(norm(x[0])) === k);
+  if (own >= 0) return {j: got.has(own) ? -2 : own, mine: null};
+  if (!name) {   // not an exact name: the closest one, right or wrong, so a typo can't be used to test a guess
+    const j = atlHit(a, raw, got); if (j !== -1) return {j, mine: null};
+    let bd = 9, tie = false; for (const [x, n] of m) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0, d = tol ? atlLev(k, x) : 9; if (d <= tol) { if (d < bd) { bd = d; name = n; tie = false; } else if (d === bd && n !== name) tie = true; } }
+    if (tie) name = null;
+  }
+  else if (f === "lang") { const near = a.L.findIndex(x => x[1].some(t => atlLev(k, t) <= 1)); if (near >= 0) return {j: got.has(near) ? -2 : near, mine: null}; }   // "Tonga" for Tongan
+  // a border our list leaves out but that place's own list has (Hong Kong for China, Western Sahara for Morocco, Northern Ireland for Ireland): only shakes
+  const other = name && f === "bord" ? G.nations.find(x => x.n === name) : null, ol = other?.f.bord != null ? G.answers[other.f.bord].L : null;
+  return {j: -1, mine: name && !soft.has(name) && !ol?.some(x => x[0] === G.nations[a.k].n) ? name : null};
+}
+function atlMine(f, name) {
+  const pg = study.pg; (pg.mine ||= {})[f] = name;
+  if (pg.one) return atlCheck();
+  const row = document.querySelector(`#pane .atlrow[data-f="${f}"]`); if (!row) return;
+  row.querySelector(".atlsug")?.remove(); row.querySelector(".atlin")?.remove(); row.querySelector(".atlb").insertAdjacentHTML("beforeend", atlMineHTML(f, name));
+  const nx = [...document.querySelectorAll("#pane .atlin")].find(x => !x.value && row.compareDocumentPosition(x) & 4); nx?.focus();
+}
+const atlMineHTML = (f, n) => `<div class="atlmine"><b>✕ ${esc(n)}</b> isn't one of them, so this is marked wrong.</div>`;
 function atlWirePage() {
   const s = study, pg = s.pg, ins = [...document.querySelectorAll("#pane .atlin")];
   ins.forEach((inp, i) => {
@@ -3231,13 +3265,14 @@ function atlWirePage() {
       if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
       if (e.metaKey || e.ctrlKey) return atlCheck();
       if (a.L) {
-        let v = inp.value.trim(); if (v && atlHit(a, v, pg.got[f] || new Set()) === -1) { const sg = atlSuggest(f, v); if (sg.one) v = sg[0]; else if (sg.length > 1) { inp.classList.remove("atlshake"); void inp.offsetWidth; inp.classList.add("atlshake"); return; } }
-        if (v) { const got = pg.got[f] ||= new Set(), j = atlHit(a, v, got);
+        let v = inp.value.trim(), en = v ? atlEntry(f, a, v, pg.got[f] || new Set()) : null; if (en && en.j === -1 && !en.mine) { const sg = atlSuggest(f, v); if (sg.one) v = sg[0]; else if (sg.length > 1) { inp.classList.remove("atlshake"); void inp.offsetWidth; inp.classList.add("atlshake"); return; } }
+        if (v) { const got = pg.got[f] ||= new Set(), {j, mine} = atlEntry(f, a, v, got);
+          if (mine) return atlMine(f, mine);
           if (j >= 0) { got.add(j); inp.value = ""; } else if (j === -2) inp.value = ""; else { inp.classList.remove("atlshake"); void inp.offsetWidth; inp.classList.add("atlshake"); inp.select(); return; }
           atlSugShow(inp, f); const box = inp.parentElement; box.querySelectorAll(".chip").forEach(c => c.remove()); a.L.forEach((x, jj) => { if (got.has(jj)) { const c = document.createElement("span"); c.className = "chip atlok"; c.textContent = x[0]; box.insertBefore(c, inp); } });
           return; }
       }
-      const nx = ins[i + 1]; if (nx) nx.focus(); else atlCheck();
+      const nx = ins.slice(i + 1).find(x => x.isConnected); if (nx) nx.focus(); else atlCheck();
     };
   });
   const first = ins.find(x => !x.value) || (pg.one && document.querySelector("#pane .fhin")); if (first && autoKb()) first.focus({preventScroll: true});
@@ -3267,12 +3302,12 @@ function atlMapClick(n, e) {
 function atlChoose(arg) { const pg = study?.pg; if (!pg || pg.checked) return; const [f, i] = arg.split(":"); pg.pick[f] = +i; document.querySelectorAll(`#pane .atlrow[data-f="${f}"] .atlch button`).forEach(b => b.classList.toggle("on", b.dataset.arg === arg)); if (pg.one) atlCheck(); }
 function atlCheck() {
   const s = study, pg = s?.pg; if (!pg || pg.checked) return;
-  document.querySelectorAll("#pane .atlin").forEach(inp => { const f = inp.dataset.f, a = G.answers[G.nations[pg.k].f[f]]; if (a.L && inp.value.trim()) { const got = pg.got[f] ||= new Set(), j = atlHit(a, inp.value, got); if (j >= 0) got.add(j); } else if (!a.L) pg.v[f] = inp.value; });
+  document.querySelectorAll("#pane .atlin").forEach(inp => { const f = inp.dataset.f, a = G.answers[G.nations[pg.k].f[f]]; if (a.L && inp.value.trim() && !pg.mine?.[f]) { const got = pg.got[f] ||= new Set(), {j, mine} = atlEntry(f, a, inp.value, got); if (j >= 0) got.add(j); else if (mine) (pg.mine ||= {})[f] = mine; } });
   const nt = G.nations[pg.k];
   for (const f of pg.fields.filter(x => pg.blank.has(x))) {
     const a = G.answers[nt.f[f]], raw = (pg.v[f] || "").trim();
     if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
-    else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = req ? got / req : 1; pg.res[f] = part >= 1 ? 1 : part >= .6 ? .5 : 0; }
+    else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = req ? got / req : 1; pg.res[f] = pg.mine?.[f] ? 0 : part >= 1 ? 1 : part >= .6 ? .5 : 0; }
     else if (f === "pop") { const x = atlNum(raw), v = a.num; pg.res[f] = x == null ? 0 : v === 0 ? (x === 0 ? 1 : 0) : (x / v <= 1.25 && x / v >= .8 ? 1 : x / v <= 1.6 && x / v >= .6 ? .5 : 0); }
     else if (f === "fh") { pg.fhr = {}; let t = 0; for (const i of a.rows) { const r = nt.fh[i], v = (pg.fhv?.[i] || "").trim(); const sc = !v ? 0 : fhRowOK(nt, r, v, a.id + i); pg.fhr[i] = sc; t += sc; } const m = t / a.rows.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (f === "ind") { const y = parseInt(raw.replace(/[^\d-]/g, ""), 10), d = isNaN(y) ? 1e9 : Math.min(...(a.yrs || [a.num]).map(v => Math.abs(v - y))); pg.res[f] = d <= 1 ? 1 : d <= 5 ? .5 : 0; }
@@ -7288,7 +7323,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797253893";
+const SITE_BUILD = "1797255043";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
