@@ -733,7 +733,7 @@ input.type:focus{border-color:var(--accent)}
 .lb tr.me td{color:var(--acct);font-weight:700}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.seg button{background:none;border:1px solid var(--dim);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:13px}
 .seg button.on{border-color:var(--accent);color:var(--ink)}
-textarea.note{width:100%;min-height:64px;resize:vertical;background:color-mix(in srgb,var(--bg) 70%,var(--sea));border:1px solid var(--dim);border-radius:10px;padding:10px 12px;font:14px/1.45 inherit;font-family:inherit;color:var(--ink);outline:none;margin-top:12px}
+textarea.note{width:100%;min-height:64px;field-sizing:content;max-height:50vh;resize:vertical;background:color-mix(in srgb,var(--bg) 70%,var(--sea));border:1px solid var(--dim);border-radius:10px;padding:10px 12px;font:14px/1.45 inherit;font-family:inherit;color:var(--ink);outline:none;margin-top:12px}
 textarea.note:focus{border-color:var(--accent)}
 .notehd{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:12px;color:var(--mut)}
 .nitem{padding:10px 0;border-top:1px solid var(--line)}
@@ -3587,6 +3587,32 @@ function glInit() {
 
 /* 13 Dec: one-off import when the 7 per-country decks were archived: their cards -> the matching Atlas fields (atlasimp.json {deck: {card id: [atlas ids]}}),
    keeping whichever record has more reps. Runs once per account (S.atlImp). */
+/* 14 Dec: notes written in the old Capitals / Flags / Outlines / Populations / Currencies / code decks join the place's note here, once per account
+   (S.atlNotes). They're added under anything already written, labelled by deck; the old decks keep their own copies. */
+const ATL_OLDN = {cap: "Capital", flag: "Flag", out: "Outline", pop: "Population", cur: "Currency", iso: "Country code", tel: "Dialling code"};
+async function atlImportNotes() {
+  if (!ATLG || !S || S.atlNotes >= 1) return;
+  let M; try { M = await fetch("atlasimp.json").then(r => { if (!r.ok) throw 0; return r.json(); }); } catch { return; }
+  const add = new Map(), names = {}, put = (key, ci, lab, t) => { const x = add.get(key) || add.set(key, {ci, L: []}).get(key); if (!x.L.some(y => y[1] === t)) x.L.push([lab, t]); };
+  for (const g of Object.keys(ATL_OLDN)) {
+    let D; try { D = deckDocs(g); } catch { continue; }
+    for (const [id, d] of Object.entries(D || {})) if (/^n\d+$/.test(id)) for (const [q, raw] of Object.entries(d?.notes || {})) {
+      const t = String(raw || "").trim(); if (!t) continue;
+      if (/^C\d+$/.test(q)) {   // a note on a whole region: matched by the region's name
+        if (!names[g]) { try { names[g] = (await fetch({cap: "capitals", flag: "flags", out: "outlines", pop: "populations", cur: "currency", iso: "isocodes", tel: "phone"}[g] + ".json").then(r => r.json())).countries.map(c => c.name); } catch { return; } }
+        const ci = G.countries.findIndex(c => c.name === names[g][+q.slice(1)]); if (ci >= 0) put("C" + ci, ci, "", t); continue;
+      }
+      for (const aid of new Set(M[g]?.[q] || [])) { const n = qIndex(aid); if (n == null) continue; const nt = G.nations[G.answers[n].k], loc = G.answers[nt.f.loc ?? n]; put(loc.id, loc.c, ATL_OLDN[g], t); }
+    }
+  }
+  let moved = 0;
+  for (const [key, {ci, L}] of add) {
+    const cur = NOTES[key] || "", more = L.filter(([, t]) => !cur.includes(t)).map(([lab, t]) => lab ? `${lab}: ${t}` : t); if (!more.length) continue;
+    const box = document.querySelector(`textarea[data-note="${key}"]`), txt = [cur, ...more].filter(Boolean).join("\n\n"); setNote(key, ci, txt); if (box) box.value = txt; moved++;
+  }
+  S.atlNotes = 1; markDirty("profile");
+  if (moved) { if (tab === "notes") render(); toastMsg(`Brought your old notes into the Atlas: ${fmt(moved)} place${moved === 1 ? "" : "s"}`); }
+}
 async function atlImport() {
   if (!ATLG || !S || S.atlImp >= 1) return;
   let M; try { M = await fetch("atlasimp.json").then(r => r.json()); } catch { return; }
@@ -7262,7 +7288,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797198822";
+const SITE_BUILD = "1797251373";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10494,7 +10520,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (tidy.size) markDirty(...tidy);
   await loadMap();
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
-  if (ATLG) setTimeout(atlImport, 1200);
+  if (ATLG) setTimeout(async () => { await atlImport(); atlImportNotes(); }, 1200);
   auPill(); setInterval(auPill, 4000);
 })();
 function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); replaces the Study / Games / Outpost tabs
