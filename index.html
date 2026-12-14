@@ -909,6 +909,12 @@ body.athome .hstat:has(#hStreak),body.athome .hstat:has(#hToday),body.athome .hs
 .gxt-row{display:flex;gap:14px;align-items:center;margin:8px 0 12px}.gxt-ring{position:relative;width:74px;height:74px;flex:none;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
 .gxt-ring svg{width:74px;height:74px;transform:rotate(-90deg)}.gxt-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.gxt-ring b{font:800 19px var(--sans,Inter)}.gxt-ring small{font-size:10px;color:var(--mut)}
 .gxr-b{fill:none;stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:5}.gxr-f{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .8s}
+.rvst{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin:12px 0;max-height:min(46vh,380px);overflow-y:auto;text-align:left}
+.rvst button{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;border:1px solid color-mix(in srgb,var(--sc) 35%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--sc) 10%,var(--panel2));color:var(--ink);font:600 13.5px var(--sans,Inter);cursor:pointer}
+.rvst button:hover,.rvst button:focus-visible{background:color-mix(in srgb,var(--sc) 22%,var(--panel2));border-color:var(--sc)}
+.rvst i{flex:none;width:20px;height:20px;color:color-mix(in srgb,var(--sc) var(--cmix),var(--ink))}.rvst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rvst span{flex:1;min-width:0;text-align:left}.revnext>.kick{display:block;margin-bottom:2px}.ph .rvst{max-height:34vh}.rvst button b{flex:none;display:inline;margin:0;font:700 13.5px var(--sans,Inter);font-variant-numeric:tabular-nums}
+.gx-cta.pick svg{transform:rotate(-90deg)}.gx-cta.pick.open svg,.gx-cta.pick.open:hover svg{transform:rotate(90deg)}.gx-cta.pick:not(.open):hover svg{transform:rotate(-90deg)}
 .gxt-st{display:flex;flex-direction:column;gap:5px}.gxt-st div{display:flex;align-items:baseline;gap:6px}.gxt-st b{font:800 15px var(--sans,Inter);min-width:30px}.gxt-st small{font-size:11.5px;color:var(--mut)}
 .gx-today .gx-cta{width:100%;justify-content:space-between}
 .gxc-row{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;margin-top:4px;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
@@ -1165,10 +1171,9 @@ svg.ragamap .thl{fill:var(--tc);font:800 16px Inter,system-ui;letter-spacing:.18
 .fsbtn{width:26px;height:26px;padding:0;display:inline-grid;place-items:center;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;opacity:.7;transition:opacity .2s,color .2s,border-color .2s}
 .fsbtn:hover,.fsbtn.on{opacity:1;color:var(--ink);border-color:var(--dim)}.fsbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fsbtn.no{opacity:.3;cursor:not-allowed}.fsbtn[hidden]{display:none}
-.revnext{position:relative;overflow:hidden;margin-top:12px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sc) 50%,var(--line));background:color-mix(in srgb,var(--sc) 10%,var(--panel2));text-align:left;animation:hxUp .35s both}
+.revnext{--sc:var(--accent);position:relative;overflow:hidden;margin-top:12px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sc) 50%,var(--line));background:color-mix(in srgb,var(--sc) 10%,var(--panel2));text-align:left;animation:hxUp .35s both}
 .revnext b{display:block;font:800 19px var(--serif);margin:2px 0}.revnext small{font-size:12.5px;color:var(--mut)}.revnext .kick{color:color-mix(in srgb,var(--sc) var(--cmix),var(--ink))}.revnext .btns{margin-top:10px}
-.revnext.done{--sc:#3fcf8e;text-align:center}.revbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--sc);transform-origin:left;animation:revbar 3s linear forwards}
-@keyframes revbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.revnext.done{--sc:#3fcf8e;text-align:center}
 /* ===== Aurei, ranks, the Outpost: retro pixel style that takes its colours from the theme */
 :root{--pxfont:"Jersey 10",var(--sans);--pxlab:"Silkscreen",var(--pxfont)}
 .px{--cut:5px;background:var(--panel);border:3px solid color-mix(in srgb,var(--ink) 16%,var(--bg));box-shadow:inset -4px -4px 0 rgba(0,0,0,.22),inset 4px 4px 0 rgba(255,255,255,.05);
@@ -3989,7 +3994,7 @@ function startStudy(focus, reviewsOnly = false) {
   nextStudy();
 }
 function endStudy() {
-  revNextStop(); study = null; document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk")); ring(null); svg.classList.remove("play"); $("#legend").hidden = false; $("#prompt").hidden = true;
+  study = null; document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk")); ring(null); svg.classList.remove("play"); $("#legend").hidden = false; $("#prompt").hidden = true;
   setTabs(); paint(); flyTo(WORLD); flush(); render();
 }
 function undoGrade() {
@@ -4022,24 +4027,25 @@ function showStudy(n) {
   }
   render();
 }
-// ---- reviews carry on across decks: when a reviews-only session runs dry, go to the next deck that has reviews due (most due first)
-let REVNEXT = null;   // {g, n, name, left, t}
-function revNextDeck() {
-  return SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && d.g !== GAME && !ARCHIVED.has(d.g))).map(d => ({g: d.g, name: d.name, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n)[0] || null;
+// ---- REVIEW STATION (14 Dec, Soham): pick which deck to review; when it's done you get the same choices again. Used on the home Today card,
+// the end of a reviews session and the end of Pub Quiz reviews.
+function revRows() {
+  return SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && !ARCHIVED.has(d.g))).map(d => ({g: d.g, name: d.name, n: deckDue(d.g)})).concat({g: "pub", name: "Pub Quiz", n: pubDue()}).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
 }
+const revTiles = rows => `<div class="rvst">${rows.map(x => `<button style="--sc:${x.g === "pub" ? "#ffb347" : DECKCOL[x.g] || "var(--accent)"}" data-do="revPick" data-arg="${x.g}"><i>${x.g === "pub" ? `<svg viewBox="0 0 24 24"><path d="M6 4h10l-1 16H7zM6.4 9h9.2"/></svg>` : `<svg viewBox="0 0 24 24">${DECK_ICON[x.g] || DECK_ICON.soon}</svg>`}</i><span>${esc(x.name)}</span><b>${fmt(x.n)}</b></button>`).join("")}</div>`;
 function revNextHTML() {
-  if (study?.stayed) { const nx = revNextDeck(); return nx ? `<div class="revnext" style="--sc:${DECKCOL[nx.g] || "var(--accent)"}"><div><span class="kick">Next reviews</span><b>${esc(nx.name)}</b><small>${fmt(nx.n)} due</small></div><div class="btns"><button class="btn" data-do="revNextGoTo" data-arg="${nx.g}">Go to next reviews</button></div></div>` : ""; }
-  if (!REVNEXT) {
-    const nx = revNextDeck();
-    if (!nx) return `<div class="revnext done"><b>Every review is done.</b><small class="mut">Nothing is due in any deck. Nice.</small></div>`;
-    REVNEXT = {...nx, left: 3, t: setInterval(() => { if (!REVNEXT || !study) return revNextStop(); REVNEXT.left--; if (REVNEXT.left <= 0) return revNextGo(); const e = $("#revnextc"); if (e) e.textContent = REVNEXT.left; }, 1000)};
-  }
-  const x = REVNEXT;
-  return `<div class="revnext" style="--sc:${DECKCOL[x.g] || "var(--accent)"}"><div><span class="kick">Next reviews</span><b>${esc(x.name)}</b><small>${fmt(x.n)} due · moving in <span id="revnextc">${x.left}</span>s</small></div>
-    <div class="btns"><button class="btn" data-do="revNextGo">Go now</button><button class="btn sec" data-do="revNextStop">Stay here</button></div><i class="revbar" style="animation-duration:${x.left}s"></i></div>`;
+  const rows = revRows();
+  if (!rows.length) return `<div class="revnext done"><b>Every review is done.</b><small class="mut">Nothing is due in any deck. Nice.</small></div>`;
+  return `<div class="revnext"><span class="kick">Where to next?</span><small>${fmt(rows.reduce((t, x) => t + x.n, 0))} reviews left</small>${revTiles(rows)}</div>`;
 }
-function revNextStop() { if (REVNEXT?.t) clearInterval(REVNEXT.t); const had = !!REVNEXT; REVNEXT = null; if (had) { $(".revnext")?.remove(); } }
-function revNextGo() { const x = REVNEXT; revNextStop(); if (!x) return; try { sessionStorage.setItem("terra-in", "1"); sessionStorage.setItem("terra-auto", "rev"); } catch {} flush(); setGame(x.g); }
+function revPick(g) {
+  GXDUE = false; if (study) endStudy();
+  if (g === "pub") { openPQ().then(() => pqStart("review")); return; }
+  try { sessionStorage.setItem("terra-in", "1"); } catch {}
+  if (g === GAME) { if (PQOPEN) { pqPourReset(); pqHide(); } if (HOMEOPEN) closeHome(); leaveAddon(); startStudy(null, true); return; }
+  try { sessionStorage.setItem("terra-auto", "rev"); } catch {}
+  flush(); setGame(g);
+}
 let KBTYPED = false;   // phones: the keyboard only opens by itself once you've been typing answers (tap the box the first time)
 document.addEventListener("input", e => { if (e.target.closest?.("#pane") && e.target.matches("#ans,.atlin,.fhin")) KBTYPED = true; });
 document.addEventListener("click", e => { if (e.target.id === "show" && !$("#ans")?.value.trim()) KBTYPED = false; }, true);
@@ -6739,8 +6745,7 @@ function xpCopy() {
   const t = `Expedition (${xpTopicName(XP.topic)}) ${XP.date}: ${h.score} leagues\n` + h.ans.map((a, i) => `${i + 1}. ${a ? XP_TIERS[a.t][0] : "Lost at sea"}`).join("\n");
   navigator.clipboard?.writeText(t).then(() => toastF("Copied."), () => toastF("Couldn't copy."));
 }
-Object.assign(ACT, {revNextGo, revNextStop: () => { revNextStop(); if (study) study.stayed = true; render(); },
-  revNextGoTo: g => { try { sessionStorage.setItem("terra-in", "1"); sessionStorage.setItem("terra-auto", "rev"); } catch {} flush(); setGame(g); }});
+Object.assign(ACT, {revPick});
 Object.assign(ACT, {toggleFs});
 Object.assign(ACT, {
   lbxTopic: k => { LBX.topic = k; renderLB(); }, lbxTab: k => { LBX.tab = k; renderLB(); }, lbxOpen: () => { XPTOPIC = LBX.topic; closeLB(); openXP(); },
@@ -7323,7 +7328,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797255043";
+const SITE_BUILD = "1797287921";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -7574,7 +7579,12 @@ function pubSave() {
 }
 const pubKnown = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 1).length + Object.keys(PUB?.seen || {}).length - Object.keys(PUB?.cards || {}).length;
 const pubMastered = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 21).length;
-const pubDue = () => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (!PQB || PQB.items[k])).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
+/* Before the question bank has loaded (the home page), reviews of questions that have since been removed used to count as due. The last known list of those
+   is kept on this device; nothing is deleted from the saved progress. */
+let PUBDEAD = null;
+const pubDead = () => PUBDEAD ||= (() => { try { return new Set(JSON.parse(localStorage.getItem("terra-pub-dead") || "[]")); } catch { return new Set(); } })();
+function pubDeadSave() { const d = Object.keys(pubLoad().cards).filter(k => !PQB.items[k]); PUBDEAD = new Set(d); try { localStorage.setItem("terra-pub-dead", JSON.stringify(d)); } catch {} }
+const pubDue = () => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (PQB ? PQB.items[k] : !pubDead().has(k))).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
 async function pubBank() {
   if (PQB) return PQB;
   const [j, tj] = await Promise.all([fetch("pubquiz.json").then(r => r.json()), fetch("trivia.json").then(r => r.json()).catch(() => ({facts: []}))]);
@@ -7587,6 +7597,7 @@ async function pubBank() {
   const sets = [...(j.rounds || []).map(r => ({...r, kind: "round", blurb: `${r.cat} · ${lv[r.d]}`, lvl: lv[r.d]})),
     ...j.quizzes.map(z => ({id: z.id, kind: "list", cat: z.cat, title: z.title, blurb: z.blurb, keys: z.items.map((_, i) => `${z.id}.${i}`)}))];
   PQB = {...j, items, keys: Object.keys(items), sets, set: Object.fromEntries(sets.map(x => [x.id, x])), lv, pathIds, pathCredit: tj.credit || ""};
+  if (tj.facts?.length) pubDeadSave();
   return PQB;
 }
 
@@ -7776,7 +7787,7 @@ var PQFROMHOME = false;
 const ABOUT_SIGNS = [
   {id: "learn", name: "Learn", col: "#e8a35a", dir: "l", where: "Study", go: () => { hideOverlays(); try { ACT.gStudy?.(); } catch {} openLib(); },
     blurb: "Decks you learn on maps, tables, timelines and pictures: countries and their regions, capitals, flags, rivers, Tube stations, elements, constellations, presidents and more.",
-    pts: ["Spaced repetition, like Anki: new cards every day, reviews come back just before you'd forget them.", "Type the answer. Small typos are forgiven.", "Recall runs: name a whole country or continent against the stopwatch for medals.", "Study today picks whichever deck has the most reviews due."]},
+    pts: ["Spaced repetition, like Anki: new cards every day, reviews come back just before you'd forget them.", "Type the answer. Small typos are forgiven.", "Recall runs: name a whole country or continent against the stopwatch for medals.", "The Review button on the home page lets you pick which deck to review."]},
   {id: "pub", name: "Pub Quiz", col: "#ffb347", dir: "r", go: () => { hideOverlays(); openPQ(); },
     blurb: "Thousands of pub-quiz questions by topic and difficulty, plus short themed lists to learn.",
     pts: ["Endless mode by topic and level.", "Anything you miss comes back a few questions later, then as a review on later days.", "Close answers are accepted, and you can tell it when you were right."]},
@@ -8255,6 +8266,7 @@ function renderPQ0() {
       <div class="pqscore"><b data-n="${E.score}">0</b><span>/${E.n}</span></div>
       <div class="mut tiny">${isQ ? `first-try score${E.best > E.score ? ` · best ${E.best}/${E.n}` : ""}${E.first ? " · +15 XP for finishing" : ""}${E.aced ? " · +20 XP for acing it" : ""}` : "first-try score"}</div>
       ${miss.length ? `<div class="mut" style="margin:16px 0 6px">${miss.length} saved to your reviews:</div>${miss.map(k => { const it = B.items[k]; return `<div class="pqmiss"><span>${esc(it.q)}</span><b>${esc(it.a)}</b></div>`; }).join("")}` : ""}
+      ${PQ.mode === "review" ? revNextHTML() : ""}
       <div class="btns" style="justify-content:center;margin-top:18px">
         ${nx ? `<button class="btn" data-do="pqGo" data-arg="quiz:${nx.id}">Next: ${esc(nx.title)} &rarr;</button>` : `<button class="btn" data-do="pqGo" data-arg="endless">Keep going: endless</button>`}
         ${isQ ? `<button class="btn sec" data-do="pqGo" data-arg="quiz:${PQ.qid}">${E.score === E.n ? "Play again" : "Try for a perfect score"}</button>` : ""}<button class="btn sec" data-do="pqHome">All quizzes</button></div></div>`;
@@ -10194,9 +10206,21 @@ function gxPanelHTML(L) {
     <div class="gx-list">${due.map((x, i) => `<button class="gx-row" style="--i:${i};--rc:${DECKCOL[x.d.g]}" data-do="homeGo" data-arg="${x.d.g}"><span class="gx-ri">${icon(x.d.g)}</span><div><b>${esc(x.d.name)}</b></div><em class="hdue">${fmt(x.n)}</em></button>`).join("")}
     ${pd ? `<button class="gx-row" style="--i:${due.length};--rc:#ffb347" data-do="gxPqRev"><span class="gx-dot"></span><div><b>Pub Quiz</b></div><em class="hdue">${pd}</em></button>` : ""}</div>`;
 }
+let GXDUE = false;   // the "reviews due" breakdown is open
+function gxTodayHTML(g) {
+      const rows = revRows(), due = rows.reduce((t, x) => t + x.n, 0);
+      const ds = gxDayStats(), pct = Math.min(1, ds.today / ds.goal), C = 2 * Math.PI * 26;
+      let nw = 0, lr = 0; try { const c = counts(null); nw = c.newLeft; lr = c.lrn - c.rl; } catch {}
+      return `<div class="gx-today"><div class="kick">Today</div>
+        <div class="gxt-row"><button class="gxt-ring" data-do="gxGoal" title="Change your daily goal"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gxr-b"/><circle cx="32" cy="32" r="26" class="gxr-f" style="stroke:var(--accent);stroke-dasharray:${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${fmt(ds.today)}</b><small>of ${fmt(ds.goal)}</small></span></button>
+          <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div><div><b>${fmt(nw)}</b><small>new in ${esc(SECTIONS.flatMap(x => x.decks).find(d => d.g === GAME)?.name || "this deck")}</small></div></div></div>
+        ${GXDUE && due ? revTiles(rows) : ""}
+        <button class="gx-cta ${due ? "pick" : ""} ${GXDUE && due ? "open" : ""}" data-do="${due ? "gxDue" : "studyToday"}"${due ? ` aria-expanded="${GXDUE}"` : ""}><span>${due ? `Review ${fmt(due)}` : lr ? "Keep learning" : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+}
+function gxTodayUp() { const el = document.querySelector(".gx-today"); if (!el || !HOMEOPEN) return; const t = document.createElement("template"); t.innerHTML = gxTodayHTML(globalStats()); el.replaceWith(t.content.firstElementChild); }
 function renderHome() {
+  if (!PQB && Object.keys(pubLoad().cards).length) { const n0 = pubDue(); pubBank().then(() => { if (HOMEOPEN && pubDue() !== n0) renderHome(); }).catch(() => {}); }   // needs the bank to know which Pub Quiz reviews still exist
   const g = globalStats(), P = pubLoad();
-  const due = g.decks.reduce((t, d) => t + deckDue(d.g), 0) + pubDue();
   const hr = new Date().getHours(), greet = hr < 5 ? "Burning the midnight oil" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
   const who = STORE.mode === "supa" && STORE.username ? STORE.username : "explorer";
   let first = false; try { first = !sessionStorage.getItem("terra-intro"); sessionStorage.setItem("terra-intro", "1"); } catch {}
@@ -10207,14 +10231,9 @@ function renderHome() {
     <div class="gx-top"><div class="kick">${greet}</div><h1>${esc(who)}</h1>
 </div>
     ${(() => {   // 13 Dec: TODAY (left) + CONTINUE (right) + a compass row under the globe
-      const ds = gxDayStats(), pct = Math.min(1, ds.today / ds.goal), C = 2 * Math.PI * 26;
-      let nw = 0, lr = 0; try { const c = counts(null); nw = c.newLeft; lr = c.lrn - c.rl; } catch {}
       const cont = homeDecks(g).slice(0, 5);
       const ring = (p, col) => `<svg class="gxr" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="gxr-b"/><circle cx="18" cy="18" r="15" class="gxr-f" style="stroke:${col};stroke-dasharray:${(94.2 * p).toFixed(1)} 94.2"/></svg>`;
-      return `<div class="gx-today"><div class="kick">Today</div>
-        <div class="gxt-row"><button class="gxt-ring" data-do="gxGoal" title="Change your daily goal"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gxr-b"/><circle cx="32" cy="32" r="26" class="gxr-f" style="stroke:var(--accent);stroke-dasharray:${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${fmt(ds.today)}</b><small>of ${fmt(ds.goal)}</small></span></button>
-          <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div><div><b>${fmt(nw)}</b><small>new in ${esc(SECTIONS.flatMap(x => x.decks).find(d => d.g === GAME)?.name || "this deck")}</small></div></div></div>
-        <button class="gx-cta" data-do="studyToday"><span>${due ? `Review ${fmt(due)}` : lr ? "Keep learning" : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      return gxTodayHTML(g) + `
       <div class="gx-cont"><div class="kick">Continue</div>${cont.length ? cont.map(d => { const n = deckDue(d.g), p = d.st.total ? d.st.known / d.st.total : 0;
         return `<button class="gxc-row" data-do="homeGo" data-arg="${d.g}" style="--rc:${DECKCOL[d.g] || d.sec.col}">${ring(p, DECKCOL[d.g] || d.sec.col)}<div><b>${esc(d.name)}</b><small>${Math.round(p * 100)}% known</small></div>${n ? `<em class="hdue">${fmt(n)}</em>` : ""}</button>`; }).join("") : `<p class="mut tiny">Start a deck and it shows up here.</p>`}
         <button class="gxc-more" data-do="openLib">All decks · pin your favourites</button></div>`; })()}
@@ -10266,6 +10285,7 @@ Object.assign(ACT, {
   gxGoal: () => { const v = prompt("Cards a day you're aiming for (across every deck and the Pub Quiz)", localStorage.getItem("terra-daygoal") || "100"); const n = parseInt(v, 10); if (n > 0) { localStorage.setItem("terra-daygoal", n); renderHome(); } },
   gxClose: () => gxSelect(null),
   gxPqCat: c => { openPQ().then(() => pqStart("endless", c)); },
+  gxDue: () => { GXDUE = !GXDUE; gxTodayUp(); },
   gxPqRev: () => { openPQ().then(() => pqStart("review")); },
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && HOMEOPEN && GX.sel && !document.querySelector("#deckdd:not([hidden])")) { gxSelect(null); e.stopImmediatePropagation(); } }, true);
@@ -10303,6 +10323,7 @@ Object.assign(ACT, {
   studyToday: () => {   // go to the deck with most due (reviews only); if nothing's due, learn new cards in your first deck
     const g = globalStats(), due = g.decks.map(d => ({g: d.g, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
     let lr = 0; try { const c = counts(null); lr = c.lrn - c.rl; } catch {}
+    if (!due.length && pubDue()) return ACT.gxPqRev();
     const tgt = due[0]?.g || (lr ? GAME : (homeDecks(g)[0] || g.decks[0]).g), mode = due.length ? "rev" : "new";
     try { sessionStorage.setItem("terra-in", "1"); } catch {}
     if (tgt === GAME) { closeHome(); startStudy(null, mode === "rev"); }
