@@ -472,6 +472,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .ppstamp{display:inline-block;border:3px double #2f9e68;color:color-mix(in srgb,#2f9e68 var(--cmix),var(--ink));font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:4px 14px;border-radius:8px;transform:rotate(-6deg);animation:ppst .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes ppst{from{transform:scale(2.2) rotate(-14deg);opacity:0}to{transform:rotate(-6deg);opacity:1}}
 .dsr.off{opacity:.5}
+.fnote{margin-top:6px;font-size:12px}.fnote summary{cursor:pointer;color:var(--mut)}.fnote .note{min-height:44px;margin-top:4px}
 .fsnote{margin:10px 0 4px;padding:8px 10px;border-left:3px solid var(--pc,var(--accent));background:var(--panel2);border-radius:6px;font-size:13px;line-height:1.45;color:var(--ink)}.fsnote a{color:var(--acct)}
 #atlpins .apin circle{r:calc(var(--capr,1.4px) * 1.6);fill:#ffd166;stroke:#1b1b1b;stroke-width:1px;vector-effect:non-scaling-stroke}#atlpins .apin.rn circle{fill:#7ad7ff}
 #atlpins text{font:700 calc(var(--capr,1.4px) * 3.4) var(--sans,Inter);fill:#fff;stroke:#111;stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;transform:translate(calc(var(--capr,1.4px) * 2.6),calc(var(--capr,1.4px) * 1.8));pointer-events:none}
@@ -3149,7 +3150,8 @@ function atlShow(n, keep, opt = {}) {   // open the passport page of the place t
     for (const f of pg.fields) { const r = REC[G.answers[nt.f[f]].id]; if (!r) continue; if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < endDay) due.add(f); else if (r[5] < 0 && r[0] < ahead) pull.add(f); }
     due.add(G.answers[n].f); pg.blank = new Set([...due, ...pull]); pg.pull = pull; pg.rev = true;
   }
-  else pg.blank = new Set(opt.all ? pg.fields : opt.only ? opt.only.filter(f => pg.fields.includes(f)) : [...atlDueSet(pg)]);
+  else { pg.blank = new Set(opt.all ? pg.fields : opt.only ? opt.only.filter(f => pg.fields.includes(f)) : [...atlDueSet(pg)]);
+    if (!opt.all && !opt.only) { const ahead = dayStart(4), pull = new Set(); for (const f of pg.fields) { const r = REC[G.answers[nt.f[f]].id]; if (r && !pg.blank.has(f) && (r[5] >= 0 || r[0] < ahead)) pull.add(f); } pull.forEach(f => pg.blank.add(f)); pg.pull = pull; } }
   if (!pg.blank.size) pg.blank = new Set(pg.fields);
   if (!keep && opt.one) { pg.one = true; pg.blank = new Set([G.answers[n].f]); }
   study.lastK = k;
@@ -3196,7 +3198,8 @@ function atlRowHTML(pg, f) {
     body = pg.checked ? `<span class="atlans">${esc(a.n)}${f === "high" && a.el ? ` <span class="mut">· ${a.el.toLocaleString()} m</span>` : ""}${f === "iso" ? ` <span class="mut">· ${esc(a.t.split("· ")[1] || "")}</span>` : ""}</span>${pg.v[f] && res < 1 ? `<span class="atltyped">you: ${esc(pg.v[f])}</span>` : ""}`
       : `<input class="atlin" data-f="${f}" value="${esc(pg.v[f] || "")}" placeholder="${esc(ATL_HOW[f] || lab)}" autocomplete="off" spellcheck="false">`;
   }
-  return `<div class="atlrow ${pg.checked ? "chk" : ""}" data-f="${f}"><div class="atll"><span>${esc(lab)}</span>${V ? `<i class="atldot s${V}" title="${["", "Learning", "Known", "Mastered", "Slipped"][V]}"></i>` : `<i class="atldot new" title="New"></i>`}</div><div class="atlb">${body}</div>${mark}</div>`;
+  return `<div class="atlrow ${pg.checked ? "chk" : ""}" data-f="${f}"><div class="atll"><span>${esc(lab)}</span>${V ? `<i class="atldot s${V}" title="${["", "Learning", "Known", "Mastered", "Slipped"][V]}"></i>` : `<i class="atldot new" title="New"></i>`}</div><div class="atlb">${body}${pg.checked && pg.blank.has(f) ? (() => { const id = G.answers[G.nations[pg.k].f[f]].id, r = pg.over[f] ?? pg.res[f];   // 15 Dec: a note per field, open after a miss
+    return `<details class="fnote" ${r < 1 || NOTES[id] ? "open" : ""}><summary>${NOTES[id] ? "Your note" : "Add a note"}</summary>${noteBox(id, G.nations[pg.k].c, "What will help you remember this one?")}</details>`; })() : ""}</div>${mark}</div>`;
 }
 function atlRender() {
   const s = study, pg = s.pg, nt = G.nations[pg.k], cn = counts(s.focus), due = atlDueSet(pg);
@@ -7383,7 +7386,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797296632";
+const SITE_BUILD = "1797298071";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
