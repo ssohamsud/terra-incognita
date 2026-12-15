@@ -3429,6 +3429,7 @@ function impLand(k) {
 }
 // ---- "Before this country" (shown in the Atlas): the former states that covered it, in order
 function impPreHTML(nt) {
+  if (LINGG) return "";
   if (!nt?.pre?.length || IMPG) return "";
   return `<div class="impre"><div class="kick">Before ${esc(nt.n)}</div><div class="imprel">${nt.pre.map(([c, n, a, b]) => `<button class="chip" data-do="impGo" data-arg="${c}">${esc(n)} <small>${a != null ? tlYearName(a) : "?"}–${b != null ? tlYearName(b) : "?"}</small></button>`).join("")}</div>
     <div class="mut tiny">States that ruled all or most of it. Click one to open it in Imperia Incognita.</div></div>`;
@@ -3573,7 +3574,7 @@ function renderLT() {
 // ---- one place (tap a country on the map)
 function renderLP() {
   const nt = G.nations[LP], o = lingLangs(LP);
-  ltClear(); ltFill(LP, "var(--acct)", .9); ltPinsDraw(o.rl.map(r => [r[2], r[3], r[1]])); 
+  ltClear(); ltFill(LP, "var(--acct)", .9); ltPinsDraw(o.rl.map(r => [r[2], r[3], r[0]])); 
   const row = l => `<button class="lp-l" data-do="ltSel" data-arg="${esc(l)}"><b>${esc(l)}</b>${famTag(l)}</button>`;
   $("#pane").innerHTML = `<div class="lg lt"><div class="lt-hd"><button class="tnav" data-do="lpClose">← Back</button><div><div class="kick">${esc(nt.cont)}</div><h3>${esc(nt.n)}</h3></div></div>
     ${o.req.length ? `<div class="card"><div class="lt-l">Official</div><div class="lp-ls">${o.req.map(row).join("")}</div>
@@ -4014,7 +4015,7 @@ function atlPins(pg) {   // after checking: the former capitals / renamed cities
   const nt = G.nations[pg.k], pins = [];
   if (pg.blank.has("fcap") && nt.f.fcap != null) { const a = G.answers[nt.f.fcap]; (a.xy || []).forEach((p, i) => pins.push([p[0], p[1], a.L[i][0], "fc"])); }
   if (pg.blank.has("ren") && nt.f.ren != null) G.answers[nt.f.ren].R.forEach(r => pins.push([r[4], r[5], r[3], "rn"]));
-  if (pg.blank.has("rlg") && nt.f.rlg != null) G.answers[nt.f.rlg].R.forEach(r => pins.push([r[4], r[5], r[3], "rl"]));
+  if (pg.blank.has("rlg") && nt.f.rlg != null) G.answers[nt.f.rlg].R.forEach(r => pins.push([r[4], r[5], r[0], "rl"]));   // pin = the region (the language is the answer, shown in the pane)
   if (!pins.length) return;
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = "atlpins";
   g.innerHTML = pins.map(([x, y, t, c]) => `<g class="apin ${c}"><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${esc(t)}</text></g>`).join("");
@@ -8111,7 +8112,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797377345";
+const SITE_BUILD = "1797378792";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
