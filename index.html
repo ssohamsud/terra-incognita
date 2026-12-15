@@ -507,6 +507,39 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .tleras{position:absolute;left:0;right:0;top:0;height:14px}.tlera{position:absolute;top:0;height:14px;font-size:10px;line-height:14px;text-align:center;color:var(--mut);white-space:nowrap;overflow:hidden;border-left:1px solid var(--line);letter-spacing:.6px;text-transform:uppercase}
 .tlmks{position:absolute;left:0;right:0;bottom:0;height:14px}.tlmk{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--mut);white-space:nowrap}
 @media (max-width:860px){.tlin{padding:10px}.tlhd{flex-wrap:wrap;gap:8px}.tlttl h2{font-size:17px}.tlsrch input{width:150px}.tlyr b{font-size:26px}.tlmain{flex-direction:column}.tlside{width:auto;max-height:38vh}.tlleg,.tlera,.tlmk.nar{display:none}}
+/* Imperia Incognita */
+.imphome{display:flex;flex-direction:column;gap:10px}.imprev{width:100%}
+.impcur h3{margin:2px 0 4px;font-size:20px}.impcur p{margin:0 0 10px;font-size:13px}
+.impchips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}.impchips .chip{font-size:11.5px;cursor:default}
+.impsteps{display:flex;flex-direction:column;gap:8px}
+.impstep{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.impstep b{display:block;font-size:14px}.impstep small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.impstep.off{opacity:.5}.impstep.done .impn{background:var(--accent);color:var(--onaccent);border-color:transparent}
+.impn{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px}
+.impstep .btn{padding:7px 12px;font-size:13px;white-space:nowrap}.impbtns{display:flex;flex-direction:column;gap:5px}
+@media (max-width:520px){.impstep{grid-template-columns:28px 1fr}.impstep>.btn,.impstep>.impbtns{grid-column:2;justify-self:start}.impbtns{flex-direction:row;flex-wrap:wrap}}
+.impmore{display:flex;flex-wrap:wrap;gap:6px}
+.impchs{display:flex;flex-direction:column;gap:5px}
+.impch{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+.impch:hover{border-color:var(--acct)}.impch.cur{border-color:var(--acct);box-shadow:0 0 0 1px var(--acct) inset}.impch.lock{opacity:.55}
+.impcn{width:28px;height:28px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--mut)}.impch.cur .impcn{background:var(--accent);color:var(--onaccent)}
+.implk{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.impct b{display:block;font-size:13.5px}.impct small{display:block;color:var(--mut);font-size:11.5px;margin:1px 0 4px}.impct .psbar{display:block;height:3px}
+.atlmc{display:flex;flex-wrap:wrap;gap:6px}.atlmc button{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.atlmc button.on{border-color:var(--acct);box-shadow:0 0 0 1px var(--acct) inset}.atlmc button.right{border-color:#3fcf8e;background:color-mix(in srgb,#3fcf8e 22%,var(--panel2))}.atlmc button.wrong{border-color:#e5534b;background:color-mix(in srgb,#e5534b 22%,var(--panel2))}
+.imples h3{font-size:22px}.impyt{font-weight:600;color:var(--acct);margin:2px 0 6px}.impnx{margin:8px 0;padding:7px 10px;border-radius:9px;background:var(--panel2);font-size:13px}
+.impdots{display:flex;gap:4px;margin-bottom:8px}.impdots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.impdots i.seen{background:color-mix(in srgb,var(--acct) 45%,var(--line))}.impdots i.on{background:var(--acct)}
+.implist{margin:8px 0 12px;padding-left:20px;font-size:13px;line-height:1.7}
+.impopts{display:flex;flex-direction:column;gap:6px;margin:10px 0}.impopts button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
+.impopts button:hover:not(:disabled){border-color:var(--acct)}.impopts button.right{border-color:#3fcf8e;background:color-mix(in srgb,#3fcf8e 22%,var(--panel2))}.impopts button.wrong{border-color:#e5534b;background:color-mix(in srgb,#e5534b 22%,var(--panel2))}
+#impord{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
+#impord[hidden]{display:none}.impobox{position:relative;width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.impobox h3{margin:4px 0 14px;font-size:18px}.impocards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.impoc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer;min-height:96px;justify-content:center}
+.impoc b{font-size:14px;text-align:center}.impoc small{color:var(--mut);font-size:11.5px}.impoc.on{border-color:var(--acct)}.impoc.right{border-color:#3fcf8e}.impoc.wrong{border-color:#e5534b}
+.impon{position:absolute;top:6px;left:8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:grid;place-items:center;font-weight:700;font-size:12px}
+.impof{height:34px;max-width:60px;border-radius:3px}.impores{margin:12px 0 4px;font-size:13.5px;line-height:1.6}
+.impre{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}.imprel{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.imprel .chip small{color:var(--mut)}
 .fnote{margin-top:6px;font-size:12px}.fnote summary{cursor:pointer;color:var(--mut)}.fnote .note{min-height:44px;margin-top:4px}
 .fsnote{margin:10px 0 4px;padding:8px 10px;border-left:3px solid var(--pc,var(--accent));background:var(--panel2);border-radius:6px;font-size:13px;line-height:1.45;color:var(--ink)}.fsnote a{color:var(--acct)}
 #atlpins .apin circle{r:calc(var(--capr,1.4px) * 1.6);fill:#ffd166;stroke:#1b1b1b;stroke-width:1px;vector-effect:non-scaling-stroke}#atlpins .apin.rn circle{fill:#7ad7ff}
@@ -1625,7 +1658,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
   <header>
     <div class="brand"><button class="logo" id="brandName" data-do="logoHome" title="Home" aria-label="Incognita: home"><span class="lgm" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><clipPath id="lgc"><circle cx="20" cy="20" r="15"/></clipPath></defs><circle class="lgo" cx="20" cy="20" r="15"/><g clip-path="url(#lgc)"><g class="lgspin"><ellipse cx="20" cy="20" rx="6" ry="15"/><ellipse cx="20" cy="20" rx="12" ry="15"/><path d="M20 5v30"/><ellipse cx="44" cy="20" rx="6" ry="15"/><ellipse cx="44" cy="20" rx="12" ry="15"/><path d="M44 5v30"/></g><path d="M5 14h30M5 26h30M5 20h30" class="lglat"/></g><circle class="lgr" cx="20" cy="20" r="18.5"/><circle class="lgsat" cx="20" cy="1.5" r="1.6"/></svg></span><span class="lgw">Incognita</span></button><small id="brandSub">World subdivisions campaign</small>
       <button class="deckbtn" id="deckBtn" data-do="deckDD" title="Switch deck"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
-      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="rail">Ferroviae · UK stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="sea">Maria · Seas & lakes</option><option value="iso">Notae · Country codes</option><option value="tel">Numeri · Dialling codes</option><option value="out">Formae · Country outlines</option><option value="atlas">Atlas · Country dossiers</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="raga">Ragas · Hindustani ragas</option><option value="sp">Caelum · Space</option><option value="bone">Ossa · Bones</option><option value="mus">Musculi · Muscles</option></select></label></div>
+      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="rail">Ferroviae · UK stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="sea">Maria · Seas & lakes</option><option value="iso">Notae · Country codes</option><option value="tel">Numeri · Dialling codes</option><option value="out">Formae · Country outlines</option><option value="atlas">Atlas · Country dossiers</option><option value="imp">Imperia · Former states</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="raga">Ragas · Hindustani ragas</option><option value="sp">Caelum · Space</option><option value="bone">Ossa · Bones</option><option value="mus">Musculi · Muscles</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -1937,15 +1970,17 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
   return {name: o.name, vars: o.vars};
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
-const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "atlas", "rail"];
+const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "atlas", "imp", "rail"];
 const ARCHIVED = new Set(["raga", "cap", "flag", "out", "pop", "cur", "iso", "tel"]);   // 13 Dec: the Atlas covers capitals, flags, outlines, populations, currencies, ISO + dialling codes (progress imported by atlImport)   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : ["cap", "flag", "out", "pop", "cur", "iso", "tel"].includes(l) ? "atlas" : "world"; } catch { return "world"; } })();
 const RAILG = GAME === "rail";   // 12 Dec: Ferroviae Incognitae = every UK station (runs on the geographic Tube engine)
 const TGEO = RAILG || GAME === "tube" && (() => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } })();   // 11 Dec: geographic Tube map (metro-memory.com data)
-const TUBE = GAME === "tube" || RAILG, ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", OUTG = GAME === "out", ATLG = GAME === "atlas", BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG || OUTG || ATLG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
-const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", rail: "q_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
-const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", rail: "rail_"}[GAME];   // leaderboard column prefix
-const T = ATLG
+const TUBE = GAME === "tube" || RAILG, ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", OUTG = GAME === "out", IMPG = GAME === "imp", ATLAS0 = GAME === "atlas", ATLG = ATLAS0 || IMPG, BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG || OUTG || ATLG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
+const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", imp: "I_", rail: "q_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
+const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", imp: "imp_", rail: "rail_"}[GAME];   // leaderboard column prefix
+const T = IMPG
+  ? {brand: "Imperia Incognita", sub: "Empires and kingdoms of the past, told as stories", cont: "continent", Cont: "Continent", ctry: "chapter", ctries: "chapters", Ctry: "Chapter", item: "fact", items: "facts", tour: "Grand Tour"}
+  : ATLG
   ? {brand: "Atlas Incognitus", sub: "Every country and territory: borders, languages, peaks, cities", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "fact", items: "facts", tour: "Grand Tour"}
   : OUTG
   ? {brand: "Formae Incognitae", sub: "Country outlines", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "outline", items: "outlines", tour: "Shape Tour"}
@@ -2011,7 +2046,7 @@ if (PORTG) fetch(PRESG ? "presimg.json" : PMG ? "pmimg.json" : EVG ? "evimg.json
 if (LMG) fetch("lmimg.json").then(r => r.json()).then(d => { LMIMG = d; if (study) render(); }).catch(() => {});
 let OUTIMG = null;
 const outImg = code => { const o = OUTIMG?.[code]; return o ? `<svg class="outq" viewBox="${o.v}" role="img" aria-label="A country outline"><path d="${o.d}" fill-rule="evenodd"/></svg>` : `<div class="outq mut">loading outline...</div>`; };
-if (OUTG || ATLG) fetch("outlineimg.json").then(r => r.json()).then(d => { OUTIMG = d; if (study) render(); }).catch(() => {});
+if (OUTG || ATLAS0) fetch("outlineimg.json").then(r => r.json()).then(d => { OUTIMG = d; if (study) render(); }).catch(() => {});
 if (FLAGG) fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); }).catch(() => {});
 let MINIMAP = null;
 async function mtMini(a) {   // where a mountain is: a small world map (borders) zoomed to it, with a pulsing pin
@@ -2042,10 +2077,10 @@ function setGame(g) {
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {}; XP_ALL = entries;
-  for (const [k, v] of entries) { if (k.startsWith("pk_")) continue; if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_pub") { PUBDOC = v; continue; } if (k === "x_shop") { SHOPDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvcibnwdjqzA]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
+  for (const [k, v] of entries) { if (k.startsWith("pk_")) continue; if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_pub") { PUBDOC = v; continue; } if (k === "x_shop") { SHOPDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvcibnwdjqzAI]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
-const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[GAME];
+const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", rail: "-rail"}[GAME];
 /* ---- accounts + cloud saves on the GitHub copy (Supabase; each account can only read/write its own rows) */
 const SUPA = {url: "https://lcribzfqesdhyonaynjh.supabase.co", key: "sb_publishable_wUdi0M3loXOubqnID-Eo-w_FmoUWihC"};
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
@@ -2347,7 +2382,7 @@ function renderPeek() {
   $("#pane").innerHTML = h;
 }
 let LB = null, LBMODE = GAME, lbSort = LBK + "xp", LBOPEN = false;
-const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", rail: "rail_"})[m];
+const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", imp: "imp_", rail: "rail_"})[m];
 const ITEMSOF = {world: "Regions", tube: "Stations", elem: "Elements", cur: "Currencies"};
 async function loadRanks() {
   if (STORE.mode !== "supa") return;
@@ -2361,9 +2396,9 @@ var LBX = {topic: "mix", tab: "all"};
 // Overall board: every player's total across all decks (sum of the per-deck xp columns that exist), their global rank and where it comes from
 var GLB = null;
 const LBCOLS = [["world", "", "Subdivisions"], ["cur", "cur_", "Currencies"], ["cap", "cap_", "Capitals"], ["flag", "flag_", "Flags"], ["city", "city_", "Cities"],
-  ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"], ["bone", "bone_", "Bones"], ["mus", "mus_", "Muscles"], ["sea", "sea_", "Seas & lakes"], ["iso", "iso_", "Country codes"], ["tel", "tel_", "Dialling codes"], ["out", "out_", "Outlines"], ["rail", "rail_", "UK stations"], ["raga", "raga_", "Ragas"], ["pub", "pub_", "Pub quiz"]];
+  ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"], ["bone", "bone_", "Bones"], ["mus", "mus_", "Muscles"], ["sea", "sea_", "Seas & lakes"], ["iso", "iso_", "Country codes"], ["tel", "tel_", "Dialling codes"], ["out", "out_", "Outlines"], ["atlas", "atlas_", "Atlas"], ["imp", "imp_", "Former states"], ["rail", "rail_", "UK stations"], ["raga", "raga_", "Ragas"], ["pub", "pub_", "Pub quiz"]];
 const DECKCOL = {world: "#4f9de8", cur: "#e8c15a", cap: "#c77dff", flag: "#ff5d73", city: "#ff9f43", riv: "#2ed3c6", mtn: "#9aa8bc", pop: "#6ee07a",
-  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2", bone: "#efe6cf", mus: "#d4574e", sea: "#3fa7e0", iso: "#9fd36b", tel: "#ff9f5a", out: "#f2c84b", atlas: "#d9a35b", rail: "#56c2a8", raga: "#ff6fb5", pub: "#ffb347"};
+  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2", bone: "#efe6cf", mus: "#d4574e", sea: "#3fa7e0", iso: "#9fd36b", tel: "#ff9f5a", out: "#f2c84b", atlas: "#d9a35b", imp: "#c0533a", rail: "#56c2a8", raga: "#ff6fb5", pub: "#ffb347"};
 // a deck-coloured bar (biggest first) + a key that names every segment, so the colours always match the labels
 function deckBarHTML(parts, unit) {   // parts: [[deckKey, name, value]]
   const ps = parts.filter(p => p[2] > 0).sort((x, y) => y[2] - x[2]), tot = ps.reduce((t, p) => t + p[2], 0) || 1;
@@ -3070,7 +3105,7 @@ function tgZoom(v) {   // keep lines, dots and names a readable size on screen a
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg", out: "outlines.svg", atlas: "atlas.svg", rail: "rail.svg"}[GAME])).text();
+  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg", out: "outlines.svg", atlas: "atlas.svg", imp: "imperia.svg", rail: "rail.svg"}[GAME])).text();
   svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); svg.classList.toggle("body", BODYG); if (PORTG) fillPortraits(); if (ASTG && G?.kind) svg.classList.add("sky");
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -3090,9 +3125,9 @@ async function loadMap() {
    answers = one SRS card per (place, field): f in G.fields (loc flag out sov cap city pop cur lang high bord iso tel).
    Study = a whole page at a time: every switched-on field of that place, filled in together, then each field's card is graded on its own.
    Fields can be switched off (S.settings.atlOff): they then don't show up, don't count for stamps and never come due. */
-const ATL_F = {loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", beg: "Began", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", pop: "Population", cur: "Currency",
+const ATL_F = {cen: "Ended in", next: "What came next", loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", beg: "Began", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", pop: "Population", cur: "Currency",
   lang: "Languages", high: "Highest point", bord: "Borders", iso: "ISO code", tel: "Dialling code"};
-const ATL_HOW = {loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", beg: "year it began (BC is fine)", end: "year it ended (BC is fine)", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", cap: "", city: "", pop: "roughly: 25% either way is right",
+const ATL_HOW = {cen: "pick the century", next: "the state or country that took over", loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", beg: "year it began (BC is fine)", end: "year it ended (BC is fine)", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", cap: "", city: "", pop: "roughly: 25% either way is right",
   cur: "", lang: "Enter after each", high: "name it", bord: "Enter after each", iso: "3 letters", tel: "+code"};
 const ATL_SOV = {"belongs to": "Belongs to", "recognised as part of": "Recognised as part of", "claimed by": "Claimed by", "controlled by": "Controlled by", "run by": "Run by", "part of": "Part of"};
 const ATL_COL = {Europe: "#3d6fd1", Asia: "#c0392b", Africa: "#d68a1c", "North America": "#2e8b57", "South America": "#8e44ad", Oceania: "#1a9aa3", Antarctica: "#6b7c93"};
@@ -3100,20 +3135,20 @@ const atlCol = c => ATL_COL[c] || "#8a6a3c";
 const atlKnown = v => v === 2 || v === 3;
 let ATLIMG = null;
 if (ATLG) fetch("atlasimg.json").then(r => r.json()).then(d => { ATLIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => {});
-let BOOK = {cont: "All", filt: "all", sort: "az", terr: true, b: 1}, DOSS = null, ATLFLAG = null;
+let BOOK = {cont: "All", filt: "all", sort: "az", terr: true, b: IMPG ? 2 : 1}, DOSS = null, ATLFLAG = null;
 function atlFlags() { if (FLAGIMG || ATLFLAG) return; ATLFLAG = fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => { ATLFLAG = null; }); }
 if (ATLG) setTimeout(atlFlags, 800);
 const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}">` : FLAGIMG?.[code] ? flagImg(code, cls) : ""; };
 function atlSil(code, cls) { const o = OUTIMG?.[code] || ATLIMG?.sil?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
 // ---- which fields are switched on
 const atlOff = () => new Set(S.settings?.atlOff || []);
-const atlOn = n => { const f = G.answers[n].f; if (f === "hist") return !!study?.fh; if (study?.fh) return false; return !atlOff().has(f); };
-const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f));
+const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; return !atlOff().has(f); };
+const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)));
 function atlToggle(f) { const o = atlOff(); o.has(f) ? o.delete(f) : o.add(f); if (o.size >= Object.keys(ATL_F).length) return; S.settings.atlOff = [...o]; markDirty("profile"); paint(); if (study?.pg && !study.pg.checked) atlShow(study.n, true); else render(); renderBook(); }
 function atlFieldsHTML() {
   const o = atlOff(), cnt = f => G.answers.filter(a => a.f === f).length;
   return `<div class="card atlfcard"><div class="kick">On your passport pages</div><div class="mut tiny" style="margin:2px 0 8px">Switch a category off and it disappears from every page (and stops coming due). Switch it back on any time.</div>
-    <div class="atlfs">${Object.keys(ATL_F).map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}" title="${cnt(f)} places have this">${o.has(f) ? "" : "✓ "}${ATL_F[f]}</button>`).join("")}</div></div>`;
+    <div class="atlfs">${(G.fields || Object.keys(ATL_F)).filter(f => ATL_F[f]).map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}" title="${cnt(f)} places have this">${o.has(f) ? "" : "✓ "}${ATL_F[f]}</button>`).join("")}</div></div>`;
 }
 // ---- progress per place
 function atlFacets(nt) { const V = vs(); return atlFields(nt).map(f => ({f, n: nt.f[f], st: V[nt.f[f]] || 0})); }
@@ -3156,7 +3191,7 @@ function atlChoices(k, f) {   // the right one + 5 look-alikes (same continent f
 /* 13 Dec (Soham): a review is ONE question ("What is the currency of Peru?"), never the whole page, so nothing unlearned is asked.
    pg.one = true: only that card's field is blank, shown and graded. The full page is for new facts, the drill and "Fill in this page now". */
 const ATL_SOVQ = {"belongs to": "Which country does % belong to?", "recognised as part of": "Which country is % recognised as part of?", "claimed by": "Who claims %?", "controlled by": "Who controls %?", "run by": "Who runs %?", "part of": "Which country is % part of?"};
-const ATL_Q = {loc: "Where is %?", flag: "Which is the flag of %?", out: "Which is the outline of %?", fh: "Whose flags were these, in the history of %?", ind: "When did % become independent?", beg: "When did % begin?", end: "When did % come to an end?", fnd: "Who founded %?",
+const ATL_Q = {cen: "Which century did % end in?", next: "What came after %?", loc: "Where is %?", flag: "Which is the flag of %?", out: "Which is the outline of %?", fh: "Whose flags were these, in the history of %?", ind: "When did % become independent?", beg: "When did % begin?", end: "When did % come to an end?", fnd: "Who founded %?",
   cap: "What is the capital of %?", fcap: "What were the former capitals of %?", ren: "What are these cities in % called today?", city: "What is the biggest city in %?", pop: "What is the population of %?", cur: "What is the currency of %?", lang: "What are the main languages of %?",
   high: "What is the highest point in %?", bord: "Which places border %?", iso: "What is the 3-letter ISO code of %?", tel: "What is the dialling code of %?"};
 function atlQ(nt, f, a) {
@@ -3166,6 +3201,179 @@ function atlQ(nt, f, a) {
   if (nt.fs && f === "loc") return `Where was <b>${esc(nt.n)}</b>? <span class="mut">Click every country it covered at its peak.</span>`;
   const [x, y] = (nt.fs ? q.replace(" is ", " was ") : q).split("%"); return `${esc(x)}<b>${esc(nt.n)}</b>${esc(y)}`; }
 const fsNote = (nt, on) => nt.fs && on ? `<div class="fsnote"><b>${esc(nt.yt)}</b> · ${esc(nt.note)} <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(nt.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a> · <a href="#" data-do="openTL" data-arg="${nt.code}">Timeline</a></div>` : "";
+/* ---------------- IMPERIA INCOGNITA (16 Dec 2026) ----------------
+   Book 2 (former states) as its own deck (?game=imp, prefix "I_"), taught as 38 STORY CHAPTERS (imperia.json countries[ci] {title, intro, st: place indices in story order}).
+   Per chapter: 1 watch the story (the timeline plays the chapter state by state, TL.les), 2 learn the basics (where it was + which century it ended = G.stage1),
+   3 learn the details (began, ended, flag, capital, founder, what came next; a state's details open once its basics are known: impFieldOn),
+   4 practise (Who ruled here? on the timeline maps = TL.quiz; Put them in order = #impord). A chapter opens when the one before has its basics learned
+   (or "skip ahead": S.impOpen). Card ids are the old Atlas ones (atl-fs-<slug>-<field>), so impImport() copies Atlas progress + notes once.
+   Today's places are in the deck as hidden cards (a.x, group "Today's countries", cont -1) only so "Where was it?" can be clicked. */
+const impCh = () => G.countries.filter(c => !c.hide);
+const impStage1 = f => (G.stage1 || ["loc", "cen"]).includes(f);
+function impBasicsOf(k) { const nt = G.nations[k]; return (G.stage1 || ["loc", "cen"]).filter(f => nt.f[f] != null).map(f => G.answers[nt.f[f]]); }
+const impBasicsKnown = k => impBasicsOf(k).every(a => { const r = REC[a.id]; return r && gotOnce(r); });
+const impFieldOn = (nt, f) => !nt.fs || impStage1(f) || !!REC[G.answers[nt.f[f]].id] || impBasicsKnown(G.nations.indexOf(nt));
+function impChapterStats(ci) {
+  const c = G.countries[ci], st = c.st || [], b = st.flatMap(impBasicsOf), all = c.a.map(n => G.answers[n]);
+  const det = all.filter(a => !impStage1(a.f));
+  return {states: st.length, basics: b.length, basicsSeen: b.filter(a => REC[a.id]).length, basicsKnown: b.filter(a => { const r = REC[a.id]; return r && gotOnce(r); }).length,
+    det: det.length, detSeen: det.filter(a => REC[a.id]).length, known: all.filter(a => { const r = REC[a.id]; return r && r[5] < 0; }).length, total: all.length};
+}
+const impUnlocked = ci => ci === 0 || (S.impOpen || []).includes(ci) || (() => { const x = impChapterStats(ci - 1); return x.basicsSeen >= x.basics; })();
+const impNewOK = a => a.c < G.countries.length && !G.countries[a.c].hide && impUnlocked(a.c) && (impStage1(a.f) || impBasicsKnown(a.k));
+function impCurrent() {
+  const C = impCh(), s = S.settings.impCh;
+  if (s != null && s < C.length && impUnlocked(s)) return s;
+  for (let i = 0; i < C.length; i++) { if (!impUnlocked(i)) return Math.max(0, i - 1); const x = impChapterStats(i); if (x.basicsSeen < x.basics || x.detSeen < x.det) return i; }
+  return 0;
+}
+const impNew = ci => G.countries[ci].a.filter(n => !REC[G.answers[n].id] && atlOn(n));
+function impHome() {
+  const C = impCh(), ci = impCurrent(), c = C[ci], x = impChapterStats(ci), les = (S.impLes || {})[ci], nw = impNew(ci), nb = nw.filter(n => impStage1(G.answers[n].f)).length, nd = nw.length - nb;
+  const due = counts(null), dueN = due.due + due.rl, doneB = x.basicsSeen >= x.basics, doneD = x.detSeen >= x.det;
+  const step = (n, on, done, title, sub, btn) => `<div class="impstep ${done ? "done" : ""} ${on ? "" : "off"}"><span class="impn">${done ? "✓" : n}</span><div><b>${title}</b><small>${sub}</small></div>${btn || ""}</div>`;
+  const states = c.st.map(k => G.nations[k]);
+  let h = `<div class="imphome">${dueN ? `<button class="btn imprev" data-do="impRev">Review ${dueN} due fact${dueN === 1 ? "" : "s"}</button>` : ""}
+    <div class="card impcur"><div class="kick">Chapter ${ci + 1} of ${C.length}</div><h3>${esc(c.title)}</h3><p class="mut">${esc(c.intro)}</p>
+      <div class="impchips">${states.map(nt => `<span class="chip" title="${esc(nt.yt)}">${esc(nt.n)}</span>`).join("")}</div>
+      <div class="impsteps">
+      ${step(1, true, les, "Watch the story", `${states.length} states on the timeline, one at a time · about ${Math.max(2, Math.round(states.length * .5))} min`, `<button class="btn ${les ? "sec" : ""}" data-do="impLesson" data-arg="${ci}">${les ? "Watch again" : "Watch"}</button>`)}
+      ${step(2, true, doneB, "Learn the basics", doneB ? "Where each one was and when it ended: all learned" : `Where each one was, and which century it ended · ${x.basicsSeen} of ${x.basics} learned`, doneB ? "" : `<button class="btn ${les ? "" : "sec"}" data-do="impLearn" data-arg="${ci}">Learn ${nb}</button>`)}
+      ${step(3, x.basicsKnown > 0, doneD, "Learn the details", doneD ? "Years, flags, capitals, founders, what came next: all learned" : nd ? `Years, flag, capital, founder, what came next · ${nd} ready now` : "Opens for each state once you know its basics", nd && !doneD ? `<button class="btn" data-do="impLearn" data-arg="${ci}">Learn ${nd}</button>` : "")}
+      ${step(4, x.basicsSeen > 0, false, "Practise", "Spot them on old maps, and put them in order", `<span class="impbtns"><button class="btn sec" data-do="impQuiz" data-arg="${ci}">Who ruled here?</button><button class="btn sec" data-do="impOrder" data-arg="${ci}">Put in order</button></span>`)}
+      </div></div>
+    <div class="impmore"><button class="tnav" data-do="openTL">Open the timeline</button><button class="tnav" data-do="openBook">Passport book</button><button class="tnav" data-do="impQuiz" data-arg="all">Who ruled here? (all chapters)</button></div>
+    <div class="kick" style="margin:16px 0 8px">All chapters</div><div class="impchs">`;
+  C.forEach((cc, i) => { const y = impChapterStats(i), un = impUnlocked(i), p = y.total ? (y.basicsSeen + y.detSeen) / y.total : 0;
+    h += `<button class="impch ${i === ci ? "cur" : ""} ${un ? "" : "lock"}" data-do="impPick" data-arg="${i}"><span class="impcn">${un ? i + 1 : `<svg viewBox="0 0 24 24" class="implk"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`}</span><span class="impct"><b>${esc(cc.title)}</b><small>${y.states} states${p >= 1 ? " · done" : p > 0 ? ` · ${Math.round(p * 100)}%` : ""}</small><i class="psbar"><i style="width:${(p * 100).toFixed(0)}%"></i></i></span></button>`; });
+  h += `</div><div class="mut tiny" style="margin-top:10px">The next chapter opens once you've learned this one's basics. You can also skip ahead.</div></div>`;
+  $("#pane").innerHTML = h;
+}
+function impPick(i) {
+  i = +i; if (!impUnlocked(i)) { if (!confirm(`Skip ahead to chapter ${i + 1}, "${G.countries[i].title}"?`)) return; S.impOpen = [...new Set([...(S.impOpen || []), i])]; }
+  S.settings.impCh = i; markDirty("profile"); render(); $("#pane").scrollTop = 0;
+}
+function impLearn(ci) { ci = +ci; S.settings.impCh = ci; markDirty("profile"); if (!impNew(ci).length) return toastMsg("Nothing new here right now"); startStudy(ci); }
+// ---- 1. the story on the timeline
+async function impLesson(ci) {
+  ci = +ci; const c = G.countries[ci]; S.settings.impCh = ci;
+  await openTL(); TL.les = {ci, i: -1, codes: c.st.map(k => G.nations[k].code)}; TL.sel = null; TL.vb = [...c.view]; tlShell(); impLesGo();
+}
+function impLesGo() {
+  const L = TL.les; if (!L) return; const code = L.i >= 0 ? L.codes[L.i] : null, st = code && TL.states[code];
+  TL.sel = code;
+  if (st) { const y = st[3] ?? Math.round(((st[1] ?? st[2]) + (st[2] ?? st[1])) / 2); tlGo(st[3] != null ? TL.years.indexOf(st[3]) : tlNear(y)); }
+  else if (L.i < 0) { const s0 = TL.states[L.codes[0]]; tlGo(s0 ? (s0[3] != null ? TL.years.indexOf(s0[3]) : tlNear(s0[1] ?? 0)) : TL.i); }
+  else tlGo(TL.i);
+}
+function impLesStep(d) { const L = TL.les; if (!L) return; const j = L.i + d; if (j < -1) return; if (j >= L.codes.length) return impLesDone(); L.i = j; impLesGo(); }
+function impLesDone() { const ci = TL.les.ci; (S.impLes ||= {})[ci] = 1; markDirty("profile"); closeTL(); render(); }
+function impLesSide() {
+  const L = TL.les, el = $("#tlside"); if (!el) return; const c = G.countries[L.ci], n = L.codes.length;
+  const dots = `<div class="impdots">${L.codes.map((_, i) => `<i class="${i === L.i ? "on" : i < L.i ? "seen" : ""}"></i>`).join("")}</div>`;
+  if (L.i < 0) { el.innerHTML = `<div class="tlcard sel imples"><div class="kick">Chapter ${L.ci + 1} · the story</div><h3>${esc(c.title)}</h3><p>${esc(c.intro)}</p>
+      <ol class="implist">${L.codes.map(code => { const nt = G.nations.find(x => x.code === code); return `<li><b>${esc(nt.n)}</b> <small class="mut">${esc(nt.yt)}</small></li>`; }).join("")}</ol>
+      <div class="tlbtns"><button class="btn" data-do="impLesNext">Start <kbd>→</kbd></button></div><div class="mut tiny">Use → and ← to move through it.</div></div>`; return; }
+  const code = L.codes[L.i], k = G.nations.findIndex(x => x.code === code), nt = G.nations[k], st = TL.states[code], y = TL.years[TL.i];
+  const nx = G.answers.find(a => a.k === k && a.f === "next");
+  el.innerHTML = `<div class="tlcard sel imples">${dots}<div class="kick">${L.i + 1} of ${n}</div>${ATLIMG?.flag?.[code] ? atlFlag(code, "tlflag") : ""}<h3>${esc(nt.n)}</h3>
+    <div class="impyt">${esc(nt.yt)}</div><p>${esc(nt.note)}</p>
+    ${nx ? `<div class="impnx">Next came: <b>${esc(nx.n)}</b></div>` : ""}
+    <div class="mut tiny">${st?.[3] != null ? `Map: its borders around ${tlYearName(y)} (gold outline).` : "No reliable map of its borders: the map shows the world in its time."}</div>
+    <div class="tlbtns"><button class="btn sec" data-do="impLesPrev">← Back</button><button class="btn" data-do="impLesNext">${L.i + 1 < n ? "Next →" : "Done: learn them"}</button></div></div>`;
+}
+// ---- 4a. Who ruled here? (the timeline's own maps, names hidden; 10 a round)
+async function impQuiz(arg) {
+  const all = arg === "all", ci = all ? null : +arg, open = impCh().map((_, i) => i).filter(i => impUnlocked(i));
+  await openTL(); const ok = c => TL.states[c]?.[3] != null;
+  let pool = (all ? open.flatMap(i => G.countries[i].st) : G.countries[ci].st).map(k => G.nations[k].code).filter(ok);
+  if (pool.length < 2) pool = open.flatMap(i => G.countries[i].st).map(k => G.nations[k].code).filter(ok);
+  if (pool.length < 2) { closeTL(); return toastMsg("Watch a chapter's story first"); }
+  TL.quiz = {pool, ci, q: 0, right: 0, last: [], ans: null}; TL.les = null; tlShell(); impQuizNext();
+}
+function impQuizNext() {
+  const Q = TL.quiz; if (Q.q >= 10) { Q.end = true; tlSide(); return; }
+  const cand = Q.pool.filter(c => !Q.last.includes(c)), code = cand[Math.floor(Math.random() * cand.length)] || Q.pool[0];
+  Q.last = [...Q.last.slice(-Math.min(4, Q.pool.length - 1)), code]; Q.cur = code; Q.ans = null; Q.q++;
+  const st = TL.states[code], all = Object.entries(TL.states).filter(([c, s]) => c !== code && s[3] != null);
+  const ctr = c => { const nt = G.nations.find(x => x.code === c); const b = nt ? G.nations[nt.home]?.b || nt.b : null; return b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] : [400, 200]; }, p0 = ctr(code);
+  const score = ([c, s]) => { const p = ctr(c); return Math.abs(s[3] - st[3]) / 300 + Math.hypot(p[0] - p0[0], p[1] - p0[1]) / 60; };   // close in time AND place = a real test
+  const best = all.map(x => [x[0], score(x)]).sort((a, b) => a[1] - b[1]).slice(0, 7).map(x => x[0]);
+  const dec = best.sort(() => Math.random() - .5).slice(0, 3);
+  Q.opts = [code, ...dec].sort(() => Math.random() - .5);
+  TL.sel = code; const k = G.nations.findIndex(x => x.code === code); TL.vb = [...(k >= 0 ? G.countries[G.nations[k].c].view : [0, 0, 810, 450])]; tlSetVB(); tlGo(TL.years.indexOf(st[3]));
+}
+function impQuizSide() {
+  const Q = TL.quiz, el = $("#tlside"); if (!el) return;
+  if (Q.end) { el.innerHTML = `<div class="tlcard sel"><div class="kick">Round over</div><h3>${Q.right} of 10</h3><p>${Q.right >= 9 ? "Superb." : Q.right >= 7 ? "Good going." : "Watch the stories again and try another round."}</p>
+      <div class="tlbtns"><button class="btn" data-do="impQuiz" data-arg="${Q.ci ?? "all"}">Another round</button><button class="btn sec" data-do="closeTL">Done</button></div></div>`; return; }
+  const y = TL.years[TL.i], st = TL.states[Q.cur];
+  el.innerHTML = `<div class="tlcard sel"><div class="kick">Question ${Q.q} of 10 · ${Q.right} right</div><h3>Who ruled the gold area in ${tlYearName(y)}?</h3>
+    <div class="impopts">${Q.opts.map(c => `<button class="${Q.ans ? (c === Q.cur ? "right" : c === Q.ans ? "wrong" : "") : ""}" ${Q.ans ? "disabled" : ""} data-do="impQuizAns" data-arg="${c}">${esc(TL.states[c][0])}</button>`).join("")}</div>
+    ${Q.ans ? `<p class="mut">${esc(st[0])}: ${tlYearName(st[1])} – ${tlYearName(st[2])}</p><div class="tlbtns"><button class="btn" data-do="impQuizNext">${Q.q >= 10 ? "See my score" : "Next →"}</button></div>` : ""}</div>`;
+}
+function impQuizAns(c) { const Q = TL.quiz; if (!Q || Q.ans) return; Q.ans = c; if (c === Q.cur) Q.right++; tlLabels(); tlSide(); }
+// ---- 4b. Put them in order (by the year each began)
+let IMPORD = null;
+function impOrder(arg) {
+  const open = impCh().map((_, i) => i).filter(i => impUnlocked(i)), ci = arg === "all" ? null : +arg;
+  let pool = (ci == null ? open.flatMap(i => G.countries[i].st) : G.countries[ci].st).filter(k => G.nations[k].y0 != null);
+  if (pool.length < 4) pool = open.flatMap(i => G.countries[i].st).filter(k => G.nations[k].y0 != null);
+  IMPORD = {pool, ci, round: 0, right: 0}; impOrdNext();
+}
+function impOrdNext() {
+  const O = IMPORD, P = [...O.pool].sort(() => Math.random() - .5), pick = [];
+  for (const k of P) { if (pick.length >= 4) break; if (!pick.some(j => G.nations[j].y0 === G.nations[k].y0)) pick.push(k); }
+  O.cards = pick; O.seq = []; O.checked = false; O.round++; impOrdRender();
+}
+function impOrdRender() {
+  const O = IMPORD; let v = $("#impord"); if (!v) { v = document.createElement("div"); v.id = "impord"; document.body.appendChild(v); }
+  v.hidden = false; const right = [...O.cards].sort((a, b) => G.nations[a].y0 - G.nations[b].y0);
+  v.innerHTML = `<div class="impobox"><button class="dsx tnav" data-do="impOrdClose" aria-label="Close">&#10005;</button><div class="kick">Put them in order · round ${O.round} · ${O.right} right so far</div>
+    <h3>Which began first? Tap them from oldest to newest.</h3>
+    <div class="impocards">${O.cards.map(k => { const nt = G.nations[k], at = O.seq.indexOf(k), ok = O.checked && right[at] === k;
+      return `<button class="impoc ${at >= 0 ? "on" : ""} ${O.checked ? (ok ? "right" : "wrong") : ""}" data-do="impOrdTap" data-arg="${k}" ${O.checked ? "disabled" : ""}>${at >= 0 ? `<span class="impon">${at + 1}</span>` : ""}${ATLIMG?.flag?.[nt.code] ? atlFlag(nt.code, "impof") : ""}<b>${esc(nt.n)}</b>${O.checked ? `<small>${esc(nt.yt)}</small>` : ""}</button>`; }).join("")}</div>
+    ${O.checked ? `<div class="impores">${O.seq.every((k, i) => right[i] === k) ? "<b>Spot on.</b>" : `Right order: ${right.map(k => `<b>${esc(G.nations[k].n)}</b> (${tlYearName(G.nations[k].y0)})`).join(" → ")}`}</div>
+      <div class="btns"><button class="btn" data-do="impOrdNext">Next round</button><button class="btn sec" data-do="impOrdClose">Done</button></div>` : `<div class="btns"><button class="btn sec" data-do="impOrdUndo" ${O.seq.length ? "" : "disabled"}>Undo</button></div>`}</div>`;
+}
+function impOrdTap(k) { const O = IMPORD; k = +k; if (O.checked || O.seq.includes(k)) return; O.seq.push(k);
+  if (O.seq.length === O.cards.length) { O.checked = true; const right = [...O.cards].sort((a, b) => G.nations[a].y0 - G.nations[b].y0); if (O.seq.every((x, i) => right[i] === x)) O.right++; } impOrdRender(); }
+// ---- clicking a country outside a session: which former states covered it
+function impLand(k) {
+  const nt = G.nations[k], L = G.nations.map((x, i) => [x, i]).filter(([x]) => x.fs && G.answers[x.f.loc]?.core?.includes(k)).sort((a, b) => (a[0].y0 ?? 9e9) - (b[0].y0 ?? 9e9));
+  $("#pane").innerHTML = `<div class="card"><div class="kick">On this land</div><h3>${esc(nt.n)}</h3><p class="mut">${L.length ? `${L.length} state${L.length === 1 ? "" : "s"} in this deck ruled all or most of it:` : "No state in this deck covered it at its peak."}</p>
+    <div class="imprel">${L.map(([x]) => `<button class="chip" data-do="openTL" data-arg="${x.code}">${esc(x.n)} <small>${esc(x.yt)}</small></button>`).join("")}</div>
+    <div class="btns"><button class="btn sec" data-do="impBack">Back to the chapters</button></div></div>`;
+}
+// ---- "Before this country" (shown in the Atlas): the former states that covered it, in order
+function impPreHTML(nt) {
+  if (!nt?.pre?.length || IMPG) return "";
+  return `<div class="impre"><div class="kick">Before ${esc(nt.n)}</div><div class="imprel">${nt.pre.map(([c, n, a, b]) => `<button class="chip" data-do="impGo" data-arg="${c}">${esc(n)} <small>${a != null ? tlYearName(a) : "?"}–${b != null ? tlYearName(b) : "?"}</small></button>`).join("")}</div>
+    <div class="mut tiny">States that ruled all or most of it. Click one to open it in Imperia Incognita.</div></div>`;
+}
+function impGo(code) { try { sessionStorage.setItem("terra-imp-open", code); } catch {} setGame("imp"); }
+// ---- boot: copy Book 2 progress + notes from the Atlas once; open a state sent from the Atlas
+async function impBoot() {
+  if (!S) return;
+  if (!(S.impImp >= 1)) {
+    let C = {}, D = {}; try { C = deckCards("atlas") || {}; D = deckDocs("atlas") || {}; } catch {}
+    if (Object.keys(D).length) {
+      const idx = new Map(G.answers.map((a, n) => [a.id, n])), dirty = new Set(); let moved = 0, notes = 0;
+      for (const [id, r] of Object.entries(C)) { const n = idx.get(id); if (n == null || !r) continue; const cur = REC[id]; if (cur && cur[3] >= r[3]) continue; REC[id] = [...r]; st[n] = stateOf(REC[id]); dirty.add("c" + G.answers[n].c); moved++; }
+      for (const [k, d] of Object.entries(D)) if (/^n\d+$/.test(k)) for (const [q, t] of Object.entries(d?.notes || {})) { const n = idx.get(q); if (n == null || !t || NOTES[q]) continue; setNote(q, G.answers[n].c, t); notes++; }
+      S.impImp = 1; markDirty(...dirty, "profile");
+      if (moved || notes) { paint(); render(); toastMsg(`Brought your Book 2 progress over from the Atlas: ${moved} fact${moved === 1 ? "" : "s"}${notes ? `, ${notes} note${notes === 1 ? "" : "s"}` : ""}`); }
+    }
+  }
+  let code = null; try { code = sessionStorage.getItem("terra-imp-open"); sessionStorage.removeItem("terra-imp-open"); } catch {}
+  if (code) openTL(code);
+}
+setTimeout(() => Object.assign(ACT, {
+  impPick, impLearn, impLesson, impQuiz, impOrder, impGo, impLand: k => impLand(+k),
+  impLesNext: () => impLesStep(1), impLesPrev: () => impLesStep(-1), impQuizNext, impQuizAns,
+  impOrdNext, impOrdTap, impOrdUndo: () => { IMPORD.seq.pop(); impOrdRender(); }, impOrdClose: () => { const v = $("#impord"); if (v) v.hidden = true; if (tab === "study" && !study) render(); },
+  impRev: () => startStudy(null, true), impBack: () => render(),
+}), 0);
 /* ---------------- BOOK 2 MAPS + TIMELINE (16 Dec 2026) ----------------
    "Where was it?" on a former state = click every country it covered at its peak (a.core must be clicked, a.part is fine to click, anything else is wrong).
    After checking, the countries are painted (fsc found / fsm missed / fsp partly in / fsw wrong) and its real peak borders are drawn (b2shapes.json, from historical-basemaps).
@@ -3230,20 +3438,20 @@ async function openTL(arg) {
   if (typeof arg === "string" && TL.states[arg]) { const st = TL.states[arg]; TL.i = st[3] != null ? TL.years.indexOf(st[3]) : tlNear(((st[1] ?? st[2]) + (st[2] ?? st[1])) / 2); TL.sel = arg; TL.pick = null; }
   tlShell(); tlGo(TL.i);
 }
-function closeTL() { const v = $("#tlview"); if (v) v.hidden = true; document.body.classList.remove("tlopen"); if (TL?.play) { clearInterval(TL.play); TL.play = null; } }
+function closeTL() { const v = $("#tlview"); if (v) v.hidden = true; document.body.classList.remove("tlopen"); if (TL?.play) { clearInterval(TL.play); TL.play = null; } if (TL) { const back = TL.les || TL.quiz; TL.les = null; TL.quiz = null; if (back && tab === "study" && !study) render(); } }
 function tlShell() {
   const v = $("#tlview"), N = TL.years.length;
   const ticks = TL_ERAS.map(([y, n], j) => { const a = tlAfter(y) / (N - 1), b = (j + 1 < TL_ERAS.length ? tlAfter(TL_ERAS[j + 1][0]) : N - 1) / (N - 1); return `<span class="tlera e${j}" style="left:${(a * 100).toFixed(2)}%;width:${((b - a) * 100).toFixed(2)}%">${n}</span>`; }).join("");
   const marks = [-3000, -1000, -500, 1, 500, 1000, 1500, 1800, 1900, 2000].map(y => `<span class="tlmk${[-1000, -500, 500].includes(y) ? " nar" : ""}" style="left:${(tlAfter(y) / (N - 1) * 100).toFixed(2)}%">${tlYearName(y)}</span>`).join("");
   v.innerHTML = `<div class="tlin">
-    <div class="tlhd"><div class="tlttl"><div class="kick">Atlas · Book 2</div><h2>The world through time</h2></div>
+    <div class="tlhd"><div class="tlttl"><div class="kick">${IMPG ? "Imperia Incognita" : "Atlas · Book 2"}</div><h2 id="tlh2">${TL.les ? esc(G.countries[TL.les.ci].title) : TL.quiz ? "Who ruled here?" : "The world through time"}</h2></div>
       <div class="tlyr"><b id="tlyr"></b><small id="tlera"></small></div>
       <div class="tlsrch"><input id="tlq" placeholder="Find a state…" list="tlql" autocomplete="off"><datalist id="tlql">${Object.values(TL.states).map(s => `<option value="${esc(s[0])}">`).join("")}</datalist></div>
       <button class="tnav" data-do="closeTL">Close</button></div>
     <div class="tlmain"><div class="tlmap"><svg id="tlsvg" viewBox="${TL.vb.join(" ")}" preserveAspectRatio="xMidYMid meet"><rect class="tlsea" x="-2000" y="-2000" width="5000" height="5000"/><path class="tlland" d="${TL.land}"/><g id="tlf"></g><g id="tll"></g></svg>
         <div class="tltip" id="tltip" hidden></div>
         <div class="tlzoom"><button data-do="tlZoom" data-arg="1.6" aria-label="Zoom in">+</button><button data-do="tlZoom" data-arg="0.625" aria-label="Zoom out">−</button><button data-do="tlZoom" data-arg="0" aria-label="Whole world">⌂</button></div>
-        <div class="tlleg"><i class="b2"></i>Book 2 state · colours = who ruled (vassals share their overlord's colour)</div>
+        <div class="tlleg"><i class="b2"></i>${IMPG ? "State in this deck" : "Book 2 state"} · colours = who ruled (vassals share their overlord's colour)</div>
         <div class="tlcred">Borders: historical-basemaps by A. Ourednik (GPL-3.0). Approximate, especially before 1500.</div></div>
       <div class="tlside" id="tlside"></div></div>
     <div class="tlbar"><button class="tlb" data-do="tlStep" data-arg="-1" aria-label="Earlier">‹</button><button class="tlb play" data-do="tlPlay" id="tlplay" aria-label="Play">▶</button><button class="tlb" data-do="tlStep" data-arg="1" aria-label="Later">›</button>
@@ -3258,12 +3466,12 @@ async function tlGo(i) {
   $("#tlr").value = TL.i; $("#tlyr").textContent = tlYearName(y); $("#tlera").textContent = [...TL_ERAS].reverse().find(e => y >= e[0])?.[1] || "";
   tlSide();
   const d = await tlData(y); if (TL.years[TL.i] !== y) return; TL.cur = d; TL.pick = null;
-  $("#tlf").innerHTML = d.f.map((r, j) => `<path d="${r[2]}" fill="${tlCol(r[1] || r[0])}" data-j="${j}"${r[6] ? ` class="b2${r[6] === TL.sel ? " sel" : ""}"` : ""}/>`).join("");
+  $("#tlf").innerHTML = d.f.map((r, j) => `<path d="${r[2]}" fill="${tlCol(r[1] || r[0])}" data-j="${j}"${r[6] && (!TL.quiz || r[6] === TL.sel) ? ` class="b2${r[6] === TL.sel ? " sel" : ""}"` : ""}/>`).join("");
   tlLabels(); tlSide();
   [TL.years[TL.i + 1], TL.years[TL.i - 1]].forEach(z => z != null && tlData(z));
 }
 function tlLabels() {
-  const d = TL.cur; if (!d) return; const s = TL.vb[2] / 810, out = [];
+  const d = TL.cur; if (!d) return; if (TL.quiz && !TL.quiz.ans) { $("#tll").innerHTML = ""; return; } const s = TL.vb[2] / 810, out = [];
   for (const r of d.f) {
     const sz = Math.sqrt(r[5]), mine = r[6] && r[6] === TL.sel;
     if (sz < 9 * s && !mine) continue;
@@ -3274,6 +3482,8 @@ function tlLabels() {
   $("#tll").innerHTML = out.join("");
 }
 function tlSide() {
+  if (TL.les) return impLesSide();
+  if (TL.quiz) return impQuizSide();
   const y = TL.years[TL.i], y0 = TL.i ? TL.years[TL.i - 1] : -1e9, el = $("#tlside"); if (!el) return;
   const st = TL.sel && TL.states[TL.sel], k = TL.sel && typeof G !== "undefined" && G?.nations ? G.nations.findIndex(n => n.code === TL.sel) : -1, nt = k >= 0 ? G.nations[k] : null;
   const pick = TL.pick != null && TL.cur?.f[TL.pick];
@@ -3300,12 +3510,12 @@ function tlWire() {
   sv.onpointerdown = e => { drag = {x: e.clientX, y: e.clientY, vb: [...TL.vb], moved: 0}; sv.setPointerCapture(e.pointerId); };
   sv.onpointermove = e => {
     if (drag) { const u = unit(), dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); TL.vb[0] = drag.vb[0] - dx * u; TL.vb[1] = drag.vb[1] - dy * u; $("#tlsvg").setAttribute("viewBox", TL.vb.join(" ")); tip.hidden = true; return; }
-    const p = e.target.closest?.("path[data-j]"); if (!p || e.pointerType === "touch") { tip.hidden = true; return; }
+    const p = e.target.closest?.("path[data-j]"); if (!p || e.pointerType === "touch" || (TL.quiz && !TL.quiz.ans)) { tip.hidden = true; return; }
     const r = TL.cur.f[+p.dataset.j], box = sv.parentElement.getBoundingClientRect();
     tip.innerHTML = `<b>${esc(r[0])}</b>${r[1] ? `<small>under ${esc(r[1])}</small>` : ""}${r[6] ? `<small class="b2">Book 2 · click for more</small>` : ""}`; tip.hidden = false;
     tip.style.left = (e.clientX - box.left + 14) + "px"; tip.style.top = (e.clientY - box.top + 10) + "px";
   };
-  sv.onpointerup = e => { const d = drag; drag = null; if (d && d.moved > 5) { tlLabels(); return; }
+  sv.onpointerup = e => { const d = drag; drag = null; if (d && d.moved > 5) { tlLabels(); return; } if (TL.quiz || TL.les) return;
     const p = e.target.closest?.("path[data-j]"); if (!p) { TL.pick = null; tlSide(); return; }
     const j = +p.dataset.j, r = TL.cur.f[j]; TL.pick = j; if (r[6]) { TL.sel = r[6]; tlGo(TL.i); return; } tlSide(); };
   sv.onpointerleave = () => { tip.hidden = true; };
@@ -3317,7 +3527,7 @@ function tlZoomAt(f, mx, my) {
   TL.vb = [mx - (mx - x) * k, my - (my - y) * k, nw, h * k]; tlSetVB();
 }
 document.addEventListener("keydown", e => { if (!document.body.classList.contains("tlopen") || e.target.matches?.("input,textarea")) return;
-  if (e.key === "Escape") closeTL(); else if (e.key === "ArrowRight") tlGo(TL.i + 1); else if (e.key === "ArrowLeft") tlGo(TL.i - 1); else return; e.preventDefault(); });
+  if (e.key === "Escape") closeTL(); else if (TL.les) { if (e.key === "ArrowRight") impLesStep(1); else if (e.key === "ArrowLeft") impLesStep(-1); else return; } else if (TL.quiz) return; else if (e.key === "ArrowRight") tlGo(TL.i + 1); else if (e.key === "ArrowLeft") tlGo(TL.i - 1); else return; e.preventDefault(); });
 setTimeout(() => Object.assign(ACT, {
   openTL: a => openTL(a), closeTL, tlStep: d => tlGo(TL.i + +d), tlZoom: f => tlZoomAt(+f),
   tlPlay: () => { if (TL.play) { clearInterval(TL.play); TL.play = null; } else { if (TL.i >= TL.years.length - 1) TL.i = -1; TL.play = setInterval(() => { if (TL.i >= TL.years.length - 1) { clearInterval(TL.play); TL.play = null; $("#tlplay").textContent = "▶"; return; } tlGo(TL.i + 1); }, 1700); tlGo(TL.i + 1); } $("#tlplay").textContent = TL.play ? "❚❚" : "▶"; },
@@ -3360,15 +3570,17 @@ function atlDueSet(pg) {   // which of the page's cards are due (or new) right n
 }
 function atlRowHTML(pg, f) {
   const nt = G.nations[pg.k], a = G.answers[nt.f[f]], res = pg.checked ? (pg.over[f] ?? pg.res[f]) : null, V = vs()[nt.f[f]] || 0;
-  if (!pg.blank.has(f)) return `<div class="atlrow pre" data-f="${f}"><div class="atll"><span>${esc(f === "sov" ? (ATL_SOV[a.t] || "Belongs to") : ATL_F[f])}</span><i class="atldot s${V}"></i></div>
+  if (!pg.blank.has(f)) return `<div class="atlrow pre" data-f="${f}"><div class="atll"><span>${esc(f === "sov" ? (ATL_SOV[a.t] || "Belongs to") : f === "loc" && nt.fs ? "Where was it?" : ATL_F[f])}</span><i class="atldot s${V}"></i></div>
     <div class="atlb">${f === "loc" ? `<span class="mut">you know where it is</span>` : atlValHTML(nt, f)}</div>${pg.checked ? "<span></span>" : `<button class="atltest" data-do="atlTest" data-arg="${f}" title="Cover it and test yourself">test me</button>`}</div>`;
   const mark = res == null ? "" : `<button class="atlmk m${res === 1 ? "ok" : res > 0 ? "half" : "no"}" data-do="atlOver" data-arg="${f}" title="Click to change: right / partly / wrong">${res === 1 ? "✓" : res > 0 ? "~" : "✕"}</button>`;
-  const lab = f === "sov" ? (ATL_SOV[a.t] || "Belongs to") : f === "cap" && a.t === "main town" ? "Main town" : ATL_F[f];
+  const lab = f === "sov" ? (ATL_SOV[a.t] || "Belongs to") : f === "cap" && a.t === "main town" ? "Main town" : f === "loc" && nt.fs ? "Where was it?" : ATL_F[f];
   let body = "";
   if (f === "loc" && nt.fs) body = pg.checked ? fsResHTML(pg, a) : fsPickHTML(pg);
   else if (f === "loc" || (f === "oldn" && pg.one)) {
     body = pg.checked && f === "oldn" ? `<span class="atlans">${pg.pick.loc === pg.k ? "Found it: " : pg.pick.loc == null ? "" : `You clicked ${esc(G.nations[pg.pick.loc].n)}. It was `}${esc(nt.n)}</span> <span class="mut tiny">${a.L.map((x, i) => `${esc(x[0])}: ${esc(a.yt?.[i] || "")}`).join(" · ")}</span>` : pg.checked ? `<span class="atlans">${pg.pick.loc == null ? "You didn't click anywhere" : pg.pick.loc === pg.k ? "Found it" : `You clicked ${esc(G.nations[pg.pick.loc].n)}`}</span>`
       : `<span class="mut">${pg.pick.loc == null ? (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " it on the map (zoom in for small islands)" : "Spot picked: click again to change"}</span>`;
+  } else if (a.mc) {
+    body = `<div class="atlmc">${a.mc.map((o, i) => `<button class="${pg.pick[f] === i ? "on" : ""} ${pg.checked && o === a.n ? "right" : ""} ${pg.checked && pg.pick[f] === i && o !== a.n ? "wrong" : ""}" ${pg.checked ? "disabled" : ""} data-do="atlChoose" data-arg="${f}:${i}">${esc(o)}</button>`).join("")}</div>`;
   } else if (f === "flag" || f === "out") {
     const ch = atlChoices(pg.k, f), img = i => f === "flag" ? atlFlag(G.nations[i].code, "atlci") : atlSil(G.nations[i].code, "atlci sil");
     body = `<div class="atlch ${f}">${ch.map(i => `<button class="${pg.pick[f] === i ? "on" : ""} ${pg.checked && i === pg.k ? "right" : ""} ${pg.checked && pg.pick[f] === i && i !== pg.k ? "wrong" : ""}" ${pg.checked ? "disabled" : ""} data-do="atlChoose" data-arg="${f}:${i}" title="${pg.checked ? esc(G.nations[i].n) : ""}">${img(i) || `<span class="mut tiny">...</span>`}</button>`).join("")}</div>`;
@@ -3424,7 +3636,7 @@ function atlRender() {
     const tot = B.reduce((t, f) => t + (pg.over[f] ?? pg.res[f]), 0), all = tot === B.length;
     h += `<div class="ppres ${all ? "all" : ""}">${all ? `<span class="ppstamp">Admitted</span>` : `<b>${Math.round(tot * 10) / 10} of ${B.length}</b> right`}
         <span class="mut tiny">Click ✓ / ✕ to correct a mark.${B.some(f => !due.has(f)) ? " Fields that weren't due only change if you got them wrong." : ""}</span></div>
-      <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}
+      <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}${impPreHTML(nt)}
       <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc].id, nt.c, "Anything that helps you remember this place (saved automatically)")}</div>`;
   }
   $("#pane").innerHTML = h;
@@ -3534,7 +3746,7 @@ function atlMapClick(n, e) {
   EL[hl]?.forEach(x => x.classList.add("atlpk"));
   const row = document.querySelector(`#pane .atlrow[data-f="${atlMapF(pg)}"] .atlb`); if (row) row.innerHTML = `<span class="mut">Spot picked: click again to change</span>`;
 }
-function atlChoose(arg) { const pg = study?.pg; if (!pg || pg.checked) return; const [f, i] = arg.split(":"); pg.pick[f] = +i; document.querySelectorAll(`#pane .atlrow[data-f="${f}"] .atlch button`).forEach(b => b.classList.toggle("on", b.dataset.arg === arg)); if (pg.one) atlCheck(); }
+function atlChoose(arg) { const pg = study?.pg; if (!pg || pg.checked) return; const [f, i] = arg.split(":"); pg.pick[f] = +i; document.querySelectorAll(`#pane .atlrow[data-f="${f}"] .atlch button, #pane .atlrow[data-f="${f}"] .atlmc button`).forEach(b => b.classList.toggle("on", b.dataset.arg === arg)); if (pg.one) atlCheck(); }
 function atlCheck() {
   const s = study, pg = s?.pg; if (!pg || pg.checked) return;
   document.querySelectorAll("#pane .atlin").forEach(inp => { const f = inp.dataset.f, a = G.answers[G.nations[pg.k].f[f]]; if (a.L && inp.value.trim() && !pg.mine?.[f]) { const got = pg.got[f] ||= new Set(), {j, mine} = atlEntry(f, a, inp.value, got); if (j >= 0) got.add(j); else if (mine) (pg.mine ||= {})[f] = mine; } });
@@ -3543,6 +3755,7 @@ function atlCheck() {
     const a = G.answers[nt.f[f]], raw = (pg.v[f] || "").trim();
     if (f === "loc" && nt.fs) { const C = new Set(a.core), P = new Set(a.part), sel = [...(pg.sel || [])], hit = sel.filter(k => C.has(k)).length, bad = sel.filter(k => !C.has(k) && !P.has(k)).length;
       pg.res[f] = !bad && hit === C.size ? 1 : hit >= .6 * C.size && bad <= 1 ? .5 : 0; }
+    else if (a.mc) pg.res[f] = a.mc[pg.pick[f]] === a.n ? 1 : 0;
     else if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (f === "oldn" && pg.one) pg.res[f] = pg.pick.loc === pg.k ? 1 : 0;
     else if (f === "ren") { pg.rr = {}; let t = 0; a.R.forEach((r, i) => { const ok = atlRenOK(r, pg.rv?.[i] || ""); pg.rr[i] = ok; t += ok; }); const m = t / a.R.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
@@ -3966,7 +4179,7 @@ function renderBook() {
       <div class="mut tiny">One page per place. Open one to see everything about it; a stamp means you know every switched-on field.</div></div>
       <div class="ppsum"><b>${stamped}</b><span>of ${real.length} stamped</span><i class="psbar big"><i style="width:${(100 * stamped / Math.max(1, real.length)).toFixed(1)}%"></i></i></div>
       <button class="tnav" data-do="closeBook">Close</button></div>
-    <div class="ppchips">${[[1, "Book 1 · Places"], [2, "Book 2 · Former states"]].map(([b, l]) => `<button class="chip ${BOOK.b === b ? "on" : ""}" data-do="bookB" data-arg="${b}">${l}</button>`).join("")}${BOOK.b === 2 ? `<button class="chip" data-do="openTL">Open the timeline</button>` : ""}</div>
+    <div class="ppchips">${IMPG ? `<button class="chip" data-do="openTL">Open the timeline</button>` : ""}</div>
     <div class="ppchips">${["All", ...conts].map(c => `<button class="chip ${BOOK.cont === c ? "on" : ""}" data-do="bookCont" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}<span style="flex:1"></span>
       ${[["all", "Everything"], ["done", "Stamped"], ["prog", "In progress"], ["none", "Not started"]].map(([k, l]) => `<button class="chip ${BOOK.filt === k ? "on" : ""}" data-do="bookFilt" data-arg="${k}">${l}</button>`).join("")}</div>
     <div class="ppchips"><span class="mut tiny">Sort</span>${[["az", "A to Z"], ["pop", "Biggest population"], ["small", "Smallest population"], ["most", "Most known"], ["least", "Least known"]].map(([k, l]) => `<button class="chip ${BOOK.sort === k ? "on" : ""}" data-do="bookSort" data-arg="${k}">${l}</button>`).join("")}
@@ -4001,7 +4214,7 @@ function renderDossier() {
       ${done ? `<div class="dsstamp">Admitted</div>` : `<i class="psbar big"><i style="width:${(100 * k / Math.max(1, f.length)).toFixed(0)}%"></i></i>`}</div></div>
     <div class="dsrows">${all.map(x => `<div class="dsr ${atlKnown(V[nt.f[x]]) ? "k" : ""} ${on.has(x) ? "" : "off"}"><span class="dsl">${esc(lab(x))}${on.has(x) ? "" : "<small>switched off</small>"}</span><span class="dsv">${atlValHTML(nt, x)}</span>${on.has(x) ? pill(V[nt.f[x]] || 0) : "<span></span>"}</div>`).join("")}
       ${nt.f.flag == null && nt.sov ? `<div class="dsr off"><span class="dsl">Flag<small>none of its own</small></span><span class="dsv">uses the flag of ${esc(nt.sov[1][0])}</span><span></span></div>` : ""}</div>
-    <div class="btns"><button class="btn" data-do="atlStudyPage" data-arg="${DOSS}">Fill in this page now</button><button class="btn sec" data-do="dossierMap" data-arg="${DOSS}">Show on the map</button></div></div>`;
+    <div class="btns"><button class="btn" data-do="atlStudyPage" data-arg="${DOSS}">Fill in this page now</button>${nt.fs ? `<button class="btn sec" data-do="openTL" data-arg="${nt.code}">Show on the timeline</button>` : `<button class="btn sec" data-do="dossierMap" data-arg="${DOSS}">Show on the map</button>`}</div>${impPreHTML(nt)}</div>`;
 }
 function dossierMap(k) {
   const nt = G.nations[+k], ids = Object.values(nt.f); closeBook();
@@ -4130,6 +4343,7 @@ function paint() {
   if (sel !== null) G.countries[sel].a.forEach(n => EL[n].forEach(p => p.classList.add("sel")));
 }
 function onRegionClick(n) {
+  if (IMPG && !study && !play && !G.nations[G.answers[n].k].fs) return impLand(G.answers[n].k);
   if (ATLG && !study && !play) return openDossier(G.answers[n].k);
   if (ATLG && study?.hq) return;
   if (ATLG && study?.pg) return atlMapClick(n);
@@ -4190,6 +4404,7 @@ function segBar(k, total) {
 
 /* ---------------- study home */
 function renderStudyHome() {
+  if (IMPG) return impHome();
   const focus = S.settings.focus ?? null, c = counts(focus);
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
@@ -5956,7 +6171,7 @@ async function loadFocusBoard() {
   FB = error ? {error: error.message} : data;
   if (LBOPEN) renderLB();
 }
-const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"], ["astra", "Constellations"], ["pres", "Presidents"], ["apt", "Airports"], ["ukpm", "UK PMs"], ["sci", "Scientists"], ["lm", "Landmarks"], ["ev", "Key events"], ["sp", "Space"], ["bone", "Bones"], ["mus", "Muscles"], ["sea", "Seas & lakes"], ["iso", "Country codes"], ["tel", "Dialling codes"], ["out", "Outlines"], ["atlas", "Atlas"], ["rail", "UK stations"], ["raga", "Ragas"]];
+const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"], ["astra", "Constellations"], ["pres", "Presidents"], ["apt", "Airports"], ["ukpm", "UK PMs"], ["sci", "Scientists"], ["lm", "Landmarks"], ["ev", "Key events"], ["sp", "Space"], ["bone", "Bones"], ["mus", "Muscles"], ["sea", "Seas & lakes"], ["iso", "Country codes"], ["tel", "Dialling codes"], ["out", "Outlines"], ["atlas", "Atlas"], ["imp", "Former states"], ["rail", "UK stations"], ["raga", "Ragas"]];
 const focusTotal = r => (r.ext_min || 0) + (r.flight_min || 0) + (r.web_min || 0);
 function renderFocusBoard() {
   const f = focusToday();
@@ -6044,11 +6259,11 @@ const xpDayKey = (topic, day) => `${topic}@${day}`;   // history / leaderboard k
 const xpTopicOf = key => String(key).includes("@") ? key.split("@")[0] : null;
 const xpToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };   // local midnight, not the 4 am study reset
 let XPFILT = (() => { try { return ["all", "seen", "new"].includes(localStorage.getItem("terra-exp-filter")) ? localStorage.getItem("terra-exp-filter") : "all"; } catch { return "all"; } })();
-const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", rail: "q_"};
+const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", imp: "I_", rail: "q_"};
 function xpSeenSets() {   // quiz ids you've studied in each game (any card with a review record)
   const docs = {};
   if (XP_ALL) for (const [k, v] of XP_ALL) docs[k] = v;
-  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
+  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", rail: "-rail"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
   try { for (const [k, v] of Object.entries(allProgress())) docs[PFX + k] = v; } catch {}
   const out = {};
   for (const [g, p] of Object.entries(XP_PRE)) { const s = new Set(), re = new RegExp(`^${p}c\\d+$`); for (const [k, v] of Object.entries(docs)) if (re.test(k)) for (const [q, r] of Object.entries(v?.cards || {})) if (r) s.add(q); out[g] = s; }
@@ -6949,11 +7164,11 @@ async function xpAddNote(m, a, fact) {
   let cur = null;
   if (STORE.mode === "supa") { const {data, error} = await STORE.sb.from("progress").select("data").eq("user_id", STORE.uid).eq("doc_id", id).maybeSingle(); if (error) throw error; cur = data?.data; }
   else if (STORE.mode === "db") cur = (XP_ALL || []).find(([k]) => k === id)?.[1];
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
   const body = {notes: {...(cur?.notes || {}), [a.id]: add(cur?.notes?.[a.id] || "")}};
   if (STORE.mode === "supa") { const {error} = await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: id, data: body, updated_at: new Date().toISOString()}); if (error) throw error; }
   else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(JSON.parse(JSON.stringify(body)));
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
   if (XP_ALL) { const e = XP_ALL.find(([k]) => k === id); if (e) e[1] = body; else XP_ALL.push([id, body]); }
 }
 function xpDist(i) {   // every valid answer for prompt i, grouped by tier
@@ -7032,7 +7247,7 @@ const SECTIONS = [
     {g: "apt", name: "Airport codes", lat: "Portae Incognitae", sub: "1,170 large airports"}, {soon: "Airlines", lat: "Alae Incognitae", url: "https://www.jetpunk.com/user-quizzes/2227725/airlines-by-country"},
     {g: "lm", name: "Landmarks", lat: "Mirabilia Incognita", sub: "188 wonders, from photos"}]},
   {id: "hist", name: "History & Politics", col: "#e8a35a", blurb: "Leaders, wars, treaties and turning points", icon: '<path d="M4 21h16M5 21V10M19 21V10M9 21V10M15 21V10M3 10l9-6 9 6z"/>', decks: [
-    {g: "pres", name: "US presidents", lat: "Praesides Incogniti", sub: "All 47 presidencies, with portraits"}, {g: "ukpm", name: "UK prime ministers", lat: "Ministri Incogniti", sub: "All 58, Walpole to Starmer"},
+    {g: "imp", name: "Former states", lat: "Imperia Incognita", sub: "281 empires and kingdoms of the past, told as stories on a timeline"}, {g: "pres", name: "US presidents", lat: "Praesides Incogniti", sub: "All 47 presidencies, with portraits"}, {g: "ukpm", name: "UK prime ministers", lat: "Ministri Incogniti", sub: "All 58, Walpole to Starmer"},
     {soon: "World leaders", lat: "Duces Incogniti", url: "https://www.jetpunk.com/user-quizzes/1955082/every-current-leader-in-the-world"}, {g: "ev", name: "Key events", lat: "Annales Incogniti", sub: "176 events on a timeline"},
     {soon: "Wars", lat: "Bella Incognita", url: "https://www.jetpunk.com/user-quizzes/1589594/every-human-major-conflict-or-war"}, {soon: "Treaties", lat: "Foedera Incognita", url: "https://www.jetpunk.com/user-quizzes/279144/famous-treaties-pacts-and-agreements"}]},
   {id: "sci", name: "Science", col: "#3fcf8e", blurb: "From the periodic table to the night sky", icon: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>', decks: [
@@ -7044,15 +7259,15 @@ const SECTIONS = [
 ];
 const SECTIONS_ALL = SECTIONS.map(sc => ({...sc, decks: [...sc.decks]}));   // 13 Dec: archived decks leave every list but keep their XP (globalStats)
 SECTIONS.forEach(sc => { sc.decks = sc.decks.filter(d => !ARCHIVED.has(d.g)); });
-const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3853, rail: 3174};
+const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 4006, imp: 1698, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
 function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, profile...)
   if (g === GAME) { try { return allProgress(); } catch { return {}; } }
   const pre = XP_PRE[g], out = {};
-  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvcibnwdjqzA]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
-  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", rail: "-rail"}[g]) || "{}"); } catch { return {}; }
+  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvcibnwdjqzAI]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
+  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", rail: "-rail"}[g]) || "{}"); } catch { return {}; }
 }
 // Every saved card of a deck, ONE record per card. Old saves can hold the same card in two docs (the Tube moved from areas to lines);
 // counting raw docs double-counted those, and stale copies stayed "due" forever. Same rule as loading: keep the copy with the most reviews.
@@ -7589,7 +7804,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797338448";
+const SITE_BUILD = "1797339831";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -8657,6 +8872,7 @@ const DECK_ICON = {
   bone: '<path d="M7 4.5a2 2 0 1 0-2.5 2.5L17 19.5a2 2 0 1 0 2.5-2.5z"/><path d="M4.5 7a2 2 0 1 1 2.5-2.5M17 19.5a2 2 0 1 0 2.5-2.5"/>',
   mus: '<path d="M5 19c0-6 3-9 6-11l2-4 3 1-1 4c2 2 4 5 4 10"/><path d="M9 14c2-1 4-1 6 0"/>',
   atlas: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="11" r="3"/>',
+  imp: '<path d="M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10h18L12 4z"/>',
   out: '<path d="M7 4l5 2 6-1 2 6-3 4 1 5-6-2-4 3-3-5 1-5z"/>',
   tel: '<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   iso: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h7M15 10h2"/>',
@@ -9231,7 +9447,7 @@ const PROPS = {
   pint: [["WWWW...", "YYYYKK.", "YYYYK.K", "YYYYK.K", "YYYYKK.", "KKKK..."], {W: "#fffbe8", Y: "#d9932a"}],
 };
 const PROPOF = {tube: "card", elem: "flask", flag: "flag", world: "map", cap: "map", city: "map", riv: "map", mtn: "map", pop: "map", cur: "coin",
-  astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", bone: "book", mus: "book", sea: "map", iso: "ticket", tel: "ticket", out: "map", atlas: "map", rail: "ticket", pub: "pint"};
+  astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", bone: "book", mus: "book", sea: "map", iso: "ticket", tel: "ticket", out: "map", atlas: "map", imp: "book", rail: "ticket", pub: "pint"};
 for (const [k, [rows, pal]] of Object.entries(PROPS)) SHOPI["prop_" + k] = ["prop_" + k, "gear", k, 0, 1, "c", "", HAT(rows, pal)];
 const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["legs", "Trousers"], ["feet", "Shoes"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
 const COLLS = [...new Set(SHOP.filter(it => it[8]).map(it => it[8]))];   // limited collections (own tab)
@@ -10803,7 +11019,7 @@ document.addEventListener("mouseover", e => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; RUNVIEW = null; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible" && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: TGEO ? "tubegeo.json" : "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", out: "outlines.json", atlas: "atlas.json", rail: "rail.json"}[GAME]).then(r => r.json()), loadStore()]);
+  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: TGEO ? "tubegeo.json" : "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", out: "outlines.json", atlas: "atlas.json", imp: "imperia.json", rail: "rail.json"}[GAME]).then(r => r.json()), loadStore()]);
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
   else { try { localStorage.setItem(FL_LS, JSON.stringify(FLIGHTS)); } catch {} }
   loadFlightData().catch(() => {});
@@ -10829,7 +11045,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   backfillRuns();
   const tidy = new Set();   // docs holding cards that now belong elsewhere get rewritten (the tube moved from areas to lines)
   for (const [id, d] of Object.entries(docs)) {
-    if (/^c\d+$/.test(id)) for (const [q, r] of Object.entries(d.cards || {})) { if (!REC[q] || r[3] > REC[q][3]) REC[q] = r; const n = qIndex(q); if (n == null || "c" + G.answers[n].c !== id) tidy.add(id), n != null && tidy.add("c" + G.answers[n].c); }
+    if (/^c\d+$/.test(id)) for (const [q, r] of Object.entries(d.cards || {})) { if (!REC[q] || r[3] > REC[q][3]) REC[q] = r; const n = qIndex(q); if (n == null ? !(ATLAS0 && /^atl-fs-/.test(q)) : "c" + G.answers[n].c !== id) tidy.add(id), n != null && tidy.add("c" + G.answers[n].c); }
     if (/^n\d+$/.test(id)) for (const [q, t] of Object.entries(d.notes || {})) { NOTES[q] = t; const n = q[0] === "C" ? null : qIndex(q); if (n != null && "n" + G.answers[n].c !== id) tidy.add(id), tidy.add("n" + G.answers[n].c); }
   }
   st = G.answers.map(a => stateOf(REC[a.id]));
@@ -10839,7 +11055,8 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (tidy.size) markDirty(...tidy);
   await loadMap();
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
-  if (ATLG) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
+  if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
+  if (IMPG) setTimeout(impBoot, 1200);
   auPill(); setInterval(auPill, 4000);
 })();
 function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); replaces the Study / Games / Outpost tabs
