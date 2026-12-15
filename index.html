@@ -3203,20 +3203,20 @@ function atlQ(nt, f, a) {
 const fsNote = (nt, on) => nt.fs && on ? `<div class="fsnote"><b>${esc(nt.yt)}</b> · ${esc(nt.note)} <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(nt.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a> · <a href="#" data-do="openTL" data-arg="${nt.code}">Timeline</a></div>` : "";
 /* ---------------- IMPERIA INCOGNITA (16 Dec 2026) ----------------
    Book 2 (former states) as its own deck (?game=imp, prefix "I_"), taught as 38 STORY CHAPTERS (imperia.json countries[ci] {title, intro, st: place indices in story order}).
-   Per chapter: 1 watch the story (the timeline plays the chapter state by state, TL.les), 2 learn the basics (where it was + which century it ended = G.stage1),
-   3 learn the details (began, ended, flag, capital, founder, what came next; a state's details open once its basics are known: impFieldOn),
+   Per chapter: 1 watch the story (the timeline plays the chapter state by state, TL.les), 2 learn the basics (where it was + the year it began and ended = G.stage1),
+   3 learn the details (flag, capital, founder, what came next; a state's details open once its basics are known: impFieldOn),
    4 practise (Who ruled here? on the timeline maps = TL.quiz; Put them in order = #impord). A chapter opens when the one before has its basics learned
    (or "skip ahead": S.impOpen). Card ids are the old Atlas ones (atl-fs-<slug>-<field>), so impImport() copies Atlas progress + notes once.
    Today's places are in the deck as hidden cards (a.x, group "Today's countries", cont -1) only so "Where was it?" can be clicked. */
 const impCh = () => G.countries.filter(c => !c.hide);
-const impStage1 = f => (G.stage1 || ["loc", "cen"]).includes(f);
-function impBasicsOf(k) { const nt = G.nations[k]; return (G.stage1 || ["loc", "cen"]).filter(f => nt.f[f] != null).map(f => G.answers[nt.f[f]]); }
-const impBasicsKnown = k => impBasicsOf(k).every(a => { const r = REC[a.id]; return r && gotOnce(r); });
+const impStage1 = f => (G.stage1 || ["loc", "beg", "end"]).includes(f);
+function impBasicsOf(k) { const nt = G.nations[k]; return (G.stage1 || ["loc", "beg", "end"]).filter(f => nt.f[f] != null).map(f => G.answers[nt.f[f]]); }
+const impBasicsKnown = k => impBasicsOf(k).every(a => { const r = REC[a.id]; return r && r[5] < 0; });   // graduated, not just right once: details come in a LATER session, never straight after
 const impFieldOn = (nt, f) => !nt.fs || impStage1(f) || !!REC[G.answers[nt.f[f]].id] || impBasicsKnown(G.nations.indexOf(nt));
 function impChapterStats(ci) {
   const c = G.countries[ci], st = c.st || [], b = st.flatMap(impBasicsOf), all = c.a.map(n => G.answers[n]);
   const det = all.filter(a => !impStage1(a.f));
-  return {states: st.length, basics: b.length, basicsSeen: b.filter(a => REC[a.id]).length, basicsKnown: b.filter(a => { const r = REC[a.id]; return r && gotOnce(r); }).length,
+  return {states: st.length, basics: b.length, basicsSeen: b.filter(a => REC[a.id]).length, basicsKnown: b.filter(a => { const r = REC[a.id]; return r && r[5] < 0; }).length,
     det: det.length, detSeen: det.filter(a => REC[a.id]).length, known: all.filter(a => { const r = REC[a.id]; return r && r[5] < 0; }).length, total: all.length};
 }
 const impUnlocked = ci => ci === 0 || (S.impOpen || []).includes(ci) || (() => { const x = impChapterStats(ci - 1); return x.basicsSeen >= x.basics; })();
@@ -3238,8 +3238,8 @@ function impHome() {
       <div class="impchips">${states.map(nt => `<span class="chip" title="${esc(nt.yt)}">${esc(nt.n)}</span>`).join("")}</div>
       <div class="impsteps">
       ${step(1, true, les, "Watch the story", `${states.length} states on the timeline, one at a time · about ${Math.max(2, Math.round(states.length * .5))} min`, `<button class="btn ${les ? "sec" : ""}" data-do="impLesson" data-arg="${ci}">${les ? "Watch again" : "Watch"}</button>`)}
-      ${step(2, true, doneB, "Learn the basics", doneB ? "Where each one was and when it ended: all learned" : `Where each one was, and which century it ended · ${x.basicsSeen} of ${x.basics} learned`, doneB ? "" : `<button class="btn ${les ? "" : "sec"}" data-do="impLearn" data-arg="${ci}">Learn ${nb}</button>`)}
-      ${step(3, x.basicsKnown > 0, doneD, "Learn the details", doneD ? "Years, flags, capitals, founders, what came next: all learned" : nd ? `Years, flag, capital, founder, what came next · ${nd} ready now` : "Opens for each state once you know its basics", nd && !doneD ? `<button class="btn" data-do="impLearn" data-arg="${ci}">Learn ${nd}</button>` : "")}
+      ${step(2, true, doneB, "Learn the basics", doneB ? "Where each one was and when it began and ended: all learned" : `Where each one was, the year it began and the year it ended · ${x.basicsSeen} of ${x.basics} learned`, doneB ? "" : `<button class="btn ${les ? "" : "sec"}" data-do="impLearn" data-arg="${ci}">Learn ${nb}</button>`)}
+      ${step(3, x.basicsKnown > 0, doneD, "Learn the details", doneD ? "Flags, capitals, founders, what came next: all learned" : nd ? `Flag, capital, founder, what came next · ${nd} ready now` : "Opens for each state once its basics have stuck (after a review or two)", nd && !doneD ? `<button class="btn" data-do="impLearn" data-arg="${ci}">Learn ${nd}</button>` : "")}
       ${step(4, x.basicsSeen > 0, false, "Practise", "Spot them on old maps, and put them in order", `<span class="impbtns"><button class="btn sec" data-do="impQuiz" data-arg="${ci}">Who ruled here?</button><button class="btn sec" data-do="impOrder" data-arg="${ci}">Put in order</button></span>`)}
       </div></div>
     <div class="impmore"><button class="tnav" data-do="openTL">Open the timeline</button><button class="tnav" data-do="openBook">Passport book</button><button class="tnav" data-do="impQuiz" data-arg="all">Who ruled here? (all chapters)</button></div>
@@ -7804,7 +7804,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797339831";
+const SITE_BUILD = "1797341229";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -11036,7 +11036,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
     else if (!inside) openHome();
     let auto = null; try { auto = sessionStorage.getItem("terra-auto"); sessionStorage.removeItem("terra-auto"); } catch {}
     if (auto) setTimeout(() => { try { if (!play && !study) { if (auto[0] === "q") quickStart(+auto.slice(1)); else startStudy(null, auto === "rev"); } } catch {} }, 700); }, 0);
-  $("#hKnownOf").textContent = `of ${fmt(G.answers.length)} known`; $("#brandSub").textContent = T.sub; document.title = T.brand;
+  $("#hKnownOf").textContent = `of ${fmt(G.answers.filter(a => !a.x).length)} known`; $("#brandSub").textContent = T.sub; document.title = T.brand;
   $("#modeSel").value = GAME; $("#modeSel").onchange = e => setGame(e.target.value);
   S = docs.profile || {};
   S.medals ||= {}; S.ach ||= {}; S.quests ||= {}; S.runs ||= []; S.tour ||= {}; S.conq ||= {}; S.extra ||= {};
