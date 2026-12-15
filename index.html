@@ -3731,7 +3731,10 @@ function atlMapClick(n, e) {
   if (k == null && e) {   // clicked the sea: take the nearest place within a small radius (tiny islands)
     const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()), tol = VB.w * .025;
     let best = null, bd = tol;
-    G.nations.forEach((nt, i) => { const b = nt.b, dx = Math.max(b[0] - q.x, 0, q.x - b[2]), dy = Math.max(b[1] - q.y, 0, q.y - b[3]), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = i; } });
+    let ba = Infinity;   // skip whole-country parent outlines (e.g. the UK around England); when several boxes contain the click, the smallest wins
+    G.nations.forEach((nt, i) => { const b = nt.b; if (!b || nt.fs) return; const els = G.nations[pg.k].fs && EL[Object.values(nt.f)[0]]; if (els?.length && els.every(x => x.classList.contains("par"))) return; 
+      const dx = Math.max(b[0] - q.x, 0, q.x - b[2]), dy = Math.max(b[1] - q.y, 0, q.y - b[3]), d = Math.hypot(dx, dy), ar = (b[2] - b[0]) * (b[3] - b[1]);
+      if (d < bd || (d === bd && ar < ba)) { bd = d; ba = ar; best = i; } });
     k = best;
   }
   if (k == null) return;
@@ -7804,7 +7807,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797341500";
+const SITE_BUILD = "1797341697";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
