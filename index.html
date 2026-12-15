@@ -540,6 +540,28 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .impon{position:absolute;top:6px;left:8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:grid;place-items:center;font-weight:700;font-size:12px}
 .impof{height:34px;max-width:60px;border-radius:3px}.impores{margin:12px 0 4px;font-size:13.5px;line-height:1.6}
 .impre{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}.imprel{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.imprel .chip small{color:var(--mut)}
+/* Atlas home (15 Dec glow-up) */
+.atlstrip{display:flex;gap:16px;align-items:baseline;font-size:12px;color:var(--mut);margin:0 2px 10px}.atlstrip b{font-size:15px;margin-right:2px}.atlstrip .lnk{margin-left:auto;background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;text-decoration:underline}
+.atlpred{margin-top:12px}.atlpred summary{cursor:pointer;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}.atlpred .atlrows{margin-top:8px}
+.ah{display:flex;flex-direction:column;gap:12px}.ah .card{margin:0}
+.ah-hero{padding:18px 18px 14px;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--acct) 14%,var(--panel)),var(--panel) 60%)}
+.ah-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}.ah-nums div{display:flex;flex-direction:column;align-items:flex-start}
+.ah-nums b{font-size:34px;line-height:1;font-weight:700;letter-spacing:-.02em}.ah-nums span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+.ah-go{font-size:16px;padding:13px}.ah-sub{margin-top:9px;text-align:center}.ah-sub .lnk,.ah .lnk{background:none;border:0;padding:0;color:var(--acct);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
+.ah-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ah-sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ah-sp button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit;font-size:13px;text-align:left;transition:transform .12s,border-color .12s}
+.ah-sp button:hover{border-color:var(--acct);transform:translateY(-1px)}.ah-sp b{font-size:13px;min-width:24px;text-align:center;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--acct) 22%,transparent);color:var(--acct)}
+.ah-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ah-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;text-align:left;transition:border-color .12s,transform .12s}
+.ah-tile:hover:not(:disabled){border-color:color-mix(in srgb,#d9a35b 70%,var(--line));transform:translateY(-1px)}.ah-tile:disabled{opacity:.5;cursor:default}
+.ah-tile svg{width:22px;height:22px;fill:none;stroke:color-mix(in srgb,#d9a35b var(--cmix),var(--ink));stroke-width:1.7;margin-bottom:6px}.ah-tile.weak svg{stroke:color-mix(in srgb,#d64545 var(--cmix),var(--ink))}
+.ah-tile b{font-size:24px;line-height:1.1}.ah-tile b small{font-size:13px;color:var(--mut);font-weight:500}.ah-tile span{font-size:12px;color:var(--mut)}
+.ah-set summary{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;list-style:none;font-weight:600}.ah-set summary::-webkit-details-marker{display:none}
+.ah-set summary span::before{content:"";display:inline-block;width:6px;height:6px;border:solid var(--mut);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);margin-right:9px;transition:transform .15s;vertical-align:2px}.ah-set[open] summary span::before{transform:rotate(45deg)}
+.ah-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.ah-row select{max-width:62%}
+.ah-lab{margin:14px 0 6px;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}.ah-f .chip:not(.on){text-decoration:none}
+.atldrillhd.spd .spbar{display:block;height:4px;border-radius:4px;background:var(--line);margin-top:7px;overflow:hidden;width:180px;max-width:100%}.atldrillhd.spd .spbar i{display:block;height:100%;background:var(--acct);transition:width .3s}
 .fnote{margin-top:6px;font-size:12px}.fnote summary{cursor:pointer;color:var(--mut)}.fnote .note{min-height:44px;margin-top:4px}
 .fsnote{margin:10px 0 4px;padding:8px 10px;border-left:3px solid var(--pc,var(--accent));background:var(--panel2);border-radius:6px;font-size:13px;line-height:1.45;color:var(--ink)}.fsnote a{color:var(--acct)}
 #atlpins .apin circle{r:calc(var(--capr,1.4px) * 1.6);fill:#ffd166;stroke:#1b1b1b;stroke-width:1px;vector-effect:non-scaling-stroke}#atlpins .apin.rn circle{fill:#7ad7ff}
@@ -3211,12 +3233,13 @@ const fsNote = (nt, on) => nt.fs && on ? `<div class="fsnote"><b>${esc(nt.yt)}</
 const impCh = () => G.countries.filter(c => !c.hide);
 const impStage1 = f => (G.stage1 || ["loc", "beg", "end"]).includes(f);
 function impBasicsOf(k) { const nt = G.nations[k]; return (G.stage1 || ["loc", "beg", "end"]).filter(f => nt.f[f] != null).map(f => G.answers[nt.f[f]]); }
-const impBasicsKnown = k => impBasicsOf(k).every(a => { const r = REC[a.id]; return r && r[5] < 0; });   // graduated, not just right once: details come in a LATER session, never straight after
+const impStuck = r => r && r[5] < 0 && r[1] >= 2;   // graduated AND passed a later-day review (right-first-time facts graduate at once, so graduation alone isn't enough)
+const impBasicsKnown = k => impBasicsOf(k).every(a => impStuck(REC[a.id]));   // details come in a LATER session, never straight after
 const impFieldOn = (nt, f) => !nt.fs || impStage1(f) || !!REC[G.answers[nt.f[f]].id] || impBasicsKnown(G.nations.indexOf(nt));
 function impChapterStats(ci) {
   const c = G.countries[ci], st = c.st || [], b = st.flatMap(impBasicsOf), all = c.a.map(n => G.answers[n]);
   const det = all.filter(a => !impStage1(a.f));
-  return {states: st.length, basics: b.length, basicsSeen: b.filter(a => REC[a.id]).length, basicsKnown: b.filter(a => { const r = REC[a.id]; return r && r[5] < 0; }).length,
+  return {states: st.length, basics: b.length, basicsSeen: b.filter(a => REC[a.id]).length, basicsKnown: b.filter(a => impStuck(REC[a.id])).length,
     det: det.length, detSeen: det.filter(a => REC[a.id]).length, known: all.filter(a => { const r = REC[a.id]; return r && r[5] < 0; }).length, total: all.length};
 }
 const impUnlocked = ci => ci === 0 || (S.impOpen || []).includes(ci) || (() => { const x = impChapterStats(ci - 1); return x.basicsSeen >= x.basics; })();
@@ -3552,15 +3575,15 @@ function atlShow(n, keep, opt = {}) {   // open the passport page of the place t
   else if (opt.rev) {   // 15 Dec (Soham): reviews as a page = every LEARNED field of this place that's due, plus ones due in the next 3 days (pg.pull); unlearned fields stay off
     pg.fields = pg.fields.filter(f => REC[G.answers[nt.f[f]].id]);   // facts never learned don't show at all (not even written in)
     const now = Date.now(), endDay = dayStart(1), ahead = dayStart(4), due = new Set(), pull = new Set();
-    for (const f of pg.fields) { const r = REC[G.answers[nt.f[f]].id]; if (!r) continue; if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < endDay) due.add(f); else if (r[5] < 0 && r[0] < ahead) pull.add(f); }
-    due.add(G.answers[n].f); pg.blank = new Set([...due, ...pull]); pg.pull = pull; pg.rev = true;
+    for (const f of pg.fields) { const r = REC[G.answers[nt.f[f]].id]; if (!r) continue; if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < endDay) due.add(f); }
+    due.add(G.answers[n].f); pg.blank = due; pg.rev = true;   // 15 Dec (later): only what's actually due (no pulling in fields due in the next days)
   }
-  else { pg.blank = new Set(opt.all ? pg.fields : opt.only ? opt.only.filter(f => pg.fields.includes(f)) : [...atlDueSet(pg)]);
-    if (!opt.all && !opt.only) { const ahead = dayStart(4), pull = new Set(); for (const f of pg.fields) { const r = REC[G.answers[nt.f[f]].id]; if (r && !pg.blank.has(f) && (r[5] >= 0 || r[0] < ahead)) pull.add(f); } pull.forEach(f => pg.blank.add(f)); pg.pull = pull; } }
+  else pg.blank = new Set(opt.all ? pg.fields : opt.only ? opt.only.filter(f => pg.fields.includes(f)) : [...atlDueSet(pg)]);
   if (!pg.blank.size) pg.blank = new Set(pg.fields);
   if (!keep && opt.one) { pg.one = true; pg.blank = new Set([G.answers[n].f]); }
+  if (opt.speed) pg.speed = true;
   study.lastK = k;
-  if (!keep) { ring(null); flyTo(WORLD, 500); }
+  if (!keep) { ring(null); if (!opt.speed || atlMapF(pg)) flyTo(WORLD, 500); }
   render();
 }
 function atlDueSet(pg) {   // which of the page's cards are due (or new) right now
@@ -3612,13 +3635,13 @@ function atlRowHTML(pg, f) {
 function atlRender() {
   const s = study, pg = s.pg, nt = G.nations[pg.k], cn = counts(s.focus), due = atlDueSet(pg);
   const nNew = pg.fields.filter(f => !REC[G.answers[nt.f[f]].id]).length, B = pg.fields.filter(f => pg.blank.has(f));
-  let h = s.drill ? `<div class="atldrillhd"><div><div class="kick">Weak spots drill</div><b>${s.drill.q.length + 1} left</b><small class="mut"> · ${s.drill.right} right, ${s.drill.wrong} wrong so far</small></div><button class="btn sec" data-do="endStudy">Stop</button></div>`
-    : `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
-      <div${s.reviewsOnly ? ' style="opacity:.45"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>new facts</span></div><div><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>`;
+  let h = s.speed ? atlSpeedHd(s) : s.drill ? `<div class="atldrillhd"><div><div class="kick">Weak spots drill</div><b>${s.drill.q.length + 1} left</b><small class="mut"> · ${s.drill.right} right, ${s.drill.wrong} wrong so far</small></div><button class="btn sec" data-do="endStudy">Stop</button></div>`
+    : `<div class="atlstrip"><span><b class="c-due">${cn.due}</b> review</span><span><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b> learning</span>${s.reviewsOnly ? "" : `<span><b class="c-new">${cn.newLeft}</b> new</span>`}<button class="lnk" data-do="endStudy">End</button></div>`;
   if (pg.one) { const f = B[0], a = G.answers[nt.f[f]], res = pg.over[f] ?? pg.res[f];
     h += `<div class="ppage one" style="--pc:${atlCol(nt.cont)}"><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}</div><div class="atlq">${atlQ(nt, f, a)}</div><div class="atlrows">${atlRowHTML(pg, f)}</div>
-      ${!pg.checked ? `<div class="btns"><button class="btn" data-do="atlCheck">Check <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
+      ${!pg.checked ? `<div class="btns"><button class="btn" data-do="atlCheck">Check <kbd>↵</kbd></button>${s.speed ? "" : `<button class="btn sec" data-do="endStudy">End session</button>`}</div>
         <div class="mut tiny">${atlMapF(pg) === f ? (matchMedia("(pointer: coarse)").matches ? "Tap the country it is today. Zoom in with two fingers for small ones." : "Click the country it is today, then Enter.") : f === "ren" ? "Type today's name of each city. Enter moves on." : a.L ? "Enter after each one; Enter on an empty box checks. Careful: one that isn't right and the card is marked wrong." : f === "loc" ? matchMedia("(pointer: coarse)").matches ? "Tap the map. Zoom in with two fingers for small islands." : "Click the map, then Enter." : ""}</div>`
+      : s.speed ? `<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button><button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button></div>${res === 1 ? `<div class="mut tiny">Right · next one coming</div>` : `<div class="mut tiny">${res > 0 ? "Partly right" : "Missed"}: it comes back in a few cards. Click the mark to change it.</div>`}`
       : `<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button><button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button><button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}
         <div class="mut tiny">${res === 1 ? "" : res > 0 ? "Partly right: it comes back a bit sooner. " : "It comes back in a moment. "}Click the mark to change it.</div>
         <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc ?? nt.f[f]].id, nt.c, "Anything that helps you remember this place (saved automatically)")}`}</div>`;
@@ -3629,14 +3652,14 @@ function atlRender() {
       <div class="ppname">${esc(nt.n)}</div></div><button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button></div>
       ${s.fpop ? atlFieldsHTML() : ""}
       <div class="atlrows">${B.map(f => atlRowHTML(pg, f)).join("")}</div>
-      ${B.length < pg.fields.length ? `<div class="atlpreh">${pg.checked || s.drill ? "The rest of the page" : "Already on your page (you know these)"}</div><div class="atlrows pre">${pg.fields.filter(f => !pg.blank.has(f)).map(f => atlRowHTML(pg, f)).join("")}</div>` : ""}`;
-  if (!pg.checked) h += `<div class="btns" style="justify-content:center"><button class="btn" data-do="atlCheck">Check my page <kbd>⌘↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
+      ${B.length < pg.fields.length ? `<details class="atlpred" ${ATLPRE ? "open" : ""}><summary>${pg.checked || s.drill ? "The rest of the page" : "Already on your page"} <small class="mut">${pg.fields.length - B.length}</small></summary><div class="atlrows pre">${pg.fields.filter(f => !pg.blank.has(f)).map(f => atlRowHTML(pg, f)).join("")}</div></details>` : ""}`;
+  if (!pg.checked) h += `<div class="btns" style="justify-content:center"><button class="btn" data-do="atlCheck">Check my page <kbd>⌘↵</kbd></button></div>
       <div class="mut tiny" style="text-align:center">Enter moves to the next box. Leave anything you don't know blank.</div></div>`;
   else {
     const tot = B.reduce((t, f) => t + (pg.over[f] ?? pg.res[f]), 0), all = tot === B.length;
     h += `<div class="ppres ${all ? "all" : ""}">${all ? `<span class="ppstamp">Admitted</span>` : `<b>${Math.round(tot * 10) / 10} of ${B.length}</b> right`}
         <span class="mut tiny">Click ✓ / ✕ to correct a mark.${B.some(f => !due.has(f)) ? " Fields that weren't due only change if you got them wrong." : ""}</span></div>
-      <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}${impPreHTML(nt)}
+      <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button></div>${fsNote(nt, 1)}${impPreHTML(nt)}
       <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc].id, nt.c, "Anything that helps you remember this place (saved automatically)")}</div>`;
   }
   $("#pane").innerHTML = h;
@@ -3770,6 +3793,7 @@ function atlCheck() {
     else pg.res[f] = raw && rightFor(a, raw) ? 1 : 0;
   }
   pg.checked = true; s.shown = true; setTimeout(() => atlPins(pg), 0);
+  if (pg.speed) { const f0 = [...pg.blank][0]; if ((pg.over[f0] ?? pg.res[f0]) === 1) setTimeout(() => { if (study?.pg === pg && pg.checked) atlStamp(); }, 750); }
   if (pg.fields.includes("loc") && (!pg.one || pg.blank.has("loc") || !REC[G.answers[nt.f.loc].id] || !atlDueSet(pg).has("loc"))) { const n0 = nt.f.loc, v = windowFor(n0); if (nt.fs) { flyTo(fsView(nt), 600); ring(null); } else { EL[n0].forEach(e => e.classList.add("ask")); ring(n0, v); flyTo(v, 600); } }
   render();
 }
@@ -3795,9 +3819,11 @@ function atlStamp() {
   for (const f of pg.fields.filter(x => pg.blank.has(x))) {
     const n = nt.f[f], a = G.answers[n], res = pg.over[f] ?? pg.res[f], wasNew = !REC[a.id];
     if (D) { if (res === 1) D.right++; else { D.wrong++; D.q.splice(Math.min(3, D.q.length), 0, [n]); } }
-    const g = due.has(f) || pg.pull?.has(f) ? (res === 1 ? 3 : res > 0 ? 2 : 1) : (res === 0 ? 1 : 0);
+    const SP = s.speed; if (SP) { if (res === 1) SP.right++; else { SP.wrong++; SP.q.splice(Math.min(3, SP.q.length), 0, n); } }
+    const g = due.has(f) ? (res === 1 ? 3 : res > 0 ? 2 : 1) : (res === 0 ? 1 : 0);
     if (!g) continue;
-    const nr = schedule(REC[a.id], g); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
+    // 15 Dec (Soham, "A"): a NEW fact right first time is done for today (graduates to tomorrow); only misses come back in the session
+    const nr = wasNew && res === 1 ? [dayStart(1), 1, NEW_EASE, 1, 0, -1] : schedule(REC[a.id], g); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
   }
   markDirty("c" + nt.c, "log"); UNDO = [];
   document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
@@ -4145,6 +4171,67 @@ window.addEventListener("keydown", e => { if (e.target.classList?.contains("fhmy
 document.addEventListener("input", e => { if (!e.target.classList?.contains("fhin") || !study?.pg) return; (study.pg.fhv ||= {})[e.target.dataset.i] = e.target.value; });
 document.addEventListener("keydown", e => { if (!e.target.classList?.contains("fhin") || e.key !== "Enter" || e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopImmediatePropagation();
   const all = [...document.querySelectorAll("#pane .fhin, #pane .atlin")], i = all.indexOf(e.target); if (!all[i + 1] && study?.pg?.one) { if (!e.repeat) atlCheck(); return; } (all[i + 1] || e.target).focus(); }, true);
+
+/* ---- SPEED ROUNDS (15 Dec, Soham "D"): every due review of ONE kind of fact (all capitals, all languages...), one question at a time,
+   no zooming out between cards; right answers move on by themselves, misses come back 3 later. */
+function atlSpeedSets() {
+  const now = Date.now(), end = dayStart(1), m = {};
+  G.answers.forEach((a, n) => { if (!atlOn(n)) return; const r = REC[a.id]; if (!r) return;
+    if (r[5] < 0 ? r[0] < end : gotOnce(r) && r[0] <= now) (m[a.f] ||= []).push(n); });
+  return m;
+}
+function atlSpeed(f) {
+  const q = (atlSpeedSets()[f] || []).sort(() => Math.random() - .5); if (!q.length) return toastMsg("Nothing of that kind is due");
+  sel = null; UNDO = []; study = {focus: null, reviewsOnly: true, done: 0, n: null, shown: false, typed: null, speed: {f, q, right: 0, wrong: 0, tot: q.length}};
+  svg.classList.add("play"); $("#legend").hidden = true; setTabs(); nextStudy();
+}
+function atlSpeedNext() {
+  const d = study.speed;
+  if (!d.q.length) { const m = `${ATL_F[d.f]}: all clear · ${d.right} right, ${d.wrong} missed`; study.speed = null; study.pg = null; endStudy(); return toastMsg(m); }
+  atlShow(d.q.shift(), false, {one: true, speed: true});
+}
+function atlSpeedHd(s) {
+  const d = s.speed, left = d.q.length + 1, done = Math.max(0, d.tot - d.q.length - 1);
+  return `<div class="atldrillhd spd"><div><div class="kick">Speed round · ${esc(ATL_F[d.f])}</div><b>${left} left</b><small class="mut"> · ${d.right} right, ${d.wrong} missed</small>
+    <i class="spbar"><i style="width:${100 * Math.min(1, done / Math.max(1, d.tot))}%"></i></i></div><button class="btn sec" data-do="endStudy">Stop</button></div>`;
+}
+/* ---- ATLAS HOME (15 Dec glow-up): one hero with the numbers + Start, speed rounds, two tiles, everything else folded into Settings */
+function atlHome() {
+  const focus = S.settings.focus ?? null, c = counts(focus), c0 = counts(null), rev = c0.due + c0.rl, K = curCont();
+  const N = G.nations || [], stamped = N.filter(atlStamped).length, weak = atlWeak().length, sp = atlSpeedSets();
+  const spF = (G.fields || Object.keys(ATL_F)).filter(f => sp[f]?.length);
+  const label = focus === "*" ? "the whole atlas" : focus != null ? grp(focus).name : G.conts[K].name;
+  const todo = c.newLeft + c.lrn + c.due, goalDone = c.newLeft === 0 && c.newAvail > 0;
+  const opts = [`<option value="">${esc(G.conts[K].name)} (current continent)</option>`, `<option value="*" ${focus === "*" ? "selected" : ""}>Whole atlas, no daily limit</option>`]
+    .concat((G.regs || []).map((r, ri) => `<option value="R${ri}" ${focus === "R" + ri ? "selected" : ""}>Region: ${esc(r.name)}</option>`))
+    .concat(G.countries.map((cc, i) => [i, cc]).filter(([, cc]) => !cc.hide).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)}</option>`)).join("");
+  const o = atlOff();
+  $("#pane").innerHTML = `<div class="ah">
+  <div class="card ah-hero"><div class="kick">Atlas · today</div>
+    <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
+    <button class="btn wide ah-go" id="go" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn new places") : "All done for now"}</button>
+    <div class="ah-sub mut tiny">New facts from <b>${esc(label)}</b> · <button class="lnk" data-do="ahSet">change</button>${goalDone ? ` · <button class="lnk" data-do="more" data-arg="10">+10 new</button>` : ""}</div></div>
+  <div class="card ah-speed"><div class="ah-h"><div class="kick">Speed rounds</div><span class="mut tiny">${spF.length ? "One kind of fact at a time" : ""}</span></div>
+    ${spF.length ? `<div class="ah-sp">${spF.map(f => `<button data-do="atlSpeed" data-arg="${f}"><span>${esc(ATL_F[f])}</span><b>${sp[f].length}</b></button>`).join("")}</div>`
+      : `<div class="mut tiny">Nothing due. Reviews show up here grouped by kind, so you can clear all your capitals in one go.</div>`}</div>
+  <div class="ah-two">
+    <button class="ah-tile" data-do="openBook"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg><b>${stamped}<small>/${N.length}</small></b><span>Passport book</span></button>
+    <button class="ah-tile weak" data-do="atlDrill" ${weak ? "" : "disabled"}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><b>${weak}</b><span>Weak spots</span></button>
+  </div>
+  <details class="card ah-set" id="ahset" ${AHSET ? "open" : ""}><summary><span>Settings</span><small class="mut">${(G.fields || []).filter(f => ATL_F[f] && !o.has(f)).length} fields on · ${(S.settings.atlRev || "page") === "page" ? "reviews as pages" : "one question at a time"}</small></summary>
+    <div class="ah-row"><span class="mut tiny">New facts from</span><select id="focus">${opts}</select></div>
+    <div class="ah-row"><span class="mut tiny">Continent</span><select id="contpick">${G.conts.map((k, i) => `<option value="${i}" ${i === K ? "selected" : ""}>${esc(k.name)} · ${fmt(contStats(i).known)}/${fmt(contStats(i).total)}</option>`).join("")}</select></div>
+    <div class="ah-lab mut tiny">Reviews come up as</div><div class="atlfs">${[["page", "The place's page"], ["one", "One question at a time"]].map(([k, l]) => `<button class="chip ${(S.settings.atlRev || "page") === k ? "on" : ""}" data-do="atlRevMode" data-arg="${k}">${l}</button>`).join("")}</div>
+    <div class="ah-lab mut tiny">Fields (off = never asked)</div><div class="atlfs ah-f">${(G.fields || Object.keys(ATL_F)).filter(f => ATL_F[f]).map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}">${ATL_F[f]}</button>`).join("")}</div>
+    <div class="ah-lab mut tiny">How it works</div><div class="mut tiny">Each place has a passport page and every field on it is remembered on its own. New places come as a whole page; reviews bring back only what's due. A new fact you get right first time is done until tomorrow; misses come back in the session.</div>
+  </details></div>`;
+  $("#go").onclick = () => startStudy(focus);
+  $("#ahset").ontoggle = e => { AHSET = e.target.open; };
+  $("#contpick").onchange = e => ACT.setCont(e.target.value);
+  $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "*" || v[0] === "R" ? v : +v; if (v[0] === "R") flyTo(G.regs[+v.slice(1)].view); markDirty("profile"); render(); };
+}
+let AHSET = false, ATLPRE = false;
+document.addEventListener("toggle", e => { if (e.target.classList?.contains("atlpred")) ATLPRE = e.target.open; }, true);
 // ---- passport book + the place's hub page
 function atlBookBtn() {
   const N = G.nations || [], n = N.filter(atlStamped).length;
@@ -4235,7 +4322,7 @@ document.addEventListener("keydown", e => {   // on a passport page: Cmd/Ctrl+En
   else if (study.pg.checked && !inField && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) atlStamp(); }
   else if (!study.pg.checked && !inField) { if (document.activeElement?.tagName === "BUTTON") return; e.preventDefault(); e.stopPropagation(); if (study.pg.one && !e.repeat && study.pg.pick.loc != null) atlCheck(); }
 }, true);
-setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill,
+setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill, atlSpeed, ahSet: () => { AHSET = true; render(); setTimeout(() => $("#ahset")?.scrollIntoView({behavior: "smooth", block: "start"}), 50); },
   atlTest: f => { const pg = study?.pg; if (!pg || pg.checked) return; pg.blank.add(f); render(); },
   atlFieldsPop: () => { study.fpop = !study.fpop; render(); },
   bookCont: c => { BOOK.cont = c; renderBook(); }, bookB: b => { BOOK.b = +b; renderBook(); },
@@ -4408,6 +4495,7 @@ function segBar(k, total) {
 /* ---------------- study home */
 function renderStudyHome() {
   if (IMPG) return impHome();
+  if (ATLAS0) return atlHome();
   const focus = S.settings.focus ?? null, c = counts(focus);
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
@@ -4487,6 +4575,7 @@ function undoGrade() {
 }
 function nextStudy() {
   if (ATLG && study.drill) return atlDrillNext();
+  if (ATLG && study.speed) return atlSpeedNext();
   let n = nextCard(study.focus, study.reviewsOnly);
   if (ATLG && n != null) n = atlMix(n);
   showStudy(n);
@@ -7807,7 +7896,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797341697";
+const SITE_BUILD = "1797372908";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
