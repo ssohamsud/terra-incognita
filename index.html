@@ -3064,7 +3064,7 @@ const atlCol = c => ATL_COL[c] || "#8a6a3c";
 const atlKnown = v => v === 2 || v === 3;
 let ATLIMG = null;
 if (ATLG) fetch("atlasimg.json").then(r => r.json()).then(d => { ATLIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => {});
-let BOOK = {cont: "All", filt: "all", sort: "az", terr: true}, DOSS = null, ATLFLAG = null;
+let BOOK = {cont: "All", filt: "all", sort: "az", terr: true, b: 1}, DOSS = null, ATLFLAG = null;
 function atlFlags() { if (FLAGIMG || ATLFLAG) return; ATLFLAG = fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => { ATLFLAG = null; }); }
 if (ATLG) setTimeout(atlFlags, 800);
 const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}">` : FLAGIMG?.[code] ? flagImg(code, cls) : ""; };
@@ -3143,6 +3143,12 @@ function atlShow(n, keep, opt = {}) {   // open the passport page of the place t
   study.pg = keep && old && old.k === k ? {...old, fields: atlFields(nt)} : {k, fields: atlFields(nt), v: {}, got: {}, pick: {}, checked: false, res: {}, over: {}};
   const pg = study.pg;   // only what's due (or new) is blank; what you already know is written in, faded (click "test me" to cover it)
   if (keep && old?.blank) pg.blank = new Set([...old.blank].filter(f => pg.fields.includes(f)));
+  else if (opt.rev) {   // 15 Dec (Soham): reviews as a page = every LEARNED field of this place that's due, plus ones due in the next 3 days (pg.pull); unlearned fields stay off
+    pg.fields = pg.fields.filter(f => REC[G.answers[nt.f[f]].id]);   // facts never learned don't show at all (not even written in)
+    const now = Date.now(), endDay = dayStart(1), ahead = dayStart(4), due = new Set(), pull = new Set();
+    for (const f of pg.fields) { const r = REC[G.answers[nt.f[f]].id]; if (!r) continue; if (r[5] >= 0 ? r[0] <= now + 20 * MIN : r[0] < endDay) due.add(f); else if (r[5] < 0 && r[0] < ahead) pull.add(f); }
+    due.add(G.answers[n].f); pg.blank = new Set([...due, ...pull]); pg.pull = pull; pg.rev = true;
+  }
   else pg.blank = new Set(opt.all ? pg.fields : opt.only ? opt.only.filter(f => pg.fields.includes(f)) : [...atlDueSet(pg)]);
   if (!pg.blank.size) pg.blank = new Set(pg.fields);
   if (!keep && opt.one) { pg.one = true; pg.blank = new Set([G.answers[n].f]); }
@@ -3367,7 +3373,7 @@ function atlStamp() {
   for (const f of pg.fields.filter(x => pg.blank.has(x))) {
     const n = nt.f[f], a = G.answers[n], res = pg.over[f] ?? pg.res[f], wasNew = !REC[a.id];
     if (D) { if (res === 1) D.right++; else { D.wrong++; D.q.splice(Math.min(3, D.q.length), 0, [n]); } }
-    const g = due.has(f) ? (res === 1 ? 3 : res > 0 ? 2 : 1) : (res === 0 ? 1 : 0);
+    const g = due.has(f) || pg.pull?.has(f) ? (res === 1 ? 3 : res > 0 ? 2 : 1) : (res === 0 ? 1 : 0);
     if (!g) continue;
     const nr = schedule(REC[a.id], g); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
   }
@@ -3723,7 +3729,11 @@ function atlBookBtn() {
   return `<button class="ppbtn" data-do="openBook"><span class="ppico"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg></span>
     <span><b>Passport book</b><small>${n} of ${N.length} stamped · every place's page</small></span></button>
     ${(() => { const w = atlWeak().length; return `<button class="ppbtn weak" data-do="atlDrill" ${w ? "" : "disabled"}><span class="ppico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg></span>
-    <span><b>Weak spots drill</b><small>${w ? `${w} fact${w === 1 ? "" : "s"} you keep missing, one at a time` : "Nothing yet: misses collect here"}</small></span></button>`; })()}${atlFieldsHTML()}`;
+    <span><b>Weak spots drill</b><small>${w ? `${w} fact${w === 1 ? "" : "s"} you keep missing, one at a time` : "Nothing yet: misses collect here"}</small></span></button>`; })()}
+    ${(() => { const gi = G.countries.findIndex(c => /^Former states/.test(c.name)); return gi < 0 ? "" : `<button class="ppbtn" data-do="atlBook2" data-arg="${gi}"><span class="ppico"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+    <span><b>Book 2: Former states</b><small>${G.nations.filter(x => x.fs).length} states of the past · learn them now</small></span></button>`; })()}
+    <div class="card atlfcard"><div class="kick">Reviews</div><div class="atlfs">${[["page", "Whole passport page"], ["one", "One question at a time"]].map(([k, l]) => `<button class="chip ${(S.settings.atlRev || "page") === k ? "on" : ""}" data-do="atlRevMode" data-arg="${k}">${l}</button>`).join("")}</div>
+    <div class="mut tiny" style="margin-top:6px">${(S.settings.atlRev || "page") === "page" ? "A place's due facts come up together on its page (plus any due in the next 3 days). Facts you haven't learned stay off." : "Each due fact on its own, hopping between places."}</div></div>${atlFieldsHTML()}`;
 }
 function openBook() {
   if (play) return;
@@ -3746,11 +3756,12 @@ function renderBook() {
   const isTerr = nt => !!(nt.kind && nt.kind !== "Country") || !!nt.f.sov;
   const SORTS = {az: (a, b) => N[a].n.localeCompare(N[b].n), pop: (a, b) => (N[b].popn ?? -1) - (N[a].popn ?? -1), small: (a, b) => (N[a].popn ?? 1e12) - (N[b].popn ?? 1e12),
     most: (a, b) => D[b] / F[b].length - D[a] / F[a].length || SORTS.az(a, b), least: (a, b) => D[a] / F[a].length - D[b] / F[b].length || SORTS.az(a, b)};
-  const list = N.map((_, k) => k).filter(k => ok(k) && (BOOK.terr || !isTerr(N[k]))).sort(SORTS[BOOK.sort] || SORTS.az);
+  const list = N.map((_, k) => k).filter(k => ok(k) && (BOOK.b === 2 ? N[k].fs : !N[k].fs && (BOOK.terr || !isTerr(N[k])))).sort(SORTS[BOOK.sort] || SORTS.az);
   v.innerHTML = `<div class="ppin"><div class="pphead"><div><div class="kick">Atlas</div><h2>Passport book</h2>
       <div class="mut tiny">One page per place. Open one to see everything about it; a stamp means you know every switched-on field.</div></div>
       <div class="ppsum"><b>${stamped}</b><span>of ${real.length} stamped</span><i class="psbar big"><i style="width:${(100 * stamped / Math.max(1, real.length)).toFixed(1)}%"></i></i></div>
       <button class="tnav" data-do="closeBook">Close</button></div>
+    <div class="ppchips">${[[1, "Book 1 · Places"], [2, "Book 2 · Former states"]].map(([b, l]) => `<button class="chip ${BOOK.b === b ? "on" : ""}" data-do="bookB" data-arg="${b}">${l}</button>`).join("")}</div>
     <div class="ppchips">${["All", ...conts].map(c => `<button class="chip ${BOOK.cont === c ? "on" : ""}" data-do="bookCont" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}<span style="flex:1"></span>
       ${[["all", "Everything"], ["done", "Stamped"], ["prog", "In progress"], ["none", "Not started"]].map(([k, l]) => `<button class="chip ${BOOK.filt === k ? "on" : ""}" data-do="bookFilt" data-arg="${k}">${l}</button>`).join("")}</div>
     <div class="ppchips"><span class="mut tiny">Sort</span>${[["az", "A to Z"], ["pop", "Biggest population"], ["small", "Smallest population"], ["most", "Most known"], ["least", "Least known"]].map(([k, l]) => `<button class="chip ${BOOK.sort === k ? "on" : ""}" data-do="bookSort" data-arg="${k}">${l}</button>`).join("")}
@@ -3805,7 +3816,8 @@ document.addEventListener("keydown", e => {   // on a passport page: Cmd/Ctrl+En
 setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill,
   atlTest: f => { const pg = study?.pg; if (!pg || pg.checked) return; pg.blank.add(f); render(); },
   atlFieldsPop: () => { study.fpop = !study.fpop; render(); },
-  bookCont: c => { BOOK.cont = c; renderBook(); }, bookSort: k => { BOOK.sort = k; renderBook(); }, bookTerr: () => { BOOK.terr = !BOOK.terr; renderBook(); }, bookFilt: f => { BOOK.filt = f; renderBook(); }}), 0);
+  bookCont: c => { BOOK.cont = c; renderBook(); }, bookB: b => { BOOK.b = +b; renderBook(); },
+  atlBook2: gi => { startStudy(+gi); }, atlRevMode: m => { S.settings.atlRev = m; markDirty("profile"); render(); }, bookSort: k => { BOOK.sort = k; renderBook(); }, bookTerr: () => { BOOK.terr = !BOOK.terr; renderBook(); }, bookFilt: f => { BOOK.filt = f; renderBook(); }}), 0);
 
 /* Outlines map, level of detail: outlines.svg is light; once you zoom in, every path on screen gets its full-detail version
    from outlinesfine.json ({d: [...], b: [[x0,y0,x1,y1]...]} in the same order as the #land paths); zooming back out restores the light ones. */
@@ -4056,7 +4068,7 @@ function nextStudy() {
   showStudy(n);
 }
 function showStudy(n) {
-  if (ATLG && n != null) return study?.fh ? fhShow(n) : atlShow(n, false, {one: !!REC[G.answers[n].id]});   // learned before = one question; new = the whole page
+  if (ATLG && n != null) return study?.fh ? fhShow(n) : atlShow(n, false, REC[G.answers[n].id] ? (S.settings.atlRev === "one" ? {one: true} : {rev: true}) : {});   // learned before = a review page (or one question, by setting); new = the whole page
   st.forEach((_, i) => EL[i].forEach(e => e.setAttribute("class", baseCls(e))));
   if (n == null) { ring(null); study.n = null; render(); return; }
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
@@ -7371,7 +7383,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797296205";
+const SITE_BUILD = "1797296632";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
