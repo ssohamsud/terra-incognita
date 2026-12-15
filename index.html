@@ -472,6 +472,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .ppstamp{display:inline-block;border:3px double #2f9e68;color:color-mix(in srgb,#2f9e68 var(--cmix),var(--ink));font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:4px 14px;border-radius:8px;transform:rotate(-6deg);animation:ppst .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes ppst{from{transform:scale(2.2) rotate(-14deg);opacity:0}to{transform:rotate(-6deg);opacity:1}}
 .dsr.off{opacity:.5}
+.fsnote{margin:10px 0 4px;padding:8px 10px;border-left:3px solid var(--pc,var(--accent));background:var(--panel2);border-radius:6px;font-size:13px;line-height:1.45;color:var(--ink)}.fsnote a{color:var(--acct)}
 #atlpins .apin circle{r:calc(var(--capr,1.4px) * 1.6);fill:#ffd166;stroke:#1b1b1b;stroke-width:1px;vector-effect:non-scaling-stroke}#atlpins .apin.rn circle{fill:#7ad7ff}
 #atlpins text{font:700 calc(var(--capr,1.4px) * 3.4) var(--sans,Inter);fill:#fff;stroke:#111;stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;transform:translate(calc(var(--capr,1.4px) * 2.6),calc(var(--capr,1.4px) * 1.8));pointer-events:none}
 #atlpins{pointer-events:none}
@@ -3053,9 +3054,9 @@ async function loadMap() {
    answers = one SRS card per (place, field): f in G.fields (loc flag out sov cap city pop cur lang high bord iso tel).
    Study = a whole page at a time: every switched-on field of that place, filled in together, then each field's card is graded on its own.
    Fields can be switched off (S.settings.atlOff): they then don't show up, don't count for stamps and never come due. */
-const ATL_F = {loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", pop: "Population", cur: "Currency",
+const ATL_F = {loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", pop: "Population", cur: "Currency",
   lang: "Languages", high: "Highest point", bord: "Borders", iso: "ISO code", tel: "Dialling code"};
-const ATL_HOW = {loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", cap: "", city: "", pop: "roughly: 25% either way is right",
+const ATL_HOW = {loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", end: "year it ended: 1 either way is right", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", cap: "", city: "", pop: "roughly: 25% either way is right",
   cur: "", lang: "Enter after each", high: "name it", bord: "Enter after each", iso: "3 letters", tel: "+code"};
 const ATL_SOV = {"belongs to": "Belongs to", "recognised as part of": "Recognised as part of", "claimed by": "Claimed by", "controlled by": "Controlled by", "run by": "Run by", "part of": "Part of"};
 const ATL_COL = {Europe: "#3d6fd1", Asia: "#c0392b", Africa: "#d68a1c", "North America": "#2e8b57", "South America": "#8e44ad", Oceania: "#1a9aa3", Antarctica: "#6b7c93"};
@@ -3111,7 +3112,7 @@ function atlTel(raw) { return String(raw).replace(/[^0-9]/g, ""); }
 function atlPick(seedStr, list, k) { let h = 0; for (const ch of seedStr) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const out = []; const pool = [...list];
   while (out.length < k && pool.length) { h = (h * 1103515245 + 12345) >>> 0; out.push(pool.splice(h % pool.length, 1)[0]); } return out; }
 function atlChoices(k, f) {   // the right one + 5 look-alikes (same continent first), in a fixed order per page
-  const nt = G.nations[k], has = x => G.nations[x].f[f] != null && x !== k;
+  const nt = G.nations[k], has = x => G.nations[x].f[f] != null && x !== k && !G.nations[x].fs === !nt.fs;   // former states' flags only among each other
   const same = G.nations.map((_, i) => i).filter(i => has(i) && G.nations[i].cont === nt.cont), rest = G.nations.map((_, i) => i).filter(i => has(i) && G.nations[i].cont !== nt.cont);
   const dec = atlPick(nt.code + f + "a", same, 5); if (dec.length < 5) dec.push(...atlPick(nt.code + f + "b", rest, 5 - dec.length));
   return atlPick(nt.code + f + "c", [k, ...dec], 6);
@@ -3119,14 +3120,16 @@ function atlChoices(k, f) {   // the right one + 5 look-alikes (same continent f
 /* 13 Dec (Soham): a review is ONE question ("What is the currency of Peru?"), never the whole page, so nothing unlearned is asked.
    pg.one = true: only that card's field is blank, shown and graded. The full page is for new facts, the drill and "Fill in this page now". */
 const ATL_SOVQ = {"belongs to": "Which country does % belong to?", "recognised as part of": "Which country is % recognised as part of?", "claimed by": "Who claims %?", "controlled by": "Who controls %?", "run by": "Who runs %?", "part of": "Which country is % part of?"};
-const ATL_Q = {loc: "Where is %?", flag: "Which is the flag of %?", out: "Which is the outline of %?", fh: "Whose flags were these, in the history of %?", ind: "When did % become independent?",
+const ATL_Q = {loc: "Where is %?", flag: "Which is the flag of %?", out: "Which is the outline of %?", fh: "Whose flags were these, in the history of %?", ind: "When did % become independent?", end: "When did % come to an end?", fnd: "Who founded %?",
   cap: "What is the capital of %?", fcap: "What were the former capitals of %?", ren: "What are these cities in % called today?", city: "What is the biggest city in %?", pop: "What is the population of %?", cur: "What is the currency of %?", lang: "What are the main languages of %?",
   high: "What is the highest point in %?", bord: "Which places border %?", iso: "What is the 3-letter ISO code of %?", tel: "What is the dialling code of %?"};
 function atlQ(nt, f, a) {
   if (f === "oldn") return `Which ${nt.kind && !/^country/i.test(nt.kind) ? "place" : "country"} used to be called <b>${a.L.map(x => esc(x[0])).join("</b>, or <b>")}</b>?`;
   if (f === "fcap" && a.any1) return `Name a former capital of <b>${esc(nt.n)}</b>`;
   const q = f === "sov" ? ATL_SOVQ[a.t] || ATL_SOVQ["belongs to"] : f === "cap" && a.t === "main town" ? "What is the main town of %?" : ATL_Q[f];
-  const [x, y] = q.split("%"); return `${esc(x)}<b>${esc(nt.n)}</b>${esc(y)}`; }
+  if (nt.fs && f === "loc") return `Where was <b>${esc(nt.n)}</b> based? <span class="mut">Click the country its heart is in today.</span>`;
+  const [x, y] = (nt.fs ? q.replace(" is ", " was ") : q).split("%"); return `${esc(x)}<b>${esc(nt.n)}</b>${esc(y)}`; }
+const fsNote = (nt, on) => nt.fs && on ? `<div class="fsnote"><b>${esc(nt.yt)}</b> · ${esc(nt.note)} <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(nt.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a></div>` : "";
 function atlMix(n) {   // reviews hop between places: of the cards as urgent as n, take one from a different place than the last question
   const r0 = REC[G.answers[n].id], now = Date.now(), endDay = dayStart(1); if (!r0 || G.answers[n].k !== study.lastK) return n;
   const lrn = r0[5] >= 0, ro = study.reviewsOnly, pool = study.focus != null ? grp(study.focus).a : G.answers.map((_, i) => i);
@@ -3199,7 +3202,7 @@ function atlRender() {
     h += `<div class="ppage one" style="--pc:${atlCol(nt.cont)}"><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}</div><div class="atlq">${atlQ(nt, f, a)}</div><div class="atlrows">${atlRowHTML(pg, f)}</div>
       ${!pg.checked ? `<div class="btns"><button class="btn" data-do="atlCheck">Check <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
         <div class="mut tiny">${atlMapF(pg) === f ? (matchMedia("(pointer: coarse)").matches ? "Tap the country it is today. Zoom in with two fingers for small ones." : "Click the country it is today, then Enter.") : f === "ren" ? "Type today's name of each city. Enter moves on." : a.L ? "Enter after each one; Enter on an empty box checks. Careful: one that isn't right and the card is marked wrong." : f === "loc" ? matchMedia("(pointer: coarse)").matches ? "Tap the map. Zoom in with two fingers for small islands." : "Click the map, then Enter." : ""}</div>`
-      : `<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button><button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button><button class="btn sec" data-do="endStudy">End session</button></div>
+      : `<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button><button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button><button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}
         <div class="mut tiny">${res === 1 ? "" : res > 0 ? "Partly right: it comes back a bit sooner. " : "It comes back in a moment. "}Click the mark to change it.</div>
         <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc ?? nt.f[f]].id, nt.c, "Anything that helps you remember this place (saved automatically)")}`}</div>`;
     $("#pane").innerHTML = h; if (!pg.checked) atlWirePage(); else $("#pane").focus({preventScroll: true});
@@ -3216,7 +3219,7 @@ function atlRender() {
     const tot = B.reduce((t, f) => t + (pg.over[f] ?? pg.res[f]), 0), all = tot === B.length;
     h += `<div class="ppres ${all ? "all" : ""}">${all ? `<span class="ppstamp">Admitted</span>` : `<b>${Math.round(tot * 10) / 10} of ${B.length}</b> right`}
         <span class="mut tiny">Click ✓ / ✕ to correct a mark.${B.some(f => !due.has(f)) ? " Fields that weren't due only change if you got them wrong." : ""}</span></div>
-      <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>
+      <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button><button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}
       <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc].id, nt.c, "Anything that helps you remember this place (saved automatically)")}</div>`;
   }
   $("#pane").innerHTML = h;
@@ -3248,7 +3251,7 @@ function atlNames(f) {   // every accepted spelling -> the name it belongs to
   const m = new Map(), soft = new Set(), add = (k, n) => { if (k && !m.has(k)) m.set(k, n); };
   for (const [k, n] of atlSugPool(f)) add(k, n);
   if (f === "fcap") G.nations.forEach(nt => { const a = G.answers[nt.f.cap]; if (a && a.t === "capital") { a.n.split(/,\s*| \/ /).forEach(x => add(strip(norm(x)), x)); a.ti.forEach(([t, v]) => t === "s" && add(v, a.n.split(/,\s*| \/ /)[0])); } });
-  if (f === "bord") G.nations.forEach(nt => { const a = G.answers[nt.f.loc]; if (nt.extra) soft.add(nt.n); a?.ti.forEach(([t, v]) => t === "s" && add(v, nt.n)); });
+  if (f === "bord") G.nations.forEach(nt => { const a = G.answers[nt.f.loc]; if (nt.extra || nt.fs) soft.add(nt.n); a?.ti.forEach(([t, v]) => t === "s" && add(v, nt.n)); });
   G.answers.forEach(a => { if (a.f === f && a.L) a.L.forEach(x => x[1].forEach(k => add(k, x[0]))); });
   return ATLNAMES[f] = {m, soft};
 }
@@ -3315,9 +3318,10 @@ function atlMapClick(n, e) {
     k = best;
   }
   if (k == null) return;
+  const hl = Object.values(G.nations[k].f)[0], ntp = G.nations[pg.k]; if (ntp.fs && k === ntp.home) k = pg.k;   // former state: its home country counts
   pg.pick.loc = k;
   document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
-  const f0 = Object.values(G.nations[k].f)[0]; EL[f0]?.forEach(x => x.classList.add("atlpk"));
+  EL[hl]?.forEach(x => x.classList.add("atlpk"));
   const row = document.querySelector(`#pane .atlrow[data-f="${atlMapF(pg)}"] .atlb`); if (row) row.innerHTML = `<span class="mut">Spot picked: click again to change</span>`;
 }
 function atlChoose(arg) { const pg = study?.pg; if (!pg || pg.checked) return; const [f, i] = arg.split(":"); pg.pick[f] = +i; document.querySelectorAll(`#pane .atlrow[data-f="${f}"] .atlch button`).forEach(b => b.classList.toggle("on", b.dataset.arg === arg)); if (pg.one) atlCheck(); }
@@ -3333,12 +3337,12 @@ function atlCheck() {
     else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = a.any1 ? Math.min(1, got) : req ? got / req : 1; pg.res[f] = pg.mine?.[f] ? 0 : part >= 1 ? 1 : part >= .6 ? .5 : 0; }
     else if (f === "pop") { const x = atlNum(raw), v = a.num; pg.res[f] = x == null ? 0 : v === 0 ? (x === 0 ? 1 : 0) : (x / v <= 1.25 && x / v >= .8 ? 1 : x / v <= 1.6 && x / v >= .6 ? .5 : 0); }
     else if (f === "fh") { pg.fhr = {}; let t = 0; for (const i of a.rows) { const r = nt.fh[i], v = (pg.fhv?.[i] || "").trim(); const sc = !v ? 0 : fhRowOK(nt, r, v, a.id + i); pg.fhr[i] = sc; t += sc; } const m = t / a.rows.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
-    else if (f === "ind") { const y = parseInt(raw.replace(/[^\d-]/g, ""), 10), d = isNaN(y) ? 1e9 : Math.min(...(a.yrs || [a.num]).map(v => Math.abs(v - y))); pg.res[f] = d <= 1 ? 1 : d <= 5 ? .5 : 0; }
+    else if (f === "ind" || f === "end") { const y = parseInt(raw.replace(/[^\d-]/g, ""), 10), d = isNaN(y) ? 1e9 : Math.min(...(a.yrs || [a.num]).map(v => Math.abs(v - y))); pg.res[f] = d <= 1 ? 1 : d <= 5 ? .5 : 0; }
     else if (f === "tel") pg.res[f] = raw && a.ti.some(t => t[1] === atlTel(raw)) ? 1 : 0;
     else pg.res[f] = raw && rightFor(a, raw) ? 1 : 0;
   }
   pg.checked = true; s.shown = true; setTimeout(() => atlPins(pg), 0);
-  if (pg.fields.includes("loc") && (!pg.one || pg.blank.has("loc") || !REC[G.answers[nt.f.loc].id] || !atlDueSet(pg).has("loc"))) { const n0 = nt.f.loc, v = windowFor(n0); EL[n0].forEach(e => e.classList.add("ask")); ring(n0, v); flyTo(v, 600); }
+  if (pg.fields.includes("loc") && (!pg.one || pg.blank.has("loc") || !REC[G.answers[nt.f.loc].id] || !atlDueSet(pg).has("loc"))) { const n0 = nt.f.loc, v = windowFor(n0); (EL[n0].length || !nt.fs ? EL[n0] : EL[G.nations[nt.home].f.loc]).forEach(e => e.classList.add("ask")); ring(n0, v); flyTo(v, 600); }
   render();
 }
 function atlRenOK(r, raw) {   // today's name of a renamed city: exact, or 1-2 typos on longer names
@@ -3775,7 +3779,7 @@ function renderDossier() {
   d.hidden = false;
   d.innerHTML = `<div class="dsbox" style="--pc:${atlCol(nt.cont)}"><button class="dsx tnav" data-do="closeDossier" aria-label="Close">&#10005;</button>
     <div class="dstop"><div class="dsvis">${atlSil(nt.code, "dssil") || atlFlag(nt.code, "dsflag")}</div>
-      <div style="flex:1"><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)} · ${esc(G.countries[nt.c]?.name || "")}</div><h2>${esc(nt.n)}</h2>
+      <div style="flex:1"><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)} · ${esc(G.countries[nt.c]?.name || "")}</div><h2>${esc(nt.n)}</h2>${fsNote(nt, 1)}
       <div class="mut">${k} of ${f.length} fields known</div>
       ${done ? `<div class="dsstamp">Admitted</div>` : `<i class="psbar big"><i style="width:${(100 * k / Math.max(1, f.length)).toFixed(0)}%"></i></i>`}</div></div>
     <div class="dsrows">${all.map(x => `<div class="dsr ${atlKnown(V[nt.f[x]]) ? "k" : ""} ${on.has(x) ? "" : "off"}"><span class="dsl">${esc(lab(x))}${on.has(x) ? "" : "<small>switched off</small>"}</span><span class="dsv">${atlValHTML(nt, x)}</span>${on.has(x) ? pill(V[nt.f[x]] || 0) : "<span></span>"}</div>`).join("")}
@@ -7367,7 +7371,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797295227";
+const SITE_BUILD = "1797296205";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
