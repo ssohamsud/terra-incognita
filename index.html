@@ -450,7 +450,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .fhim{width:84px;height:56px;object-fit:contain;flex:none;border-radius:3px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.fhph{display:inline-block}
 .fhbig{display:flex;justify-content:center;margin:8px 0 12px}.fhq{width:min(100%,320px);max-height:230px;object-fit:contain;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .ppbtn.fh{margin-top:8px}.ppbtn.fh .ppico{background:color-mix(in srgb,#d9a35b 25%,transparent);color:color-mix(in srgb,#d9a35b var(--cmix),var(--ink))}
-.atlfcard{margin-top:10px;padding:12px 14px}.atlfs{display:flex;flex-wrap:wrap;gap:6px}.atlfs .chip{font-size:12px}.atlfs .chip:not(.on){opacity:.55;text-decoration:line-through}
+.atlfcard{margin-top:10px;padding:12px 14px}.atlfs{display:flex;flex-wrap:wrap;gap:6px}.atlfs .chip{font-size:12px}.atlfs .chip:not(.on){opacity:.55;text-decoration:line-through}.b2go .chip.on{border-color:var(--acct);color:var(--acct)}
 .ppage{position:relative;border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:14px;padding:14px 14px 12px;background:
   repeating-linear-gradient(135deg,color-mix(in srgb,var(--pc) 5%,transparent) 0 2px,transparent 2px 9px),var(--panel2)}
 .pphd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.ppname{font-family:var(--serif,Georgia,serif);font-size:26px;font-weight:700;line-height:1.1;margin-top:2px}
@@ -472,6 +472,41 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .ppstamp{display:inline-block;border:3px double #2f9e68;color:color-mix(in srgb,#2f9e68 var(--cmix),var(--ink));font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:4px 14px;border-radius:8px;transform:rotate(-6deg);animation:ppst .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes ppst{from{transform:scale(2.2) rotate(-14deg);opacity:0}to{transform:rotate(-6deg);opacity:1}}
 .dsr.off{opacity:.5}
+#world .fsc{fill:#3fae6a!important}#world .fsm{fill:#e0a43a!important}#world .fsp{fill:color-mix(in srgb,#3fae6a 38%,var(--land))!important}#world .fsw{fill:#d9534f!important}
+#fsmap path{fill:rgba(255,209,102,.13);stroke:#ffd166;stroke-width:1.6px;stroke-dasharray:5 3;vector-effect:non-scaling-stroke;pointer-events:none}
+.fsres{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.fsres .chip{font-size:12px}.chip.fsok{border-color:#3fae6a;color:color-mix(in srgb,#3fae6a var(--cmix),var(--ink))}.chip.fsmiss{border-color:#e0a43a;color:color-mix(in srgb,#e0a43a var(--cmix),var(--ink))}
+.chip.fspart{opacity:.8}.chip.fsbad{border-color:#d9534f;color:color-mix(in srgb,#d9534f var(--cmix),var(--ink))}.fspk{display:inline-flex;flex-wrap:wrap;gap:4px}
+.b2card .tlbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px}.b2card .tlbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#tlview{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--ink);display:flex}#tlview[hidden]{display:none}
+.tlload{margin:auto;color:var(--mut);font-size:15px}
+.tlin{display:flex;flex-direction:column;width:100%;height:100%;padding:14px 18px 12px;gap:10px;box-sizing:border-box}
+.tlhd{display:flex;align-items:center;gap:18px}.tlttl h2{margin:0;font-size:22px}.tlyr{margin-left:auto;text-align:right;line-height:1}.tlyr b{font:700 34px var(--serif,Georgia,serif);color:var(--acct);letter-spacing:.5px}
+.tlyr small{display:block;color:var(--mut);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+.tlsrch input{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ink);width:210px;font:inherit}
+.tlmain{flex:1;display:flex;gap:14px;min-height:0}
+.tlmap{flex:1;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b1424}
+#tlsvg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#tlsvg:active{cursor:grabbing}
+.tlsea{fill:#0b1424}.tlland{fill:#1d2738}#tlf path{stroke:#0b1424;stroke-width:.6px;vector-effect:non-scaling-stroke;fill-opacity:.92;transition:fill-opacity .15s}
+#tlf path:hover{fill-opacity:1;stroke:#fff}#tlf path.b2{stroke:#ffd166;stroke-width:1.1px}#tlf path.sel{stroke:#ffd166;stroke-width:2.6px;fill-opacity:1;filter:drop-shadow(0 0 4px rgba(255,209,102,.7))}
+#tll text{fill:#f4f1ea;stroke:#0b1424;stroke-width:2.4px;paint-order:stroke;font-family:var(--sans,Inter);font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none;letter-spacing:.2px}
+#tll text.b2{fill:#ffd98a}#tll text.sel{fill:#ffd166;font-weight:800}
+.tltip{position:absolute;pointer-events:none;background:rgba(10,16,28,.94);color:#f4f1ea;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 10px;font-size:13px;max-width:240px;z-index:2}
+.tltip small{display:block;color:#aab4c4;font-size:11.5px}.tltip small.b2{color:#ffd166}
+.tlzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.tlzoom button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(10,16,28,.8);color:#f4f1ea;font-size:17px;cursor:pointer}
+.tlleg{position:absolute;left:10px;top:10px;background:rgba(10,16,28,.8);color:#cdd5e0;font-size:11.5px;border-radius:8px;padding:5px 9px;display:flex;align-items:center;gap:6px}.tlleg i.b2{width:14px;height:10px;border:1.5px solid #ffd166;border-radius:2px;display:inline-block}
+.tlcred{position:absolute;left:10px;bottom:8px;color:#8a95a8;font-size:10.5px}
+.tlside{width:340px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:2px}
+.tlcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.tlcard.sel{border-color:#ffd166}.tlcard h3{margin:2px 0 4px;font-size:19px}.tlcard p{margin:8px 0;line-height:1.45;font-size:13.5px}
+.tlflag{float:right;width:64px;border-radius:4px;margin:0 0 6px 8px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlbtns{display:flex;flex-wrap:wrap;gap:6px;clear:both}
+.tlsec .kick{margin-bottom:6px}.tlchips{display:flex;flex-wrap:wrap;gap:5px}.tlchips .chip{font-size:12px}
+.tlev{display:flex;flex-direction:column;gap:2px}.tlev.all{max-height:340px;overflow:auto;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.tle{display:flex;gap:10px;text-align:left;background:none;border:0;border-left:3px solid var(--line);padding:4px 8px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;border-radius:0 6px 6px 0}
+.tle:hover{background:var(--panel2)}.tle b{min-width:64px;color:var(--mut);font-variant-numeric:tabular-nums}.tle.ks{border-left-color:#3fae6a}.tle.kx{border-left-color:#d9534f}.tle.ke{border-left-color:#6aa7ff}.tle.kk{border-left-color:#ffd166}.tle.now{background:var(--panel2)}
+.tlbar{display:flex;align-items:center;gap:8px}.tlb{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer;flex:none}.tlb.play{background:var(--accent);color:var(--onaccent);border:0}
+.tltrack{flex:1;position:relative;padding:18px 0 16px}.tltrack input{width:100%;accent-color:var(--accent)}
+.tleras{position:absolute;left:0;right:0;top:0;height:14px}.tlera{position:absolute;top:0;height:14px;font-size:10px;line-height:14px;text-align:center;color:var(--mut);white-space:nowrap;overflow:hidden;border-left:1px solid var(--line);letter-spacing:.6px;text-transform:uppercase}
+.tlmks{position:absolute;left:0;right:0;bottom:0;height:14px}.tlmk{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--mut);white-space:nowrap}
+@media (max-width:860px){.tlin{padding:10px}.tlhd{flex-wrap:wrap;gap:8px}.tlttl h2{font-size:17px}.tlsrch input{width:150px}.tlyr b{font-size:26px}.tlmain{flex-direction:column}.tlside{width:auto;max-height:38vh}.tlleg,.tlera,.tlmk.nar{display:none}}
 .fnote{margin-top:6px;font-size:12px}.fnote summary{cursor:pointer;color:var(--mut)}.fnote .note{min-height:44px;margin-top:4px}
 .fsnote{margin:10px 0 4px;padding:8px 10px;border-left:3px solid var(--pc,var(--accent));background:var(--panel2);border-radius:6px;font-size:13px;line-height:1.45;color:var(--ink)}.fsnote a{color:var(--acct)}
 #atlpins .apin circle{r:calc(var(--capr,1.4px) * 1.6);fill:#ffd166;stroke:#1b1b1b;stroke-width:1px;vector-effect:non-scaling-stroke}#atlpins .apin.rn circle{fill:#7ad7ff}
@@ -3055,9 +3090,9 @@ async function loadMap() {
    answers = one SRS card per (place, field): f in G.fields (loc flag out sov cap city pop cur lang high bord iso tel).
    Study = a whole page at a time: every switched-on field of that place, filled in together, then each field's card is graded on its own.
    Fields can be switched off (S.settings.atlOff): they then don't show up, don't count for stamps and never come due. */
-const ATL_F = {loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", pop: "Population", cur: "Currency",
+const ATL_F = {loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", beg: "Began", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", pop: "Population", cur: "Currency",
   lang: "Languages", high: "Highest point", bord: "Borders", iso: "ISO code", tel: "Dialling code"};
-const ATL_HOW = {loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", end: "year it ended: 1 either way is right", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", cap: "", city: "", pop: "roughly: 25% either way is right",
+const ATL_HOW = {loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", beg: "year it began (BC is fine)", end: "year it ended (BC is fine)", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", cap: "", city: "", pop: "roughly: 25% either way is right",
   cur: "", lang: "Enter after each", high: "name it", bord: "Enter after each", iso: "3 letters", tel: "+code"};
 const ATL_SOV = {"belongs to": "Belongs to", "recognised as part of": "Recognised as part of", "claimed by": "Claimed by", "controlled by": "Controlled by", "run by": "Run by", "part of": "Part of"};
 const ATL_COL = {Europe: "#3d6fd1", Asia: "#c0392b", Africa: "#d68a1c", "North America": "#2e8b57", "South America": "#8e44ad", Oceania: "#1a9aa3", Antarctica: "#6b7c93"};
@@ -3121,16 +3156,176 @@ function atlChoices(k, f) {   // the right one + 5 look-alikes (same continent f
 /* 13 Dec (Soham): a review is ONE question ("What is the currency of Peru?"), never the whole page, so nothing unlearned is asked.
    pg.one = true: only that card's field is blank, shown and graded. The full page is for new facts, the drill and "Fill in this page now". */
 const ATL_SOVQ = {"belongs to": "Which country does % belong to?", "recognised as part of": "Which country is % recognised as part of?", "claimed by": "Who claims %?", "controlled by": "Who controls %?", "run by": "Who runs %?", "part of": "Which country is % part of?"};
-const ATL_Q = {loc: "Where is %?", flag: "Which is the flag of %?", out: "Which is the outline of %?", fh: "Whose flags were these, in the history of %?", ind: "When did % become independent?", end: "When did % come to an end?", fnd: "Who founded %?",
+const ATL_Q = {loc: "Where is %?", flag: "Which is the flag of %?", out: "Which is the outline of %?", fh: "Whose flags were these, in the history of %?", ind: "When did % become independent?", beg: "When did % begin?", end: "When did % come to an end?", fnd: "Who founded %?",
   cap: "What is the capital of %?", fcap: "What were the former capitals of %?", ren: "What are these cities in % called today?", city: "What is the biggest city in %?", pop: "What is the population of %?", cur: "What is the currency of %?", lang: "What are the main languages of %?",
   high: "What is the highest point in %?", bord: "Which places border %?", iso: "What is the 3-letter ISO code of %?", tel: "What is the dialling code of %?"};
 function atlQ(nt, f, a) {
   if (f === "oldn") return `Which ${nt.kind && !/^country/i.test(nt.kind) ? "place" : "country"} used to be called <b>${a.L.map(x => esc(x[0])).join("</b>, or <b>")}</b>?`;
   if (f === "fcap" && a.any1) return `Name a former capital of <b>${esc(nt.n)}</b>`;
   const q = f === "sov" ? ATL_SOVQ[a.t] || ATL_SOVQ["belongs to"] : f === "cap" && a.t === "main town" ? "What is the main town of %?" : ATL_Q[f];
-  if (nt.fs && f === "loc") return `Where was <b>${esc(nt.n)}</b> based? <span class="mut">Click the country its heart is in today.</span>`;
+  if (nt.fs && f === "loc") return `Where was <b>${esc(nt.n)}</b>? <span class="mut">Click every country it covered at its peak.</span>`;
   const [x, y] = (nt.fs ? q.replace(" is ", " was ") : q).split("%"); return `${esc(x)}<b>${esc(nt.n)}</b>${esc(y)}`; }
-const fsNote = (nt, on) => nt.fs && on ? `<div class="fsnote"><b>${esc(nt.yt)}</b> · ${esc(nt.note)} <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(nt.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a></div>` : "";
+const fsNote = (nt, on) => nt.fs && on ? `<div class="fsnote"><b>${esc(nt.yt)}</b> · ${esc(nt.note)} <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(nt.wiki.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a> · <a href="#" data-do="openTL" data-arg="${nt.code}">Timeline</a></div>` : "";
+/* ---------------- BOOK 2 MAPS + TIMELINE (16 Dec 2026) ----------------
+   "Where was it?" on a former state = click every country it covered at its peak (a.core must be clicked, a.part is fine to click, anything else is wrong).
+   After checking, the countries are painted (fsc found / fsm missed / fsp partly in / fsw wrong) and its real peak borders are drawn (b2shapes.json, from historical-basemaps).
+   TIMELINE (#tlview, openTL): 54 world maps from 3000 BC to 2012 (tl/y<year>.json [[name, overlord, d, label x, label y, area, book2 code]]),
+   timeline.json {years, land, states: {code: [name, start, end, peak]}}, tldates.json [[year, text, kind]] + every Book 2 start/end. */
+const atlYear = raw => { const t = String(raw || "").trim(); const m = t.match(/-?\d+/); if (!m) return null; let y = +m[0]; if (/b\.?\s*c/i.test(t) && y > 0) y = -y; return y; };
+const fsPickHTML = pg => { const s = [...(pg.sel || [])]; return s.length ? `<span class="fspk">${s.map(k => `<span class="chip">${esc(G.nations[k].n)}</span>`).join(" ")}</span> <span class="mut tiny">click one again to take it off</span>`
+  : `<span class="mut">${matchMedia("(pointer: coarse)").matches ? "Tap" : "Click"} every country it covered at its peak, then Check</span>`; };
+function fsResHTML(pg, a) {
+  const sel = pg.sel || new Set(), P = new Set(a.part), C = new Set(a.core), nt = G.nations[a.k];
+  return `<div class="fsres">${a.core.map(i => `<span class="chip ${sel.has(i) ? "fsok" : "fsmiss"}">${sel.has(i) ? "✓" : "missed:"} ${esc(G.nations[i].n)}</span>`).join(" ")}
+    ${[...sel].filter(i => !C.has(i)).map(i => `<span class="chip ${P.has(i) ? "fspart" : "fsbad"}">${P.has(i) ? "partly in:" : "✕ not in it:"} ${esc(G.nations[i].n)}</span>`).join(" ")}</div>
+    ${a.part.length ? `<div class="mut tiny">Partly inside (fine to click): ${a.part.map(i => esc(G.nations[i].n)).join(", ")}</div>` : ""}
+    <div class="mut tiny">${nt.peak != null ? `Gold outline = its borders in ${tlYearName(nt.peak)} (approximate). ` : ""}<a href="#" data-do="openTL" data-arg="${nt.code}">See it on the timeline</a></div>`;
+}
+function fsView(nt) {
+  const a = G.answers[nt.f.loc]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const i of a.core.length ? a.core : [nt.home]) { const b = G.nations[i].b; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let w = Math.max(x1 - x0, 10) * 1.4, h = Math.max(y1 - y0, 7) * 1.4;
+  if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3; return [cx - w / 2, cy - h / 2, w, h];
+}
+let B2SH = null;
+function fsReveal(pg) {
+  document.getElementById("fsmap")?.remove();
+  document.querySelectorAll("#world .fsc, #world .fsp, #world .fsw, #world .fsm").forEach(e => e.classList.remove("fsc", "fsp", "fsw", "fsm"));
+  if (!pg?.checked || !pg.blank.has("loc")) return; const nt = G.nations[pg.k]; if (!nt.fs) return;
+  const a = G.answers[nt.f.loc], sel = pg.sel || new Set(), C = new Set(a.core), P = new Set(a.part), lc = i => G.nations[i].f.loc;
+  document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
+  a.part.forEach(i => EL[lc(i)]?.forEach(e => e.classList.add("fsp")));
+  a.core.forEach(i => EL[lc(i)]?.forEach(e => e.classList.add(sel.has(i) ? "fsc" : "fsm")));
+  sel.forEach(i => { if (!C.has(i) && !P.has(i)) EL[lc(i)]?.forEach(e => e.classList.add("fsw")); });
+  const draw = () => { const d = B2SH?.[nt.code]; if (!d || study?.pg !== pg) return; document.getElementById("fsmap")?.remove();
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = "fsmap"; g.innerHTML = `<path d="${d}"/>`; svg.appendChild(g); };
+  if (B2SH) draw(); else fetch("b2shapes.json").then(r => r.json()).then(d => { B2SH = d; draw(); }).catch(() => {});
+}
+function b2CardHTML() {
+  const gs = G.countries.map((c, i) => [c, i]).filter(([c]) => /^Former states/.test(c.name)); if (!gs.length) return "";
+  return `<div class="card b2card"><div class="kick">Book 2 · Former states</div>
+    <div class="mut tiny" style="margin:2px 0 8px">${G.nations.filter(x => x.fs).length} states of the past: where they were, flags, when they began and ended, capitals, founders.</div>
+    <div class="atlfs b2go">${gs.map(([c, i]) => `<button class="chip on" data-do="atlBook2" data-arg="${i}">Learn ${esc(c.name.replace("Former states · ", ""))} <small>${new Set(c.a.map(n => G.answers[n].k)).size}</small></button>`).join("")}</div>
+    <button class="btn sec tlbtn" data-do="openTL"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8v8M12 6v12M17 9v6"/></svg> Open the timeline</button></div>`;
+}
+// ---- the timeline
+let TL = null;
+const tlYearName = y => y < 0 ? `${-y} BC` : y < 1000 ? `AD ${y}` : String(y);
+const TL_ERAS = [[-3000, "Bronze Age"], [-800, "Classical"], [500, "Middle Ages"], [1492, "Early modern"], [1789, "Revolutions & empires"], [1914, "World wars"], [1945, "Today's world"]];
+function tlCol(n) { let h = 2166136261; for (let i = 0; i < n.length; i++) h = Math.imul(h ^ n.charCodeAt(i), 16777619) >>> 0; return `hsl(${h % 360} ${34 + (h >> 9) % 22}% ${40 + (h >> 17) % 18}%)`; }
+function tlNear(y) { let best = 0; TL.years.forEach((v, i) => { if (Math.abs(v - y) < Math.abs(TL.years[best] - y)) best = i; }); return best; }
+function tlAfter(y) { const i = TL.years.findIndex(v => v >= y); return i < 0 ? TL.years.length - 1 : i; }
+const tlData = y => { if (!TL.cache.has(y)) TL.cache.set(y, fetch(`tl/y${y}.json`).then(r => r.json()).catch(() => { TL.cache.delete(y); return {f: []}; })); return TL.cache.get(y); };
+async function openTL(arg) {
+  let v = $("#tlview"); if (!v) { v = document.createElement("div"); v.id = "tlview"; document.body.appendChild(v); }
+  v.hidden = false; document.body.classList.add("tlopen");
+  if (!TL) {
+    v.innerHTML = `<div class="tlload">Loading 54 maps of the world…</div>`;
+    const [t, d] = await Promise.all([fetch("timeline.json").then(r => r.json()), fetch("tldates.json").then(r => r.json())]);
+    const ev = d.map(([y, x, k]) => ({y, x, k}));
+    for (const [code, [n, a, b]] of Object.entries(t.states)) { if (a != null) ev.push({y: a, x: `${n} begins`, k: "s", c: code}); if (b != null) ev.push({y: b, x: `${n} ends`, k: "x", c: code}); }
+    ev.sort((p, q) => p.y - q.y || (p.k > q.k ? 1 : -1));
+    TL = {...t, ev, cache: new Map(), i: t.years.indexOf(1492), vb: [0, 0, 810, 450], sel: null, pick: null, play: null, all: false};
+  }
+  if (typeof arg === "string" && TL.states[arg]) { const st = TL.states[arg]; TL.i = st[3] != null ? TL.years.indexOf(st[3]) : tlNear(((st[1] ?? st[2]) + (st[2] ?? st[1])) / 2); TL.sel = arg; TL.pick = null; }
+  tlShell(); tlGo(TL.i);
+}
+function closeTL() { const v = $("#tlview"); if (v) v.hidden = true; document.body.classList.remove("tlopen"); if (TL?.play) { clearInterval(TL.play); TL.play = null; } }
+function tlShell() {
+  const v = $("#tlview"), N = TL.years.length;
+  const ticks = TL_ERAS.map(([y, n], j) => { const a = tlAfter(y) / (N - 1), b = (j + 1 < TL_ERAS.length ? tlAfter(TL_ERAS[j + 1][0]) : N - 1) / (N - 1); return `<span class="tlera e${j}" style="left:${(a * 100).toFixed(2)}%;width:${((b - a) * 100).toFixed(2)}%">${n}</span>`; }).join("");
+  const marks = [-3000, -1000, -500, 1, 500, 1000, 1500, 1800, 1900, 2000].map(y => `<span class="tlmk${[-1000, -500, 500].includes(y) ? " nar" : ""}" style="left:${(tlAfter(y) / (N - 1) * 100).toFixed(2)}%">${tlYearName(y)}</span>`).join("");
+  v.innerHTML = `<div class="tlin">
+    <div class="tlhd"><div class="tlttl"><div class="kick">Atlas · Book 2</div><h2>The world through time</h2></div>
+      <div class="tlyr"><b id="tlyr"></b><small id="tlera"></small></div>
+      <div class="tlsrch"><input id="tlq" placeholder="Find a state…" list="tlql" autocomplete="off"><datalist id="tlql">${Object.values(TL.states).map(s => `<option value="${esc(s[0])}">`).join("")}</datalist></div>
+      <button class="tnav" data-do="closeTL">Close</button></div>
+    <div class="tlmain"><div class="tlmap"><svg id="tlsvg" viewBox="${TL.vb.join(" ")}" preserveAspectRatio="xMidYMid meet"><rect class="tlsea" x="-2000" y="-2000" width="5000" height="5000"/><path class="tlland" d="${TL.land}"/><g id="tlf"></g><g id="tll"></g></svg>
+        <div class="tltip" id="tltip" hidden></div>
+        <div class="tlzoom"><button data-do="tlZoom" data-arg="1.6" aria-label="Zoom in">+</button><button data-do="tlZoom" data-arg="0.625" aria-label="Zoom out">−</button><button data-do="tlZoom" data-arg="0" aria-label="Whole world">⌂</button></div>
+        <div class="tlleg"><i class="b2"></i>Book 2 state · colours = who ruled (vassals share their overlord's colour)</div>
+        <div class="tlcred">Borders: historical-basemaps by A. Ourednik (GPL-3.0). Approximate, especially before 1500.</div></div>
+      <div class="tlside" id="tlside"></div></div>
+    <div class="tlbar"><button class="tlb" data-do="tlStep" data-arg="-1" aria-label="Earlier">‹</button><button class="tlb play" data-do="tlPlay" id="tlplay" aria-label="Play">▶</button><button class="tlb" data-do="tlStep" data-arg="1" aria-label="Later">›</button>
+      <div class="tltrack"><div class="tleras">${ticks}</div><input type="range" id="tlr" min="0" max="${N - 1}" step="1" value="${TL.i}"><div class="tlmks">${marks}</div></div></div></div>`;
+  $("#tlr").oninput = e => tlGo(+e.target.value);
+  $("#tlq").onchange = e => { const q = e.target.value.trim().toLowerCase(), hit = Object.entries(TL.states).find(([, s]) => s[0].toLowerCase() === q); if (hit) { openTL(hit[0]); e.target.value = ""; } };
+  tlWire();
+}
+async function tlGo(i) {
+  if (!TL || !TL.years || !$("#tlr")) return;
+  TL.i = Math.max(0, Math.min(TL.years.length - 1, i)); const y = TL.years[TL.i];
+  $("#tlr").value = TL.i; $("#tlyr").textContent = tlYearName(y); $("#tlera").textContent = [...TL_ERAS].reverse().find(e => y >= e[0])?.[1] || "";
+  tlSide();
+  const d = await tlData(y); if (TL.years[TL.i] !== y) return; TL.cur = d; TL.pick = null;
+  $("#tlf").innerHTML = d.f.map((r, j) => `<path d="${r[2]}" fill="${tlCol(r[1] || r[0])}" data-j="${j}"${r[6] ? ` class="b2${r[6] === TL.sel ? " sel" : ""}"` : ""}/>`).join("");
+  tlLabels(); tlSide();
+  [TL.years[TL.i + 1], TL.years[TL.i - 1]].forEach(z => z != null && tlData(z));
+}
+function tlLabels() {
+  const d = TL.cur; if (!d) return; const s = TL.vb[2] / 810, out = [];
+  for (const r of d.f) {
+    const sz = Math.sqrt(r[5]), mine = r[6] && r[6] === TL.sel;
+    if (sz < 9 * s && !mine) continue;
+    const fs = Math.min(12, Math.max(7, sz / s * .16)) * s;
+    out.push(`<text x="${r[3]}" y="${r[4]}" style="font-size:${fs.toFixed(2)}px"${r[6] ? ` class="b2${mine ? " sel" : ""}"` : ""}>${esc(r[0])}</text>`);
+    if (out.length > 140) break;
+  }
+  $("#tll").innerHTML = out.join("");
+}
+function tlSide() {
+  const y = TL.years[TL.i], y0 = TL.i ? TL.years[TL.i - 1] : -1e9, el = $("#tlside"); if (!el) return;
+  const st = TL.sel && TL.states[TL.sel], k = TL.sel && typeof G !== "undefined" && G?.nations ? G.nations.findIndex(n => n.code === TL.sel) : -1, nt = k >= 0 ? G.nations[k] : null;
+  const pick = TL.pick != null && TL.cur?.f[TL.pick];
+  let h = "";
+  if (st) h += `<div class="tlcard sel">${nt && ATLIMG?.flag?.[nt.code] ? atlFlag(nt.code, "tlflag") : ""}<div class="kick">Book 2 · Former state</div><h3>${esc(st[0])}</h3>
+    <div class="mut">${nt ? esc(nt.yt) : `${tlYearName(st[1])} – ${tlYearName(st[2])}`}</div>${nt ? `<p>${esc(nt.note)}</p>` : ""}
+    <div class="tlbtns">${st[3] != null && st[3] !== y ? `<button class="btn sec" data-do="tlJump" data-arg="${st[3]}">Show it at its peak (${tlYearName(st[3])})</button>` : ""}${nt ? `<button class="btn sec" data-do="tlPassport" data-arg="${k}">Its passport page</button>` : ""}<button class="tnav" data-do="tlUnsel">Clear</button></div>
+    ${st[3] == null ? `<div class="mut tiny">No reliable map of its borders yet; its countries are on its passport page.</div>` : ""}</div>`;
+  else if (pick) h += `<div class="tlcard"><div class="kick">In ${tlYearName(y)}</div><h3>${esc(pick[0])}</h3>${pick[1] ? `<div class="mut">Under ${esc(pick[1])}</div>` : ""}</div>`;
+  const here = [...new Set((TL.cur?.f || []).filter(r => r[6]).map(r => r[6]))];
+  if (here.length) h += `<div class="tlsec"><div class="kick">Book 2 states on this map</div><div class="tlchips">${here.map(c => `<button class="chip ${c === TL.sel ? "on" : ""}" data-do="tlSel" data-arg="${c}">${esc(TL.states[c][0])}</button>`).join("")}</div></div>`;
+  const near = TL.ev.filter(e => e.y > y0 && e.y <= y);
+  h += `<div class="tlsec"><div class="kick">${TL.i ? `${tlYearName(y0 + (y0 < 0 && y > 0 ? 0 : 1))} – ${tlYearName(y)}` : `Up to ${tlYearName(y)}`} · ${near.length} date${near.length === 1 ? "" : "s"}</div>
+    <div class="tlev">${(near.length ? near : []).slice(-60).map(tlEvHTML).join("") || `<div class="mut tiny">Nothing listed for these years.</div>`}</div></div>
+    <div class="tlsec"><button class="tnav" data-do="tlAll">${TL.all ? "Hide" : "Show"} every date (${TL.ev.length})</button>${TL.all ? `<div class="tlev all">${TL.ev.map(tlEvHTML).join("")}</div>` : ""}</div>`;
+  el.innerHTML = h;
+  if (TL.all) el.querySelector(".tlev.all .now")?.scrollIntoView({block: "center"});
+}
+const tlEvHTML = e => `<button class="tle k${e.k}${e.y <= TL.years[TL.i] && (TL.i === TL.years.length - 1 || e.y > TL.years[TL.i - 1]) ? " now" : ""}" data-do="tlEv" data-arg="${e.y}|${e.c || ""}"><b>${tlYearName(e.y)}</b><span>${esc(e.x)}</span></button>`;
+function tlSetVB() { $("#tlsvg")?.setAttribute("viewBox", TL.vb.map(v => v.toFixed(2)).join(" ")); tlLabels(); }
+function tlWire() {
+  const sv = $("#tlsvg"), tip = $("#tltip"); let drag = null;
+  const unit = () => TL.vb[2] / sv.getBoundingClientRect().width;
+  sv.onpointerdown = e => { drag = {x: e.clientX, y: e.clientY, vb: [...TL.vb], moved: 0}; sv.setPointerCapture(e.pointerId); };
+  sv.onpointermove = e => {
+    if (drag) { const u = unit(), dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); TL.vb[0] = drag.vb[0] - dx * u; TL.vb[1] = drag.vb[1] - dy * u; $("#tlsvg").setAttribute("viewBox", TL.vb.join(" ")); tip.hidden = true; return; }
+    const p = e.target.closest?.("path[data-j]"); if (!p || e.pointerType === "touch") { tip.hidden = true; return; }
+    const r = TL.cur.f[+p.dataset.j], box = sv.parentElement.getBoundingClientRect();
+    tip.innerHTML = `<b>${esc(r[0])}</b>${r[1] ? `<small>under ${esc(r[1])}</small>` : ""}${r[6] ? `<small class="b2">Book 2 · click for more</small>` : ""}`; tip.hidden = false;
+    tip.style.left = (e.clientX - box.left + 14) + "px"; tip.style.top = (e.clientY - box.top + 10) + "px";
+  };
+  sv.onpointerup = e => { const d = drag; drag = null; if (d && d.moved > 5) { tlLabels(); return; }
+    const p = e.target.closest?.("path[data-j]"); if (!p) { TL.pick = null; tlSide(); return; }
+    const j = +p.dataset.j, r = TL.cur.f[j]; TL.pick = j; if (r[6]) { TL.sel = r[6]; tlGo(TL.i); return; } tlSide(); };
+  sv.onpointerleave = () => { tip.hidden = true; };
+  sv.onwheel = e => { e.preventDefault(); const b = sv.getBoundingClientRect(), u = unit(), mx = TL.vb[0] + (e.clientX - b.left) * u, my = TL.vb[1] + (e.clientY - b.top) * u; tlZoomAt(e.deltaY < 0 ? 1.25 : .8, mx, my); };
+}
+function tlZoomAt(f, mx, my) {
+  if (!f) { TL.vb = [0, 0, 810, 450]; return tlSetVB(); }
+  const [x, y, w, h] = TL.vb, nw = Math.max(25, Math.min(1400, w / f)), k = nw / w; mx ??= x + w / 2; my ??= y + h / 2;
+  TL.vb = [mx - (mx - x) * k, my - (my - y) * k, nw, h * k]; tlSetVB();
+}
+document.addEventListener("keydown", e => { if (!document.body.classList.contains("tlopen") || e.target.matches?.("input,textarea")) return;
+  if (e.key === "Escape") closeTL(); else if (e.key === "ArrowRight") tlGo(TL.i + 1); else if (e.key === "ArrowLeft") tlGo(TL.i - 1); else return; e.preventDefault(); });
+setTimeout(() => Object.assign(ACT, {
+  openTL: a => openTL(a), closeTL, tlStep: d => tlGo(TL.i + +d), tlZoom: f => tlZoomAt(+f),
+  tlPlay: () => { if (TL.play) { clearInterval(TL.play); TL.play = null; } else { if (TL.i >= TL.years.length - 1) TL.i = -1; TL.play = setInterval(() => { if (TL.i >= TL.years.length - 1) { clearInterval(TL.play); TL.play = null; $("#tlplay").textContent = "▶"; return; } tlGo(TL.i + 1); }, 1700); tlGo(TL.i + 1); } $("#tlplay").textContent = TL.play ? "❚❚" : "▶"; },
+  tlJump: y => tlGo(TL.years.indexOf(+y)), tlSel: c => { TL.sel = c; tlGo(TL.i); }, tlUnsel: () => { TL.sel = null; TL.pick = null; tlGo(TL.i); },
+  tlAll: () => { TL.all = !TL.all; tlSide(); },
+  tlEv: a => { const [y, c] = a.split("|"); if (c && TL.states[c]) TL.sel = c; tlGo(tlAfter(+y)); },
+  tlPassport: k => { closeTL(); openBook(); BOOK.b = 2; renderBook(); openDossier(+k); },
+}), 0);
 function atlMix(n) {   // reviews hop between places: of the cards as urgent as n, take one from a different place than the last question
   const r0 = REC[G.answers[n].id], now = Date.now(), endDay = dayStart(1); if (!r0 || G.answers[n].k !== study.lastK) return n;
   const lrn = r0[5] >= 0, ro = study.reviewsOnly, pool = study.focus != null ? grp(study.focus).a : G.answers.map((_, i) => i);
@@ -3170,7 +3365,8 @@ function atlRowHTML(pg, f) {
   const mark = res == null ? "" : `<button class="atlmk m${res === 1 ? "ok" : res > 0 ? "half" : "no"}" data-do="atlOver" data-arg="${f}" title="Click to change: right / partly / wrong">${res === 1 ? "✓" : res > 0 ? "~" : "✕"}</button>`;
   const lab = f === "sov" ? (ATL_SOV[a.t] || "Belongs to") : f === "cap" && a.t === "main town" ? "Main town" : ATL_F[f];
   let body = "";
-  if (f === "loc" || (f === "oldn" && pg.one)) {
+  if (f === "loc" && nt.fs) body = pg.checked ? fsResHTML(pg, a) : fsPickHTML(pg);
+  else if (f === "loc" || (f === "oldn" && pg.one)) {
     body = pg.checked && f === "oldn" ? `<span class="atlans">${pg.pick.loc === pg.k ? "Found it: " : pg.pick.loc == null ? "" : `You clicked ${esc(G.nations[pg.pick.loc].n)}. It was `}${esc(nt.n)}</span> <span class="mut tiny">${a.L.map((x, i) => `${esc(x[0])}: ${esc(a.yt?.[i] || "")}`).join(" · ")}</span>` : pg.checked ? `<span class="atlans">${pg.pick.loc == null ? "You didn't click anywhere" : pg.pick.loc === pg.k ? "Found it" : `You clicked ${esc(G.nations[pg.pick.loc].n)}`}</span>`
       : `<span class="mut">${pg.pick.loc == null ? (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " it on the map (zoom in for small islands)" : "Spot picked: click again to change"}</span>`;
   } else if (f === "flag" || f === "out") {
@@ -3327,7 +3523,12 @@ function atlMapClick(n, e) {
     k = best;
   }
   if (k == null) return;
-  const hl = Object.values(G.nations[k].f)[0], ntp = G.nations[pg.k]; if (ntp.fs && k === ntp.home) k = pg.k;   // former state: its home country counts
+  const hl = Object.values(G.nations[k].f)[0], ntp = G.nations[pg.k];
+  if (ntp.fs && atlMapF(pg) === "loc") {   // Book 2: toggle every country it covered
+    if (G.nations[k].fs) return; const S_ = pg.sel ||= new Set(); S_.has(k) ? S_.delete(k) : S_.add(k);
+    EL[hl]?.forEach(x => x.classList.toggle("atlpk", S_.has(k)));
+    const row = document.querySelector(`#pane .atlrow[data-f="loc"] .atlb`); if (row) row.innerHTML = fsPickHTML(pg); return;
+  }
   pg.pick.loc = k;
   document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
   EL[hl]?.forEach(x => x.classList.add("atlpk"));
@@ -3340,18 +3541,20 @@ function atlCheck() {
   const nt = G.nations[pg.k];
   for (const f of pg.fields.filter(x => pg.blank.has(x))) {
     const a = G.answers[nt.f[f]], raw = (pg.v[f] || "").trim();
-    if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
+    if (f === "loc" && nt.fs) { const C = new Set(a.core), P = new Set(a.part), sel = [...(pg.sel || [])], hit = sel.filter(k => C.has(k)).length, bad = sel.filter(k => !C.has(k) && !P.has(k)).length;
+      pg.res[f] = !bad && hit === C.size ? 1 : hit >= .6 * C.size && bad <= 1 ? .5 : 0; }
+    else if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (f === "oldn" && pg.one) pg.res[f] = pg.pick.loc === pg.k ? 1 : 0;
     else if (f === "ren") { pg.rr = {}; let t = 0; a.R.forEach((r, i) => { const ok = atlRenOK(r, pg.rv?.[i] || ""); pg.rr[i] = ok; t += ok; }); const m = t / a.R.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = a.any1 ? Math.min(1, got) : req ? got / req : 1; pg.res[f] = pg.mine?.[f] ? 0 : part >= 1 ? 1 : part >= .6 ? .5 : 0; }
     else if (f === "pop") { const x = atlNum(raw), v = a.num; pg.res[f] = x == null ? 0 : v === 0 ? (x === 0 ? 1 : 0) : (x / v <= 1.25 && x / v >= .8 ? 1 : x / v <= 1.6 && x / v >= .6 ? .5 : 0); }
     else if (f === "fh") { pg.fhr = {}; let t = 0; for (const i of a.rows) { const r = nt.fh[i], v = (pg.fhv?.[i] || "").trim(); const sc = !v ? 0 : fhRowOK(nt, r, v, a.id + i); pg.fhr[i] = sc; t += sc; } const m = t / a.rows.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
-    else if (f === "ind" || f === "end") { const y = parseInt(raw.replace(/[^\d-]/g, ""), 10), d = isNaN(y) ? 1e9 : Math.min(...(a.yrs || [a.num]).map(v => Math.abs(v - y))); pg.res[f] = d <= 1 ? 1 : d <= 5 ? .5 : 0; }
+    else if (f === "ind" || f === "end" || f === "beg") { const y = atlYear(raw), t = a.tol || 1, d = y == null ? 1e9 : Math.min(...(a.yrs || [a.num]).map(v => Math.abs(v - y))); pg.res[f] = d <= t ? 1 : d <= 5 * t ? .5 : 0; }
     else if (f === "tel") pg.res[f] = raw && a.ti.some(t => t[1] === atlTel(raw)) ? 1 : 0;
     else pg.res[f] = raw && rightFor(a, raw) ? 1 : 0;
   }
   pg.checked = true; s.shown = true; setTimeout(() => atlPins(pg), 0);
-  if (pg.fields.includes("loc") && (!pg.one || pg.blank.has("loc") || !REC[G.answers[nt.f.loc].id] || !atlDueSet(pg).has("loc"))) { const n0 = nt.f.loc, v = windowFor(n0); (EL[n0].length || !nt.fs ? EL[n0] : EL[G.nations[nt.home].f.loc]).forEach(e => e.classList.add("ask")); ring(n0, v); flyTo(v, 600); }
+  if (pg.fields.includes("loc") && (!pg.one || pg.blank.has("loc") || !REC[G.answers[nt.f.loc].id] || !atlDueSet(pg).has("loc"))) { const n0 = nt.f.loc, v = windowFor(n0); if (nt.fs) { flyTo(fsView(nt), 600); ring(null); } else { EL[n0].forEach(e => e.classList.add("ask")); ring(n0, v); flyTo(v, 600); } }
   render();
 }
 function atlRenOK(r, raw) {   // today's name of a renamed city: exact, or 1-2 typos on longer names
@@ -3359,7 +3562,7 @@ function atlRenOK(r, raw) {   // today's name of a renamed city: exact, or 1-2 t
   return r[2].some(t => t === v || atlLev(v, t) <= (t.length >= 9 ? 2 : t.length >= 5 ? 1 : 0)) ? 1 : 0;
 }
 function atlPins(pg) {   // after checking: the former capitals / renamed cities on the map
-  document.getElementById("atlpins")?.remove(); if (!pg?.checked) return;
+  document.getElementById("atlpins")?.remove(); fsReveal(pg); if (!pg?.checked) return;
   const nt = G.nations[pg.k], pins = [];
   if (pg.blank.has("fcap") && nt.f.fcap != null) { const a = G.answers[nt.f.fcap]; (a.xy || []).forEach((p, i) => pins.push([p[0], p[1], a.L[i][0], "fc"])); }
   if (pg.blank.has("ren") && nt.f.ren != null) G.answers[nt.f.ren].R.forEach(r => pins.push([r[4], r[5], r[3], "rn"]));
@@ -3733,8 +3936,7 @@ function atlBookBtn() {
     <span><b>Passport book</b><small>${n} of ${N.length} stamped · every place's page</small></span></button>
     ${(() => { const w = atlWeak().length; return `<button class="ppbtn weak" data-do="atlDrill" ${w ? "" : "disabled"}><span class="ppico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg></span>
     <span><b>Weak spots drill</b><small>${w ? `${w} fact${w === 1 ? "" : "s"} you keep missing, one at a time` : "Nothing yet: misses collect here"}</small></span></button>`; })()}
-    ${(() => { const gi = G.countries.findIndex(c => /^Former states/.test(c.name)); return gi < 0 ? "" : `<button class="ppbtn" data-do="atlBook2" data-arg="${gi}"><span class="ppico"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
-    <span><b>Book 2: Former states</b><small>${G.nations.filter(x => x.fs).length} states of the past · learn them now</small></span></button>`; })()}
+    ${b2CardHTML()}
     <div class="card atlfcard"><div class="kick">Reviews</div><div class="atlfs">${[["page", "Whole passport page"], ["one", "One question at a time"]].map(([k, l]) => `<button class="chip ${(S.settings.atlRev || "page") === k ? "on" : ""}" data-do="atlRevMode" data-arg="${k}">${l}</button>`).join("")}</div>
     <div class="mut tiny" style="margin-top:6px">${(S.settings.atlRev || "page") === "page" ? "A place's due facts come up together on its page (plus any due in the next 3 days). Facts you haven't learned stay off." : "Each due fact on its own, hopping between places."}</div></div>${atlFieldsHTML()}`;
 }
@@ -3764,7 +3966,7 @@ function renderBook() {
       <div class="mut tiny">One page per place. Open one to see everything about it; a stamp means you know every switched-on field.</div></div>
       <div class="ppsum"><b>${stamped}</b><span>of ${real.length} stamped</span><i class="psbar big"><i style="width:${(100 * stamped / Math.max(1, real.length)).toFixed(1)}%"></i></i></div>
       <button class="tnav" data-do="closeBook">Close</button></div>
-    <div class="ppchips">${[[1, "Book 1 · Places"], [2, "Book 2 · Former states"]].map(([b, l]) => `<button class="chip ${BOOK.b === b ? "on" : ""}" data-do="bookB" data-arg="${b}">${l}</button>`).join("")}</div>
+    <div class="ppchips">${[[1, "Book 1 · Places"], [2, "Book 2 · Former states"]].map(([b, l]) => `<button class="chip ${BOOK.b === b ? "on" : ""}" data-do="bookB" data-arg="${b}">${l}</button>`).join("")}${BOOK.b === 2 ? `<button class="chip" data-do="openTL">Open the timeline</button>` : ""}</div>
     <div class="ppchips">${["All", ...conts].map(c => `<button class="chip ${BOOK.cont === c ? "on" : ""}" data-do="bookCont" data-arg="${esc(c)}">${esc(c)}</button>`).join("")}<span style="flex:1"></span>
       ${[["all", "Everything"], ["done", "Stamped"], ["prog", "In progress"], ["none", "Not started"]].map(([k, l]) => `<button class="chip ${BOOK.filt === k ? "on" : ""}" data-do="bookFilt" data-arg="${k}">${l}</button>`).join("")}</div>
     <div class="ppchips"><span class="mut tiny">Sort</span>${[["az", "A to Z"], ["pop", "Biggest population"], ["small", "Smallest population"], ["most", "Most known"], ["least", "Least known"]].map(([k, l]) => `<button class="chip ${BOOK.sort === k ? "on" : ""}" data-do="bookSort" data-arg="${k}">${l}</button>`).join("")}
@@ -3776,6 +3978,7 @@ function openDossier(k) { k = +k; const v = $("#ppview"); if (!v || v.hidden) op
 function closeDossier() { DOSS = null; const d = $("#dossier"); if (d) d.hidden = true; }
 function atlValHTML(nt, f) {
   const a = G.answers[nt.f[f]];
+  if (f === "loc" && nt.fs) return `<span>${a.core.map(i => esc(G.nations[i].n)).join(", ")}</span>${a.part.length ? ` <small class="mut">· partly: ${a.part.map(i => esc(G.nations[i].n)).join(", ")}</small>` : ""}`;
   if (f === "loc") return `<span class="mut">${esc(nt.cont)}${nt.island ? " · no land borders" : ""}</span>`;
   if (f === "flag") return atlFlag(nt.code, "dsflag") || `<span class="mut">loading...</span>`;
   if (f === "out") return atlSil(nt.code, "dsout") || `<span class="mut">loading...</span>`;
@@ -7386,7 +7589,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797298071";
+const SITE_BUILD = "1797337808";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -7882,6 +8085,8 @@ const AB_JP = [   // quizzes whose answer lists, spellings and maps the decks ar
 const AB_SRC = [
   ["Atlas globe imagery", "NASA Earth Observatory, Blue Marble: Next Generation (Reto Stöckli)", "https://visibleearth.nasa.gov/collection/1484/blue-marble", "Public domain"],
   ["Music", "Kevin MacLeod (incompetech.com): Gymnopedie No. 1, Clear Waters, Moonstone, Late Night Radio, Study And Relax, Night in Venice, Windswept, Clear Air, Midnight Tale, Floating Cities, Frozen Star, Ishikari Lore", "https://incompetech.com", "CC BY 4.0"],
+  ["Historical borders (Atlas Book 2 + timeline)", "historical-basemaps by André Ourednik and contributors", "https://github.com/aourednik/historical-basemaps", "GPL-3.0"],
+  ["Former state facts + flags", "Checked against Wikipedia; flags from Wikimedia Commons", "https://commons.wikimedia.org", "CC BY-SA / public domain"],
   ["Geographic Tube map", "Station positions and line routes from metro-memory.com by Benjamin Tran Dinh (go play it!)", "https://metro-memory.com/london", "MIT"],
   ["Streets, parks and the Thames on the geographic map", "OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"],
   ["Satellite views of London and Great Britain", "Sentinel-2 cloudless 2024 by EOX IT Services (s2maps.eu), contains modified Copernicus Sentinel data 2024", "https://s2maps.eu", "CC BY-NC-SA 4.0"],
