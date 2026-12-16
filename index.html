@@ -3872,7 +3872,7 @@ function atlRender() {
     h += `<div class="ppres ${all ? "all" : ""}">${all ? `<span class="ppstamp">Admitted</span>` : `<b>${Math.round(tot * 10) / 10} of ${B.length}</b> right`}
         <span class="mut tiny">Click ✓ / ✕ to correct a mark.${B.some(f => !due.has(f)) ? " Fields that weren't due only change if you got them wrong." : ""}</span></div>
       <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button></div>${pg.fields.includes("fam") ? lingFamNote(nt) : ""}${fsNote(nt, 1)}${impPreHTML(nt)}
-      <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc].id, nt.c, "Anything that helps you remember this place (saved automatically)")}</div>`;
+      <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc ?? nt.f[pg.fields[0]] ?? Object.values(nt.f)[0]].id, nt.c, nt.lang ? "Anything that helps you remember this language (saved automatically)" : "Anything that helps you remember this place (saved automatically)")}</div>`;
   }
   $("#pane").innerHTML = h;
   if (!pg.checked) atlWirePage();
@@ -8136,7 +8136,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797379637";
+const SITE_BUILD = "1797379982";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
