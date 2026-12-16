@@ -3233,8 +3233,8 @@ const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<im
 function atlSil(code, cls) { const o = OUTIMG?.[code] || ATLIMG?.sil?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
 // ---- which fields are switched on
 const atlOff = () => new Set(S.settings?.atlOff || []);
-const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; if (f === "rlw" && !REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) return false; return !atlOff().has(f); };
-const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)) && (f !== "rlw" || !!REC[G.answers[nt.f[f]].id] || !!REC[G.answers[nt.f.rlg]?.id]));
+const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
+const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)) && (f !== "rlw" || ((!!REC[G.answers[nt.f[f]].id] || !!REC[G.answers[nt.f.rlg]?.id]) && rwLangs(nt).length > 0)));
 function atlToggle(f) { const o = atlOff(); o.has(f) ? o.delete(f) : o.add(f); if (o.size >= Object.keys(ATL_F).length) return; S.settings.atlOff = [...o]; markDirty("profile"); paint(); if (study?.pg && !study.pg.checked) atlShow(study.n, true); else render(); renderBook(); }
 function atlFieldsHTML() {
   const o = atlOff(), cnt = f => G.answers.filter(a => a.f === f).length;
@@ -3519,7 +3519,7 @@ function lingHome() {
   const V = vs(), kn = f => { let k = 0, t = 0; G.answers.forEach((a, n) => { if (a.f !== f) return; t++; if (atlKnown(V[n])) k++; }); return [k, t]; };
   const paths = [["lang", "Where they're spoken", "Each country's official languages", '<path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/><circle cx="12" cy="12" r="9"/>'],
     ["rlg", "Regional languages", "Catalonia → Catalan, Tamil Nadu → Tamil", '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
-    ["rlw", "Find the region", "Catalan → click Catalonia on the map", '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/>'],
+    ["rlw", "Find the region", "Click where each is spoken. A language unlocks once you know its region in World Subdivisions", '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/>'],
     ["fam", "Language families", "Which branch of which family", '<path d="M12 3v6M12 9l-6 5M12 9l6 5M6 14v4M18 14v4M12 9v9"/><circle cx="12" cy="3" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/><circle cx="12" cy="19" r="1.5"/>']];
   const greet = GREET.map(w => `<span>${esc(w)}</span>`).join("");
   $("#pane").innerHTML = `<div class="lg">
@@ -4049,10 +4049,14 @@ function atlOver(f) { const pg = study?.pg; if (!pg?.checked) return; const cur 
 // 16 Dec (Soham: "a lot of regions i dont know"): the reverse card "rlw". The country's regions are numbered pins; pick a language row, click its pin.
 let RG = null;   // lingregions.json: {code: {u: [[name, d, cx, cy]], t: {language: [unit idx]}, v}} (jarvis/geo/linguae/build_regions.py)
 function rwData(nt) {
-  if (RG === null) { RG = false; fetch("lingregions.json?v=" + (typeof GAMES_V !== "undefined" ? GAMES_V : 1)).then(r => r.json()).then(d => { RG = d; if (study?.pg) { render(); if (!study.pg.checked || study.pg.blank?.has("rlw")) { rwPins(study.pg); rwFly(study.pg); } } }).catch(() => { RG = null; }); }
+  if (RG === null) { RG = false; fetch("lingregions.json?v=w3").then(r => r.json()).then(d => { RG = d; if (!study) render(); if (study?.pg) { render(); if (!study.pg.checked || study.pg.blank?.has("rlw")) { rwPins(study.pg); rwFly(study.pg); } } }).catch(() => { RG = null; }); }
   return RG ? RG[nt.code] : null;
 }
-function rwLangs(nt) { const R = rwData(nt), a = G.answers[nt.f.rlw], out = []; a.R.forEach(r => { if (!out.includes(r[3]) && (!R || R.t[r[3]]?.length)) out.push(r[3]); }); return out; }
+// v3 (Soham: "keep it to the first order subdivisions i know"): the shapes are the World Subdivisions deck's own, and a language is only asked
+// once you've got at least one of its regions right in that deck (RWK = World quiz ids you've got right at least once).
+let RWK = null;
+function rwKnown() { if (!RWK) { RWK = new Set(); try { for (const [q, r] of Object.entries(deckCards("world") || {})) if (r && gotOnce(r)) RWK.add(q); } catch {} } return RWK; }
+function rwLangs(nt) { const R = rwData(nt), a = G.answers[nt.f.rlw], K = rwKnown(), out = []; if (!R) return out; a.R.forEach(r => { const l = r[3]; if (!out.includes(l) && (R.t[l] || []).some(j => K.has(R.u[j][4]))) out.push(l); }); return out; }
 function rwActive(pg, langs) { const open = i => pg.rw?.[i] == null && !pg.kept?.["rlw" + i]; return pg.rwAct != null && open(pg.rwAct) ? pg.rwAct : langs.findIndex((_, i) => open(i)); }
 function rwPins(pg) {
   document.getElementById("atlpins")?.remove();
@@ -4062,7 +4066,7 @@ function rwPins(pg) {
   if (!pg.checked) L.forEach((l, i) => { if (rw[i] != null) { (lab[rw[i]] ||= []).push(l); cls[rw[i]] = "pick"; } });
   else L.forEach((l, i) => { (R.t[l] || []).forEach(j => { lab[j] = [R.u[j][0]]; if (cls[j] !== "ok") cls[j] = pg.rr?.["rlw" + i] ? "ok" : "want"; }); if (rw[i] != null && !(R.t[l] || []).includes(rw[i]) && !cls[rw[i]]) { cls[rw[i]] = "no"; lab[rw[i]] = [R.u[rw[i]][0]]; } });
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = "atlpins"; g.setAttribute("class", "rwmap" + (pg.checked ? " done" : ""));
-  g.innerHTML = R.u.map((u, j) => `<path class="rwu ${cls[j] || ""}" data-u="${j}" d="${u[1]}"><title>${pg.checked || cls[j] ? esc(u[0]) : ""}</title></path>`).join("")
+  g.innerHTML = `<g transform="matrix(${R.m[0]} 0 0 ${R.m[1]} ${R.m[2]} ${R.m[3]})">` + R.u.map((u, j) => `<path class="rwu ${cls[j] || ""}" data-u="${j}" d="${u[1]}"><title>${pg.checked || cls[j] ? esc(u[0]) : ""}</title></path>`).join("") + `</g>`
     + R.u.map((u, j) => lab[j] ? `<text class="rwl" x="${u[2]}" y="${u[3]}">${esc(lab[j].join(" · "))}</text>` : "").join("");
   g.addEventListener("click", e => { const p = e.target.closest?.("[data-u]"); if (!p) return; e.stopPropagation(); rwPick(+p.dataset.u); });
   svg.appendChild(g);
@@ -4079,7 +4083,8 @@ function rwFly(pg) { const R = rwData(G.nations[pg.k]); if (R) { let [x, y, w, h
 // are remembered while the card is still in learning; the retry only asks the ones you missed. Later-day reviews ask the whole list again.
 function atlSaveRows(pg, f, a, res, nr) {
   const R = S.rowOk ||= {}; let ok = [];
-  if (res < 1 && nr[5] >= 0) {
+  if (res < 1 && nr[5] >= 0 && f === "rlw") ok = rwLangs(G.nations[pg.k]).filter((_, i) => pg.rr?.["rlw" + i]);
+  else if (res < 1 && nr[5] >= 0) {
     if (a.R) ok = a.R.map((_, i) => i).filter(i => pg.rr?.[f + i]);
     else if (a.L) ok = [...(pg.got[f] || [])].filter(i => a.L[i] && !a.L[i][2]);
   }
@@ -4091,6 +4096,7 @@ function atlKeepRows(pg, nt) {
   for (const f of pg.fields) {
     if (!pg.blank.has(f)) continue; const a = G.answers[nt.f[f]], r = REC[a.id], ok = R[a.id];
     if (!ok?.length || !r || r[5] < 0) continue;
+    if (f === "rlw") { rwLangs(nt).forEach((l, i) => { if (ok.includes(l)) pg.kept["rlw" + i] = 1; }); continue; }
     if (a.R) { pg.rv ||= {}; ok.forEach(i => { if (a.R[i]) { pg.rv[f + i] = a.R[i][3]; pg.kept[f + i] = 1; } }); }   // (rlw: kept rows count as their own pin)
     else if (a.L) { const g = pg.got[f] ||= new Set(); ok.forEach(i => g.add(i)); }
   }
@@ -8186,7 +8192,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797383207";
+const SITE_BUILD = "1797383953";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -11440,7 +11446,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
   if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
   if (IMPG) setTimeout(impBoot, 1200);
-  if (LINGG) setTimeout(() => { lingBoot(); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
+  if (LINGG) setTimeout(() => { lingBoot(); RWK = null; rwData(G.nations.find(n => n.f?.rlw != null) || {}); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
   auPill(); setInterval(auPill, 4000);
 })();
 function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); replaces the Study / Games / Outpost tabs
