@@ -574,6 +574,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .lg-pb{margin-top:auto;padding-top:8px}.lg-pb .btn{width:100%}
 .lt-hd{display:flex;align-items:center;gap:12px}.lt-hd h3{margin:0;font-size:20px}
 .lt-q{width:100%}
+.renr.kept{opacity:.55}
 .lt-tip{padding:0 2px}
 .lt-sel{border-left:4px solid var(--fc);background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 12%,var(--panel)),var(--panel) 70%)}
 .lt-sel h2{margin:2px 0 8px;font-size:24px}
@@ -3791,6 +3792,7 @@ function atlShow(n, keep, opt = {}) {   // open the passport page of the place t
   if (!pg.blank.size) pg.blank = new Set(pg.fields);
   if (!keep && opt.one) { pg.one = true; pg.blank = new Set([G.answers[n].f]); }
   if (opt.speed) pg.speed = true;
+  atlKeepRows(pg, nt);
   study.lastK = k;
   if (!keep) { ring(null); if (!opt.speed || atlMapF(pg)) flyTo(WORLD, 500); }
   render();
@@ -3829,6 +3831,7 @@ function atlRowHTML(pg, f) {
     const rv0 = pg.rv ||= {}, rr0 = pg.rr || {}, rv = new Proxy({}, {get: (_, i) => rv0[f + i]}), rr = new Proxy({}, {get: (_, i) => rr0[f + i]}), ph = f === "rlg" ? "language" : "today's name";
     body = `<div class="renl ${f}">${a.R.map((r, i) => pg.checked
       ? `<div class="renr ${rr[i] ? "ok" : "no"}"><span class="reno">${esc(r[0])}</span><span class="renar">→</span><span><b>${rr[i] ? "✓ " : "✕ "}${esc(r[3])}</b> ${f === "rlg" ? famTag(r[3]) : `<small class="mut">${esc(r[1])}</small>`}${rv[i] && !rr[i] ? `<span class="atltyped">you: ${esc(rv[i])}</span>` : ""}</span></div>`
+      : pg.kept?.[f + i] ? `<div class="renr kept"><span class="reno">${esc(r[0])}</span><span class="renar">→</span><span><b>✓ ${esc(r[3])}</b> <small class="mut">got it last time</small></span></div>`
       : `<div class="renr"><span class="reno">${esc(r[0])} <small class="mut">${esc(r[1])}</small></span><span class="renar">→</span><input class="atlin" data-f="${f}" data-i="${i}" value="${esc(rv[i] || "")}" placeholder="${ph}" autocomplete="off" spellcheck="false"></div>`).join("")}</div>`;
   } else if (a.L) {
     const g = pg.got[f] || new Set();
@@ -4022,6 +4025,26 @@ function atlPins(pg) {   // after checking: the former capitals / renamed cities
   svg.appendChild(g);
 }
 function atlOver(f) { const pg = study?.pg; if (!pg?.checked) return; const cur = pg.over[f] ?? pg.res[f]; pg.over[f] = cur === 1 ? 0 : cur === 0 ? .5 : 1; render(); }
+// 16 Dec (Soham: "do i have to fill it all again..."): on a list field (regional languages, renamed cities, borders, languages) the rows you got right
+// are remembered while the card is still in learning; the retry only asks the ones you missed. Later-day reviews ask the whole list again.
+function atlSaveRows(pg, f, a, res, nr) {
+  const R = S.rowOk ||= {}; let ok = [];
+  if (res < 1 && nr[5] >= 0) {
+    if (a.R) ok = a.R.map((_, i) => i).filter(i => pg.rr?.[f + i]);
+    else if (a.L) ok = [...(pg.got[f] || [])].filter(i => a.L[i] && !a.L[i][2]);
+  }
+  if (ok.length) R[a.id] = ok; else delete R[a.id];
+  markDirty("profile");
+}
+function atlKeepRows(pg, nt) {
+  const R = S.rowOk; if (!R) return; pg.kept = {};
+  for (const f of pg.fields) {
+    if (!pg.blank.has(f)) continue; const a = G.answers[nt.f[f]], r = REC[a.id], ok = R[a.id];
+    if (!ok?.length || !r || r[5] < 0) continue;
+    if (a.R) { pg.rv ||= {}; ok.forEach(i => { if (a.R[i]) { pg.rv[f + i] = a.R[i][3]; pg.kept[f + i] = 1; } }); }
+    else if (a.L) { const g = pg.got[f] ||= new Set(); ok.forEach(i => g.add(i)); }
+  }
+}
 function atlStamp() {
   const s = study, pg = s?.pg; if (!pg?.checked) return;
   const nt = G.nations[pg.k], due = atlDueSet(pg);
@@ -4034,6 +4057,7 @@ function atlStamp() {
     if (!g) continue;
     // 15 Dec (Soham, "A"): a NEW fact right first time is done for today (graduates to tomorrow); only misses come back in the session
     const nr = wasNew && res === 1 ? [dayStart(1), 1, NEW_EASE, 1, 0, -1] : schedule(REC[a.id], g); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
+    atlSaveRows(pg, f, a, res, nr);
   }
   markDirty("c" + nt.c, "log"); UNDO = [];
   document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
@@ -8112,7 +8136,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797378792";
+const SITE_BUILD = "1797379637";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
