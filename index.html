@@ -5123,9 +5123,9 @@ function showStudy(n) {
 // ---- REVIEW STATION (14 Dec, Soham): pick which deck to review; when it's done you get the same choices again. Used on the home Today card,
 // the end of a reviews session and the end of Pub Quiz reviews.
 function revRows() {
-  return SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && !ARCHIVED.has(d.g))).map(d => ({g: d.g, name: d.name, n: deckDue(d.g)})).concat({g: "pub", name: "Pub Quiz", n: pubDue()}).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+  return SECTIONS.flatMap(sc => sc.decks.filter(d => d.g && !ARCHIVED.has(d.g))).map(d => ({g: d.g, name: d.name, n: deckDue(d.g)})).concat({g: "pub", name: "Pub Quiz", n: pubDue("pub")}, {g: "jep", name: "Jeopardy!", n: pubDue("jep")}).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
 }
-const revTiles = rows => `<div class="rvst">${rows.map(x => `<button style="--sc:${x.g === "pub" ? "#ffb347" : DECKCOL[x.g] || "var(--accent)"}" data-do="revPick" data-arg="${x.g}"><i>${x.g === "pub" ? `<svg viewBox="0 0 24 24"><path d="M6 4h10l-1 16H7zM6.4 9h9.2"/></svg>` : `<svg viewBox="0 0 24 24">${DECK_ICON[x.g] || DECK_ICON.soon}</svg>`}</i><span>${esc(x.name)}</span><b>${fmt(x.n)}</b></button>`).join("")}</div>`;
+const revTiles = rows => `<div class="rvst">${rows.map(x => `<button style="--sc:${x.g === "jep" ? "#5b7cff" : x.g === "pub" ? "#ffb347" : DECKCOL[x.g] || "var(--accent)"}" data-do="revPick" data-arg="${x.g}"><i>${x.g === "jep" ? `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/></svg>` : x.g === "pub" ? `<svg viewBox="0 0 24 24"><path d="M6 4h10l-1 16H7zM6.4 9h9.2"/></svg>` : `<svg viewBox="0 0 24 24">${DECK_ICON[x.g] || DECK_ICON.soon}</svg>`}</i><span>${esc(x.name)}</span><b>${fmt(x.n)}</b></button>`).join("")}</div>`;
 function revNextHTML() {
   const rows = revRows();
   if (!rows.length) return `<div class="revnext done"><b>Every review is done.</b><small class="mut">Nothing is due in any deck. Nice.</small></div>`;
@@ -5133,7 +5133,7 @@ function revNextHTML() {
 }
 function revPick(g) {
   GXDUE = false; if (study) endStudy();
-  if (g === "pub") { openPQ().then(() => pqStart("review")); return; }
+  if (g === "pub" || g === "jep") { openPQ().then(() => pqStart("review", g)); return; }
   try { sessionStorage.setItem("terra-in", "1"); } catch {}
   if (g === GAME) { if (PQOPEN) { pqPourReset(); pqHide(); } if (HOMEOPEN) closeHome(); leaveAddon(); startStudy(null, true); return; }
   try { sessionStorage.setItem("terra-auto", "rev"); } catch {}
@@ -8409,24 +8409,25 @@ const PQ_NEW = 20;
 const pqNewToday = () => { const P = pubLoad(); return P.nd?.day === xpToday() ? P.nd.n : 0; };
 function pqNextToday() {
   const P = pubLoad(), recent = PQ.list.slice(-5);
-  const due = pubDueKeys().filter(k => !recent.includes(k));
+  const due = pubDueKeys("pub").filter(k => !recent.includes(k));
   if (due.length) { PQ.phase = "rev"; PQ.list.push(due[0]); return due[0]; }
   if (pqNewToday() < PQ_NEW && [1, 2, 3, 4].some(l => l >= PQ.plv && (PQB.pathIds[l] || []).some(k => !P.seen[k] && !P.bad[k]))) { PQ.phase = "new"; return pqNextPath(); }
   PQ.phase = "prac"; return pqNextEndless();
 }
 function pqTodayHTML(due) {
-  const P = pubLoad(), {st} = pqStanding(), t = TIERS[st || 1], nd = pqNewToday(), cur = P.pl || 1, cc = pathCount(cur), left = Math.max(0, PQ_NEW - nd);
+  const jd = pubDue("jep"), P = pubLoad(), {st} = pqStanding(), t = TIERS[st || 1], nd = pqNewToday(), cur = P.pl || 1, cc = pathCount(cur), left = Math.max(0, PQ_NEW - nd);
   const steps = [[due ? `${due} review${due === 1 ? "" : "s"}` : "No reviews due", !due], [left ? `${left} new fact${left === 1 ? "" : "s"}` : "New facts done", !left], [`Practice at ${TIERS[Math.max(1, st)].n}`, false]];
   return `<div class="pqtoday" style="--tc:${t.c}">
     <div class="pqtd-l"><span class="pqci"><svg viewBox="0 0 24 24">${t.i}</svg></span><div><span class="kick">${st ? "Your standing" : "The Circuit"}</span><b>${st ? t.n : "Not ranked yet"}</b>
       <small>Learning ${PATHN[cur]}: ${cc.n ? Math.round(100 * cc.learned / cc.n) : 0}% learned</small></div></div>
     <div class="pqtd-r"><button class="btn pqgo" data-do="pqGo" data-arg="today">${nd || (P.days?.[xpToday()]?.[0]) ? "Continue" : "Start"} today's session &rarr;</button>
-      <div class="pqtd-steps">${steps.map(([x, d], i) => `<span class="${d ? "d" : ""}">${i + 1}. ${x}</span>`).join("")}</div></div></div>`;
+      <div class="pqtd-steps">${steps.map(([x, d], i) => `<span class="${d ? "d" : ""}">${i + 1}. ${x}</span>`).join("")}</div>
+      ${jd ? `<button class="btn sec pqjrev" data-do="pqGo" data-arg="review:jep">Jeopardy! reviews · ${fmt(jd)}</button>` : ""}</div></div>`;
 }
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797461190";
+const SITE_BUILD = "1797461294";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -8591,7 +8592,7 @@ function jpBenchHTML(v) {
 function jpView(el, head) {
   const P = pubLoad(), H = P.jep || [];
   if (!JP.idx) {
-    el.innerHTML = head + pqTodayHTML(pubDue()) + pqSegHTML() + `<div class="card jpintro"><div class="kick">Jeopardy! · private to your account</div><h3>Bring in the archive</h3>
+    el.innerHTML = head + pqTodayHTML(pubDue("pub")) + pqSegHTML() + `<div class="card jpintro"><div class="kick">Jeopardy! · private to your account</div><h3>Bring in the archive</h3>
       <p class="mut">The pack is on your Mac: <b>Desktop/Life/jarvis/geo/jeopardy/jeopardy_pack.json</b> (385,018 real clues from 8,567 episodes, 33 MB). Importing copies it into your own saves on this account. Nobody else can read it, and it is not part of the website's files.</p>
       ${JP.up ? JP.up.err ? `<div class="pqlock">Import failed: ${esc(JP.up.err)}</div>` : `<div class="jpup"><i style="width:${JP.up.n ? (100 * JP.up.i / JP.up.n).toFixed(1) : 2}%"></i></div><div class="mut tiny">${esc(JP.up.msg)} · keep this tab open</div>` : ""}
       <div class="btns"><button class="btn" data-do="jpImport" ${JP.up && !JP.up.err ? "disabled" : ""}>Import my pack</button></div></div>`;
@@ -8602,7 +8603,7 @@ function jpView(el, head) {
   const old = (JP.idx.jeopardy_pack || 1) < 3, upd = old || JP.up ? `<div class="card jpintro"><div class="kick">A better pack is ready</div><p class="mut">Topics re-sorted, cut-off and picture clues removed. Choose <b>Desktop/Life/jarvis/geo/jeopardy/jeopardy_pack.json</b>. Your scores and reviews are kept.</p>
       ${JP.up ? JP.up.err ? `<div class="pqlock">Import failed: ${esc(JP.up.err)}</div>` : `<div class="jpup"><i style="width:${JP.up.n ? (100 * JP.up.i / JP.up.n).toFixed(1) : 2}%"></i></div><div class="mut tiny">${esc(JP.up.msg)} · keep this tab open</div>` : ""}
       <div class="btns"><button class="btn" data-do="jpImport" ${JP.up && !JP.up.err ? "disabled" : ""}>Update my pack</button></div></div>` : "";
-  el.innerHTML = head + pqTodayHTML(pubDue()) + pqSegHTML() + upd + `<div class="jphero"><div><span class="kick">Jeopardy! · ${fmt(JP.idx.n)} clues · ${fmt(JP.idx.eps)} episodes</span><h3>Play a real episode</h3>
+  el.innerHTML = head + pqTodayHTML(pubDue("pub")) + pqSegHTML() + upd + `<div class="jphero"><div><span class="kick">Jeopardy! · ${fmt(JP.idx.n)} clues · ${fmt(JP.idx.eps)} episodes</span><h3>Play a real episode</h3>
       <div class="mut">A real board from the archive. Your <b>Coryat</b> score is how contestants are measured without the betting: + the clue's value when you're right, − when you're wrong, nothing for a pass.
       Anything you miss goes into your reviews.</div></div><button class="btn pqgo" data-do="jpEp">Deal me a board &rarr;</button></div>
     <div class="pqstg"><div class="card"><div class="kick">Your Coryat (scaled to a full board)</div>${H.length ? `<div class="jpnums"><div><b>${jpMoney(avg)}</b><small>average, last ${last10.length}</small></div><div><b>${jpMoney(best)}</b><small>best</small></div><div><b>${H.length}</b><small>episodes played</small></div><div><b>${jpPct(avg)}%</b><small>of real contestants beaten (average)</small></div></div>
@@ -8682,7 +8683,9 @@ const pubMastered = () => Object.values(PUB?.cards || {}).filter(c => c[1] >= 21
 let PUBDEAD = null;
 const pubDead = () => PUBDEAD ||= (() => { try { return new Set(JSON.parse(localStorage.getItem("terra-pub-dead") || "[]")); } catch { return new Set(); } })();
 function pubDeadSave() { const d = Object.keys(pubLoad().cards).filter(k => !PQB.items[k]); PUBDEAD = new Set(d); try { localStorage.setItem("terra-pub-dead", JSON.stringify(d)); } catch {} }
-const pubDue = () => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (PQB ? PQB.items[k] : !pubDead().has(k))).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
+// 16 Dec (Soham): Jeopardy! reviews are their own pile (much harder). src "pub" = everything but Jeopardy, "jep" = only Jeopardy, none = both
+const pqIsJep = k => !!(PQB?.items[k]?.jep || pubLoad().jx?.[k]), pqSrcOk = (k, src) => !src || (src === "jep") === pqIsJep(k);
+const pubDue = src => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (PQB ? PQB.items[k] : !pubDead().has(k)) && pqSrcOk(k, src)).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
 async function pubBank() {
   if (PQB) return PQB;
   const [j, tj] = await Promise.all([fetch("pubquiz.json").then(r => r.json()), fetch("trivia.json").then(r => r.json()).catch(() => ({facts: []}))]);
@@ -8861,11 +8864,11 @@ function pqNextEndless() {
   if (!pool.length) pool = B.keys.filter(ok);
   if (JP.idx && src !== "pub" && pool.filter(k => B.items[k].jep).length < 40) jpMore();   // fetch more Jeopardy clues in the background
   if (!pool.length && PQ.lvl) { PQ.lvl = 0; return pqNextEndless(); }   // nothing at that level in this topic: use every level
-  const due = pubDueKeys().filter(k => !PQ.list.slice(-5).includes(k) && (!cat || B.items[k].cat === cat));
+  const due = pubDueKeys(PQ.src === "jep" || PQ.src === "pub" ? PQ.src : null).filter(k => !PQ.list.slice(-5).includes(k) && (!cat || B.items[k].cat === cat));
   const k = due.length ? due[0] : pool[Math.floor(Math.random() * pool.length)];   // reviews first, like Anki (11 Dec)
   PQ.list.push(k); return k;
 }
-const pubDueKeys = () => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && PQB?.items[k]).sort((a, b) => a[1][0] - b[1][0]).map(([k]) => k); };
+const pubDueKeys = src => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && PQB?.items[k] && pqSrcOk(k, src)).sort((a, b) => a[1][0] - b[1][0]).map(([k]) => k); };
 
 async function openPQ(tab) {
   if (play || study) return;
@@ -9139,7 +9142,7 @@ function pqStart(mode, arg) {
   if (mode === "quiz") { const z = B.set[arg]; if (!z) { PQ = {tab: "home"}; renderPQ(); return; } PQ.qid = arg; PQ.list = [...z.keys].sort(() => Math.random() - .5); }
   if (mode === "endless") { PQ.lvl = PQLVL; PQ.src = JP.idx ? PQSRC : "all"; }
   if (mode === "today") { const P = pubLoad(); PQ.plv = P.pl || 1; PQ.pcat = null; PQ.pn = 0; PQ.picks = {}; PQ.start = pathCount(PQ.plv).learned; PQ.cat = null; PQ.lvl = Math.max(1, pqStanding().st); PQ.src = "all"; }
-  if (mode === "review") PQ.list = pubDueKeys().slice(0, 30);
+  if (mode === "review") { PQ.jrev = arg === "jep"; PQ.list = pubDueKeys(PQ.jrev ? "jep" : "pub").slice(0, 30); }
   if (mode !== "endless" && mode !== "path" && mode !== "today" && !PQ.list.length) { PQ = {tab: "home"}; renderPQ(); return; }
   pqAdvance();
 }
@@ -9350,11 +9353,11 @@ function pqStatsView(el, head) {
 function renderPQ0() {
   const P = pubLoad(), B = PQB, el = $("#pqin"); if (!el || !PQ) return;
   try { hudGlobal(); } catch {}
-  const due = pubDue(), today = P.daily[xpToday()];
+  const due = pubDue("pub"), today = P.daily[xpToday()];
   const r10 = PQ.res ? PQ.res.filter(r => r[1]).length : 0;
   const lv = PQ.end ? 1 : !PQ.mode ? .82 : PQ.mode !== "endless" && PQ.mode !== "path" && PQ.list?.length ? Math.max(.08, Math.min(1, (PQ.ptr - (PQ.done ? 0 : 1)) / PQ.list.length)) : r10 ? ((r10 - 1) % 10 + 1) / 10 : .08;
   const pst = PQ.end ? "ok" : PQ.done ? (PQ.right ? "ok" : "no") : "";
-  const head = `<div class="lbhead"><div class="pqhd">${pqPint(lv, pst)}<div><div class="kick">Pub Quiz</div><h2>${PQ.mode && !PQ.end ? esc(PQ.mode === "quiz" ? B.set[PQ.qid].title : PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? "Reviews" : PQ.mode === "weak" ? "Weak spots" : PQ.mode === "ep" ? "Jeopardy!" : PQ.mode === "today" ? "Today's session" : PQ.mode === "path" ? `${PATHN[PQ.plv]}${PQ.pcat ? " · " + PQ.pcat : ""}` : PQ.cat || "Endless") : "Pub Quiz"}</h2>
+  const head = `<div class="lbhead"><div class="pqhd">${pqPint(lv, pst)}<div><div class="kick">Pub Quiz</div><h2>${PQ.mode && !PQ.end ? esc(PQ.mode === "quiz" ? B.set[PQ.qid].title : PQ.mode === "daily" ? "Today's quiz" : PQ.mode === "review" ? (PQ.jrev ? "Jeopardy! reviews" : "Reviews") : PQ.mode === "weak" ? "Weak spots" : PQ.mode === "ep" ? "Jeopardy!" : PQ.mode === "today" ? "Today's session" : PQ.mode === "path" ? `${PATHN[PQ.plv]}${PQ.pcat ? " · " + PQ.pcat : ""}` : PQ.cat || "Endless") : "Pub Quiz"}</h2>
       <div class="mut tiny" style="margin-top:4px">${fmt(P.xp)} XP · ${fmt(P.right)} right · ${due} review${due === 1 ? "" : "s"} due</div></div></div>
       <div class="row" style="gap:8px">${PQ.mode ? `<button class="btn sec" data-do="pqHome">Menu</button>` : ""}<button class="lbx" data-do="closePQ" aria-label="Close">&times;</button></div></div>`;
   if (PQ.mode === "ep") { el.innerHTML = jpEpHTML(head); const inp = $("#jpans"); if (inp) inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) jpAnswer(inp.value); } }; else setTimeout(() => $("#jpnext")?.focus(), 30); return; }
@@ -11390,7 +11393,7 @@ Object.assign(ACT, {
   gxClose: () => gxSelect(null),
   gxPqCat: c => { openPQ().then(() => pqStart("endless", c)); },
   gxDue: () => { GXDUE = !GXDUE; gxTodayUp(); },
-  gxPqRev: () => { openPQ().then(() => pqStart("review")); },
+  gxPqRev: () => { openPQ().then(() => pqStart("review", pubDue("pub") ? "pub" : "jep")); },
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && HOMEOPEN && GX.sel && !document.querySelector("#deckdd:not([hidden])")) { gxSelect(null); e.stopImmediatePropagation(); } }, true);
 
