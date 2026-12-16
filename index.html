@@ -3236,10 +3236,10 @@ if (ATLG) setTimeout(atlFlags, 800);
 const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}">` : FLAGIMG?.[code] ? flagImg(code, cls) : ""; };
 function atlSil(code, cls) { const o = OUTIMG?.[code] || ATLIMG?.sil?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
 // ---- which fields are switched on
-const atlOff = () => new Set(S.settings?.atlOff || []);
+const atlOff = () => { const o = new Set(S.settings?.atlOff || []); if (o.size && G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
 const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
 const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)) && (f !== "rlw" || ((!!REC[G.answers[nt.f[f]].id] || !!REC[G.answers[nt.f.rlg]?.id]) && rwLangs(nt).length > 0)));
-function atlToggle(f) { const o = atlOff(); o.has(f) ? o.delete(f) : o.add(f); if (o.size >= Object.keys(ATL_F).length) return; S.settings.atlOff = [...o]; markDirty("profile"); paint(); if (study?.pg && !study.pg.checked) atlShow(study.n, true); else render(); renderBook(); }
+function atlToggle(f) { const o = atlOff(); o.has(f) ? o.delete(f) : o.add(f); if ((G.fields || Object.keys(ATL_F)).filter(x => ATL_F[x]).every(x => o.has(x))) return toastMsg("Keep at least one field on"); S.settings.atlOff = [...o]; markDirty("profile"); paint(); if (study?.pg && !study.pg.checked) atlShow(study.n, true); else render(); renderBook(); }
 function atlFieldsHTML() {
   const o = atlOff(), cnt = f => G.answers.filter(a => a.f === f).length;
   return `<div class="card atlfcard"><div class="kick">On your passport pages</div><div class="mut tiny" style="margin:2px 0 8px">Switch a category off and it disappears from every page (and stops coming due). Switch it back on any time.</div>
@@ -3829,6 +3829,11 @@ function atlRowHTML(pg, f) {
   else if (f === "loc" || (f === "oldn" && pg.one)) {
     body = pg.checked && f === "oldn" ? `<span class="atlans">${pg.pick.loc === pg.k ? "Found it: " : pg.pick.loc == null ? "" : `You clicked ${esc(G.nations[pg.pick.loc].n)}. It was `}${esc(nt.n)}</span> <span class="mut tiny">${a.L.map((x, i) => `${esc(x[0])}: ${esc(a.yt?.[i] || "")}`).join(" · ")}</span>` : pg.checked ? `<span class="atlans">${pg.pick.loc == null ? "You didn't click anywhere" : pg.pick.loc === pg.k ? "Found it" : `You clicked ${esc(G.nations[pg.pick.loc].n)}`}</span>`
       : `<span class="mut">${pg.pick.loc == null ? (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " it on the map (zoom in for small islands)" : "Spot picked: click again to change"}</span>`;
+  } else if (f === "fam") {   // 16 Dec (Soham): type the family and the branch, no multiple choice
+    const parts = famParts(nt), rv0 = pg.rv || {}, rr0 = pg.rr || {};
+    body = `<div class="renl fam">${parts.map(([lb, want], i) => pg.checked
+      ? `<div class="renr ${rr0["fam" + i] ? "ok" : "no"}"><span class="reno">${lb}</span><span class="renar">→</span><span><b>${rr0["fam" + i] ? "✓ " : "✕ "}${esc(want)}</b>${rv0["fam" + i] && !rr0["fam" + i] ? `<span class="atltyped">you: ${esc(rv0["fam" + i])}</span>` : ""}</span></div>`
+      : `<div class="renr"><span class="reno">${lb}</span><span class="renar">→</span><input class="atlin" data-f="fam" data-i="${i}" value="${esc(rv0["fam" + i] || "")}" placeholder="${i ? "e.g. Romance" : "e.g. Indo-European"}" autocomplete="off" spellcheck="false"></div>`).join("")}</div>`;
   } else if (a.mc) {
     body = `<div class="atlmc">${a.mc.map((o, i) => `<button class="${pg.pick[f] === i ? "on" : ""} ${pg.checked && o === a.n ? "right" : ""} ${pg.checked && pg.pick[f] === i && o !== a.n ? "wrong" : ""}" ${pg.checked ? "disabled" : ""} data-do="atlChoose" data-arg="${f}:${i}">${esc(o)}</button>`).join("")}</div>`;
   } else if (f === "flag" || f === "out") {
@@ -4007,6 +4012,17 @@ function atlMapClick(n, e) {
   EL[hl]?.forEach(x => x.classList.add("atlpk"));
   const row = document.querySelector(`#pane .atlrow[data-f="${atlMapF(pg)}"] .atlb`); if (row) row.innerHTML = `<span class="mut">Spot picked: click again to change</span>`;
 }
+/* family + branch typed (Linguae "fam" field). Branch row only when the family has branches. */
+const famParts = nt => nt.br && nt.br !== nt.fam ? [["Family", nt.fam], ["Branch", nt.br]] : [["Family", nt.fam]];
+const FAM_ALIAS = {"indoeuropean": ["indoeuropian"], "afroasiatic": ["hamitosemitic"], "kradai": ["taikadai", "tai"], "isolate": ["languageisolate", "none"], "sinotibetan": ["sinotibettan"],
+  "slavic": ["slavonic"], "hellenic": ["greek"], "indoaryan": ["indic"], "sinitic": ["chinese"], "romance": ["latin", "italic", "romanic"], "finnic": ["balticfinnic", "finnish"], "tai": ["kradai", "taikadai"],
+  "japonic": ["japanese"], "koreanic": ["korean"], "inuit": ["eskimo", "inuitinupiaq"], "athabaskan": ["athabascan", "dene"], "tupiguarani": ["tupi", "guarani"], "aztecan": ["nahuan"], "quechuan": ["quechua"], "aymaran": ["aymara"], "mayan": ["maya"]};
+function famOK(typed, want, isBr) {
+  const n = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(languages?|family|branch|group)\b/g, "").replace(/[^a-z]/g, "");
+  const t = n(typed), w = n(want); if (!t) return false;
+  const forms = [w, ...(FAM_ALIAS[w] || [])]; if (/basedcreole$/.test(w)) forms.push(w.replace(/basedcreole$/, ""), w.replace(/based/, ""));
+  return forms.some(x => x === t || (x.length >= 6 && atlLev(t, x) <= 1) || (x.length >= 10 && atlLev(t, x) <= 2));
+}
 function atlChoose(arg) { const pg = study?.pg; if (!pg || pg.checked) return; const [f, i] = arg.split(":"); pg.pick[f] = +i; document.querySelectorAll(`#pane .atlrow[data-f="${f}"] .atlch button, #pane .atlrow[data-f="${f}"] .atlmc button`).forEach(b => b.classList.toggle("on", b.dataset.arg === arg)); if (pg.one || (LINGG && pg.blank?.size === 1)) atlCheck(); }
 function atlCheck() {
   const s = study, pg = s?.pg; if (!pg || pg.checked) return;
@@ -4016,6 +4032,7 @@ function atlCheck() {
     const a = G.answers[nt.f[f]], raw = (pg.v[f] || "").trim();
     if (f === "loc" && nt.fs) { const C = new Set(a.core), P = new Set(a.part), sel = [...(pg.sel || [])], hit = sel.filter(k => C.has(k)).length, bad = sel.filter(k => !C.has(k) && !P.has(k)).length;
       pg.res[f] = !bad && hit === C.size ? 1 : hit >= .6 * C.size && bad <= 1 ? .5 : 0; }
+    else if (f === "fam") { pg.rr ||= {}; const P = famParts(nt); let t = 0; P.forEach(([, want], i) => { const ok = famOK(pg.rv?.["fam" + i] || "", want, i) ? 1 : 0; pg.rr["fam" + i] = ok; t += ok; }); pg.res[f] = t === P.length ? 1 : t ? .5 : 0; }
     else if (a.mc) pg.res[f] = a.mc[pg.pick[f]] === a.n ? 1 : 0;
     else if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (f === "oldn" && pg.one) pg.res[f] = pg.pick.loc === pg.k ? 1 : 0;
@@ -8205,7 +8222,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797384544";
+const SITE_BUILD = "1797457215";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10693,10 +10710,11 @@ function hudGlobal() {   // the header shows the global level while you're on th
 // ---- the minimal home: one big "Study today" button, your pinned decks, two links. Everything else lives in the Library.
 const PINS = { get() { try { return JSON.parse(localStorage.getItem("terra-pins") || "null"); } catch { return null; } },
   set(v) { try { localStorage.setItem("terra-pins", JSON.stringify(v)); } catch {} } };
+const ATLAS_FIELDS = ["loc", "flag", "fh", "out", "sov", "ind", "oldn", "cap", "fcap", "city", "ren", "pop", "cur", "high", "bord", "iso", "tel"];
 function deckDue(g) {   // cards to review today (+ learning cards due within 20 min) for any deck
   if (g === GAME) { try { const c = counts(null); return c.due + c.rl; } catch { return 0; } }
   const now = Date.now(), end = dayStart(1); let n = 0;
-  let off = null; if (g === "atlas") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); } catch {} }   // Atlas fields you've switched off don't count
+  let off = null; if (g === "atlas") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); if (ATLAS_FIELDS.every(x => off.has(x))) off = null; } catch {} }   // Atlas fields you've switched off don't count
   for (const [id, r] of Object.entries(deckCards(g))) if (!(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
   return n;
 }
