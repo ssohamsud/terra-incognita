@@ -568,13 +568,19 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .lg-path.off{opacity:.45}
 .lg-pi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:4px;background:color-mix(in srgb,#2ec4b6 16%,transparent);color:color-mix(in srgb,#2ec4b6 var(--cmix),var(--ink))}
 .lg-path:nth-child(2) .lg-pi{background:color-mix(in srgb,#8b7cf6 16%,transparent);color:color-mix(in srgb,#8b7cf6 var(--cmix),var(--ink))}
-.lg-path:nth-child(3) .lg-pi{background:color-mix(in srgb,#f2a541 16%,transparent);color:color-mix(in srgb,#f2a541 var(--cmix),var(--ink))}
+.lg-path:nth-child(3) .lg-pi{background:color-mix(in srgb,#ff6b8b 16%,transparent);color:color-mix(in srgb,#ff6b8b var(--cmix),var(--ink))}
+.lg-path:nth-child(4) .lg-pi{background:color-mix(in srgb,#f2a541 16%,transparent);color:color-mix(in srgb,#f2a541 var(--cmix),var(--ink))}
 .lg-pi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lg-bar{height:5px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:6px}.lg-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2ec4b6,#8b7cf6)}
 .lg-pb{margin-top:auto;padding-top:8px}.lg-pb .btn{width:100%}
 .lt-hd{display:flex;align-items:center;gap:12px}.lt-hd h3{margin:0;font-size:20px}
 .lt-q{width:100%}
 .renr.kept{opacity:.55}
+.renr.rwr{width:100%;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;cursor:pointer;text-align:left;padding:4px 6px}
+.renr.rwr.on{border-color:var(--acct);background:color-mix(in srgb,var(--accent) 12%,transparent)}.renr.rwr.set .mut{color:var(--acct)}
+#atlpins .apin.rw{cursor:pointer}#atlpins .apin.rw circle.hit{r:calc(var(--capr,1.4px) * 6);fill:transparent;stroke:none}
+#atlpins .apin.rw circle:not(.hit){fill:#c79bff}#atlpins .apin.rw.set circle:not(.hit){fill:#ffd166}#atlpins .apin.rw:hover circle:not(.hit){stroke:var(--ink);stroke-width:2px}
+#atlpins .apin.rl.ok circle{fill:#4cc38a}#atlpins .apin.rl.no circle{fill:#e5484d}
 .lt-tip{padding:0 2px}
 .lt-sel{border-left:4px solid var(--fc);background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 12%,var(--panel)),var(--panel) 70%)}
 .lt-sel h2{margin:2px 0 8px;font-size:24px}
@@ -3207,9 +3213,9 @@ async function loadMap() {
    answers = one SRS card per (place, field): f in G.fields (loc flag out sov cap city pop cur lang high bord iso tel).
    Study = a whole page at a time: every switched-on field of that place, filled in together, then each field's card is graded on its own.
    Fields can be switched off (S.settings.atlOff): they then don't show up, don't count for stamps and never come due. */
-const ATL_F = {cen: "Ended in", next: "What came next", loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", beg: "Began", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", rlg: "Regional languages", fam: "Family", pop: "Population", cur: "Currency",
+const ATL_F = {cen: "Ended in", next: "What came next", loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", beg: "Began", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", rlg: "Regional languages", rlw: "Find the region", fam: "Family", pop: "Population", cur: "Currency",
   lang: "Languages", high: "Highest point", bord: "Borders", iso: "ISO code", tel: "Dialling code"};
-const ATL_HOW = {cen: "pick the century", next: "the state or country that took over", loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", beg: "year it began (BC is fine)", end: "year it ended (BC is fine)", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", rlg: "the language spoken there", fam: "pick one", cap: "", city: "", pop: "roughly: 25% either way is right",
+const ATL_HOW = {cen: "pick the century", next: "the state or country that took over", loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", beg: "year it began (BC is fine)", end: "year it ended (BC is fine)", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", rlg: "the language spoken there", rlw: "click its pin", fam: "pick one", cap: "", city: "", pop: "roughly: 25% either way is right",
   cur: "", lang: "Enter after each", high: "name it", bord: "Enter after each", iso: "3 letters", tel: "+code"};
 const ATL_SOV = {"belongs to": "Belongs to", "recognised as part of": "Recognised as part of", "claimed by": "Claimed by", "controlled by": "Controlled by", "run by": "Run by", "part of": "Part of"};
 const ATL_COL = {Europe: "#3d6fd1", Asia: "#c0392b", Africa: "#d68a1c", "North America": "#2e8b57", "South America": "#8e44ad", Oceania: "#1a9aa3", Antarctica: "#6b7c93"};
@@ -3224,8 +3230,8 @@ const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<im
 function atlSil(code, cls) { const o = OUTIMG?.[code] || ATLIMG?.sil?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
 // ---- which fields are switched on
 const atlOff = () => new Set(S.settings?.atlOff || []);
-const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; return !atlOff().has(f); };
-const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)));
+const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; if (f === "rlw" && !REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) return false; return !atlOff().has(f); };
+const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)) && (f !== "rlw" || !!REC[G.answers[nt.f[f]].id] || !!REC[G.answers[nt.f.rlg]?.id]));
 function atlToggle(f) { const o = atlOff(); o.has(f) ? o.delete(f) : o.add(f); if (o.size >= Object.keys(ATL_F).length) return; S.settings.atlOff = [...o]; markDirty("profile"); paint(); if (study?.pg && !study.pg.checked) atlShow(study.n, true); else render(); renderBook(); }
 function atlFieldsHTML() {
   const o = atlOff(), cnt = f => G.answers.filter(a => a.f === f).length;
@@ -3274,7 +3280,7 @@ function atlChoices(k, f) {   // the right one + 5 look-alikes (same continent f
    pg.one = true: only that card's field is blank, shown and graded. The full page is for new facts, the drill and "Fill in this page now". */
 const ATL_SOVQ = {"belongs to": "Which country does % belong to?", "recognised as part of": "Which country is % recognised as part of?", "claimed by": "Who claims %?", "controlled by": "Who controls %?", "run by": "Who runs %?", "part of": "Which country is % part of?"};
 const ATL_Q = {cen: "Which century did % end in?", next: "What came after %?", loc: "Where is %?", flag: "Which is the flag of %?", out: "Which is the outline of %?", fh: "Whose flags were these, in the history of %?", ind: "When did % become independent?", beg: "When did % begin?", end: "When did % come to an end?", fnd: "Who founded %?",
-  cap: "What is the capital of %?", fcap: "What were the former capitals of %?", ren: "What are these cities in % called today?", rlg: "Which languages are spoken in these parts of %?", fam: "Which family does % belong to?", city: "What is the biggest city in %?", pop: "What is the population of %?", cur: "What is the currency of %?", lang: "What are the main languages of %?",
+  cap: "What is the capital of %?", fcap: "What were the former capitals of %?", ren: "What are these cities in % called today?", rlg: "Which languages are spoken in these parts of %?", rlw: "Where in % is each of these spoken?", fam: "Which family does % belong to?", city: "What is the biggest city in %?", pop: "What is the population of %?", cur: "What is the currency of %?", lang: "What are the main languages of %?",
   high: "What is the highest point in %?", bord: "Which places border %?", iso: "What is the 3-letter ISO code of %?", tel: "What is the dialling code of %?"};
 function atlQ(nt, f, a) {
   if (f === "oldn") return `Which ${nt.kind && !/^country/i.test(nt.kind) ? "place" : "country"} used to be called <b>${a.L.map(x => esc(x[0])).join("</b>, or <b>")}</b>?`;
@@ -3506,10 +3512,11 @@ function lingHome() {
   if (LP != null) return renderLP();
   ltClear();
   const focus = S.settings.focus ?? null, c = counts(focus), c0 = counts(null), rev = c0.due + c0.rl, todo = c.newLeft + c.lrn + c.due;
-  const sp = atlSpeedSets(), o = atlOff(), lab = {lang: "Main languages", rlg: "Regional languages", fam: "Families"};
+  const sp = atlSpeedSets(), o = atlOff(), lab = {lang: "Main languages", rlg: "Regional languages", rlw: "Find the region", fam: "Families"};
   const V = vs(), kn = f => { let k = 0, t = 0; G.answers.forEach((a, n) => { if (a.f !== f) return; t++; if (atlKnown(V[n])) k++; }); return [k, t]; };
   const paths = [["lang", "Where they're spoken", "Each country's official languages", '<path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/><circle cx="12" cy="12" r="9"/>'],
     ["rlg", "Regional languages", "Catalonia → Catalan, Tamil Nadu → Tamil", '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
+    ["rlw", "Find the region", "Catalan → click Catalonia on the map", '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/>'],
     ["fam", "Language families", "Which branch of which family", '<path d="M12 3v6M12 9l-6 5M12 9l6 5M6 14v4M18 14v4M12 9v9"/><circle cx="12" cy="3" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/><circle cx="12" cy="19" r="1.5"/>']];
   const greet = GREET.map(w => `<span>${esc(w)}</span>`).join("");
   $("#pane").innerHTML = `<div class="lg">
@@ -3523,10 +3530,10 @@ function lingHome() {
       <div class="lg-pi"><svg viewBox="0 0 24 24">${ic}</svg></div><b>${t}</b><small class="mut">${sub}</small>
       <div class="lg-bar"><i style="width:${(100 * k / Math.max(1, n)).toFixed(1)}%"></i></div><small class="mut">${fmt(k)} of ${fmt(n)} known</small>
       <div class="lg-pb"><button class="btn sec" data-do="lingDrill" data-arg="${f}">${d ? `Speed round · ${d} due` : "Practise"}</button></div></div>`; }).join("")}</div>
-  <details class="card ah-set" id="ahset" ${AHSET ? "open" : ""}><summary><span>Settings</span><small class="mut">${["lang", "rlg", "fam"].filter(f => !o.has(f)).length} of 3 on</small></summary>
-    <div class="ah-lab mut tiny">Ask me about</div><div class="atlfs ah-f">${["lang", "rlg", "fam"].map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}">${lab[f]}</button>`).join("")}</div>
+  <details class="card ah-set" id="ahset" ${AHSET ? "open" : ""}><summary><span>Settings</span><small class="mut">${["lang", "rlg", "rlw", "fam"].filter(f => !o.has(f)).length} of 4 on</small></summary>
+    <div class="ah-lab mut tiny">Ask me about</div><div class="atlfs ah-f">${["lang", "rlg", "rlw", "fam"].map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}">${lab[f]}</button>`).join("")}</div>
     <div class="ah-row"><span class="mut tiny">Continent first</span><select id="contpick">${G.conts.map((k, i) => `<option value="${i}" ${i === curCont() ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select></div>
-    <div class="ah-lab mut tiny">How it works</div><div class="mut tiny">Main languages and regional languages come up on each place's page; families come one language at a time (pick its branch). Tap any country on the map to see what's spoken there. Your language progress from the Atlas moved here.</div>
+    <div class="ah-lab mut tiny">How it works</div><div class="mut tiny">Main languages and regional languages come up on each place's page; once you've seen a country's regional languages, "Find the region" asks the reverse (click each language's pin); families come one language at a time (pick its branch). Tap any country on the map to see what's spoken there. Your language progress from the Atlas moved here.</div>
   </details></div>`;
   $("#go").onclick = () => startStudy(focus);
   $("#ahset").ontoggle = e => { AHSET = e.target.open; };
@@ -3604,6 +3611,7 @@ function atlLgsHTML(nt) {   // the Atlas passport: languages are read-only now, 
 setTimeout(() => Object.assign(ACT, {
   ltOpen: () => { LT.open = true; LP = null; LT.sel = LT.fam = null; flyTo(WORLD, 600); render(); }, ltClose: () => { LT = {open: false, sel: null, fam: null, q: ""}; ltClear(); flyTo(WORLD, 600); render(); },
   ltSel: l => { LT.open = true; LP = null; LT.sel = l; LT.fam = null; render(); }, ltFam: f => { LT.open = true; LT.sel = null; LT.fam = f || null; if (!f) flyTo(WORLD, 600); render(); },
+  rwRow: i => { const pg = study?.pg; if (!pg || pg.checked) return; pg.rwAct = +i; render(); rwPins(pg); }, rwPick,
   lingPlace, lpClose: () => { LP = null; ltClear(); flyTo(WORLD, 600); render(); }, lingDrill, lingGo,
 }), 0);
 /* ---------------- BOOK 2 MAPS + TIMELINE (16 Dec 2026) ----------------
@@ -3796,6 +3804,7 @@ function atlShow(n, keep, opt = {}) {   // open the passport page of the place t
   study.lastK = k;
   if (!keep) { ring(null); if (!opt.speed || atlMapF(pg)) flyTo(WORLD, 500); }
   render();
+  if (pg.blank.has("rlw")) setTimeout(() => { if (study?.pg === pg && !pg.checked) { rwPins(pg); rwFly(pg); } }, 30);
 }
 function atlDueSet(pg) {   // which of the page's cards are due (or new) right now
   const now = Date.now(), endDay = dayStart(1), nt = G.nations[pg.k], out = new Set();
@@ -3827,6 +3836,12 @@ function atlRowHTML(pg, f) {
         : `<input class="fhin" data-i="${i}" value="${esc(fv[i] || "")}" placeholder="whose flag?" autocomplete="off" spellcheck="false">`}</div>`; }).join("");
     const now = (pg.checked || (!pg.one && !pg.blank.has("flag"))) && nt.fh.find(z => z[4]);
     body = `<div class="fhrow">${cells}${now ? `<div class="fhc now">${fhImg(now[0], "fhim2")}<small class="mut">since ${now[1] ?? "today"}</small><span class="fhans">${esc(nt.n)} <i class="mut">today</i></span></div>` : ""}</div>`; }
+  } else if (f === "rlw") {   // 16 Dec: where is each language spoken? pick a row, click its pin
+    const rw = pg.rw ||= {}, rr0 = pg.rr || {}, act = pg.rwAct ?? a.R.findIndex((_, i) => rw[i] == null && !pg.kept?.["rlw" + i]);
+    body = `<div class="renl rlw">${a.R.map((r, i) => pg.checked
+      ? `<div class="renr ${rr0["rlw" + i] ? "ok" : "no"}"><span><b>${esc(r[3])}</b> ${famTag(r[3])}</span><span class="renar">→</span><span><b>${rr0["rlw" + i] ? "✓ " : "✕ "}${esc(r[0])}</b>${rw[i] != null && !rr0["rlw" + i] ? `<span class="atltyped">you: ${esc(a.R[rw[i]][0])}</span>` : ""}</span></div>`
+      : pg.kept?.["rlw" + i] ? `<div class="renr kept"><span><b>${esc(r[3])}</b></span><span class="renar">→</span><span><b>✓ ${esc(r[0])}</b> <small class="mut">got it last time</small></span></div>`
+      : `<button class="renr rwr ${i === act ? "on" : ""} ${rw[i] != null ? "set" : ""}" data-do="rwRow" data-arg="${i}"><span><b>${esc(r[3])}</b></span><span class="renar">→</span><span class="mut">${rw[i] != null ? "pin " + (rw[i] + 1) + " ✓" : i === act ? "click its pin on the map" : "…"}</span></button>`).join("")}</div>`;
   } else if (f === "ren" || f === "rlg") {
     const rv0 = pg.rv ||= {}, rr0 = pg.rr || {}, rv = new Proxy({}, {get: (_, i) => rv0[f + i]}), rr = new Proxy({}, {get: (_, i) => rr0[f + i]}), ph = f === "rlg" ? "language" : "today's name";
     body = `<div class="renl ${f}">${a.R.map((r, i) => pg.checked
@@ -3996,6 +4011,7 @@ function atlCheck() {
     else if (a.mc) pg.res[f] = a.mc[pg.pick[f]] === a.n ? 1 : 0;
     else if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (f === "oldn" && pg.one) pg.res[f] = pg.pick.loc === pg.k ? 1 : 0;
+    else if (f === "rlw") { pg.rr ||= {}; let t = 0; a.R.forEach((r, i) => { const j = pg.kept?.["rlw" + i] ? i : pg.rw?.[i]; const ok = j != null && a.R[j]?.[3] === r[3] ? 1 : 0; pg.rr["rlw" + i] = ok; t += ok; }); const m = t / a.R.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (f === "ren" || f === "rlg") { pg.rr ||= {}; let t = 0; a.R.forEach((r, i) => { const ok = atlRenOK(r, pg.rv?.[f + i] || ""); pg.rr[f + i] = ok; t += ok; }); const m = t / a.R.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = a.any1 ? Math.min(1, got) : req ? got / req : 1; pg.res[f] = pg.mine?.[f] ? 0 : part >= 1 ? 1 : part >= .6 ? .5 : 0; }
     else if (f === "pop") { const x = atlNum(raw), v = a.num; pg.res[f] = x == null ? 0 : v === 0 ? (x === 0 ? 1 : 0) : (x / v <= 1.25 && x / v >= .8 ? 1 : x / v <= 1.6 && x / v >= .6 ? .5 : 0); }
@@ -4014,17 +4030,38 @@ function atlRenOK(r, raw) {   // today's name of a renamed city: exact, or 1-2 t
   return r[2].some(t => t === v || atlLev(v, t) <= (t.length >= 9 ? 2 : t.length >= 5 ? 1 : 0)) ? 1 : 0;
 }
 function atlPins(pg) {   // after checking: the former capitals / renamed cities on the map
-  document.getElementById("atlpins")?.remove(); fsReveal(pg); if (!pg?.checked) return;
+  document.getElementById("atlpins")?.remove(); fsReveal(pg); if (pg && !pg.checked && pg.blank?.has("rlw")) return rwPins(pg); if (!pg?.checked) return;
   const nt = G.nations[pg.k], pins = [];
+  if (pg.blank.has("rlw") && nt.f.rlw != null) G.answers[nt.f.rlw].R.forEach((r, i) => pins.push([r[4], r[5], r[0] + " · " + r[3], pg.rr?.["rlw" + i] ? "rl ok" : "rl no"]));
   if (pg.blank.has("fcap") && nt.f.fcap != null) { const a = G.answers[nt.f.fcap]; (a.xy || []).forEach((p, i) => pins.push([p[0], p[1], a.L[i][0], "fc"])); }
   if (pg.blank.has("ren") && nt.f.ren != null) G.answers[nt.f.ren].R.forEach(r => pins.push([r[4], r[5], r[3], "rn"]));
-  if (pg.blank.has("rlg") && nt.f.rlg != null) G.answers[nt.f.rlg].R.forEach(r => pins.push([r[4], r[5], r[0], "rl"]));   // pin = the region (the language is the answer, shown in the pane)
+  if (pg.blank.has("rlg") && !pg.blank.has("rlw") && nt.f.rlg != null) G.answers[nt.f.rlg].R.forEach(r => pins.push([r[4], r[5], r[0], "rl"]));   // pin = the region (the language is the answer, shown in the pane)
   if (!pins.length) return;
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = "atlpins";
   g.innerHTML = pins.map(([x, y, t, c]) => `<g class="apin ${c}"><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${esc(t)}</text></g>`).join("");
   svg.appendChild(g);
 }
 function atlOver(f) { const pg = study?.pg; if (!pg?.checked) return; const cur = pg.over[f] ?? pg.res[f]; pg.over[f] = cur === 1 ? 0 : cur === 0 ? .5 : 1; render(); }
+// 16 Dec (Soham: "a lot of regions i dont know"): the reverse card "rlw". The country's regions are numbered pins; pick a language row, click its pin.
+function rwPins(pg) {
+  document.getElementById("atlpins")?.remove();
+  const nt = G.nations[pg.k], a = G.answers[nt.f.rlw], rw = pg.rw || {}, used = new Map(Object.entries(rw).map(([i, j]) => [j, +i]));
+  a.R.forEach((_, i) => { if (pg.kept?.["rlw" + i]) used.set(i, i); });
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = "atlpins";
+  g.innerHTML = a.R.map((r, j) => `<g class="apin rw ${used.has(j) ? "set" : ""}" data-j="${j}"><circle class="hit" cx="${r[4]}" cy="${r[5]}"/><circle cx="${r[4]}" cy="${r[5]}"/><text x="${r[4]}" y="${r[5]}">${used.has(j) ? esc(a.R[used.get(j)][3]) : j + 1}</text></g>`).join("");
+  g.addEventListener("click", e => { const p = e.target.closest?.("[data-j]"); if (!p) return; e.stopPropagation(); rwPick(+p.dataset.j); });
+  svg.appendChild(g);
+}
+function rwPick(j) {
+  const pg = study?.pg; if (!pg || pg.checked) return; const a = G.answers[G.nations[pg.k].f.rlw], rw = pg.rw ||= {};
+  const open = i => rw[i] == null && !pg.kept?.["rlw" + i];
+  let i = pg.rwAct ?? a.R.findIndex((_, x) => open(x)); if (i < 0) return;
+  for (const [x, y] of Object.entries(rw)) if (y === j) delete rw[x];   // a pin belongs to one row
+  rw[i] = j; pg.rwAct = null; const nx = a.R.findIndex((_, x) => open(x)); pg.rwAct = nx >= 0 ? nx : null;
+  render(); rwPins(pg);
+  if (pg.one && nx < 0) atlCheck();
+}
+function rwFly(pg) { const nt = G.nations[pg.k], a = G.answers[nt.f.rlw]; flyTo(lingView([], a.R.map(r => [r[4], r[5]])), 600); }
 // 16 Dec (Soham: "do i have to fill it all again..."): on a list field (regional languages, renamed cities, borders, languages) the rows you got right
 // are remembered while the card is still in learning; the retry only asks the ones you missed. Later-day reviews ask the whole list again.
 function atlSaveRows(pg, f, a, res, nr) {
@@ -4041,7 +4078,7 @@ function atlKeepRows(pg, nt) {
   for (const f of pg.fields) {
     if (!pg.blank.has(f)) continue; const a = G.answers[nt.f[f]], r = REC[a.id], ok = R[a.id];
     if (!ok?.length || !r || r[5] < 0) continue;
-    if (a.R) { pg.rv ||= {}; ok.forEach(i => { if (a.R[i]) { pg.rv[f + i] = a.R[i][3]; pg.kept[f + i] = 1; } }); }
+    if (a.R) { pg.rv ||= {}; ok.forEach(i => { if (a.R[i]) { pg.rv[f + i] = a.R[i][3]; pg.kept[f + i] = 1; } }); }   // (rlw: kept rows count as their own pin)
     else if (a.L) { const g = pg.got[f] ||= new Set(); ok.forEach(i => g.add(i)); }
   }
 }
@@ -4520,7 +4557,7 @@ function atlValHTML(nt, f) {
   if (f === "flag") return atlFlag(nt.code, "dsflag") || `<span class="mut">loading...</span>`;
   if (f === "out") return atlSil(nt.code, "dsout") || `<span class="mut">loading...</span>`;
   if (f === "fh") { fhLoad(); return fhListHTML(nt, a.rows); }
-  if (f === "ren" || f === "rlg") return `<div class="renl ${f}">${a.R.map(r => `<div class="renr"><span class="reno">${esc(r[0])}</span><span class="renar">→</span><span><b>${esc(r[3])}</b> <small class="mut">${esc(r[1])}</small></span></div>`).join("")}</div>`;
+  if (f === "ren" || f === "rlg" || f === "rlw") return `<div class="renl ${f}">${a.R.map(r => `<div class="renr"><span class="reno">${esc(r[0])}</span><span class="renar">→</span><span><b>${esc(r[3])}</b> <small class="mut">${esc(r[1])}</small></span></div>`).join("")}</div>`;
   if (a.L) return a.L.map((y, i) => `<span class="chip ${y[2] ? "atlex" : ""}">${esc(y[0])}${f === "lang" ? famTag(y[0]) : ""}${a.yt?.[i] ? ` <small>${esc(a.yt[i])}</small>` : ""}${y[2] ? " <small>also</small>" : ""}</span>`).join(" ");
   return `${esc(a.n)}${f === "high" && a.el ? ` <span class="mut">· ${a.el.toLocaleString()} m</span>` : ""}${f === "iso" ? ` <span class="mut">· ${esc(a.t.split("· ")[1] || "")}</span>` : ""}${f === "city" && /also the capital/.test(a.t) ? ` <span class="mut">· also the capital</span>` : ""}${f === "ind" ? ` <span class="mut">· ${esc(a.t.split(" · ")[0].replace(/ -?\d{3,4}$/, ""))}</span>` : ""}`;
 }
@@ -8136,7 +8173,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797380775";
+const SITE_BUILD = "1797381279";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
