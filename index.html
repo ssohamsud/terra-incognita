@@ -590,7 +590,6 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 .lt-ls{display:flex;flex-wrap:wrap;gap:4px}
 .lt-lang{font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--fc) 8%,var(--panel2));border:1px solid color-mix(in srgb,var(--fc) 22%,transparent);transition:background .12s}
 .lt-lang:hover{background:color-mix(in srgb,var(--fc) 22%,var(--panel2))}
-.lt-lang.k{border-color:color-mix(in srgb,var(--fc) 60%,transparent)}.lt-lang.k::after{content:" \2713";color:color-mix(in srgb,var(--fc) var(--cmix),var(--ink))}
 .lt-lang.on{background:var(--fc);color:#fff;border-color:var(--fc)}
 .lp-ls{display:flex;flex-direction:column;gap:2px}
 .lp-l{display:flex;align-items:center;justify-content:space-between;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:7px 2px;cursor:pointer;text-align:left}
@@ -702,6 +701,7 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 #world .s3{fill:var(--mast)} #world .m.s3{stroke:var(--mast)}
 #world .s4{fill:var(--cont)} #world .m.s4{stroke:var(--cont)}
 #world .sel{stroke:var(--ink);stroke-width:.9px}
+#world.ltv :is(.s1,.s2,.s3,.s4):not([data-lt]){fill:var(--fog)}body:has(#world.ltv) #legend{display:none}#world.ltv .m:not([data-lt]){stroke:#4a5a6e}   /* Linguae tree / place panel: no progress colours, only the language */
 #world .hov{stroke:var(--ink) !important;stroke-width:1.6px !important}
 #world.play .r,#world.play .m{fill:var(--land);stroke:var(--edge)}
 #world.play .tgt{fill:var(--tgt);stroke:var(--edge)}
@@ -3480,8 +3480,8 @@ function lingView(ks, pts) {
   let w = (b[2] - b[0]) * 1.35 + 10, h = (b[3] - b[1]) * 1.35 + 8; if (w / h > 16 / 9) h = w * 9 / 16; else w = h * 16 / 9;
   w = Math.min(w, 810); h = Math.min(h, 456); return [(b[0] + b[2]) / 2 - w / 2, (b[1] + b[3]) / 2 - h / 2, w, h];
 }
-function ltClear() { document.querySelectorAll("#world [data-lt]").forEach(e => { e.style.fill = ""; e.style.fillOpacity = ""; delete e.dataset.lt; }); document.getElementById("atlpins")?.remove(); }
-function ltFill(k, col, op) { (EL[k] || []).forEach(e => { e.style.fill = col; e.style.fillOpacity = op ?? ""; e.dataset.lt = 1; }); }
+function ltClear() { svg.classList.remove("ltv"); document.querySelectorAll("#world [data-lt]").forEach(e => { e.style.fill = ""; e.style.fillOpacity = ""; delete e.dataset.lt; }); document.getElementById("atlpins")?.remove(); }
+function ltFill(k, col, op) { svg.classList.add("ltv"); (EL[k] || []).forEach(e => { e.style.fill = col; e.style.fillOpacity = op ?? ""; e.dataset.lt = 1; }); }
 function ltPinsDraw(pins) {
   document.getElementById("atlpins")?.remove(); if (!pins.length) return;
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = "atlpins";
@@ -3491,12 +3491,12 @@ function ltPaintWorld() {   // the family map: every place coloured by the famil
   ltClear(); G.nations.forEach((nt, k) => { if (nt.lang || nt.f.lang == null) return; const m = G.answers[nt.f.lang].L[0]?.[0], f = G.lfam[m]; if (f) ltFill(k, G.fcol[f[0]], .85); });
 }
 function ltPaintLang(name) {
-  ltClear(); const nt = lingNat(name); if (!nt) return; const col = nt.col, ks = [], pins = [];
-  nt.where.forEach(([k, kind, reg, x, y]) => { if (kind === "region") { pins.push([x, y, reg]); ltFill(k, col, .28); ks.push(k); } else { ltFill(k, col, kind === "main" ? .95 : .5); ks.push(k); } });
+  ltClear(); svg.classList.add("ltv"); const nt = lingNat(name); if (!nt) return; const col = nt.col, ks = [], pins = [];
+  nt.where.forEach(([k, kind, reg, x, y]) => { if (kind === "region") { pins.push([x, y, reg]); if (!EL[k]?.[0]?.dataset.lt) ltFill(k, col, .28); ks.push(k); } else { ltFill(k, col, kind === "main" ? .95 : .5); ks.push(k); } });
   ltPinsDraw(pins); flyTo(lingView(ks, pins), 700);
 }
 function ltPaintFam(fam) {
-  ltClear(); const ks = new Set();
+  ltClear(); svg.classList.add("ltv"); const ks = new Set();
   G.nations.forEach((nt, k) => { if (nt.lang || nt.f.lang == null) return; const L = G.answers[nt.f.lang].L.filter(x => x.length === 2).map(x => x[0]);
     const hit = L.findIndex(l => G.lfam[l]?.[0] === fam); if (hit >= 0) { ltFill(k, G.fcol[fam], hit === 0 ? .95 : .55); ks.add(k); } });
   if (ks.size) flyTo(lingView([...ks]), 700);
@@ -8136,7 +8136,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797379982";
+const SITE_BUILD = "1797380775";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
