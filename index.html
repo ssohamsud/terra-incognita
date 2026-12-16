@@ -582,6 +582,10 @@ select.fin{background:var(--panel);color:var(--ink);border:1px solid var(--line)
 #atlpins.rwmap .rwu{fill:color-mix(in srgb,var(--fog) 70%,var(--ink) 8%);stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:.8px;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
 #atlpins.rwmap .rwu:hover{fill:color-mix(in srgb,var(--accent) 45%,var(--fog))}#atlpins.rwmap.done .rwu{cursor:default}#atlpins.rwmap.done .rwu:hover{fill:color-mix(in srgb,var(--fog) 70%,var(--ink) 8%)}
 #atlpins.rwmap .rwu.pick{fill:color-mix(in srgb,var(--accent) 75%,transparent)}#atlpins.rwmap .rwu.ok{fill:#3aa776}#atlpins.rwmap .rwu.want{fill:#c9932e}#atlpins.rwmap .rwu.no{fill:#d2464b}
+#atlpins.rwmap .rws{pointer-events:none}#atlpins.rwmap .rwsd{r:calc(var(--capr,1.4px) * 1.6);fill:#fff;stroke:#0b1020;stroke-width:calc(var(--capr,1.4px) * .5)}
+#atlpins.rwmap .rwsr{r:calc(var(--capr,1.4px) * 4);fill:none;stroke-width:calc(var(--capr,1.4px) * .7);animation:rwpulse 1.6s ease-out infinite}#atlpins.rwmap .rws.ok .rwsr{stroke:#7fe0b0}#atlpins.rwmap .rws.want .rwsr{stroke:#ffd27a}
+#atlpins.rwmap .rwsl{transform:translateY(calc(var(--capr,1.4px) * -5))}#atlpins.rwmap .rwx{r:calc(var(--capr,1.4px) * 1.3);fill:#d2464b;stroke:#fff;stroke-width:calc(var(--capr,1.4px) * .4);pointer-events:none}
+@keyframes rwpulse{0%{opacity:1;transform-box:fill-box;transform-origin:center;transform:scale(.6)}100%{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(1.6)}}
 #atlpins.rwmap .rwl{font-size:calc(var(--capr,1.4px) * 4.2);font-weight:700;fill:#fff;paint-order:stroke;stroke:#0b1020;stroke-width:calc(var(--capr,1.4px) * .9);stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 #atlpins.rwmap .rwn{font-weight:500;font-size:.8em;fill:#dfe6ee}
 .lt-tip{padding:0 2px}
@@ -3218,7 +3222,7 @@ async function loadMap() {
    Fields can be switched off (S.settings.atlOff): they then don't show up, don't count for stamps and never come due. */
 const ATL_F = {cen: "Ended in", next: "What came next", loc: "Where is it?", flag: "Flag", out: "Outline", sov: "Belongs to", fh: "Flag history", ind: "Independence", beg: "Began", end: "Ended", fnd: "Founded by", oldn: "Old names", cap: "Capital", fcap: "Former capitals", city: "Biggest city", ren: "Renamed cities", rlg: "Regional languages", rlw: "Find the region", fam: "Family", pop: "Population", cur: "Currency",
   lang: "Languages", high: "Highest point", bord: "Borders", iso: "ISO code", tel: "Dialling code"};
-const ATL_HOW = {cen: "pick the century", next: "the state or country that took over", loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", beg: "year it began (BC is fine)", end: "year it ended (BC is fine)", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", rlg: "the language spoken there", rlw: "click its pin", fam: "pick one", cap: "", city: "", pop: "roughly: 25% either way is right",
+const ATL_HOW = {cen: "pick the century", next: "the state or country that took over", loc: "click it on the map", flag: "pick one", out: "pick one", sov: "country", fh: "the state name, or the place name again if it was just a redesign", ind: "year: 1 either way is right", beg: "year it began (BC is fine)", end: "year it ended (BC is fine)", fnd: "", oldn: "Enter after each", fcap: "Enter after each", ren: "today's name", rlg: "the language spoken there", rlw: "click where it's spoken; near the dot counts", fam: "pick one", cap: "", city: "", pop: "roughly: 25% either way is right",
   cur: "", lang: "Enter after each", high: "name it", bord: "Enter after each", iso: "3 letters", tel: "+code"};
 const ATL_SOV = {"belongs to": "Belongs to", "recognised as part of": "Recognised as part of", "claimed by": "Claimed by", "controlled by": "Controlled by", "run by": "Run by", "part of": "Part of"};
 const ATL_COL = {Europe: "#3d6fd1", Asia: "#c0392b", Africa: "#d68a1c", "North America": "#2e8b57", "South America": "#8e44ad", Oceania: "#1a9aa3", Antarctica: "#6b7c93"};
@@ -3841,7 +3845,7 @@ function atlRowHTML(pg, f) {
     body = `<div class="fhrow">${cells}${now ? `<div class="fhc now">${fhImg(now[0], "fhim2")}<small class="mut">since ${now[1] ?? "today"}</small><span class="fhans">${esc(nt.n)} <i class="mut">today</i></span></div>` : ""}</div>`; }
   } else if (f === "rlw") {   // 16 Dec (v2): every province / state of the country is a shape; pick a language, click where it's spoken
     const R = rwData(nt), rw = pg.rw ||= {}, rr0 = pg.rr || {}, langs = rwLangs(nt), act = rwActive(pg, langs);
-    body = !R ? `<div class="mut tiny">Loading the map…</div>` : `<div class="renl rlw">${langs.map((l, i) => { const picked = rw[i] != null ? R.u[rw[i]][0] : null, want = (R.t[l] || []).map(j => R.u[j][0]);
+    body = !R ? `<div class="mut tiny">Loading the map…</div>` : `<div class="renl rlw">${langs.map((l, i) => { const picked = rw[i] != null ? R.u[rw[i]][0] : null, sp = rwSpots(nt, l), want = sp.length ? [...sp.map(x => x[0]), ...(R.t[l] || []).map(j => R.u[j][0]).filter(n => !sp.some(x => x[3].includes(n))), ...[...new Set(sp.flatMap(x => x[3]))].length ? ["in " + [...new Set(sp.flatMap(x => x[3]))].slice(0, 3).join(", ")] : []] : (R.t[l] || []).map(j => R.u[j][0]);
       return pg.checked
       ? `<div class="renr ${rr0["rlw" + i] ? "ok" : "no"}"><span><b>${esc(l)}</b> ${famTag(l)}</span><span class="renar">→</span><span><b>${rr0["rlw" + i] ? "✓ " : "✕ "}${esc(want.slice(0, 4).join(", "))}${want.length > 4 ? " +" + (want.length - 4) : ""}</b>${picked && !rr0["rlw" + i] ? `<span class="atltyped">you: ${esc(picked)}</span>` : ""}</span></div>`
       : pg.kept?.["rlw" + i] ? `<div class="renr kept"><span><b>${esc(l)}</b></span><span class="renar">→</span><span><b>✓ ${esc(want[0])}</b> <small class="mut">got it last time</small></span></div>`
@@ -4015,7 +4019,7 @@ function atlCheck() {
     else if (a.mc) pg.res[f] = a.mc[pg.pick[f]] === a.n ? 1 : 0;
     else if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (f === "oldn" && pg.one) pg.res[f] = pg.pick.loc === pg.k ? 1 : 0;
-    else if (f === "rlw") { pg.rr ||= {}; const R = rwData(nt), L = rwLangs(nt); let t = 0; L.forEach((l, i) => { const ok = pg.kept?.["rlw" + i] || (pg.rw?.[i] != null && (R?.t[l] || []).includes(pg.rw[i])) ? 1 : 0; pg.rr["rlw" + i] = ok; t += ok; }); const m = t / Math.max(1, L.length); pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
+    else if (f === "rlw") { pg.rr ||= {}; const R = rwData(nt), L = rwLangs(nt); let t = 0; L.forEach((l, i) => { const ok = pg.kept?.["rlw" + i] || rwOK(pg, nt, l, i) ? 1 : 0; pg.rr["rlw" + i] = ok; t += ok; }); const m = t / Math.max(1, L.length); pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (f === "ren" || f === "rlg") { pg.rr ||= {}; let t = 0; a.R.forEach((r, i) => { const ok = atlRenOK(r, pg.rv?.[f + i] || ""); pg.rr[f + i] = ok; t += ok; }); const m = t / a.R.length; pg.res[f] = m >= .999 ? 1 : m >= .6 ? .5 : 0; }
     else if (a.L) { const g = pg.got[f] || new Set(), req = atlReq(a), got = [...g].filter(i => !a.L[i][2]).length, part = a.any1 ? Math.min(1, got) : req ? got / req : 1; pg.res[f] = pg.mine?.[f] ? 0 : part >= 1 ? 1 : part >= .6 ? .5 : 0; }
     else if (f === "pop") { const x = atlNum(raw), v = a.num; pg.res[f] = x == null ? 0 : v === 0 ? (x === 0 ? 1 : 0) : (x / v <= 1.25 && x / v >= .8 ? 1 : x / v <= 1.6 && x / v >= .6 ? .5 : 0); }
@@ -4057,6 +4061,13 @@ function rwData(nt) {
 let RWK = null;
 function rwKnown() { if (!RWK) { RWK = new Set(); try { for (const [q, r] of Object.entries(deckCards("world") || {})) if (r && gotOnce(r)) RWK.add(q); } catch {} } return RWK; }
 function rwLangs(nt) { const R = rwData(nt), a = G.answers[nt.f.rlw], K = rwKnown(), out = []; if (!R) return out; a.R.forEach(r => { const l = r[3]; if (!out.includes(l) && (R.t[l] || []).some(j => K.has(R.u[j][4]))) out.push(l); }); return out; }
+// 16 Dec (Soham, Belgium German): a language region that is only PART of a World region (East Cantons in Wallonia, Romandy, Outer Hebrides...) gets a "spot":
+// its own dot after checking, and a click near it counts even in a neighbouring region.
+const rwFold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function rwSpots(nt, l) { const R = rwData(nt), a = G.answers[nt.f.rlw]; if (!R) return []; const un = (R.t[l] || []).map(j => R.u[j][0]);
+  return a.R.filter(r => r[3] === l && r[4] != null && !un.some(n => { const x = rwFold(n), y = rwFold(r[0]); return x === y || x.includes(y) || y.includes(x); })).map(r => [r[0], r[4], r[5], un]); }
+function rwNear(nt, l, p) { if (!p) return false; const R = rwData(nt), d = Math.max(R.v[2], R.v[3]) * .09; return rwSpots(nt, l).some(s => Math.hypot(s[1] - p[0], s[2] - p[1]) <= d); }
+function rwOK(pg, nt, l, i) { const R = rwData(nt), j = pg.rw?.[i]; return j != null && ((R?.t[l] || []).includes(j) || rwNear(nt, l, pg.rwp?.[i])); }
 function rwActive(pg, langs) { const open = i => pg.rw?.[i] == null && !pg.kept?.["rlw" + i]; return pg.rwAct != null && open(pg.rwAct) ? pg.rwAct : langs.findIndex((_, i) => open(i)); }
 function rwPins(pg) {
   document.getElementById("atlpins")?.remove();
@@ -4064,17 +4075,19 @@ function rwPins(pg) {
   if (GL.on) { glSet(false); localStorage.setItem("terra-atlas-view", "globe"); }   // the province shapes only exist on the flat map (keeps your Globe choice for later)
   const L = rwLangs(nt), rw = pg.rw || {}, lab = {}, cls = {};
   if (!pg.checked) L.forEach((l, i) => { if (rw[i] != null) { (lab[rw[i]] ||= []).push(l); cls[rw[i]] = "pick"; } });
-  else L.forEach((l, i) => { (R.t[l] || []).forEach(j => { lab[j] = [R.u[j][0]]; if (cls[j] !== "ok") cls[j] = pg.rr?.["rlw" + i] ? "ok" : "want"; }); if (rw[i] != null && !(R.t[l] || []).includes(rw[i]) && !cls[rw[i]]) { cls[rw[i]] = "no"; lab[rw[i]] = [R.u[rw[i]][0]]; } });
+  else L.forEach((l, i) => { if (!rwSpots(nt, l).length) (R.t[l] || []).forEach(j => { lab[j] = [R.u[j][0]]; if (cls[j] !== "ok") cls[j] = pg.rr?.["rlw" + i] ? "ok" : "want"; }); if (rw[i] != null && !rwOK(pg, nt, l, i) && !cls[rw[i]]) { cls[rw[i]] = "no"; lab[rw[i]] = [R.u[rw[i]][0]]; } });
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = "atlpins"; g.setAttribute("class", "rwmap" + (pg.checked ? " done" : ""));
   g.innerHTML = `<g transform="matrix(${R.m[0]} 0 0 ${R.m[1]} ${R.m[2]} ${R.m[3]})">` + R.u.map((u, j) => `<path class="rwu ${cls[j] || ""}" data-u="${j}" d="${u[1]}"><title>${pg.checked || cls[j] ? esc(u[0]) : ""}</title></path>`).join("") + `</g>`
-    + R.u.map((u, j) => lab[j] ? `<text class="rwl" x="${u[2]}" y="${u[3]}">${esc(lab[j].join(" · "))}</text>` : "").join("");
-  g.addEventListener("click", e => { const p = e.target.closest?.("[data-u]"); if (!p) return; e.stopPropagation(); rwPick(+p.dataset.u); });
+    + R.u.map((u, j) => lab[j] ? `<text class="rwl" x="${u[2]}" y="${u[3]}">${esc(lab[j].join(" · "))}</text>` : "").join("")
+    + (pg.checked ? L.map((l, i) => rwSpots(nt, l).map(s => `<g class="rws ${pg.rr?.["rlw" + i] ? "ok" : "want"}"><circle class="rwsr" cx="${s[1]}" cy="${s[2]}"/><circle class="rwsd" cx="${s[1]}" cy="${s[2]}"/><text class="rwl rwsl" x="${s[1]}" y="${s[2]}">${esc(s[0])}</text></g>`).join("")).join("") : "")
+    + (pg.checked ? L.map((l, i) => pg.rwp?.[i] && !pg.rr?.["rlw" + i] ? `<circle class="rwx" cx="${pg.rwp[i][0]}" cy="${pg.rwp[i][1]}"/>` : "").join("") : "");
+  g.addEventListener("click", e => { const p = e.target.closest?.("[data-u]"); if (!p) return; e.stopPropagation(); let q = null; try { const m = g.getScreenCTM().inverse(), d = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); q = [+d.x.toFixed(3), +d.y.toFixed(3)]; } catch {} rwPick(+p.dataset.u, q); });
   svg.appendChild(g);
 }
-function rwPick(j) {
+function rwPick(j, q) {
   const pg = study?.pg; if (!pg || pg.checked || !pg.blank?.has("rlw")) return; const nt = G.nations[pg.k], L = rwLangs(nt), rw = pg.rw ||= {};
   const i = rwActive(pg, L); if (i < 0) return;
-  rw[i] = j; pg.rwAct = null;
+  rw[i] = j; (pg.rwp ||= {})[i] = q; pg.rwAct = null;
   render(); rwPins(pg);
   if (pg.one && rwActive(pg, L) < 0) atlCheck();
 }
@@ -8192,7 +8205,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797383953";
+const SITE_BUILD = "1797384544";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
