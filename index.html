@@ -1782,6 +1782,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .oppmb{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
 .oppmb:hover{border-color:var(--accent);transform:translateY(-1px)}.oppmb i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .oppmb svg{width:20px;height:20px;fill:none;stroke:var(--acct);stroke-width:1.8;stroke-linejoin:round}.oppmb b{display:block;font-size:14.5px}.oppmb small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.35}
+.oppspd{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:3px 9px 3px 4px;font:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-transform:none}.oppspd i{width:22px;height:12px;border-radius:8px;background:var(--line);position:relative;transition:.2s}.oppspd i:after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--mut);transition:.2s}.oppspd.on{color:var(--acct);border-color:var(--acct)}.oppspd.on i{background:var(--accent)}.oppspd.on i:after{left:12px;background:var(--onaccent)}.oppspd.big{margin:0;font-size:13px;padding:6px 12px 6px 6px}.oppspd.big i{width:30px;height:16px}.oppspd.big i:after{width:12px;height:12px}.oppspd.big.on i:after{left:16px}.oppspdrow{display:flex;align-items:center;gap:12px;margin:12px 2px 4px}
 .oppcamp{margin-top:4px}.oppsel{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.oppcp{margin-top:12px}.oppcpt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.oppcpt b{font-size:16px}.oppcpb{display:block;height:6px;border-radius:6px;background:var(--line);margin:8px 0 2px;overflow:hidden}.oppcpb i{display:block;height:100%;background:var(--known)}
 .oppnote{margin:4px 2px 12px;line-height:1.45}
 @media (prefers-reduced-motion:reduce){#oppq .oqd.ask,#oppq .oqring{animation:none}}
@@ -3676,6 +3677,7 @@ setTimeout(() => Object.assign(ACT, {
    world.svg is a stretched lon/lat grid, so while studying #oppw gets matrix(f 0 0 1 0 0) (f from the country's latitude) and the country keeps its real shape.
    Overlay #oppq is in viewBox units (outside #oppw) so dots stay round. A "p" card only comes in new once its "n" card has graduated (oppOn). */
 const OPP_AUTO = 750;
+const oppSpeed = () => !!S.settings?.oppSpeed;   // off (default): every answer waits so you can read it; on: right answers move on by themselves
 const playA = L => OPPG ? L.filter(n => G.answers[n].f === "n") : L;   // Recall / Locate: one entry per city
 let OPPS = {g: null, f: 1, a: null};
 const oppOn = n => { const a = G.answers[n]; if (study?.of && a.f !== study.of) return false; if (a.f === "p" && !REC[a.id] && study?.of !== "p") { const r = REC[G.answers[n - 1]?.id]; return !!r && r[5] < 0 && r[0] - r[1] * 864e5 < dayStart(0) - 6 * 36e5; } return true; };   // a new "find" card waits until its "name the dot" card graduated on an earlier day
@@ -3744,11 +3746,11 @@ function oppReveal(raw, tap) {
   s.shown = true;
   svg.classList.add("rv"); svg.querySelectorAll(`.ou[data-g="${a.c}"][data-u="${a.u}"]`).forEach(p => p.classList.add("hl"));
   render(); oppDraw();
-  if (s.og >= 3) { const id = a.id; OPPS.t = setTimeout(() => { if (study?.shown && study.n != null && G.answers[study.n].id === id) grade(study.og); }, OPP_AUTO); }
+  if (s.og >= 3 && oppSpeed()) { const id = a.id; OPPS.t = setTimeout(() => { if (study?.shown && study.n != null && G.answers[study.n].id === id) grade(study.og); }, OPP_AUTO); }
 }
 function oppMapClick(e) {
   const s = study; if (!s || s.n == null) return;
-  if (s.shown) { if (s.og < 3) grade(s.og); return; }   // after a miss, a tap on the map moves on
+  if (s.shown) { if (s.og < 3 || !oppSpeed()) grade(s.og); return; }   // a tap on the map moves on (unless speed is about to)
   const a = G.answers[s.n]; if (a.f !== "p") return;
   const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
   oppReveal("", [p.x / OPPS.f, p.y]);
@@ -3770,10 +3772,10 @@ function oppRender() {
       : s.km != null ? `<span class="oppyou">${s.km < 10 ? "spot on" : fmt(Math.round(s.km)) + " km away"}</span>` : "";
     body = `<div class="oppans ${ok ? "ok" : mid ? "mid" : "no"}"><div class="oppv">${ok ? "Right" : mid ? "Close" : s.typed === null && !s.tap ? "Here it is" : "Not quite"}</div>
         <div class="oppcity">${esc(a.n)}</div><div class="oppreg">in <b>${esc(a.reg)}</b>${a.cap ? ` · <span class="mut">capital</span>` : ""}${a.pop >= 1000 ? ` · <span class="mut">${fmt(a.pop)} people</span>` : ""}</div>${you}</div>
-      ${ok ? `<div class="oppauto"><i></i></div>` : `<div class="oppbtns"><button class="btn" data-do="oppNext">Next <kbd>↵</kbd></button>${a.f === "n" && s.raw ? `<button class="btn sec" data-do="oppRight">I was right</button>` : ""}</div>`}
+      ${ok && oppSpeed() ? `<div class="oppauto"><i></i></div>` : `<div class="oppbtns"><button class="btn" data-do="oppNext">Next <kbd>↵</kbd></button>${a.f === "n" && s.raw && !ok ? `<button class="btn sec" data-do="oppRight">I was right</button>` : ""}</div>`}
       <details class="fnote" ${NOTES[a.id.replace(/-[np]$/, "-n")] ? "open" : ""}><summary>${NOTES[a.id.replace(/-[np]$/, "-n")] ? "Your note" : "Add a note"}</summary>${noteBox(a.id.replace(/-[np]$/, "-n"), a.c, "Anything that helps you remember where it is")}</details>`;
   }
-  $("#pane").innerHTML = `${undo}${strip_}<div class="card oppcard ${s.shown ? "done" : ""}" style="--oc:${colOf(c)}"><div class="oppk"><span>${esc(c.name)}</span>${r ? "" : `<em>new</em>`}</div>${body}</div>`;
+  $("#pane").innerHTML = `${undo}${strip_}<div class="card oppcard ${s.shown ? "done" : ""}" style="--oc:${colOf(c)}"><div class="oppk"><span>${esc(c.name)}</span>${r ? "" : `<em>new</em>`}<button class="oppspd ${oppSpeed() ? "on" : ""}" data-do="oppSpeed" title="Speed round: right answers move on by themselves"><i></i>Speed</button></div>${body}</div>`;
   if (!s.shown && a.f === "n") {
     const inp = $("#ans"); if (autoKb()) inp.focus({preventScroll: true});
     inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) oppReveal(inp.value); } };
@@ -3802,6 +3804,7 @@ function oppHome() {
       <div class="oppbtns"><button class="btn" data-do="oppGo" data-arg="" ${c.newLeft + c.lrn + c.due ? "" : "disabled"}>${c.newLeft ? `Learn ${esc(fc.name)} · ${c.newLeft} new` : c.lrn + c.due ? "Review " + esc(fc.name) : "All learned"}</button><button class="btn sec" data-do="oppFocus" data-arg="">Back to whole world</button></div></div>`
       : `<div class="mut tiny" style="margin-top:8px">Pick a country to learn just its cities, most famous first, with no daily limit. Name the dot / Find the city above use your pick too.</div>`}
   </div>
+  <div class="oppspdrow"><button class="oppspd big ${oppSpeed() ? "on" : ""}" data-do="oppSpeed"><i></i>Speed round</button><span class="mut tiny">${oppSpeed() ? "Right answers move on by themselves. Misses wait." : "Off: every answer waits so you can read it. Turn on once you know them."}</span></div>
   <div class="oppmodes">
     ${mode("n", "Name the dot", "A dot on a bare outline. Type the city.", '<circle cx="12" cy="12" r="3"/><path d="M5 5l4 1 5-2 5 3-1 6 2 4-5 3-6-2-4-4z" fill="none"/>')}
     ${mode("p", "Find the city", "A city's name. Tap where it is.", '<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>')}
@@ -3813,6 +3816,7 @@ function oppHome() {
 setTimeout(() => Object.assign(ACT, {
   oppGo: of => { const f = S.settings.focus ?? null; startStudy(f); study.of = of || null; nextStudy(); },
   oppFocus: v => { S.settings.focus = v === "" || v == null ? null : v === "*" ? v : +v; markDirty("profile"); if (typeof S.settings.focus === "number") { const c = G.countries[S.settings.focus]; flyTo(c.view, 500); } else flyTo(WORLD, 500); render(); },
+  oppSpeed: () => { S.settings.oppSpeed = !oppSpeed(); markDirty("profile"); const s = study; if (s?.shown && s.og >= 3) { clearTimeout(OPPS.t); if (oppSpeed()) { const id = G.answers[s.n].id; OPPS.t = setTimeout(() => { if (study?.shown && G.answers[study.n].id === id) grade(study.og); }, OPP_AUTO); } } render(); if (study?.n != null && OPPG) oppDraw(); },
   oppSkip: () => oppReveal(""), oppNext: () => { const s = study; if (s?.shown) grade(s.og || 1); },
   oppRight: () => { const s = study; if (!s?.shown) return; clearTimeout(OPPS.t); grade(REC[G.answers[s.n].id] ? 3 : 4); },
 }), 0);
@@ -8422,7 +8426,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797460960";
+const SITE_BUILD = "1797461190";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
