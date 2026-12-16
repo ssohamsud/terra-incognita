@@ -1782,6 +1782,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .oppmb{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
 .oppmb:hover{border-color:var(--accent);transform:translateY(-1px)}.oppmb i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .oppmb svg{width:20px;height:20px;fill:none;stroke:var(--acct);stroke-width:1.8;stroke-linejoin:round}.oppmb b{display:block;font-size:14.5px}.oppmb small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.35}
+.oppcamp{margin-top:4px}.oppsel{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.oppcp{margin-top:12px}.oppcpt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.oppcpt b{font-size:16px}.oppcpb{display:block;height:6px;border-radius:6px;background:var(--line);margin:8px 0 2px;overflow:hidden}.oppcpb i{display:block;height:100%;background:var(--known)}
 .oppnote{margin:4px 2px 12px;line-height:1.45}
 @media (prefers-reduced-motion:reduce){#oppq .oqd.ask,#oppq .oqring{animation:none}}
 .ph .oppbar{display:none}.ph .oppcard{padding:12px 14px 10px}.ph .oppq{font-size:19px;margin-bottom:8px}.ph .oppcity{font-size:22px}.ph .oppmodes{grid-template-columns:1fr}
@@ -2983,7 +2984,7 @@ function counts(focus) {
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
   const left = Math.max(0, S.settings.goal + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
-  return {lrn, due, rl, newLeft: focus === "*" ? newAvail : Math.min(left, newAvail), newAvail};   // whole deck: no daily new-card limit, keep going
+  return {lrn, due, rl, newLeft: focus === "*" || (OPPG && typeof focus === "number") ? newAvail : Math.min(left, newAvail), newAvail};   // Cities: a country campaign has no daily limit   // whole deck: no daily new-card limit, keep going
 }
 function nextCard(focus, reviewsOnly = false) {
   const now = Date.now(), endDay = dayStart(1);
@@ -3784,27 +3785,34 @@ function oppHome() {
   const focus = S.settings.focus ?? null, c = counts(focus), c0 = counts(null), rev = c0.due + c0.rl, K = curCont();
   const label = focus != null && focus !== "*" ? grp(focus).name : "the whole world, most famous first", todo = c.newLeft + c.lrn + c.due;
   const tot = G.answers.length / 2, V = vs(); let known = 0; for (let i = 0; i < G.answers.length; i += 2) if ((V[i] >= 2) && (V[i + 1] >= 2)) known++;
-  const opts = [`<option value="">Whole world, most famous first</option>`, `<option value="*" ${focus === "*" ? "selected" : ""}>Whole world, no daily limit</option>`]
-    .concat(G.countries.map((cc, i) => [i, cc]).sort((x, y) => x[1].name.localeCompare(y[1].name)).map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} · ${cc.a.length / 2}</option>`)).join("");
+  const V2 = vs(), kn = cc => { let k = 0; for (let j = 0; j < cc.a.length; j += 2) if (V2[cc.a[j]] >= 2) k++; return k; };   // cities you can name
+  const opts = `<option value="">Whole world, most famous first</option><option value="*" ${focus === "*" ? "selected" : ""}>Whole world, no daily limit</option>`
+    + G.conts.map((k, ki) => { const L = G.countries.map((cc, i) => [i, cc]).filter(([, cc]) => cc.cont === ki).sort((x, y) => x[1].name.localeCompare(y[1].name));
+      return L.length ? `<optgroup label="${esc(k.name)}">${L.map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} · ${kn(cc)}/${cc.a.length / 2}</option>`).join("")}</optgroup>` : ""; }).join("");
+  const fc = focus != null && focus !== "*" ? G.countries[focus] : null, fk = fc ? kn(fc) : 0, ft = fc ? fc.a.length / 2 : 0;
   const mode = (of, t, d, ic) => `<button class="oppmb" data-do="oppGo" data-arg="${of}"><i><svg viewBox="0 0 24 24">${ic}</svg></i><span><b>${t}</b><small>${d}</small></span></button>`;
   $("#pane").innerHTML = `<div class="ah">
   <div class="card ah-hero"><div class="kick">Cities of the world</div>
     <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
     <button class="btn wide ah-go" data-do="oppGo" data-arg="" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn new cities") : "All done for now"}</button>
     <div class="ah-sub mut tiny">${fmt(known)} of ${fmt(tot)} cities known both ways · new from <b>${esc(label)}</b>${c.newAvail && !c.newLeft ? ` · <button class="lnk" data-do="more" data-arg="10">+10 new</button>` : ""}</div></div>
+  <div class="card oppcamp"><div class="kick">Campaign</div>
+    <select id="focus" class="oppsel">${opts}</select>
+    ${fc ? `<div class="oppcp"><div class="oppcpt"><b>${esc(fc.name)}</b><span class="mut tiny">${fk} of ${ft} cities you can name</span></div><i class="oppcpb"><i style="width:${(100 * fk / Math.max(1, ft)).toFixed(1)}%"></i></i>
+      <div class="oppbtns"><button class="btn" data-do="oppGo" data-arg="" ${c.newLeft + c.lrn + c.due ? "" : "disabled"}>${c.newLeft ? `Learn ${esc(fc.name)} · ${c.newLeft} new` : c.lrn + c.due ? "Review " + esc(fc.name) : "All learned"}</button><button class="btn sec" data-do="oppFocus" data-arg="">Back to whole world</button></div></div>`
+      : `<div class="mut tiny" style="margin-top:8px">Pick a country to learn just its cities, most famous first, with no daily limit. Name the dot / Find the city above use your pick too.</div>`}
+  </div>
   <div class="oppmodes">
     ${mode("n", "Name the dot", "A dot on a bare outline. Type the city.", '<circle cx="12" cy="12" r="3"/><path d="M5 5l4 1 5-2 5 3-1 6 2 4-5 3-6-2-4-4z" fill="none"/>')}
     ${mode("p", "Find the city", "A city's name. Tap where it is.", '<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>')}
   </div>
   <div class="mut tiny oppnote">Right answers move on by themselves. After each one the country's regions appear and the city's region lights up. "Find the city" cards for a city open once you can name it.</div>
-  <details class="card ah-set" id="ahset" ${AHSET ? "open" : ""}><summary><span>New cities from</span><small class="mut">${esc(label)}</small></summary>
-    <div class="ah-row"><span class="mut tiny">Learn from</span><select id="focus">${opts}</select></div>
-  </details></div>`;
-  $("#ahset").ontoggle = e => { AHSET = e.target.open; };
-  $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "*" ? v : +v; markDirty("profile"); render(); };
+  </div>`;
+  $("#focus").onchange = e => ACT.oppFocus(e.target.value);
 }
 setTimeout(() => Object.assign(ACT, {
   oppGo: of => { const f = S.settings.focus ?? null; startStudy(f); study.of = of || null; nextStudy(); },
+  oppFocus: v => { S.settings.focus = v === "" || v == null ? null : v === "*" ? v : +v; markDirty("profile"); if (typeof S.settings.focus === "number") { const c = G.countries[S.settings.focus]; flyTo(c.view, 500); } else flyTo(WORLD, 500); render(); },
   oppSkip: () => oppReveal(""), oppNext: () => { const s = study; if (s?.shown) grade(s.og || 1); },
   oppRight: () => { const s = study; if (!s?.shown) return; clearTimeout(OPPS.t); grade(REC[G.answers[s.n].id] ? 3 : 4); },
 }), 0);
@@ -8414,7 +8422,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797460676";
+const SITE_BUILD = "1797460960";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
