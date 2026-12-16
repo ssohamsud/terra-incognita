@@ -111,6 +111,10 @@ alter table public.leaderboard
   add column if not exists ling_known int not null default 0,
   add column if not exists ling_mastered int not null default 0,
   add column if not exists ling_map text,
+  add column if not exists opp_xp int not null default 0,
+  add column if not exists opp_known int not null default 0,
+  add column if not exists opp_mastered int not null default 0,
+  add column if not exists opp_map text,
   add column if not exists rail_xp int not null default 0,
   add column if not exists rail_known int not null default 0,
   add column if not exists rail_mastered int not null default 0,
@@ -156,6 +160,7 @@ alter table public.focus_day
   add column if not exists atlas int default 0,
   add column if not exists imp int default 0,
   add column if not exists ling int default 0,
+  add column if not exists opp int default 0,
   add column if not exists rail int default 0;
 alter table public.focus_day enable row level security;
 drop policy if exists "focus read" on public.focus_day;
