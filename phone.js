@@ -48,10 +48,10 @@
   addEventListener("orientationchange", () => { kbSeen = 0; setTimeout(fit, 350); }); document.addEventListener("focusout", () => setTimeout(fit, 120));
   document.addEventListener("focusin", e => { const i = e.target; if (!i.matches?.("input,textarea") || i.dataset.phf) return; i.dataset.phf = 1; if (i.type === "text" || i.tagName === "INPUT" && !i.getAttribute("type")) { i.setAttribute("autocapitalize", "off"); i.setAttribute("autocorrect", "off"); i.setAttribute("enterkeyhint", "go"); } setTimeout(fit, 250); });
   // two-finger zoom on the Wayfinder and Quiz Crawl maps (they only knew the mouse wheel)
-  let pin = 0, held = false; const PZ = ".wy-svg,#pcSvg", gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  let pin = 0, held = false; const PZ = ".wy-svg,#pcSvg,#atlglobe,#tlsvg", gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   document.addEventListener("touchstart", e => { if (e.touches.length === 2 && e.target.closest?.(PZ)) { pin = gap(e.touches); held = true; } }, {passive: true});
   document.addEventListener("touchmove", e => { if (!pin || e.touches.length < 2) return; const g = gap(e.touches), t = e.target.closest(PZ), f = g / pin; if (!t || f < 1.18 && f > 1 / 1.18) return; pin = g;
-    t.dispatchEvent(new WheelEvent("wheel", {deltaY: f > 1 ? -1 : 1, clientX: (e.touches[0].clientX + e.touches[1].clientX) / 2, clientY: (e.touches[0].clientY + e.touches[1].clientY) / 2, bubbles: true, cancelable: true})); }, {passive: true});
+    t.dispatchEvent(new WheelEvent("wheel", {deltaY: f > 1 ? -110 : 110, clientX: (e.touches[0].clientX + e.touches[1].clientX) / 2, clientY: (e.touches[0].clientY + e.touches[1].clientY) / 2, bubbles: true, cancelable: true})); }, {passive: true});
   for (const n of ["touchend", "touchcancel"]) document.addEventListener(n, e => { if (e.touches.length < 2) pin = 0; if (!e.touches.length) setTimeout(() => held = false, 0); }, {passive: true});
   addEventListener("pointermove", e => { if (held) e.stopImmediatePropagation(); }, true);
   // settings tabs scroll sideways: keep the open one in view

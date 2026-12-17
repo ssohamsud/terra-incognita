@@ -16,7 +16,7 @@
 .ph aside{min-height:0;border-left:0;border-top:1px solid var(--line);position:relative;z-index:2}
 .ph .pane{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px 22px}
 .ph .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}.ph .tabs::-webkit-scrollbar{display:none}.ph .tabs button{padding:13px 12px !important;font-size:13px}
-.ph .zoomctl button{width:40px;height:40px}.ph .zoomctl{right:10px;bottom:10px}.ph .zoomctl #zin,.ph .zoomctl #zout{display:none}   /* pinch instead */
+.ph .zoomctl button{width:40px;height:40px}.ph .zoomctl{right:10px;bottom:10px}
 .ph .tmapsw,.ph #atlgsw{bottom:10px;right:58px}.ph .tmapsw button{padding:9px 11px}.ph .legend{display:none !important}
 .ph #prompt{top:8px;min-width:0;width:max-content;padding:7px 14px}.ph #prompt .n{font-size:19px}.ph #banner{top:8px}
 .ph .tgcred{font-size:8.5px;max-width:55%}
