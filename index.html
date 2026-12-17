@@ -4873,7 +4873,7 @@ function flyTo(v, ms = 600) {
 }
 function svgPt(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 function zoomAt(k, pt) {
-  const w = Math.min(1400, Math.max(OUTG || ATLG ? .02 : 4, VB.w * k)), r = w / VB.w;
+  const w = Math.min(1400, Math.max(OUTG || ATLG ? .02 : .08, VB.w * k))   /* 17 Dec: was 4, too far out for tiny places on a phone */, r = w / VB.w;
   pt ||= {x: VB.x + VB.w / 2, y: VB.y + VB.h / 2};
   setVB({x: pt.x - (pt.x - VB.x) * r, y: pt.y - (pt.y - VB.y) * r, w, h: VB.h * r});
 }
@@ -4900,9 +4900,17 @@ function wireMap() {
       if (moved) { const ctm = svg.getScreenCTM(); cancelAnimationFrame(anim); setVB({...drag.vb, x: drag.vb.x - dx / ctm.a, y: drag.vb.y - dy / ctm.d}); }
     }
   });
-  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { drag = null; m.classList.remove("drag"); } };
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2 && pinch) { pinch = null; const [r] = [...pts.values()]; if (r) drag = {x: r.x, y: r.y, vb: {...VB}}; }   // one finger left after a pinch: carry on panning from here (it used to jump)
+    if (!pts.size) { drag = null; m.classList.remove("drag"); } };
+  for (const g of ["gesturestart", "gesturechange"]) m.addEventListener(g, e => e.preventDefault());   // iOS: pinch the map, not the page
+  let ptype = "mouse"; m.addEventListener("pointerdown", e => { ptype = e.pointerType; }, true);
+  const near = e => {   // a fingertip is wide: if the tap hit sea, take the closest shape within ~18 px
+    if (ptype !== "touch") return undefined;
+    for (const r of [7, 12, 18]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, el = document.elementFromPoint(e.clientX + r * Math.cos(a), e.clientY + r * Math.sin(a));
+      const n = el?._n ?? el?.closest?.("[data-a]")?._n; if (n !== undefined && el.closest("#map")) return n; }
+    return undefined; };
   window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
-  m.addEventListener("click", e => { if (moved) return; if (OPPG && study) { oppMapClick(e); return; } const n = e.target._n ?? e.target.closest?.("[data-a]")?._n; if (n === undefined) { if (ATLG && study?.pg) atlMapClick(null, e); return; } onRegionClick(n); });
+  m.addEventListener("click", e => { if (moved) return; if (OPPG && study) { oppMapClick(e); return; } const n = e.target._n ?? e.target.closest?.("[data-a]")?._n ?? (ATLG && study?.pg ? undefined : near(e)); if (n === undefined) { if (ATLG && study?.pg) atlMapClick(null, e); return; } onRegionClick(n); });
   m.addEventListener("mousemove", e => {
     const n = e.target._n;
     if (hov !== null && hov !== n) EL[hov].forEach(p => p.classList.remove("hov"));
@@ -8427,7 +8435,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797461294";
+const SITE_BUILD = "1797465927";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -11694,11 +11702,11 @@ function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); rep
   try { const h = auAmt(wallet().bal); if (b.innerHTML !== h) b.innerHTML = h; } catch {}
 }
 </script>
-<link rel="stylesheet" href="games.css?v=27">
-<link rel="stylesheet" href="phone.css?v=27">
-<script>window.GAMES_V = 27;</script>
-<script src="games.js?v=27"></script>
-<script src="phone.js?v=27"></script>
+<link rel="stylesheet" href="games.css?v=28">
+<link rel="stylesheet" href="phone.css?v=28">
+<script>window.GAMES_V = 28;</script>
+<script src="games.js?v=28"></script>
+<script src="phone.js?v=28"></script>
 
 
 </body></html>
