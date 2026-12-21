@@ -1782,6 +1782,9 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .oppmb{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
 .oppmb:hover{border-color:var(--accent);transform:translateY(-1px)}.oppmb i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .oppmb svg{width:20px;height:20px;fill:none;stroke:var(--acct);stroke-width:1.8;stroke-linejoin:round}.oppmb b{display:block;font-size:14.5px}.oppmb small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.35}
+.spdrow{display:flex;justify-content:flex-end;margin:-4px 0 6px}.atlstrip .oppspd{margin-left:0;margin-right:4px}
+.retrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px}.retrow .seg{display:flex;gap:6px}.retrow .seg button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center}.retrow .seg button small{font-weight:500;font-size:10px;color:var(--mut)}.retrow .seg button.on{border-color:var(--accent);color:var(--acct)}.retrow .oppspd{margin-left:0}
+.atlrate{margin:14px 0 6px}
 .oppspd{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:3px 9px 3px 4px;font:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-transform:none}.oppspd i{width:22px;height:12px;border-radius:8px;background:var(--line);position:relative;transition:.2s}.oppspd i:after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--mut);transition:.2s}.oppspd.on{color:var(--acct);border-color:var(--acct)}.oppspd.on i{background:var(--accent)}.oppspd.on i:after{left:12px;background:var(--onaccent)}.oppspd.big{margin:0;font-size:13px;padding:6px 12px 6px 6px}.oppspd.big i{width:30px;height:16px}.oppspd.big i:after{width:12px;height:12px}.oppspd.big.on i:after{left:16px}.oppspdrow{display:flex;align-items:center;gap:12px;margin:12px 2px 4px}
 .oppcamp{margin-top:4px}.oppsel{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.oppcp{margin-top:12px}.oppcpt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.oppcpt b{font-size:16px}.oppcpb{display:block;height:6px;border-radius:6px;background:var(--line);margin:8px 0 2px;overflow:hidden}.oppcpb i{display:block;height:100%;background:var(--known)}
 .oppnote{margin:4px 2px 12px;line-height:1.45}
@@ -1999,6 +2002,10 @@ function profileHTML() {
       <div><div style="font:800 24px var(--serif)">${esc(name)}</div><div class="mut tiny">${STORE.mode === "supa" ? "Signed in, progress saved to your account" : STORE.mode === "db" ? "Saved to your claude.ai account" : "Saved in this browser only"}</div>
       ${STORE.mode === "supa" ? `<div class="btns" style="margin-top:8px"><button class="btn sec" data-do="openRename">Change username</button><button class="btn sec" data-do="signOut">Sign out</button></div>` : ""}</div></div>
     <div class="btns"><button class="btn sec" data-do="pbFromSet">Open your profile board</button></div>
+    <div class="kick" style="margin-top:20px">Reviews</div>
+    <div class="retrow"><span>How much to remember</span><div class="seg">${[[.85, "85%", "fewer reviews"], [.9, "90%", "recommended"], [.95, "95%", "more reviews"]].map(([v, l, h]) => `<button class="${Math.abs(fRet() - v) < .001 ? "on" : ""}" data-do="setRet" data-arg="${v}" title="${h}">${l}<small>${h}</small></button>`).join("")}</div></div>
+    <div class="mut tiny">Cards come back just before you're likely to forget them (the FSRS scheduler, same as modern Anki). Lower = fewer reviews, more forgetting. Applies to every deck and Pub Quiz from the next answer.</div>
+    <div class="retrow"><span>Speed reviews</span>${speedChip()}</div>
     <div class="kick" style="margin-top:20px">${esc(T.brand)}</div>
     <div class="pfgrid">${tile($("#lvlNum")?.textContent || 1, "level")}${tile(esc($("#rank")?.textContent || ""), "rank")}${tile($("#hKnown")?.textContent || 0, esc($("#hKnownOf")?.textContent || "known"))}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
     ${XP_OFF ? "" : `<div class="kick" style="margin-top:20px">Expedition</div>
@@ -2812,26 +2819,57 @@ function stateOf(r) {
 /* A REVIEW = something you've got right at least once (Soham, 13 Dec). Cards only ever missed or left blank stay "learning": they come up in normal
    study, not in reviews or the due count. */
 const gotOnce = r => r[5] !== 0 || r[4] > 0 || r[6] === 1;
-function schedule(r, g, now = Date.now()) {
+/* ---- FSRS (21 Dec, Soham: "too long on reviews"). FSRS-5 default weights: each card keeps a STABILITY (days until recall drops to 90%) and a DIFFICULTY (1-10),
+   and comes back when you're predicted to be at the target retention (localStorage "terra-retention", default 0.90). Learning steps (20 s, 10 min) are unchanged.
+   Record: [due, ivl, ease (kept in step with difficulty for older code), reps, lapses, step, gotOnce flag, S, D, last review ms]. Old cards are converted on their
+   next answer (S from the current interval, D from the ease). */
+const FW = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+const FDEC = -0.5, FFAC = 19 / 81, fClamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fRet = () => { let v = 0.9; try { v = +localStorage.getItem("terra-retention") || 0.9; } catch {} return fClamp(v, 0.75, 0.97); };
+const fIvl = S => fClamp(Math.round(S / FFAC * (Math.pow(fRet(), 1 / FDEC) - 1)), 1, 36500);
+const fD0 = g => fClamp(FW[4] - Math.exp(FW[5] * (g - 1)) + 1, 1, 10);
+const fNextD = (D, g) => fClamp(FW[7] * fD0(4) + (1 - FW[7]) * (D - FW[6] * (g - 3) * (10 - D) / 9), 1, 10);
+const fR = (t, S) => Math.pow(1 + FFAC * t / S, FDEC);
+/* one FSRS memory step: g 1 Again / 2 Hard / 3 Good / 4 Easy; S null = a brand-new card */
+function fMem(S, D, last, g, now) {
+  if (S == null) return [FW[g - 1], fD0(g)];
+  const t = Math.max(0, (now - last) / 864e5);
+  if (last >= dayStart(0) - 864e5 && t < 0.75 && new Date(last).toDateString() === new Date(now).toDateString())   // same day: short-term update
+    return [Math.max(0.1, S * Math.exp(FW[17] * (g - 3 + FW[18]))), fNextD(D, g)];
+  const R = fR(t, S);
+  const S2 = g === 1 ? Math.min(S, FW[11] * Math.pow(D, -FW[12]) * (Math.pow(S + 1, FW[13]) - 1) * Math.exp(FW[14] * (1 - R)))
+    : S * (1 + Math.exp(FW[8]) * (11 - D) * Math.pow(S, -FW[9]) * (Math.exp(FW[10] * (1 - R)) - 1) * (g === 2 ? FW[15] : 1) * (g === 4 ? FW[16] : 1));
+  return [Math.max(0.1, S2), fNextD(D, g)];
+}
+/* SPEED REVIEWS (21 Dec): one switch for every deck + Pub Quiz (localStorage "terra-speed"). Off by default. On: a REVIEW you get right moves on by
+   itself after SPEED_MS as Good; misses and new cards still wait for you. Cities uses the same switch for all its cards. */
+const SPEED_MS = 750;
+const speedOn = () => { try { return localStorage.getItem("terra-speed") === "1"; } catch { return false; } };
+function speedToggle() { try { localStorage.setItem("terra-speed", speedOn() ? "0" : "1"); } catch {} toastMsg(speedOn() ? "Speed reviews on: right answers move on by themselves" : "Speed reviews off"); if (PQOPEN) renderPQ(); if (!$("#setv").hidden) renderSet(); render(); }
+const speedChip = () => `<button class="oppspd ${speedOn() ? "on" : ""}" data-do="speedToggle" title="Speed reviews: a review you get right moves on by itself"><i></i>Speed</button>`;
+const isRev = r => !!r && r[3] > 0 && gotOnce(r);
+const fEase = D => Math.round(fClamp(2500 - (D - 5) * 240, 1300, 3500));
+function schedule(r, g, now = Date.now(), opt = {}) {
+  const fresh = !r || !r[3];
   r = r ? [...r] : [0, 0, NEW_EASE, 0, 0, 0];
-  let [d, ivl, e, reps, lapses, s] = r;
+  let [d, ivl, e, reps, lapses, s] = r, S = r[7], D = r[8], last = r[9];
+  if (!fresh && S == null) { S = Math.max(0.5, ivl || FW[2]); D = fClamp(5 + (2500 - (e || 2500)) / 240, 1, 10); last = s >= 0 ? now : d - ivl * 864e5; }   // convert an old card
+  [S, D] = fMem(fresh ? null : S, D, last, g, now);
   reps++;
   if (s >= 0) {                                   // learning or relearning
     const steps = lapses > 0 ? RELEARN : LEARN;
     if (g === 1) { s = 0; d = now + steps[0] * SEC; }
+    else if (opt.grad) { ivl = fIvl(S); s = -1; d = dayStart(ivl); }
     else if (g === 2) { d = now + Math.round(steps[Math.min(s, steps.length - 1)] * 1.5) * SEC; }
     else if (g === 3 && s + 1 < steps.length) { s++; d = now + steps[s] * SEC; }
-    else { const base = lapses > 0 ? Math.max(1, ivl) : (g === 4 ? 4 : 1); ivl = g === 4 && lapses > 0 ? base + 1 : base; s = -1; d = dayStart(ivl); }
+    else { ivl = fIvl(S); s = -1; d = dayStart(ivl); }
   } else {                                        // review
-    if (g === 1) { lapses++; e = Math.max(1300, e - 200); ivl = Math.max(1, Math.round(ivl * 0.3)); s = 0; d = now + RELEARN[0] * SEC; }
-    else {
-      if (g === 2) { ivl = Math.max(ivl + 1, Math.round(ivl * 1.2)); e = Math.max(1300, e - 150); }
-      if (g === 3) ivl = Math.max(ivl + 1, Math.round(ivl * e / 1000));
-      if (g === 4) { ivl = Math.max(ivl + 2, Math.round(ivl * e / 1000 * 1.3)); e += 150; }
-      d = dayStart(ivl);
-    }
+    if (g === 1) { lapses++; ivl = fIvl(S); s = 0; d = now + RELEARN[0] * SEC; }
+    else { ivl = fIvl(S); d = dayStart(ivl); }
   }
-  return s === 0 && !lapses && (g === 3 || (r[3] && gotOnce(r))) ? [d, ivl, e, reps, lapses, s, 1] : [d, ivl, e, reps, lapses, s];   // 7th value: got right before, then missed while still learning
+  e = fEase(D);
+  const flag = s === 0 && !lapses && (g === 3 || (r[3] && gotOnce(r))) ? 1 : 0;   // 7th value: got right before, then missed while still learning
+  return [d, ivl, e, reps, lapses, s, flag, Math.round(S * 1000) / 1000, Math.round(D * 1000) / 1000, now];
 }
 function ivlLabel(r, g) {
   const n = schedule(r, g), ms = n[0] - Date.now();
@@ -3677,7 +3715,7 @@ setTimeout(() => Object.assign(ACT, {
    world.svg is a stretched lon/lat grid, so while studying #oppw gets matrix(f 0 0 1 0 0) (f from the country's latitude) and the country keeps its real shape.
    Overlay #oppq is in viewBox units (outside #oppw) so dots stay round. A "p" card only comes in new once its "n" card has graduated (oppOn). */
 const OPP_AUTO = 750;
-const oppSpeed = () => !!S.settings?.oppSpeed;   // off (default): every answer waits so you can read it; on: right answers move on by themselves
+const oppSpeed = () => speedOn();   // off (default): every answer waits so you can read it; on: right answers move on by themselves
 const playA = L => OPPG ? L.filter(n => G.answers[n].f === "n") : L;   // Recall / Locate: one entry per city
 let OPPS = {g: null, f: 1, a: null};
 const oppOn = n => { const a = G.answers[n]; if (study?.of && a.f !== study.of) return false; if (a.f === "p" && !REC[a.id] && study?.of !== "p") { const r = REC[G.answers[n - 1]?.id]; return !!r && r[5] < 0 && r[0] - r[1] * 864e5 < dayStart(0) - 6 * 36e5; } return true; };   // a new "find" card waits until its "name the dot" card graduated on an earlier day
@@ -3816,7 +3854,7 @@ function oppHome() {
 setTimeout(() => Object.assign(ACT, {
   oppGo: of => { const f = S.settings.focus ?? null; startStudy(f); study.of = of || null; nextStudy(); },
   oppFocus: v => { S.settings.focus = v === "" || v == null ? null : v === "*" ? v : +v; markDirty("profile"); if (typeof S.settings.focus === "number") { const c = G.countries[S.settings.focus]; flyTo(c.view, 500); } else flyTo(WORLD, 500); render(); },
-  oppSpeed: () => { S.settings.oppSpeed = !oppSpeed(); markDirty("profile"); const s = study; if (s?.shown && s.og >= 3) { clearTimeout(OPPS.t); if (oppSpeed()) { const id = G.answers[s.n].id; OPPS.t = setTimeout(() => { if (study?.shown && G.answers[study.n].id === id) grade(study.og); }, OPP_AUTO); } } render(); if (study?.n != null && OPPG) oppDraw(); },
+  oppSpeed: () => { speedToggle(); const s = study; if (s?.shown && s.og >= 3) { clearTimeout(OPPS.t); if (oppSpeed()) { const id = G.answers[s.n].id; OPPS.t = setTimeout(() => { if (study?.shown && G.answers[study.n].id === id) grade(study.og); }, OPP_AUTO); } } if (study?.n != null && OPPG) oppDraw(); },
   oppSkip: () => oppReveal(""), oppNext: () => { const s = study; if (s?.shown) grade(s.og || 1); },
   oppRight: () => { const s = study; if (!s?.shown) return; clearTimeout(OPPS.t); grade(REC[G.answers[s.n].id] ? 3 : 4); },
 }), 0);
@@ -4075,13 +4113,13 @@ function atlRender() {
   const s = study, pg = s.pg, nt = G.nations[pg.k], cn = counts(s.focus), due = atlDueSet(pg);
   const nNew = pg.fields.filter(f => !REC[G.answers[nt.f[f]].id]).length, B = pg.fields.filter(f => pg.blank.has(f));
   let h = s.speed ? atlSpeedHd(s) : s.drill ? `<div class="atldrillhd"><div><div class="kick">Weak spots drill</div><b>${s.drill.q.length + 1} left</b><small class="mut"> · ${s.drill.right} right, ${s.drill.wrong} wrong so far</small></div><button class="btn sec" data-do="endStudy">Stop</button></div>`
-    : `<div class="atlstrip"><span><b class="c-due">${cn.due}</b> review</span><span><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b> learning</span>${s.reviewsOnly ? "" : `<span><b class="c-new">${cn.newLeft}</b> new</span>`}<button class="lnk" data-do="endStudy">End</button></div>`;
+    : `<div class="atlstrip">${speedChip()}<span><b class="c-due">${cn.due}</b> review</span><span><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b> learning</span>${s.reviewsOnly ? "" : `<span><b class="c-new">${cn.newLeft}</b> new</span>`}<button class="lnk" data-do="endStudy">End</button></div>`;
   if (pg.one) { const f = B[0], a = G.answers[nt.f[f]], res = pg.over[f] ?? pg.res[f];
     h += `<div class="ppage one" style="--pc:${atlCol(nt.cont)}"><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}</div><div class="atlq">${atlQ(nt, f, a)}</div><div class="atlrows">${atlRowHTML(pg, f)}</div>
       ${!pg.checked ? `<div class="btns"><button class="btn" data-do="atlCheck">Check <kbd>↵</kbd></button>${s.speed ? "" : `<button class="btn sec" data-do="endStudy">End session</button>`}</div>
         <div class="mut tiny">${atlMapF(pg) === f ? (matchMedia("(pointer: coarse)").matches ? "Tap the country it is today. Zoom in with two fingers for small ones." : "Click the country it is today, then Enter.") : f === "ren" ? "Type today's name of each city. Enter moves on." : f === "rlg" ? "Type the language spoken in each region. Enter moves on." : a.L ? "Enter after each one; Enter on an empty box checks. Careful: one that isn't right and the card is marked wrong." : f === "loc" ? matchMedia("(pointer: coarse)").matches ? "Tap the map. Zoom in with two fingers for small islands." : "Click the map, then Enter." : ""}</div>`
       : s.speed ? `${lingFamNote(f === "fam" && nt)}<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button>${nt.lang ? "" : `<button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button>`}</div>${res === 1 ? `<div class="mut tiny">Right · next one coming</div>` : `<div class="mut tiny">${res > 0 ? "Partly right" : "Missed"}: it comes back in a few cards. Click the mark to change it.</div>`}`
-      : `${lingFamNote(f === "fam" && nt)}<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button>${nt.lang ? "" : `<button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button>`}<button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}
+      : `${lingFamNote(f === "fam" && nt)}${atlGradeBar(pg)}<div class="btns">${nt.lang ? "" : `<button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button>`}<button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}
         <div class="mut tiny">${res === 1 ? "" : res > 0 ? "Partly right: it comes back a bit sooner. " : "It comes back in a moment. "}Click the mark to change it.</div>
         <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc ?? nt.f[f]].id, nt.c, "Anything that helps you remember this place (saved automatically)")}`}</div>`;
     $("#pane").innerHTML = h; if (!pg.checked) atlWirePage(); else $("#pane").focus({preventScroll: true});
@@ -4098,7 +4136,7 @@ function atlRender() {
     const tot = B.reduce((t, f) => t + (pg.over[f] ?? pg.res[f]), 0), all = tot === B.length;
     h += `<div class="ppres ${all ? "all" : ""}">${all ? `<span class="ppstamp">Admitted</span>` : `<b>${Math.round(tot * 10) / 10} of ${B.length}</b> right`}
         <span class="mut tiny">Click ✓ / ✕ to correct a mark.${B.some(f => !due.has(f)) ? " Fields that weren't due only change if you got them wrong." : ""}</span></div>
-      <div class="btns" style="justify-content:center"><button class="btn" data-do="atlStamp">Next page <kbd>↵</kbd></button></div>${pg.fields.includes("fam") ? lingFamNote(nt) : ""}${fsNote(nt, 1)}${impPreHTML(nt)}
+      ${atlGradeBar(pg)}${pg.blank.size > 1 ? `<div class="mut tiny" style="text-align:center">Your pick goes to the fields you got right. Keys 1 to 4, Enter = the lit one.</div>` : ""}${pg.fields.includes("fam") ? lingFamNote(nt) : ""}${fsNote(nt, 1)}${impPreHTML(nt)}
       <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc ?? nt.f[pg.fields[0]] ?? Object.values(nt.f)[0]].id, nt.c, nt.lang ? "Anything that helps you remember this language (saved automatically)" : "Anything that helps you remember this place (saved automatically)")}</div>`;
   }
   $("#pane").innerHTML = h;
@@ -4245,7 +4283,8 @@ function atlCheck() {
     else pg.res[f] = raw && rightFor(a, raw) ? 1 : 0;
   }
   pg.checked = true; s.shown = true; setTimeout(() => atlPins(pg), 0);
-  if (pg.speed) { const f0 = [...pg.blank][0]; if ((pg.over[f0] ?? pg.res[f0]) === 1) setTimeout(() => { if (study?.pg === pg && pg.checked) atlStamp(); }, 750); }
+  { const f0 = [...pg.blank][0], wasRev = pg.blank.size === 1 && isRev(REC[G.answers[nt.f[f0]].id]);
+    if ((pg.speed || (speedOn() && pg.one && wasRev)) && (pg.over[f0] ?? pg.res[f0]) === 1) { pg.auto = !pg.speed; setTimeout(() => { if (study?.pg === pg && pg.checked) atlStamp(pg.speed ? null : 3); }, SPEED_MS); } }
   if (pg.fields.includes("loc") && (!pg.one || pg.blank.has("loc") || !REC[G.answers[nt.f.loc].id] || !atlDueSet(pg).has("loc"))) { const n0 = nt.f.loc, v = windowFor(n0); if (nt.fs) { flyTo(fsView(nt), 600); ring(null); } else { EL[n0].forEach(e => e.classList.add("ask")); ring(n0, v); flyTo(v, 600); } }
   render();
 }
@@ -4330,7 +4369,16 @@ function atlKeepRows(pg, nt) {
     else if (a.L) { const g = pg.got[f] ||= new Set(); ok.forEach(i => g.add(i)); }
   }
 }
-function atlStamp() {
+/* 21 Dec (Soham): after checking, YOU pick Again / Hard / Good / Easy (keys 1-4); the suggestion from your marks is lit and Enter takes it.
+   Several fields on one page: your pick goes to the ones you got right; part-right ones get at most Hard, wrong ones Again. */
+function atlSug(pg) { const B = [...pg.blank], due = atlDueSet(pg), rs = B.filter(f => due.has(f)).map(f => pg.over[f] ?? pg.res[f]); return !rs.length ? 3 : rs.some(r => !r) ? 1 : rs.some(r => r < 1) ? 2 : 3; }
+function atlGradeBar(pg) {
+  if (pg.auto) return `<div class="oppauto"><i></i></div>`;
+  const sug = atlSug(pg), B = [...pg.blank], f1 = B.length === 1 ? B[0] : null, r = f1 ? REC[G.answers[G.nations[pg.k].f[f1]].id] : null;
+  return `<div class="rate atlrate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="atlStamp" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${f1 ? ivlLabel(r, g) : g}</small></button>`).join("")}</div>`;
+}
+function atlStamp(choice) {
+  choice = choice == null || choice === "" ? null : +choice;
   const s = study, pg = s?.pg; if (!pg?.checked) return;
   const nt = G.nations[pg.k], due = atlDueSet(pg);
   const D = s.drill;
@@ -4338,10 +4386,11 @@ function atlStamp() {
     const n = nt.f[f], a = G.answers[n], res = pg.over[f] ?? pg.res[f], wasNew = !REC[a.id];
     if (D) { if (res === 1) D.right++; else { D.wrong++; D.q.splice(Math.min(3, D.q.length), 0, [n]); } }
     const SP = s.speed; if (SP) { if (res === 1) SP.right++; else { SP.wrong++; SP.q.splice(Math.min(3, SP.q.length), 0, n); } }
-    const g = due.has(f) ? (res === 1 ? 3 : res > 0 ? 2 : 1) : (res === 0 ? 1 : 0);
+    let g = due.has(f) ? (res === 1 ? 3 : res > 0 ? 2 : 1) : (res === 0 ? 1 : 0);
+    if (choice && due.has(f)) g = pg.blank.size === 1 ? choice : res === 1 ? choice : res > 0 ? Math.min(choice, 2) : 1;
     if (!g) continue;
     // 15 Dec (Soham, "A"): a NEW fact right first time is done for today (graduates to tomorrow); only misses come back in the session
-    const nr = wasNew && res === 1 ? [dayStart(1), 1, NEW_EASE, 1, 0, -1] : schedule(REC[a.id], g); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
+    const nr = schedule(REC[a.id], g, Date.now(), {grad: wasNew && res === 1 && g >= 3}); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
     atlSaveRows(pg, f, a, res, nr);
   }
   markDirty("c" + nt.c, "log"); UNDO = [];
@@ -4834,14 +4883,18 @@ function atlStudyPage(k) {
   atlShow(LINGG ? nt.f[atlFields(nt)[0]] ?? nt.f.loc : nt.f.loc ?? Object.values(nt.f)[0], false, {all: true});
 }
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const v = $("#ppview"); if (!v || v.hidden) return; e.stopPropagation(); if (DOSS != null) closeDossier(); else closeBook(); }, true);
+document.addEventListener("keydown", e => {   // checked passport page: 1-4 = Again / Hard / Good / Easy
+  if (!ATLG || !study?.pg?.checked || !/^[1-4]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return;
+  e.preventDefault(); e.stopPropagation(); if (!e.repeat) atlStamp(+e.key);
+}, true);
 document.addEventListener("keydown", e => {   // on a passport page: Cmd/Ctrl+Enter checks, Enter (outside a box) goes to the next page
   if (!ATLG || !study?.pg || e.key !== "Enter" || e.isComposing || ($("#ppview") && !$("#ppview").hidden)) return;
   const inField = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || ""); if (document.activeElement?.tagName === "TEXTAREA") return;
   if (!study.pg.checked && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); atlCheck(); }
-  else if (study.pg.checked && !inField && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) atlStamp(); }
+  else if (study.pg.checked && !inField && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) atlStamp(study.speed ? null : atlSug(study.pg)); }
   else if (!study.pg.checked && !inField) { if (document.activeElement?.tagName === "BUTTON") return; e.preventDefault(); e.stopPropagation(); if (study.pg.one && !e.repeat && study.pg.pick.loc != null) atlCheck(); }
 }, true);
-setTimeout(() => Object.assign(ACT, {openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill, atlSpeed, ahSet: () => { AHSET = true; render(); setTimeout(() => $("#ahset")?.scrollIntoView({behavior: "smooth", block: "start"}), 50); },
+setTimeout(() => Object.assign(ACT, {speedToggle, setRet: v => { try { localStorage.setItem("terra-retention", String(+v)); } catch {} openSet("profile"); }, openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill, atlSpeed, ahSet: () => { AHSET = true; render(); setTimeout(() => $("#ahset")?.scrollIntoView({behavior: "smooth", block: "start"}), 50); },
   atlTest: f => { const pg = study?.pg; if (!pg || pg.checked) return; pg.blank.add(f); render(); },
   atlFieldsPop: () => { study.fpop = !study.fpop; render(); },
   bookCont: c => { BOOK.cont = c; renderBook(); }, bookB: b => { BOOK.b = +b; renderBook(); },
@@ -5168,7 +5221,7 @@ function renderStudy() {
   const a = G.answers[s.n], c = G.countries[a.c], r = REC[a.id], cn = counts(s.focus);
   const cc = ownGrp(s.focus, s.n, c);
   const isNew = !r;
-  let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
+  let h = `<div class="spdrow">${speedChip()}</div><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div${s.reviewsOnly ? ' style="opacity:.45" title="New cards are paused while you do reviews"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>${s.reviewsOnly ? "new (paused)" : "new"}</span></div><div><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
     <div class="card qcard">${buddy(!s.shown ? "idle" : s.typed === true ? "ok" : s.typed === false ? "no" : "idle", "qb", !s.shown ? "" : s.typed === true ? buddyLine(BUDDY_OK) : s.typed === false ? buddyLine(BUDDY_NO) : "")}<div class="kick" style="color:color-mix(in srgb,${colOf(cc)} var(--cmix),var(--ink))">${LBLD ? "" : FLAGG && !s.shown ? "Flag" : RAGAG && !s.shown ? "Raga" : (POPG || APTG || LMG || ISOG || TELG || OUTG) && !s.shown ? esc(a.cont) : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !RAILG && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
       ${ATLG ? atlPrompt(a, s) : OUTG ? `${outImg(a.code)}<div class="mut">${s.shown ? "" : `${esc(a.cont)} · `}about ${a.km.toLocaleString()} km across · which country or territory?</div>` : TELG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">dialling code · which country? · ${esc(a.cont)}</div>` : ISOG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">2-letter ${esc(a.a2)} · which country? · ${esc(a.cont)}</div>` : APTG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">which city does it serve? · ${esc(a.cont)}</div>` : POPG ? `<div class="popq">${esc(a.q)}</div><div class="mut">people · which country in ${esc(a.cont)}?</div>` : `<div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : RAILG ? "Name this station" : `Name this ${esc(a.t.toLowerCase())}`}</div>`}${FLAGG ? flagImg(a.code) : ""}${LMG ? lmImg(a.code) : ""}${RAGAG ? rgCard(a, s.shown) : ""}${PORTG && (!SCIG || s.shown) ? presImg(a.code) : ""}`;
@@ -5180,7 +5233,7 @@ function renderStudy() {
     const sug = ATLG && s.part != null ? (s.part >= 1 ? 3 : s.part >= .6 ? 2 : 1) : ok === true ? 3 : ok === false ? 1 : 0;
     h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}${ATLG && a.L ? atlListHTML(a, s) : `<div class="qn" style="margin-top:10px">${esc(a.n)}</div>`}<div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG || ISOG || TELG || OUTG || ATLG ? "" : a.terr ? " · territory / dependency" : ""}</div>
       ${ATLG && s.part != null ? `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "All of them!" : `${s.gotN} of ${s.reqN}`}</div>` : ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
-      <div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>
+      ${s.auto ? `<div class="oppauto"><i></i></div>` : `<div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>`}
       <div class="notehd"><span>Your note on ${esc(ATLG ? G.nations[a.k].n : a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
       ${noteBox(a.id, a.c, "Fun fact, memory hook, anything... (saved automatically)")}
       ${NOTES["C" + a.c] || s.cnote ? `<div class="notehd"><span>Note on ${esc(c.name)}</span></div>${noteBox("C" + a.c, a.c, "About the whole country")}` : ""}
@@ -5204,12 +5257,14 @@ function reveal(raw) {
   if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
   if (MTNG && G.kind !== "mtnmap") setTimeout(() => mtMini(G.answers[s.n]), 0);
   if (LBLD) lbl(s.n, true);
+  if (speedOn() && s.typed === true && isRev(REC[G.answers[s.n].id]) && !(ATLG && s.part != null && s.part < 1)) { const n = s.n; s.auto = true; clearTimeout(s.autoT); s.autoT = setTimeout(() => { if (study === s && s.shown && s.n === n) grade(3); }, SPEED_MS); }
   render();
 }
 // UNDO: every grade remembers what it changed, so a mis-click (Easy instead of Hard) can be taken back and re-graded. Up to 20 steps.
 var UNDO = [];
 function grade(g) {
   const s = study; if (!s || !s.shown || (ATLG && (s.pg || s.hq))) return;
+  clearTimeout(s.autoT); s.auto = false;
   const n = s.n, a = G.answers[n], wasNew = !REC[a.id], d0 = dayKey();
   UNDO.push({n, id: a.id, c: a.c, g, rec: REC[a.id] ? [...REC[a.id]] : undefined, st: st[n], day: d0, row: LOG.days[d0] ? [...LOG.days[d0]] : undefined,
     known: LOG.known[a.id], done: s.done, raw: s.raw || ""}); if (UNDO.length > 20) UNDO.shift();
@@ -8390,22 +8445,26 @@ function pqCircuitHTML(compact) {
 }
 
 /* ---- Hard / Good / Easy */
-function pqIvl(s, g) {
-  if (!s.c0) return s.path ? [0, 1, 3, 7][g] : [0, 1, 1, 3][g];
-  const i0 = s.c0[1], e0 = s.c0[4] || 2.5;
-  if (!i0) return [0, 1, 1, 3][g];
-  return Math.round((g === 1 ? Math.max(1, i0 * 1.2) : g === 2 ? i0 * e0 : i0 * e0 * 1.3) * 10) / 10;
+/* FSRS for Pub Quiz cards: [due, ivl days, reps, lapses, ease, S, D, last]. Pub grades 1 Hard / 2 Good / 3 Easy = FSRS 2 / 3 / 4; a miss = Again. */
+function pqFs(c0, g4, now = Date.now()) {   // -> a new card from the snapshot c0 (or null = never a card)
+  let S = c0?.[5], D = c0?.[6], last = c0?.[7];
+  if (c0 && S == null && (c0[1] || c0[2] || c0[3])) { S = Math.max(0.5, c0[1] || 1); D = fClamp(5 + (2.5 - (c0[4] || 2.5)) / .24, 1, 10); last = c0[1] ? c0[0] - c0[1] * 864e5 : now; }
+  [S, D] = fMem(c0 && S != null ? S : null, D, last, g4, now);
+  const reps = (c0?.[2] || 0) + (g4 > 1 ? 1 : 0), lapses = (c0?.[3] || 0) + (g4 === 1 ? 1 : 0), ivl = g4 === 1 ? 0 : fIvl(S);
+  return [g4 === 1 ? now + 10 * 60e3 : now + ivl * 864e5, ivl, reps, lapses, Math.round(fEase(D)) / 1000, Math.round(S * 1000) / 1000, Math.round(D * 1000) / 1000, now];
 }
+function pqIvl(s, g) { return pqFs(s.c0, g + 1, s.t || Date.now())[1]; }
 const pqIvlTxt = d => d < 1 ? "<1 day" : d < 30 ? `${Math.round(d)} day${Math.round(d) === 1 ? "" : "s"}` : d < 365 ? `${Math.round(d / 30)} mo` : `${(d / 365).toFixed(1)} yr`;
 function pqGrade(g) {
-  const s = PQ_SNAP; if (!PQ?.done || !PQ.right || !s || s.k !== PQ.it?.k) return;
+  const s = PQ_SNAP; if (!PQ?.done || !PQ.right || !s || s.k !== PQ.it?.k) return; PQ.auto = false;
   const P = pubLoad(), c = P.cards[s.k]; if (!c) return;
   const e0 = s.c0?.[4] || 2.5;
-  c[1] = pqIvl(s, g); c[4] = Math.max(1.3, e0 + (g === 3 ? .15 : g === 1 ? -.15 : 0)); c[0] = Date.now() + c[1] * 864e5;
+  const n = pqFs(s.c0, g + 1, s.t); for (let i = 0; i < n.length; i++) c[i] = n[i]; void e0;
   PQ.grade = g; pubSave(); renderPQ();
 }
 function pqGradeHTML() {
   if (!PQ?.done || !PQ.right) return "";
+  if (PQ.auto) return `<div class="oppauto"><i></i></div>`;
   const s = PQ_SNAP, c = pubLoad().cards[PQ.it.k]; if (!s || s.k !== PQ.it.k || !c) return "";
   const g = PQ.grade || 2;
   return `<div class="pqgr"><span class="mut tiny">How well did you know it?</span>${[[1, "Hard", "guessed or slow"], [2, "Good", "knew it"], [3, "Easy", "instantly"]].map(([k, n, h]) =>
@@ -8435,7 +8494,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797465935";
+const SITE_BUILD = "1797868535";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -8821,8 +8880,8 @@ function pqAccept(it, typed) { const P = pubLoad(), t = pqCanon(typed || ""); if
 // Quiz Crawl answers feed the same review pile as the Pub Quiz (misses come back in Pub Quiz > Reviews)
 function pqCrawl(it, right) {
   const P = pubLoad(), now = Date.now(), c = P.cards[it.k]; P.seen[it.k] = 1;
-  if (!right) { if (c) { c[1] = 0; c[3]++; c[0] = now + 10 * 60e3; } else P.cards[it.k] = [now + 10 * 60e3, 0, 0, 1]; }
-  else if (c && c[0] <= now) { c[1] = c[1] ? Math.round(c[1] * 25) / 10 : 1; c[2]++; c[0] = now + c[1] * 864e5; }
+  if (!right) P.cards[it.k] = pqFs(c ? [...c] : null, 1, now);
+  else if (c && c[0] <= now) P.cards[it.k] = pqFs([...c], 3, now);
   pubSave();
 }
 function pqCrawlUndo(it, typed) {   // "I was right" in the Crawl: drop a card the miss just made, and remember the answer
@@ -8834,7 +8893,7 @@ function pqCrawlUndo(it, typed) {   // "I was right" in the Crawl: drop a card t
 const pqXP = (it, how) => how === "rev" ? 5 : Math.round((it.d === 4 ? 20 : it.d === 3 ? 14 : it.d === 1 ? 8 : 10) * (how === "mc" && !it.mco ? .5 : it.mco ? .7 : 1));
 function pqRecord(it, right, how) {
   const P = pubLoad(), now = Date.now(), c = P.cards[it.k];
-  PQ_SNAP = {k: it.k, c0: c ? [...c] : null, path: !!it.path};
+  PQ_SNAP = {k: it.k, c0: c ? [...c] : null, path: !!it.path, t: now};
   if (!P.seen[it.k] && !c && how !== "mc" && it.d) { const a = (P.tr ||= {})[it.d] ||= []; a.push(right ? 1 : 0); if (a.length > 50) a.shift(); }   // the Circuit: last 50 first-sight answers per tier
   if (it.path && !P.seen[it.k]) { const dk = xpToday(); if (P.nd?.day !== dk) P.nd = {day: dk, n: 0}; P.nd.n++; }   // new Path facts today (Today's session goal)
   if (it.jep && !P.seen[it.k]) { const j = P.js ||= {}; j[it.cat] = (j[it.cat] || 0) + 1; }
@@ -8845,11 +8904,9 @@ function pqRecord(it, right, how) {
   const cs = (P.cs ||= {})[it.cat] ||= [0, 0]; cs[1]++; if (right) cs[0]++;
   const dk = xpToday(), dd = (P.days ||= {})[dk] ||= [0, 0]; dd[0]++; if (right) dd[1]++;
   if (!right) { (P.ml ||= []).unshift([it.k, now]); P.ml.length = Math.min(P.ml.length, 60); }
-  if (it.path && right && !c) { P.cards[it.k] = [now + 3 * 864e5, 3, 1, 0, 2.5]; pubSave(); return gain; }   // a Path fact you knew: check it again in 3 days (Hard 1 / Easy 7)
-  if (c) {   // a review card: grow by its own ease (c[4], Anki-style: Hard -0.15, Easy +0.15, a lapse -0.2) or reset
-    if (right) { c[1] = c[1] ? Math.round(c[1] * (c[4] || 2.5) * 10) / 10 : 1; c[2]++; c[0] = now + c[1] * 864e5; }
-    else { c[1] = 0; c[3]++; c[4] = Math.max(1.3, (c[4] || 2.5) - .2); c[0] = now + 10 * 60e3; }
-  } else if (!right) P.cards[it.k] = [now + 10 * 60e3, 0, 0, 1, 2.5];
+  if (it.path && right && !c) { P.cards[it.k] = pqFs(null, 3, now); pubSave(); return gain; }   // a Path fact you knew: FSRS Good (Hard / Easy buttons re-grade it)
+  if (c) P.cards[it.k] = pqFs([...c], right ? 3 : 1, now);   // a review card: FSRS (Good by default; Hard / Easy buttons re-grade from the snapshot)
+  else if (!right) P.cards[it.k] = pqFs(null, 1, now);
   if (it.jep && P.cards[it.k]) (P.jx ||= {})[it.k] = [it.cat, it.d, it.jcat, it.q, it.a, it.alts, it.v, it.rnd];
   pubSave(); return gain;
 }
@@ -9174,6 +9231,7 @@ function pqAnswer(typed, how) {
   PQ.res.push([it.k, PQ.right, typed]); if (!PQ.isRetry && !(it.k in PQ.first)) PQ.first[it.k] = PQ.right;
   PQ.gain = pqRecord(it, PQ.right, PQ.how);
   if (PQ.right && PQ.hint && pubLoad().cards[it.k]) { pqGrade(1); return; }   // needed your hint: Hard
+  if (PQ.right && speedOn() && PQ_SNAP?.c0 && isRevPub(PQ_SNAP.c0)) { const k = it.k, n = PQ.res.length; PQ.auto = true; setTimeout(() => { if (PQOPEN && PQ.done && PQ.it?.k === k && PQ.res.length === n && PQ.auto) pqAdvance(); }, SPEED_MS); }
   if (!PQ.right) { const t = PQ.tries[it.k] = (PQ.tries[it.k] || 0) + 1; PQ.gapNow = PQ_GAP[Math.min(t, PQ_GAP.length) - 1]; PQ.retry.push({k: it.k, at: PQ.res.length + PQ.gapNow}); }
   renderPQ();
 }
@@ -9188,14 +9246,15 @@ function pqOverride() {   // "I was right": flip a wrong verdict (and drop its r
   pubSave(); renderPQ();
 }
 function pqNext() { if (PQ?.done) pqAdvance(); }
+const isRevPub = c => c[1] > 0 && c[0] <= Date.now() + 60e3;   // a Pub Quiz card that was due as a real review (not a same-day retry)
 function pqUnright() {   // "Actually, I got it wrong": undo a too-generous Right
-  if (!PQ.done || !PQ.right) return;
+  if (!PQ.done || !PQ.right) return; PQ.auto = false;
   const P = pubLoad(), it = PQ.it, now = Date.now();
   if (PQ.typed && P.acc?.[it.k]) P.acc[it.k] = P.acc[it.k].filter(x => x !== pqCanon(PQ.typed));
   PQ.right = false; PQ.res[PQ.res.length - 1][1] = false; if (PQ.first[it.k] === true && !PQ.isRetry) PQ.first[it.k] = false;
   P.xp = Math.max(0, P.xp - (PQ.gain || 0)); PQ.gain = 0; P.right = Math.max(0, P.right - 1); P.wrong++;
   const cs = P.cs?.[it.cat]; if (cs) cs[0] = Math.max(0, cs[0] - 1);
-  const c = P.cards[it.k]; if (c) { c[1] = 0; c[3]++; c[0] = now + 10 * 60e3; } else P.cards[it.k] = [now + 10 * 60e3, 0, 0, 1];
+  const c = P.cards[it.k], c0 = PQ_SNAP?.k === it.k ? PQ_SNAP.c0 : c ? [...c] : null; P.cards[it.k] = pqFs(c0, 1, now); void c;
   const t = PQ.tries[it.k] = (PQ.tries[it.k] || 0) + 1; PQ.gapNow = PQ_GAP[Math.min(t, PQ_GAP.length) - 1]; PQ.retry.push({k: it.k, at: PQ.res.length + PQ.gapNow});
   pubSave(); renderPQ();
 }
@@ -9440,7 +9499,7 @@ function renderPQ0() {
   if (it.mco && !PQ.done) PQ.how = "mc";
   const choices = PQ.how === "mc" && it.mc && !PQ.done ? `<div class="pqmc">${[...it.mc].sort((a, b) => a.localeCompare(b)).map(m => `<button data-do="pqPick" data-arg="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
   el.innerHTML = head + `<div class="pqcard ${PQ.done ? "" : "in"}" style="--sc:${PQ_COL[it.cat] || "var(--accent)"}">${buddy(!PQ.done ? "idle" : PQ.right ? "ok" : "no", "qb", !PQ.done ? "" : PQ.right ? buddyLine(BUDDY_OK) : buddyLine(BUDDY_NO), "pub")}${prog}
-      <div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.isRetry ? " · again" : PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
+      <div class="spdrow">${speedChip()}</div><div class="pqcat">${esc(it.cat)}${it.quiz && PQ.mode !== "quiz" ? ` · ${esc(it.quiz)}` : ""}${PQ.isRetry ? " · again" : PQ.wasCard && PQ.mode !== "review" ? " · review" : ""}</div>
       ${it.jep ? `<div class="pqjc"><small>Jeopardy! category${it.rnd === 3 ? " · Final" : it.v ? " · $" + it.v : ""}</small>${esc(it.jcat)}</div>` : it.ctx ? `<div class="pqctx">${esc(it.ctx)}</div>` : ""}<div class="pqq">${esc(it.q)}</div>${PQ.hint && !PQ.done && pqMine(it.k).h ? `<div class="pqhintbox"><span>Your hint</span>${esc(pqMine(it.k).h)}</div>` : ""}
       ${PQ.done ? verdict : it.mco ? `${choices}<div class="btns" style="justify-content:center"><button class="btn sec" data-do="pqSkip">Don't know</button></div>` : `${choices}<input id="pqans" class="type" placeholder="Type your answer, Enter to submit" autocomplete="off" spellcheck="false">
         <div class="btns" style="justify-content:center"><button class="btn" data-do="pqSubmit">Answer</button>${pqMine(it.k).h && !PQ.hint ? `<button class="btn sec" data-do="pqHint">Hint</button>` : ""}${it.mc && PQ.how !== "mc" ? `<button class="btn sec" data-do="pqChoices">Show choices (half XP)</button>` : ""}<button class="btn sec" data-do="pqSkip">Don't know</button></div>`}
