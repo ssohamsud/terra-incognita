@@ -2851,9 +2851,17 @@ function fMem(S, D, last, g, now) {
    itself after SPEED_MS as Good; misses and new cards still wait for you. Cities uses the same switch for all its cards. */
 const SPEED_MS = 750;
 const speedOn = () => { try { return localStorage.getItem("terra-speed") === "1"; } catch { return false; } };
-function speedToggle() { try { localStorage.setItem("terra-speed", speedOn() ? "0" : "1"); } catch {} toastMsg(speedOn() ? "Speed reviews on: right answers move on by themselves" : "Speed reviews off"); if (PQOPEN) renderPQ(); if (!$("#setv").hidden) renderSet(); render(); }
+function speedToggle() { try { localStorage.setItem("terra-speed", speedOn() ? "0" : "1"); } catch {} toastMsg(speedOn() ? "Speed reviews on: right answers move on by themselves" : "Speed reviews off"); if (PQOPEN) renderPQ(); if (!$("#setv").hidden) renderSet(); render(); if (speedOn()) speedKick(); }
+function speedKick() {   // switched on with a right answer already showing: move on from this one too
+  const s = study; if (!s) return;
+  const pg = s.pg;
+  if (pg) { if (!pg.checked || pg.auto || pg.speed || !pg.one || pg.blank?.size !== 1) return; const nt = G.nations[pg.k], f0 = [...pg.blank][0];
+    if ((pg.over[f0] ?? pg.res[f0]) !== 1 || !isRev(REC[G.answers[nt.f[f0]].id])) return;
+    pg.auto = true; render(); setTimeout(() => { if (study?.pg === pg && pg.checked && pg.auto) atlStamp(3); }, SPEED_MS); return; }
+  if (s.shown && s.typed === true && !s.auto && isRev(REC[G.answers[s.n].id])) { const n = s.n; s.auto = true; render(); s.autoT = setTimeout(() => { if (study === s && s.shown && s.n === n) grade(3); }, SPEED_MS); }
+}
 const speedChip = () => `<button class="oppspd ${speedOn() ? "on" : ""}" data-do="speedToggle" title="Speed reviews: a review you get right moves on by itself"><i></i>Speed</button>`;
-const isRev = r => !!r && r[3] > 0 && gotOnce(r);
+const isRev = r => !!r && r[3] > 0;   // 21 Dec (Soham): speed covers every card you have seen before (reviews + learning), never brand-new ones
 const fEase = D => Math.round(fClamp(2500 - (D - 5) * 240, 1300, 3500));
 function schedule(r, g, now = Date.now(), opt = {}) {
   const fresh = !r || !r[3];
@@ -8538,7 +8546,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797872482";
+const SITE_BUILD = "1797873704";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
