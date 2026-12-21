@@ -4748,7 +4748,7 @@ function flagCov(n) {
   if (!bs.length) return;
   const b = [Math.min(...bs.map(x => x[0])), Math.min(...bs.map(x => x[1])), Math.max(...bs.map(x => x[2])), Math.max(...bs.map(x => x[3]))];
   let w = Math.max(b[2] - b[0], 14) * 1.5, h = Math.max(b[3] - b[1], 10) * 1.5; if (w < h * 4 / 3) w = h * 4 / 3; else h = w * .75;
-  flyTo({x: (b[0] + b[2]) / 2 - w / 2, y: (b[1] + b[3]) / 2 - h / 2, w, h}, 600);
+  flyTo([(b[0] + b[2]) / 2 - w / 2, (b[1] + b[3]) / 2 - h / 2, w, h], 600);
 }
 function flagCovText(a) {
   const M = FCODE(), nm = L => L.map(c => M.get(c)).filter(i => i != null).map(i => G.answers[i].n);
@@ -8573,7 +8573,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797884449";
+const SITE_BUILD = "1797896822";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
