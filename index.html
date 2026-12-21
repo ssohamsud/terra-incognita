@@ -8509,13 +8509,25 @@ function pqFs(c0, g4, now = Date.now()) {   // -> a new card from the snapshot c
   const reps = (c0?.[2] || 0) + (g4 > 1 ? 1 : 0), lapses = (c0?.[3] || 0) + (g4 === 1 ? 1 : 0), ivl = g4 === 1 ? 0 : fIvl(S);
   return [g4 === 1 ? now + 10 * 60e3 : now + ivl * 864e5, ivl, reps, lapses, Math.round(fEase(D)) / 1000, Math.round(S * 1000) / 1000, Math.round(D * 1000) / 1000, now];
 }
-function pqIvl(s, g) { return pqFs(s.c0, g + 1, s.t || Date.now())[1]; }
-const pqIvlTxt = d => d < 1 ? "<1 day" : d < 30 ? `${Math.round(d)} day${Math.round(d) === 1 ? "" : "s"}` : d < 365 ? `${Math.round(d / 30)} mo` : `${(d / 365).toFixed(1)} yr`;
+// 21 Dec (Soham): Pub Quiz misses use the decks' learning steps, by TIME not by question count: Again 20 s, Hard 30 s, Good 10 min, Good again = graduate (FSRS).
+// c[8] = learning step (0 or 1) while a card is learning; graduated cards have no [8].
+function pqSched(c0, g4, now = Date.now()) {
+  const lrn = c0 && c0[8] >= 0;
+  if (g4 === 1) { const n = pqFs(c0, 1, now); n[0] = now + 20e3; n[8] = 0; return n; }
+  if (lrn && g4 === 2) { const n = [...c0]; n[0] = now + 30e3; return n; }
+  if (lrn && g4 === 3 && c0[8] === 0) { const n = [...c0]; n[0] = now + 10 * 60e3; n[8] = 1; n[7] = now; return n; }
+  return pqFs(c0, g4, now).slice(0, 8);
+}
+const pqLrn = c => !!c && c[8] >= 0;
+const pqWhen = ms => ms < 90e3 ? `${Math.max(1, Math.round(ms / 1e3))} s` : ms < 3600e3 ? `${Math.round(ms / 60e3)} min` : pqIvlTxt(ms / 864e5);
+function pqIvl(s, g) { const n = pqSched(s.c0, g + 1, s.t || Date.now()); return pqLrn(n) ? (n[0] - (s.t || Date.now())) / 864e5 : n[1]; }
+function pqSyncRetry(k) { if (!PQ?.retry) return; const c = pubLoad().cards[k]; PQ.retry = PQ.retry.filter(x => x !== k); if (pqLrn(c)) PQ.retry.push(k); }
+const pqIvlTxt = d => d < 1 / 1440 * 1.5 ? `${Math.max(1, Math.round(d * 86400))} s` : d < 1 / 24 ? `${Math.round(d * 1440)} min` : d < 1 ? "<1 day" : d < 30 ? `${Math.round(d)} day${Math.round(d) === 1 ? "" : "s"}` : d < 365 ? `${Math.round(d / 30)} mo` : `${(d / 365).toFixed(1)} yr`;
 function pqGrade(g) {
   const s = PQ_SNAP; if (!PQ?.done || !PQ.right || !s || s.k !== PQ.it?.k) return; PQ.auto = false;
   const P = pubLoad(), c = P.cards[s.k]; if (!c) return;
   const e0 = s.c0?.[4] || 2.5;
-  const n = pqFs(s.c0, g + 1, s.t); for (let i = 0; i < n.length; i++) c[i] = n[i]; void e0;
+  P.cards[s.k] = pqSched(s.c0, g + 1, s.t); void e0; void c; pqSyncRetry(s.k);
   PQ.grade = g; pubSave(); renderPQ();
 }
 function pqGradeHTML() {
@@ -8550,7 +8562,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797882050";
+const SITE_BUILD = "1797883098";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -8936,8 +8948,8 @@ function pqAccept(it, typed) { const P = pubLoad(), t = pqCanon(typed || ""); if
 // Quiz Crawl answers feed the same review pile as the Pub Quiz (misses come back in Pub Quiz > Reviews)
 function pqCrawl(it, right) {
   const P = pubLoad(), now = Date.now(), c = P.cards[it.k]; P.seen[it.k] = 1;
-  if (!right) P.cards[it.k] = pqFs(c ? [...c] : null, 1, now);
-  else if (c && c[0] <= now) P.cards[it.k] = pqFs([...c], 3, now);
+  if (!right) P.cards[it.k] = pqSched(c ? [...c] : null, 1, now);
+  else if (c && c[0] <= now) P.cards[it.k] = pqSched([...c], 3, now);
   pubSave();
 }
 function pqCrawlUndo(it, typed) {   // "I was right" in the Crawl: drop a card the miss just made, and remember the answer
@@ -8961,8 +8973,8 @@ function pqRecord(it, right, how) {
   const dk = xpToday(), dd = (P.days ||= {})[dk] ||= [0, 0]; dd[0]++; if (right) dd[1]++;
   if (!right) { (P.ml ||= []).unshift([it.k, now]); P.ml.length = Math.min(P.ml.length, 60); }
   if (it.path && right && !c) { P.cards[it.k] = pqFs(null, 3, now); pubSave(); return gain; }   // a Path fact you knew: FSRS Good (Hard / Easy buttons re-grade it)
-  if (c) P.cards[it.k] = pqFs([...c], right ? 3 : 1, now);   // a review card: FSRS (Good by default; Hard / Easy buttons re-grade from the snapshot)
-  else if (!right) P.cards[it.k] = pqFs(null, 1, now);
+  if (c) P.cards[it.k] = pqSched([...c], right ? 3 : 1, now);   // a review card: FSRS (Good by default; Hard / Easy buttons re-grade from the snapshot)
+  else if (!right) P.cards[it.k] = pqSched(null, 1, now);
   if (it.jep && P.cards[it.k]) (P.jx ||= {})[it.k] = [it.cat, it.d, it.jcat, it.q, it.a, it.alts, it.v, it.rnd];
   pubSave(); return gain;
 }
@@ -9252,7 +9264,7 @@ function hideOverlays() { try { closeWho(); } catch {} try { closeAbout(); } cat
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
 }
-// Sessions work like Anki's learning steps: a miss comes back a few questions later (3, then 2) and keeps coming back until you type it right.
+// Sessions use Anki-style learning steps by time (pqSched): a miss comes back after 20 s, a right retry after 10 min, then it graduates.
 // The score counts first attempts only; every miss is also saved as a long-term review card.
 const PQ_GAP = [3, 2, 2];
 function pqStart(mode, arg) {
@@ -9269,13 +9281,14 @@ function pqStart(mode, arg) {
 }
 function pqAdvance() {
   let k = null, again = false;
-  const ready = PQ.retry.findIndex(r => r.at <= PQ.res.length);
-  if (ready >= 0) { k = PQ.retry.splice(ready, 1)[0].k; again = true; }
+  const C = pubLoad().cards, now = Date.now(), dueOf = x => C[x]?.[0] ?? 0;
+  PQ.retry = PQ.retry.filter(x => pqLrn(C[x])); PQ.retry.sort((x, y) => dueOf(x) - dueOf(y));
+  if (PQ.retry.length && dueOf(PQ.retry[0]) <= now) { k = PQ.retry[0]; again = true; }
   else if (PQ.mode === "endless") k = pqNextEndless();
   else if (PQ.mode === "path") k = pqNextPath();
   else if (PQ.mode === "today") k = pqNextToday();
   else if (PQ.ptr < PQ.list.length) k = PQ.list[PQ.ptr++];
-  else if (PQ.retry.length) { PQ.retry.sort((x, y) => x.at - y.at); k = PQ.retry.shift().k; again = true; }
+  else if (PQ.retry.length) { k = PQ.retry[0]; again = true; }   // nothing else left: the next learning card, a bit early (like Anki's learn-ahead)
   else return pqFinish();
   PQ.isRetry = again; pqShow(k);
 }
@@ -9288,21 +9301,23 @@ function pqAnswer(typed, how) {
   PQ.gain = pqRecord(it, PQ.right, PQ.how);
   if (PQ.right && PQ.hint && pubLoad().cards[it.k]) { pqGrade(1); return; }   // needed your hint: Hard
   if (PQ.right && speedOn() && PQ_SNAP?.c0 && isRevPub(PQ_SNAP.c0)) { const k = it.k, n = PQ.res.length; PQ.auto = true; setTimeout(() => { if (PQOPEN && PQ.done && PQ.it?.k === k && PQ.res.length === n && PQ.auto) pqAdvance(); }, SPEED_MS); }
-  if (!PQ.right) { const t = PQ.tries[it.k] = (PQ.tries[it.k] || 0) + 1; PQ.gapNow = PQ_GAP[Math.min(t, PQ_GAP.length) - 1]; PQ.retry.push({k: it.k, at: PQ.res.length + PQ.gapNow}); }
+  pqSyncRetry(it.k);
   renderPQ();
 }
 function pqOverride() {   // "I was right": flip a wrong verdict (and drop its retry)
   if (!PQ.done || PQ.right) return;
   const P = pubLoad(), it = PQ.it, c = P.cards[it.k];
   PQ.right = true; PQ.res[PQ.res.length - 1][1] = true; if (!PQ.isRetry && PQ.first[it.k] === false) PQ.first[it.k] = true;
-  PQ.retry = PQ.retry.filter(r => r.k !== it.k);
   P.wrong = Math.max(0, P.wrong - 1); P.right++; PQ.gain = pqXP(it, PQ.how); P.xp += PQ.gain; PQ.judge = "taken";
   if (PQ.typed) { const t = pqCanon(PQ.typed), l = (P.acc ||= {})[it.k] ||= []; if (t && !l.includes(t)) l.push(t); }
-  if (c && c[2] === 0 && c[3] === 1) { if (it.path) P.cards[it.k] = [Date.now() + 3 * 864e5, 3, 1, 0]; else delete P.cards[it.k]; } else if (c) { c[1] = Math.max(1, c[1]); c[3] = Math.max(0, c[3] - 1); c[0] = Date.now() + c[1] * 864e5; }
-  pubSave(); renderPQ();
+  const s0 = PQ_SNAP?.k === it.k ? PQ_SNAP.c0 : undefined;
+  if (s0) P.cards[it.k] = pqSched([...s0], 3, PQ_SNAP.t || Date.now());   // as if you'd been marked right
+  else if (s0 === null) { if (it.path) P.cards[it.k] = pqFs(null, 3, Date.now()).slice(0, 8); else delete P.cards[it.k]; }
+  else if (c && c[2] === 0 && c[3] === 1) { if (it.path) P.cards[it.k] = [Date.now() + 3 * 864e5, 3, 1, 0]; else delete P.cards[it.k]; } else if (c) { c[1] = Math.max(1, c[1]); c[3] = Math.max(0, c[3] - 1); c[0] = Date.now() + c[1] * 864e5; c.length = Math.min(c.length, 8); }
+  pqSyncRetry(it.k); pubSave(); renderPQ();
 }
 function pqNext() { if (PQ?.done) pqAdvance(); }
-const isRevPub = c => c[1] > 0 && c[0] <= Date.now() + 60e3;   // a Pub Quiz card that was due as a real review (not a same-day retry)
+const isRevPub = c => !!c && (c[2] > 0 || c[3] > 0);   // 21 Dec: like the decks, Speed covers any card seen before (learning included), never brand-new ones
 function pqUnright() {   // "Actually, I got it wrong": undo a too-generous Right
   if (!PQ.done || !PQ.right) return; PQ.auto = false;
   const P = pubLoad(), it = PQ.it, now = Date.now();
@@ -9310,8 +9325,8 @@ function pqUnright() {   // "Actually, I got it wrong": undo a too-generous Righ
   PQ.right = false; PQ.res[PQ.res.length - 1][1] = false; if (PQ.first[it.k] === true && !PQ.isRetry) PQ.first[it.k] = false;
   P.xp = Math.max(0, P.xp - (PQ.gain || 0)); PQ.gain = 0; P.right = Math.max(0, P.right - 1); P.wrong++;
   const cs = P.cs?.[it.cat]; if (cs) cs[0] = Math.max(0, cs[0] - 1);
-  const c = P.cards[it.k], c0 = PQ_SNAP?.k === it.k ? PQ_SNAP.c0 : c ? [...c] : null; P.cards[it.k] = pqFs(c0, 1, now); void c;
-  const t = PQ.tries[it.k] = (PQ.tries[it.k] || 0) + 1; PQ.gapNow = PQ_GAP[Math.min(t, PQ_GAP.length) - 1]; PQ.retry.push({k: it.k, at: PQ.res.length + PQ.gapNow});
+  const c = P.cards[it.k], c0 = PQ_SNAP?.k === it.k ? PQ_SNAP.c0 : c ? [...c] : null; P.cards[it.k] = pqSched(c0, 1, now); void c;
+  pqSyncRetry(it.k);
   pubSave(); renderPQ();
 }
 var PQJUST = null;
@@ -9547,7 +9562,7 @@ function renderPQ0() {
   const rt = PQ.retry.length + (PQ.done && !PQ.right ? 0 : 0), prog = (n ? `<div class="pqprog"><i style="width:${100 * (PQ.ptr - (PQ.isRetry ? 0 : 1)) / n}%"></i></div><div class="mut tiny">${Math.min(PQ.ptr, n)} of ${n}` : `<div class="mut tiny">${PQ.mode === "today" ? `<b class="pqph">${PQ.isRetry ? "Again" : {rev: "Reviews", new: `New facts · ${Math.min(PQ_NEW, pqNewToday() + (PQ.done ? 0 : 1))} of ${PQ_NEW}`, prac: `Practice · ${TIERS[PQ.lvl || 1].n}`}[PQ.phase] || ""}</b> · ` : ""}${PQ.res.filter(r => r[1]).length} right this session · ${PQ.res.length} played`) + (rt ? ` · <b style="color:color-mix(in srgb,var(--sc) var(--cmix),var(--ink))">${rt} to retry</b>` : "") + `</div>`;
   const verdict = !PQ.done ? "" : `<div class="pqv ${PQ.right ? "ok" : "no"}">${PQ.right ? `Right! +${PQ.gain || 0} XP` : PQ.typed ? "Not quite" : "The answer"}</div>
     <div class="pqa">${esc(it.a)}</div>${it.any ? `<div class="mut tiny">Any one of these counts</div>` : ""}${PQ.typed && PQ.right && PQ.judge !== "exact" ? `<div class="pqacc">${PQ.judge === "yours" ? "You've had this answer accepted before" : PQ.judge === "taken" ? "Accepted, and it'll count from now on" : "Close enough, we'll accept that"}: <b>${esc(PQ.typed)}</b></div>` : ""}${PQ.typed && !PQ.right ? `<div class="mut tiny">You said: ${esc(PQ.typed)}</div>` : ""}${(it.alts || []).length ? `<div class="mut tiny">Also accepted: ${it.alts.slice(0, 4).map(esc).join(" · ")}</div>` : ""}${it.fact ? `<div class="mut" style="margin-top:6px">${esc(it.fact)}</div>` : ""}
-    ${!PQ.right ? `<div class="mut tiny" style="margin-top:6px">You'll get it again in ${PQ.gapNow} question${PQ.gapNow === 1 ? "" : "s"}, and it's saved to your reviews.</div>` : PQ.isRetry ? `<div class="mut tiny" style="margin-top:6px">Got it this time. It'll come back in your reviews tomorrow.</div>` : ""}
+    ${!PQ.right ? `<div class="mut tiny" style="margin-top:6px">Back in ${pqWhen(Math.max(0, (pubLoad().cards[PQ.it.k]?.[0] || Date.now()) - Date.now()))}, and it's saved to your reviews.</div>` : PQ.isRetry && pubLoad().cards[PQ.it.k] ? `<div class="mut tiny" style="margin-top:6px">${pqLrn(pubLoad().cards[PQ.it.k]) ? `Got it. One more go in ${pqWhen(Math.max(0, pubLoad().cards[PQ.it.k][0] - Date.now()))} and it's learned.` : `Learned. Next review in ${pqIvlTxt(pubLoad().cards[PQ.it.k][1])}.`}</div>` : ""}
     ${pqGradeHTML()}
     ${pqNotesHTML(it)}
     <div class="btns" style="justify-content:center;margin-top:12px">${!PQ.right && PQ.typed ? `<button class="btn sec" data-do="pqOverride" title="Counts it as right, and accepts this answer for this question from now on">I was right</button>` : ""}${PQ.right ? `<button class="btn sec" data-do="pqUnright">Actually, I got it wrong</button>` : ""}${PQ.right && !P.cards[it.k] ? `<button class="btn sec" data-do="pqKeepIt">Remember this</button>` : ""}<button class="btn" data-do="pqNext" id="pqnext">Next &rarr;</button></div>
