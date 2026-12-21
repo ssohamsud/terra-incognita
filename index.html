@@ -4086,7 +4086,7 @@ function atlRowHTML(pg, f) {
   else if (f === "loc" || (f === "oldn" && pg.one)) {
     body = pg.checked && f === "oldn" ? `<span class="atlans">${pg.pick.loc === pg.k ? "Found it: " : pg.pick.loc == null ? "" : `You clicked ${esc(G.nations[pg.pick.loc].n)}. It was `}${esc(nt.n)}</span> <span class="mut tiny">${a.L.map((x, i) => `${esc(x[0])}: ${esc(a.yt?.[i] || "")}`).join(" · ")}</span>` : pg.checked ? `<span class="atlans">${pg.pick.loc == null ? "You didn't click anywhere" : pg.pick.loc === pg.k ? "Found it" : `You clicked ${esc(G.nations[pg.pick.loc].n)}`}</span>`
       : `<span class="mut">${pg.pick.loc == null ? (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " it on the map (zoom in for small islands)" : "Spot picked: click again to change"}</span>`;
-  } else if (f === "fam") {   // 16 Dec (Soham): type the family and the branch, no multiple choice
+  } else if (f === "fam" && !famMc(pg, a)) {   // 16 Dec (Soham): new cards = type the family and the branch; 21 Dec: reviews = pick one (a.mc branch below)
     const parts = famParts(nt), rv0 = pg.rv || {}, rr0 = pg.rr || {};
     body = `<div class="renl fam">${parts.map(([lb, want], i) => pg.checked
       ? `<div class="renr ${rr0["fam" + i] ? "ok" : "no"}"><span class="reno">${lb}</span><span class="renar">→</span><span><b>${rr0["fam" + i] ? "✓ " : "✕ "}${esc(want)}</b>${rv0["fam" + i] && !rr0["fam" + i] ? `<span class="atltyped">you: ${esc(rv0["fam" + i])}</span>` : ""}</span></div>`
@@ -4270,6 +4270,7 @@ function atlMapClick(n, e) {
   const row = document.querySelector(`#pane .atlrow[data-f="${atlMapF(pg)}"] .atlb`); if (row) row.innerHTML = `<span class="mut">Spot picked: click again to change</span>`;
 }
 /* family + branch typed (Linguae "fam" field). Branch row only when the family has branches. */
+const famMc = (pg, a) => pg.famMc ??= !!(a.mc && REC[a.id] && gotOnce(REC[a.id]));   // 21 Dec (Soham): family REVIEWS are multiple choice again, fixed per page
 const famParts = nt => nt.br && nt.br !== nt.fam ? [["Family", nt.fam], ["Branch", nt.br]] : [["Family", nt.fam]];
 const FAM_ALIAS = {"indoeuropean": ["indoeuropian"], "afroasiatic": ["hamitosemitic"], "kradai": ["taikadai", "tai"], "isolate": ["languageisolate", "none"], "sinotibetan": ["sinotibettan"],
   "slavic": ["slavonic"], "hellenic": ["greek"], "indoaryan": ["indic"], "sinitic": ["chinese"], "romance": ["latin", "italic", "romanic"], "finnic": ["balticfinnic", "finnish"], "tai": ["kradai", "taikadai"],
@@ -4289,7 +4290,7 @@ function atlCheck() {
     const a = G.answers[nt.f[f]], raw = (pg.v[f] || "").trim();
     if (f === "loc" && nt.fs) { const C = new Set(a.core), P = new Set(a.part), sel = [...(pg.sel || [])], hit = sel.filter(k => C.has(k)).length, bad = sel.filter(k => !C.has(k) && !P.has(k)).length;
       pg.res[f] = !bad && hit === C.size ? 1 : hit >= .6 * C.size && bad <= 1 ? .5 : 0; }
-    else if (f === "fam") { pg.rr ||= {}; const P = famParts(nt); let t = 0; P.forEach(([, want], i) => { const ok = famOK(pg.rv?.["fam" + i] || "", want, i) ? 1 : 0; pg.rr["fam" + i] = ok; t += ok; }); pg.res[f] = t === P.length ? 1 : t ? .5 : 0; }
+    else if (f === "fam" && !famMc(pg, a)) { pg.rr ||= {}; const P = famParts(nt); let t = 0; P.forEach(([, want], i) => { const ok = famOK(pg.rv?.["fam" + i] || "", want, i) ? 1 : 0; pg.rr["fam" + i] = ok; t += ok; }); pg.res[f] = t === P.length ? 1 : t ? .5 : 0; }
     else if (a.mc) pg.res[f] = a.mc[pg.pick[f]] === a.n ? 1 : 0;
     else if (f === "loc" || f === "flag" || f === "out") pg.res[f] = pg.pick[f] === pg.k ? 1 : 0;
     else if (f === "oldn" && pg.one) pg.res[f] = pg.pick.loc === pg.k ? 1 : 0;
@@ -8549,7 +8550,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797881517";
+const SITE_BUILD = "1797882050";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
