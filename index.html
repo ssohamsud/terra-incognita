@@ -1718,6 +1718,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .pqtoday{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 4px;padding:16px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--tc) 45%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 14%,var(--panel)),var(--panel))}
 .pqtd-l{display:flex;align-items:center;gap:12px}.pqtd-l .pqci{width:44px;height:44px}.pqtd-l .pqci svg{width:24px;height:24px}
 .pqtd-l b{display:block;font:800 22px var(--serif)}.pqtd-l small{color:var(--mut);font-size:12px}
+.pqroff{margin:-4px 0 14px;font-size:12.5px}.pqroff summary{cursor:pointer;color:var(--mut)}.pqroff summary b{color:var(--acct);font-weight:600}.pqroffc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pqroffc small{opacity:.7;margin-left:3px}
 .pqtd-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.pqtd-steps{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mut)}.pqtd-steps .d{text-decoration:line-through;opacity:.6}
 .pqnav{display:flex;align-items:stretch;gap:8px;margin:14px 0 12px}.pqnav .pqseg{flex:1;margin:0}
 .pqseg.n2{grid-template-columns:1fr 1fr}.pqseg.n3{grid-template-columns:repeat(3,1fr)}
@@ -8557,12 +8558,22 @@ function pqTodayHTML(due) {
       <small>Learning ${PATHN[cur]}: ${cc.n ? Math.round(100 * cc.learned / cc.n) : 0}% learned</small></div></div>
     <div class="pqtd-r"><button class="btn pqgo" data-do="pqGo" data-arg="today">${nd || (P.days?.[xpToday()]?.[0]) ? "Continue" : "Start"} today's session &rarr;</button>
       <div class="pqtd-steps">${steps.map(([x, d], i) => `<span class="${d ? "d" : ""}">${i + 1}. ${x}</span>`).join("")}</div>
-      ${jd ? `<button class="btn sec pqjrev" data-do="pqGo" data-arg="review:jep">Jeopardy! reviews · ${fmt(jd)}</button>` : ""}</div></div>`;
+      ${jd ? `<button class="btn sec pqjrev" data-do="pqGo" data-arg="review:jep">Jeopardy! reviews · ${fmt(jd)}</button>` : ""}</div></div>${pqRoffHTML()}`;
 }
+function pqRoffHTML() {   // which topics come up in reviews
+  const P = pubLoad(), off = P.roff || [], now = Date.now(), n = {};
+  for (const [k, c] of Object.entries(P.cards)) { const cat = pqCatOf(k); if (cat) { const x = n[cat] ||= [0, 0]; x[0]++; if (c[0] <= now) x[1]++; } }
+  const cats = PQ_CATS.filter(c => n[c] || off.includes(c));
+  if (!cats.length) return "";
+  return `<details class="pqroff" ${PQROFF ? "open" : ""} ontoggle="PQROFF=this.open"><summary>Topics in reviews${off.length ? ` · <b>${off.length} switched off</b>` : " · all on"}</summary>
+    <div class="mut tiny">Switch a topic off and its cards stop coming up in reviews (they keep their place and come back when you switch it on).</div>
+    <div class="pqroffc">${cats.map(c => `<button class="chip ${off.includes(c) ? "" : "on"}" data-do="pqRevTog" data-arg="${esc(c)}">${off.includes(c) ? "" : "✓ "}${esc(c)}${n[c]?.[1] ? ` <small>${fmt(n[c][1])} due</small>` : ""}</button>`).join("")}</div></details>`;
+}
+var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797883098";
+const SITE_BUILD = "1797884449";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -8819,8 +8830,11 @@ let PUBDEAD = null;
 const pubDead = () => PUBDEAD ||= (() => { try { return new Set(JSON.parse(localStorage.getItem("terra-pub-dead") || "[]")); } catch { return new Set(); } })();
 function pubDeadSave() { const d = Object.keys(pubLoad().cards).filter(k => !PQB.items[k]); PUBDEAD = new Set(d); try { localStorage.setItem("terra-pub-dead", JSON.stringify(d)); } catch {} }
 // 16 Dec (Soham): Jeopardy! reviews are their own pile (much harder). src "pub" = everything but Jeopardy, "jep" = only Jeopardy, none = both
+// 21 Dec (Soham): switch whole topics out of reviews (e.g. Film & TV). P.roff = [category names]; the cards stay scheduled, they just aren't served or counted.
+const pqCatOf = k => PQB?.items[k]?.cat ?? pubLoad().jx?.[k]?.[0];
+const pqRevOff = k => { const off = pubLoad().roff; return !!off?.length && off.includes(pqCatOf(k)); };
 const pqIsJep = k => !!(PQB?.items[k]?.jep || pubLoad().jx?.[k]), pqSrcOk = (k, src) => !src || (src === "jep") === pqIsJep(k);
-const pubDue = src => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (PQB ? PQB.items[k] : !pubDead().has(k)) && pqSrcOk(k, src)).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
+const pubDue = src => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (PQB ? PQB.items[k] : !pubDead().has(k)) && pqSrcOk(k, src) && !pqRevOff(k)).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
 async function pubBank() {
   if (PQB) return PQB;
   const [j, tj] = await Promise.all([fetch("pubquiz.json").then(r => r.json()), fetch("trivia.json").then(r => r.json()).catch(() => ({facts: []}))]);
@@ -9001,7 +9015,7 @@ function pqNextEndless() {
   const k = due.length ? due[0] : pool[Math.floor(Math.random() * pool.length)];   // reviews first, like Anki (11 Dec)
   PQ.list.push(k); return k;
 }
-const pubDueKeys = src => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && PQB?.items[k] && pqSrcOk(k, src)).sort((a, b) => a[1][0] - b[1][0]).map(([k]) => k); };
+const pubDueKeys = src => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && PQB?.items[k] && pqSrcOk(k, src) && !pqRevOff(k)).sort((a, b) => a[1][0] - b[1][0]).map(([k]) => k); };
 
 async function openPQ(tab) {
   if (play || study) return;
@@ -9599,6 +9613,7 @@ Object.assign(ACT, {
   pqRLvl: d => { PQS.lvl = +d; pqSaveView(); renderPQ(); },
   pqLvl: d => { PQLVL = +d; pqSaveView(); renderPQ(); },
   pqPathSel: l => { PQS.plv = +l; pqSaveView(); renderPQ(); },
+  pqRevTog: c => { const P = pubLoad(), off = P.roff ||= []; const i = off.indexOf(c); if (i >= 0) off.splice(i, 1); else off.push(c); PQROFF = true; pubSave(); renderPQ(); },
   pqGo: async v => { const [m, ...rest] = v.split(":");
     if (m === "endless" && JP.idx && PQSRC !== "pub" && !Object.keys(JP.chunks).length) { $("#pqin").innerHTML = `<div class="mut" style="padding:40px;text-align:center">Fetching clues from the archive...</div>`; await jpMore(); }
     pqStart(m, rest.join(":") || null); },
