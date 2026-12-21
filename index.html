@@ -3311,6 +3311,9 @@ async function loadMap() {
   svg.querySelectorAll("[data-a]").forEach(p => { const n = +p.dataset.a; p._n = n; EL[n].push(p); });
   if (OPPG) for (let i = 0; i + 1 < EL.length; i += 2) EL[i + 1] = EL[i];
   if (ATLG) G.nations.forEach(nt => { const ids = Object.values(nt.f); if (!ids.length) return; const f0 = Math.min(...ids); ids.forEach(i => { EL[i] = EL[f0]; }); });
+  // 21 Dec: Linguae/Imperia put hidden "today's place" cards in group 0, so nt.c was one off from where the place's real cards live
+  // (answers went into an unsaved doc and came back due: Niger and Myanmar first every time). nt.c = the group of its first visible card.
+  if (ATLG) G.nations.forEach(nt => { const v = Object.values(nt.f).map(i => G.answers[i]).find(a => !a.x); if (v) nt.c = v.c; });
   setVB({x: WORLD[0], y: WORLD[1], w: WORLD[2], h: WORLD[3]});
   wireMap();
   if (ATLG) setTimeout(glInit, 0);
@@ -4410,7 +4413,7 @@ function atlStamp(choice) {
     const nr = schedule(REC[a.id], g, Date.now(), {grad: wasNew && res === 1 && g >= 3}); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++;
     atlSaveRows(pg, f, a, res, nr);
   }
-  markDirty("c" + nt.c, "log"); UNDO = [];
+  markDirty(...new Set(pg.fields.map(f => "c" + G.answers[nt.f[f]].c)), "c" + nt.c, "log"); UNDO = [];
   document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
   s.pg = null; atlPins(null); checkEvents(); nextStudy();
 }
@@ -8546,7 +8549,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797873704";
+const SITE_BUILD = "1797881517";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
