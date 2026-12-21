@@ -1784,6 +1784,8 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .oppmb svg{width:20px;height:20px;fill:none;stroke:var(--acct);stroke-width:1.8;stroke-linejoin:round}.oppmb b{display:block;font-size:14.5px}.oppmb small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.35}
 .spdrow{display:flex;justify-content:flex-end;margin:-4px 0 6px}.atlstrip .oppspd{margin-left:0;margin-right:4px}
 .retrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px}.retrow .seg{display:flex;gap:6px}.retrow .seg button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center}.retrow .seg button small{font-weight:500;font-size:10px;color:var(--mut)}.retrow .seg button.on{border-color:var(--accent);color:var(--acct)}.retrow .oppspd{margin-left:0}
+.ppflag{height:22px;width:auto;vertical-align:-3px;margin-right:9px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.flagctx{margin-top:6px;font-size:13px}
 .atlrate{margin:14px 0 6px}
 .oppspd{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:3px 9px 3px 4px;font:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-transform:none}.oppspd i{width:22px;height:12px;border-radius:8px;background:var(--line);position:relative;transition:.2s}.oppspd i:after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--mut);transition:.2s}.oppspd.on{color:var(--acct);border-color:var(--acct)}.oppspd.on i{background:var(--accent)}.oppspd.on i:after{left:12px;background:var(--onaccent)}.oppspd.big{margin:0;font-size:13px;padding:6px 12px 6px 6px}.oppspd.big i{width:30px;height:16px}.oppspd.big i:after{width:12px;height:12px}.oppspd.big.on i:after{left:16px}.oppspdrow{display:flex;align-items:center;gap:12px;margin:12px 2px 4px}
 .oppcamp{margin-top:4px}.oppsel{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.oppcp{margin-top:12px}.oppcpt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.oppcpt b{font-size:16px}.oppcpb{display:block;height:6px;border-radius:6px;background:var(--line);margin:8px 0 2px;overflow:hidden}.oppcpb i{display:block;height:100%;background:var(--known)}
@@ -2113,7 +2115,7 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
 const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "atlas", "imp", "rail", "ling", "opp"];
-const ARCHIVED = new Set(["raga", "cap", "flag", "out", "pop", "cur", "iso", "tel"]);   // 13 Dec: the Atlas covers capitals, flags, outlines, populations, currencies, ISO + dialling codes (progress imported by atlImport)   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
+const ARCHIVED = new Set(["raga", "cap", "out", "pop", "cur", "iso", "tel"]);   // 13 Dec: the Atlas covers capitals, flags, outlines, populations, currencies, ISO + dialling codes (progress imported by atlImport)   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : ["cap", "flag", "out", "pop", "cur", "iso", "tel"].includes(l) ? "atlas" : "world"; } catch { return "world"; } })();
 const RAILG = GAME === "rail";   // 12 Dec: Ferroviae Incognitae = every UK station (runs on the geographic Tube engine)
 const TGEO = RAILG || GAME === "tube" && (() => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } })();   // 11 Dec: geographic Tube map (metro-memory.com data)
@@ -2167,7 +2169,7 @@ const T = OPPG
   : CITYG
   ? {brand: "Urbes Incognitae", sub: "The world's biggest cities", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "city", items: "cities", tour: "City Tour"}
   : FLAGG
-  ? {brand: "Vexilla Incognita", sub: "Flags of the world", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "flag", items: "flags", tour: "Flag Tour"}
+  ? {brand: "Vexilla Incognita", sub: "Every flag: countries, regions, cities, history", cont: "section", Cont: "Section", ctry: "set", ctries: "sets", Ctry: "Set", item: "flag", items: "flags", tour: "Flag Tour"}
   : CAPG
   ? {brand: "Capita Incognita", sub: "World capitals", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "capital", items: "capitals", tour: "Capital Tour"}
   : CUR
@@ -2184,7 +2186,9 @@ let FLAGIMG = null;
 // Landmarks deck: Wikipedia title -> photo data URI (lmimg.json, loaded only for this deck)
 let LMIMG = null;
 const lmImg = code => LMIMG?.[code] ? `<img class="lmq" alt="A landmark" src="${LMIMG[code]}"><div class="lmcred">Photo: Wikimedia Commons, via Wikipedia</div>` : `<div class="lmq mut">loading photo...</div>`;
-const flagImg = (code, cls = "flagq") => { const s = FLAGIMG?.[code]; return s ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}">` : `<div class="${cls} mut">loading flag...</div>`; };
+// 21 Dec: the big Flags deck adds regions / cities / older flags + former countries / organisations in flagimg_<reg|city|hist|org>.json (webp data URIs or SVG text)
+let FLAGX = {};
+const flagImg = (code, cls = "flagq") => { const s = FLAGIMG?.[code] ?? FLAGX[code]; return s ? `<img class="${cls}" alt="A flag" src="${s.startsWith("data:") ? s : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}`}">` : `<div class="${cls} mut">loading flag...</div>`; };
 let PRESIMG = null;
 const presImg = code => PRESIMG?.[code] ? `<img class="presq${EVG ? " wide" : SPG ? " cos" : ""}" alt="A picture" src="${PRESIMG[code]}">` : `<div class="presq mut">loading portrait...</div>`;
 function fillPortraits() { if (!PRESIMG) return; document.querySelectorAll("#world image.pimg").forEach(im => { const u = PRESIMG[im.dataset.k]; if (u) im.setAttribute("href", u); }); }
@@ -2193,7 +2197,8 @@ if (LMG) fetch("lmimg.json").then(r => r.json()).then(d => { LMIMG = d; if (stud
 let OUTIMG = null;
 const outImg = code => { const o = OUTIMG?.[code]; return o ? `<svg class="outq" viewBox="${o.v}" role="img" aria-label="A country outline"><path d="${o.d}" fill-rule="evenodd"/></svg>` : `<div class="outq mut">loading outline...</div>`; };
 if (OUTG || ATLAS0) fetch("outlineimg.json").then(r => r.json()).then(d => { OUTIMG = d; if (study) render(); }).catch(() => {});
-if (FLAGG) fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); }).catch(() => {});
+if (FLAGG) { fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); }).catch(() => {});
+  for (const k of ["org", "reg", "hist", "city"]) fetch(`flagimg_${k}.json?v=1`).then(r => r.json()).then(d => { Object.assign(FLAGX, d); if (study) render(); }).catch(() => {}); }
 let MINIMAP = null;
 async function mtMini(a) {   // where a mountain is: a small world map (borders) zoomed to it, with a pulsing pin
   const box = $("#mtmini"); if (!box || !a?.xy) return;
@@ -3097,7 +3102,7 @@ function buildAch() {
      : MTNG ? [[1, "Base Camp", 20], [10, "Foothills", 100], [25, "Treeline", 150], [40, "Death Zone", 300], [50, "Seven Summits", 1500]]
      : RIVG ? [[1, "First Stream", 20], [10, "Tributary", 100], [25, "Delta", 150], [50, "Watershed", 250], [100, "Every River", 1500]]
      : CITYG ? [[1, "First City", 20], [10, "Commuter", 100], [25, "Urbanite", 150], [50, "Metropolitan", 250], [100, "Megacity", 1500]]
-     : FLAGG ? [[1, "First Flag", 20], [10, "Bunting", 100], [25, "Flag Spotter", 150], [50, "Vexillologist", 250], [127, "Half-Mast", 500], [255, "Every Flag", 1500]]
+     : FLAGG ? [[1, "First Flag", 20], [10, "Bunting", 100], [25, "Flag Spotter", 150], [50, "Vexillologist", 250], [127, "Half-Mast", 500], [255, "Two Hundred and Fifty", 1000], [500, "Flagpole Forest", 1500], [1000, "Flag Hoarder", 2500], [2000, "Vexillomaniac", 4000], [N, "Every Flag", 6000]]
      : CAPG ? [[1, "First Capital", 20], [10, "City Hopper", 100], [25, "Seat of Power", 150], [50, "Embassy Row", 250], [123, "Halfway Home", 500], [245, "Every Capital", 1500]]
      : CUR ? [[1, "First Coin", 20], [10, "Pocket Change", 100], [25, "Coin Purse", 150], [50, "Bureau de Change", 250], [98, "Halfway Home", 500],
         [150, "Forex Trader", 800], [N, "Moneta Cognita", 2000]]
@@ -3317,18 +3322,20 @@ let ATLIMG = null;
 if (ATLG) fetch("atlasimg.json").then(r => r.json()).then(d => { ATLIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => {});
 let BOOK = {cont: "All", filt: "all", sort: "az", terr: true, b: IMPG ? 2 : 1}, DOSS = null, ATLFLAG = null;
 function atlFlags() { if (FLAGIMG || ATLFLAG) return; ATLFLAG = fetch("flagimg.json").then(r => r.json()).then(d => { FLAGIMG = d; if (study) render(); renderBook(); renderDossier(); }).catch(() => { ATLFLAG = null; }); }
+if (ATLG) setTimeout(() => atlFlags(), 0);   // 21 Dec: the passport page shows the flag next to the name
 if (ATLG) setTimeout(atlFlags, 800);
 const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<img class="${cls}" alt="A flag" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}">` : FLAGIMG?.[code] ? flagImg(code, cls) : ""; };
 function atlSil(code, cls) { const o = OUTIMG?.[code] || ATLIMG?.sil?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
 // ---- which fields are switched on
-const atlOff = () => { const o = new Set(S.settings?.atlOff || []); if (o.size && G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
+const FLAG_OUT = ["flag", "fh"];   // 21 Dec (Soham): flags left the Atlas and Imperia for the Flags deck; still shown on pages, never asked
+const atlOff = () => { const o = new Set([...(S.settings?.atlOff || []), ...FLAG_OUT]); if (G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(FLAG_OUT); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
 const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
 const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)) && (f !== "rlw" || ((!!REC[G.answers[nt.f[f]].id] || !!REC[G.answers[nt.f.rlg]?.id]) && rwLangs(nt).length > 0)));
 function atlToggle(f) { const o = atlOff(); o.has(f) ? o.delete(f) : o.add(f); if ((G.fields || Object.keys(ATL_F)).filter(x => ATL_F[x]).every(x => o.has(x))) return toastMsg("Keep at least one field on"); S.settings.atlOff = [...o]; markDirty("profile"); paint(); if (study?.pg && !study.pg.checked) atlShow(study.n, true); else render(); renderBook(); }
 function atlFieldsHTML() {
   const o = atlOff(), cnt = f => G.answers.filter(a => a.f === f).length;
   return `<div class="card atlfcard"><div class="kick">On your passport pages</div><div class="mut tiny" style="margin:2px 0 8px">Switch a category off and it disappears from every page (and stops coming due). Switch it back on any time.</div>
-    <div class="atlfs">${(G.fields || Object.keys(ATL_F)).filter(f => ATL_F[f]).map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}" title="${cnt(f)} places have this">${o.has(f) ? "" : "✓ "}${ATL_F[f]}</button>`).join("")}</div></div>`;
+    <div class="atlfs">${(G.fields || Object.keys(ATL_F)).filter(f => ATL_F[f] && !FLAG_OUT.includes(f)).map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}" title="${cnt(f)} places have this">${o.has(f) ? "" : "✓ "}${ATL_F[f]}</button>`).join("")}</div></div>`;
 }
 // ---- progress per place
 function atlFacets(nt) { const V = vs(); return atlFields(nt).map(f => ({f, n: nt.f[f], st: V[nt.f[f]] || 0})); }
@@ -4126,7 +4133,7 @@ function atlRender() {
     return;
   }
   h += `<div class="ppage" style="--pc:${atlCol(nt.cont)}"><div class="pphd"><div><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}${nNew ? ` · ${nNew === pg.fields.length ? "new page" : `${nNew} new`}` : ""}</div>
-      <div class="ppname">${esc(nt.n)}</div></div><button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button></div>
+      <div class="ppname">${(!IMPG || pg.checked) ? atlFlag(nt.code, "ppflag") : ""}${esc(nt.n)}</div></div><button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button></div>
       ${s.fpop ? atlFieldsHTML() : ""}
       <div class="atlrows">${B.map(f => atlRowHTML(pg, f)).join("")}</div>
       ${B.length < pg.fields.length ? `<details class="atlpred" ${ATLPRE ? "open" : ""}><summary>${pg.checked || s.drill ? "The rest of the page" : "Already on your page"} <small class="mut">${pg.fields.length - B.length}</small></summary><div class="atlrows pre">${pg.fields.filter(f => !pg.blank.has(f)).map(f => atlRowHTML(pg, f)).join("")}</div></details>` : ""}`;
@@ -4717,6 +4724,23 @@ function atlClear15() {   // one-off (15 Dec, Soham asked): his Atlas cards stuc
   G.answers.forEach((a, n) => { const r = REC[a.id]; if (r && r[5] >= 0) { delete REC[a.id]; st[n] = 0; dirty.add("c" + a.c); n0++; } });
   S.atlClr15 = 1; markDirty(...dirty, "profile"); paint(); render(); if (n0) toastMsg(`Cleared ${n0} Atlas facts from learning: they're new again`);
 }
+async function flagBoot() {   // 21 Dec: once, bring flag progress + notes over from the Atlas (country flags, flag history) and Imperia (former countries)
+  if (!FLAGG || !S || S.flgImp >= 1) return;
+  const idx = new Map(G.answers.map((a, n) => [a.id, n])), byPc = {}, dirty = new Set(); let moved = 0, notes = 0;
+  G.answers.forEach(a => { if (a.kind === "old") (byPc[a.pc] ||= []).push(a.id); });
+  const targets = id => { const m = /^atl-(.+)-(flag|fh)$/.exec(id); if (!m) return []; if (m[2] === "fh") return byPc[m[1]] || []; return [/^fs-/.test(m[1]) ? "f-" + m[1] : "f-" + m[1]]; };
+  for (const g of ["atlas", "imp"]) {
+    let C = {}, D = {}; try { C = deckCards(g) || {}; D = deckDocs(g) || {}; } catch { continue; }
+    for (const [id, r] of Object.entries(C)) { if (!r) continue;
+      for (const aid of targets(id)) { const n = idx.get(aid); if (n == null) continue; const cur = REC[aid]; if (cur && cur[3] >= r[3]) continue;
+        REC[aid] = [...r]; st[n] = stateOf(REC[aid]); dirty.add("c" + G.answers[n].c); moved++; } }
+    for (const [k, d] of Object.entries(D)) if (/^n\d+$/.test(k)) for (const [q, t] of Object.entries(d?.notes || {})) { if (!t || !/-flag$/.test(q)) continue;
+      for (const aid of targets(q)) { const n = idx.get(aid); if (n == null || NOTES[aid]) continue; setNote(aid, G.answers[n].c, t); notes++; } }
+    for (const [k, t] of Object.entries(D.profile?.fhn || {})) { const [pc, img] = k.split("|"), aid = `f-h-${pc}-${img}`, n = idx.get(aid); if (n == null || !t || NOTES[aid]) continue; setNote(aid, G.answers[n].c, t); notes++; }
+  }
+  S.flgImp = 1; markDirty(...dirty, "profile");
+  if (moved || notes) { paint(); render(); toastMsg(`Brought your flags over from the Atlas and Imperia: ${moved.toLocaleString()} card${moved === 1 ? "" : "s"}${notes ? `, ${notes} note${notes === 1 ? "" : "s"}` : ""}`); }
+}
 async function atlImport() {
   if (!ATLG || !S || S.atlImp >= 1) return;
   let M; try { M = await fetch("atlasimp.json").then(r => r.json()); } catch { return; }
@@ -5224,7 +5248,7 @@ function renderStudy() {
   let h = `<div class="spdrow">${speedChip()}</div><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="counts" style="flex:1;grid-template-columns:repeat(3,1fr)">
       <div${s.reviewsOnly ? ' style="opacity:.45" title="New cards are paused while you do reviews"' : ""}><b class="c-new">${s.reviewsOnly ? 0 : cn.newLeft}</b><span>${s.reviewsOnly ? "new (paused)" : "new"}</span></div><div><b class="c-lrn">${s.reviewsOnly ? cn.rl : cn.lrn}</b><span>learning</span></div><div><b class="c-due">${cn.due}</b><span>review</span></div></div></div>
     <div class="card qcard">${buddy(!s.shown ? "idle" : s.typed === true ? "ok" : s.typed === false ? "no" : "idle", "qb", !s.shown ? "" : s.typed === true ? buddyLine(BUDDY_OK) : s.typed === false ? buddyLine(BUDDY_NO) : "")}<div class="kick" style="color:color-mix(in srgb,${colOf(cc)} var(--cmix),var(--ink))">${LBLD ? "" : FLAGG && !s.shown ? "Flag" : RAGAG && !s.shown ? "Raga" : (POPG || APTG || LMG || ISOG || TELG || OUTG) && !s.shown ? esc(a.cont) : esc(c.name)}${LBLD ? `<span class="lchip" style="background:${cc.col}"></span>${esc(cc.name)}${TUBE && !RAILG && !cc.v ? " line" : ""}` : ""}${isNew ? " · new" : ""}</div>
-      ${ATLG ? atlPrompt(a, s) : OUTG ? `${outImg(a.code)}<div class="mut">${s.shown ? "" : `${esc(a.cont)} · `}about ${a.km.toLocaleString()} km across · which country or territory?</div>` : TELG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">dialling code · which country? · ${esc(a.cont)}</div>` : ISOG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">2-letter ${esc(a.a2)} · which country? · ${esc(a.cont)}</div>` : APTG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">which city does it serve? · ${esc(a.cont)}</div>` : POPG ? `<div class="popq">${esc(a.q)}</div><div class="mut">people · which country in ${esc(a.cont)}?</div>` : `<div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : RAILG ? "Name this station" : `Name this ${esc(a.t.toLowerCase())}`}</div>`}${FLAGG ? flagImg(a.code) : ""}${LMG ? lmImg(a.code) : ""}${RAGAG ? rgCard(a, s.shown) : ""}${PORTG && (!SCIG || s.shown) ? presImg(a.code) : ""}`;
+      ${ATLG ? atlPrompt(a, s) : OUTG ? `${outImg(a.code)}<div class="mut">${s.shown ? "" : `${esc(a.cont)} · `}about ${a.km.toLocaleString()} km across · which country or territory?</div>` : TELG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">dialling code · which country? · ${esc(a.cont)}</div>` : ISOG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">2-letter ${esc(a.a2)} · which country? · ${esc(a.cont)}</div>` : APTG ? `<div class="popq aptq">${esc(a.q)}</div><div class="mut">which city does it serve? · ${esc(a.cont)}</div>` : POPG ? `<div class="popq">${esc(a.q)}</div><div class="mut">people · which country in ${esc(a.cont)}?</div>` : `<div class="qt" style="font-size:16px;margin-top:6px">${a.q ? esc(a.q) : RAILG ? "Name this station" : `Name this ${esc(a.t.toLowerCase())}`}</div>`}${FLAGG ? flagImg(a.code) + (a.ctx && !s.shown ? `<div class="mut flagctx">${esc(a.ctx)}</div>` : "") : ""}${LMG ? lmImg(a.code) : ""}${RAGAG ? rgCard(a, s.shown) : ""}${PORTG && (!SCIG || s.shown) ? presImg(a.code) : ""}`;
   if (!s.shown) {
     h += `<input class="type" id="ans" placeholder="Type the name, or leave blank" autocomplete="off" spellcheck="false" style="margin-top:14px">
       <div class="btns" style="justify-content:center"><button class="btn" id="show">Show answer</button><button class="btn sec" data-do="endStudy">End session</button></div></div>`;
@@ -7919,7 +7943,7 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 const SECTIONS = [
   {id: "geo", name: "Geography", col: "#4f9de8", blurb: "The world, region by region", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
     {g: "world", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", name: "Atlas", lat: "Atlas Incognitus", sub: "Every place: where, flag, capital, currency, borders... one passport page each"}, {g: "cur", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
-    {g: "cap", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "flag", name: "Flags", lat: "Vexilla Incognita", sub: "All 255 Flagpedia flags"}, 
+    {g: "cap", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "flag", name: "Flags", lat: "Vexilla Incognita", sub: "Countries, regions, cities, older flags, former countries, organisations"}, 
     {g: "city", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
     {g: "sea", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
     {g: "pop", name: "Populations", lat: "Populi Incogniti", sub: "Every country, by population"}, {g: "iso", name: "Country codes", lat: "Notae Incognitae", sub: "All 252 ISO codes, territories too"}, {g: "tel", name: "Dialling codes", lat: "Numeri Incogniti", sub: "+44, +1 876... every country and territory"}, {g: "out", name: "Outlines", lat: "Formae Incognitae", sub: "Every country and territory by its shape"}]},
@@ -7944,7 +7968,7 @@ const SECTIONS = [
 ];
 const SECTIONS_ALL = SECTIONS.map(sc => ({...sc, decks: [...sc.decks]}));   // 13 Dec: archived decks leave every list but keep their XP (globalStats)
 SECTIONS.forEach(sc => { sc.decks = sc.decks.filter(d => !ARCHIVED.has(d.g)); });
-const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 257, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3696, imp: 1421, ling: 658, opp: 6006, rail: 3174};
+const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 2971, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3696, imp: 1421, ling: 658, opp: 6006, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
@@ -8494,7 +8518,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797868535";
+const SITE_BUILD = "1797871447";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10989,7 +11013,7 @@ const ATLAS_FIELDS = ["loc", "flag", "fh", "out", "sov", "ind", "oldn", "cap", "
 function deckDue(g) {   // cards to review today (+ learning cards due within 20 min) for any deck
   if (g === GAME) { try { const c = counts(null); return c.due + c.rl; } catch { return 0; } }
   const now = Date.now(), end = dayStart(1); let n = 0;
-  let off = null; if (g === "atlas") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); if (ATLAS_FIELDS.every(x => off.has(x))) off = null; } catch {} }   // Atlas fields you've switched off don't count
+  let off = null; if (g === "atlas" || g === "imp") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); if (ATLAS_FIELDS.every(x => off.has(x))) off = null; } catch {} off = new Set([...(off || []), "flag", "fh"]); }   // 21 Dec: flags left both   // Atlas fields you've switched off don't count
   for (const [id, r] of Object.entries(deckCards(g))) if (!(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
   return n;
 }
@@ -11751,6 +11775,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   await loadMap();
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
   if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
+  if (FLAGG) setTimeout(flagBoot, 1500);
   if (IMPG) setTimeout(impBoot, 1200);
   if (LINGG) setTimeout(() => { lingBoot(); RWK = null; rwData(G.nations.find(n => n.f?.rlw != null) || {}); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
   auPill(); setInterval(auPill, 4000);
