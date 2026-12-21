@@ -1785,6 +1785,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .spdrow{display:flex;justify-content:flex-end;margin:-4px 0 6px}.atlstrip .oppspd{margin-left:0;margin-right:4px}
 .retrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px}.retrow .seg{display:flex;gap:6px}.retrow .seg button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center}.retrow .seg button small{font-weight:500;font-size:10px;color:var(--mut)}.retrow .seg button.on{border-color:var(--accent);color:var(--acct)}.retrow .oppspd{margin-left:0}
 .ppflag{height:22px;width:auto;vertical-align:-3px;margin-right:9px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+#world .fcov{fill:color-mix(in srgb,var(--hi) 70%,transparent)!important}#world .fpart{fill:color-mix(in srgb,var(--hi) 30%,transparent)!important}.flagcov{margin-top:8px;font-size:13px;line-height:1.5}.flagcov b{color:var(--ink);font-weight:600}
 .flagctx{margin-top:6px;font-size:13px}
 .atlrate{margin:14px 0 6px}
 .oppspd{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:3px 9px 3px 4px;font:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-transform:none}.oppspd i{width:22px;height:12px;border-radius:8px;background:var(--line);position:relative;transition:.2s}.oppspd i:after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--mut);transition:.2s}.oppspd.on{color:var(--acct);border-color:var(--acct)}.oppspd.on i{background:var(--accent)}.oppspd.on i:after{left:12px;background:var(--onaccent)}.oppspd.big{margin:0;font-size:13px;padding:6px 12px 6px 6px}.oppspd.big i{width:30px;height:16px}.oppspd.big i:after{width:12px;height:12px}.oppspd.big.on i:after{left:16px}.oppspdrow{display:flex;align-items:center;gap:12px;margin:12px 2px 4px}
@@ -3144,8 +3145,9 @@ function checkEvents() {
   let changed = false;
   for (const c of G.countries) {
     const done = countryStats(c).done;
-    if (done && !S.conq[c.name]) { S.conq[c.name] = day; changed = true; celebrate(`${T.Ctry} conquered`, c.name, `+${fmt(conquestXP(c))} XP`); }
-    if (!done && S.conq[c.name]) { delete S.conq[c.name]; changed = true; }
+    const ck = FLAGG && c.cont >= 6 ? `${G.conts[c.cont].name} · ${c.name}` : c.name;   // 21 Dec: flag sets share names across sections ("Europe I"), so key by section + name
+    if (done && !S.conq[ck]) { S.conq[ck] = day; changed = true; celebrate(`${T.Ctry} conquered`, ck, `+${fmt(conquestXP(c))} XP`); }
+    if (!done && S.conq[ck]) { delete S.conq[ck]; changed = true; }
   }
   const q = S.quests[day] ||= {};
   for (const x of QUESTS) { const [v, t] = x.prog(); if (v >= t && !q[x.id]) { q[x.id] = 1; changed = true; toast("Quest complete", x.name(), `+${x.xp} XP`); } }
@@ -4724,6 +4726,22 @@ function atlClear15() {   // one-off (15 Dec, Soham asked): his Atlas cards stuc
   G.answers.forEach((a, n) => { const r = REC[a.id]; if (r && r[5] >= 0) { delete REC[a.id]; st[n] = 0; dirty.add("c" + a.c); n0++; } });
   S.atlClr15 = 1; markDirty(...dirty, "profile"); paint(); render(); if (n0) toastMsg(`Cleared ${n0} Atlas facts from learning: they're new again`);
 }
+// 21 Dec (Soham): a former country / older flag lights up today's countries it covered (core bright, partly faded) and lists them
+const FCODE = () => (FCODE.m ||= new Map(G.answers.map((a, n) => [a.shape ? a.code : null, n]).filter(x => x[0])));
+function flagCovClear() { document.querySelectorAll("#world .fcov, #world .fpart").forEach(e => e.classList.remove("fcov", "fpart")); }
+function flagCov(n) {
+  flagCovClear(); const a = G.answers[n], M = FCODE(), bs = [];
+  for (const [list, cls] of [[a.core || [], "fcov"], [a.part || [], "fpart"]]) for (const c of list) { const i = M.get(c); if (i == null) continue; EL[i].forEach(e => e.classList.add(cls)); if (cls === "fcov") bs.push(G.answers[i].b); }
+  if (!bs.length) return;
+  const b = [Math.min(...bs.map(x => x[0])), Math.min(...bs.map(x => x[1])), Math.max(...bs.map(x => x[2])), Math.max(...bs.map(x => x[3]))];
+  let w = Math.max(b[2] - b[0], 14) * 1.5, h = Math.max(b[3] - b[1], 10) * 1.5; if (w < h * 4 / 3) w = h * 4 / 3; else h = w * .75;
+  flyTo({x: (b[0] + b[2]) / 2 - w / 2, y: (b[1] + b[3]) / 2 - h / 2, w, h}, 600);
+}
+function flagCovText(a) {
+  const M = FCODE(), nm = L => L.map(c => M.get(c)).filter(i => i != null).map(i => G.answers[i].n);
+  const c = nm(a.core || []), p = nm(a.part || []);
+  return c.length ? `<div class="mut flagcov">Today: <b>${esc(c.join(", "))}</b>${p.length ? `<br>Partly: ${esc(p.join(", "))}` : ""}</div>` : "";
+}
 async function flagBoot() {   // 21 Dec: once, bring flag progress + notes over from the Atlas (country flags, flag history) and Imperia (former countries)
   if (!FLAGG || !S || S.flgImp >= 1) return;
   const idx = new Map(G.answers.map((a, n) => [a.id, n])), byPc = {}, dirty = new Set(); let moved = 0, notes = 0;
@@ -5197,6 +5215,7 @@ function showStudy(n) {
   const a = G.answers[n], c = G.countries[a.c], view = windowFor(n);
   study.n = n; study.shown = false; study.typed = null; study.cnote = false;
   if (LBLD) { st.forEach((x, i) => lbl(i, x === 2 || x === 3)); lbl(n, false); }
+  if (FLAGG) flagCovClear();
   if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { ring(null); flyTo(WORLD, 500); }   // flags: don't give the country away before you answer
   else {
     ownGrp(study.focus, n, c).a.forEach(i => EL[i].forEach(e => e.classList.add("cty")));
@@ -5255,7 +5274,7 @@ function renderStudy() {
   } else {
     const ok = s.typed === null ? null : s.typed;
     const sug = ATLG && s.part != null ? (s.part >= 1 ? 3 : s.part >= .6 ? 2 : 1) : ok === true ? 3 : ok === false ? 1 : 0;
-    h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}${ATLG && a.L ? atlListHTML(a, s) : `<div class="qn" style="margin-top:10px">${esc(a.n)}</div>`}<div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG || ISOG || TELG || OUTG || ATLG ? "" : a.terr ? " · territory / dependency" : ""}</div>
+    h += `${MTNG && G.kind !== "mtnmap" ? `<div class="mtmini" id="mtmini"></div>` : ""}${ATLG && a.L ? atlListHTML(a, s) : `<div class="qn" style="margin-top:10px">${esc(a.n)}</div>`}<div class="qt">${esc(a.t)}${LMG && a.desc ? ` · ${esc(a.desc)}` : ""}${FLAGG && a.kind === "former" ? flagCovText(a) : ""}${CAPG || FLAGG || CITYG || MTNG || ASTG || PORTG || APTG || LMG || ISOG || TELG || OUTG || ATLG ? "" : a.terr ? " · territory / dependency" : ""}</div>
       ${ATLG && s.part != null ? `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "All of them!" : `${s.gotN} of ${s.reqN}`}</div>` : ok === null ? "" : `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "Correct" : `Not quite: you typed "${esc(s.raw)}"`}</div>`}
       ${s.auto ? `<div class="oppauto"><i></i></div>` : `<div class="rate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === sug ? "sug" : ""}" data-do="grade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${ivlLabel(r, g)}</small></button>`).join("")}</div>`}
       <div class="notehd"><span>Your note on ${esc(ATLG ? G.nations[a.k].n : a.n)}</span><span>${NOTES["C" + a.c] ? "" : `<a href="#" data-do="countryNote" data-arg="${a.c}" style="color:var(--mut)">+ note on ${esc(c.name)}</a>`}</span></div>
@@ -5278,7 +5297,8 @@ function reveal(raw) {
   const s = study; if (!s || s.shown) return;
   s.shown = true; s.raw = raw.trim(); s.typed = s.raw ? rightFor(G.answers[s.n], s.raw) : null;
   if (ATLG && G.answers[s.n].L) atlReveal(s);
-  if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
+  if (FLAGG && G.answers[s.n].core?.length) flagCov(s.n);
+  else if (FLAGG || POPG || APTG || LMG || EVG || RAGAG || ISOG || TELG || OUTG) { const v = windowFor(s.n); EL[s.n].forEach(e => e.classList.add("ask")); ring(s.n, v); flyTo(v, 600); }
   if (MTNG && G.kind !== "mtnmap") setTimeout(() => mtMini(G.answers[s.n]), 0);
   if (LBLD) lbl(s.n, true);
   if (speedOn() && s.typed === true && isRev(REC[G.answers[s.n].id]) && !(ATLG && s.part != null && s.part < 1)) { const n = s.n; s.auto = true; clearTimeout(s.autoT); s.autoT = setTimeout(() => { if (study === s && s.shown && s.n === n) grade(3); }, SPEED_MS); }
@@ -8518,7 +8538,7 @@ function pqTodayHTML(due) {
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797872135";
+const SITE_BUILD = "1797872482";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
