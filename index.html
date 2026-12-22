@@ -1781,7 +1781,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .pqtd-l b{display:block;font:800 22px var(--serif)}.pqtd-l small{color:var(--mut);font-size:12px}
 .lgtxt{margin:10px 0 4px;padding:12px 14px;border-radius:10px;background:var(--panel2);font-size:17px;line-height:1.55;font-weight:500;letter-spacing:.01em}.lgtxt.big{font-size:24px;line-height:1.5;text-align:center}
 .lgnums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 4px;padding:0;list-style:none;counter-reset:n}.lgnums li{counter-increment:n;background:var(--panel2);border-radius:8px;padding:6px 4px 5px;text-align:center;font-size:15px;line-height:1.25}
-.lgnums li::before{content:counter(n);display:block;font-size:10px;color:var(--mut)}.lgnums li small{display:block;font-size:10.5px;color:var(--mut)}
+.lgnums li::before{content:counter(n);display:block;font-size:10px;color:var(--mut)}.lgnums.rnd{grid-template-columns:repeat(2,1fr)}.lgnums.rnd li{font-size:18px;padding:10px 6px}.lgnums.rnd li::before{content:none}.lgnums li.hit{outline:2px solid var(--accent);outline-offset:-2px}.lgnums li small{display:block;font-size:10.5px;color:var(--mut)}
 .lgnat{font-size:18px;margin-left:6px}.lgsay{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;cursor:pointer;vertical-align:middle}
 .lgsay svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lgsay:hover{border-color:var(--acct);color:var(--acct)}
 .pqroff{margin:-4px 0 14px;font-size:12.5px}.pqroff summary{cursor:pointer;color:var(--mut)}.pqroff summary b{color:var(--acct);font-weight:600}.pqroffc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pqroffc small{opacity:.7;margin-left:3px}
@@ -3475,9 +3475,11 @@ const ATL_Q = {cen: "Which century did % end in?", next: "What came after %?", l
   cap: "What is the capital of %?", fcap: "What were the former capitals of %?", ren: "What are these cities in % called today?", rlg: "Which languages are spoken in these parts of %?", rlw: "Where in % is each of these spoken?", fam: "Which family does % belong to?", city: "What is the biggest city in %?", pop: "What is the population of %?", cur: "What is the currency of %?", lang: "What are the main languages of %?",
   high: "What is the highest point in %?", bord: "Which places border %?", iso: "What is the 3-letter ISO code of %?", tel: "What is the dialling code of %?"};
 function atlQ(nt, f, a) {
-  if (f === "udhr") return `Which language is this? <span class="mut tiny">(Article 1 of the Universal Declaration of Human Rights)</span><div class="lgtxt" dir="${a.dir || "ltr"}" lang="">${esc(a.txt)}</div>`;
-  if (f === "num") return `Which language counts like this?<ol class="lgnums">${a.nums.map((x, i) => `<li><b>${esc(x)}</b>${study?.pg?.checked && a.nr?.[i] ? `<small>${esc(a.nr[i])}</small>` : ""}</li>`).join("")}</ol>`;
-  if (f === "see") return `Which script is this?<div class="lgtxt big" dir="${a.dir || "ltr"}">${esc(a.txt)}</div>`;
+  if (f === "udhr") { const q = lgPick(a); return `Which language is this? <span class="mut tiny">(a line from the Universal Declaration of Human Rights)</span><div class="lgtxt" dir="${q.dir}" lang="">${esc(q.txt)}</div>`; }
+  if (f === "num") { const q = lgPick(a), done = study?.pg?.checked;
+    if (!done) return `Which language counts like this? <span class="mut tiny">(some of the numbers one to ten, in any order)</span><ol class="lgnums rnd">${q.ix.map(i => `<li><b>${esc(a.nums[i])}</b></li>`).join("")}</ol>`;
+    return `Which language counts like this?<ol class="lgnums">${a.nums.map((x, i) => `<li class="${q.ix.includes(i) ? "hit" : ""}"><b>${esc(x)}</b>${a.nr?.[i] ? `<small>${esc(a.nr[i])}</small>` : ""}</li>`).join("")}</ol>`; }
+  if (f === "see") { const q = lgPick(a); return `Which script is this?<div class="lgtxt big" dir="${q.dir}">${esc(q.txt)}</div>`; }
   if (f === "hi" || f === "ty") return `How do you say <b>"${f === "hi" ? "hello" : "thank you"}"</b> in <b>${esc(nt.n)}</b>?`;
   if (f === "scr") return `Which script is <b>${esc(nt.n)}</b> written in?`;
   if (f === "spk") return `How many people speak <b>${esc(a.shown || nt.n)}</b>? <span class="mut tiny">(first and second language together)</span>`;
@@ -3794,6 +3796,28 @@ function lingDrill(f) {   // speed round of one kind: everything due + up to 15 
 }
 /* ---- 22 Dec: LINGUAE ONE-SHOT (jarvis/geo/linguae/oneshot/build_oneshot.py): Say it (hi, ty), Guess the language (udhr), Numbers (num), Scripts (scr, see), Speakers (spk) */
 const LG_F = new Set(["hi", "ty", "udhr", "num", "scr", "see", "spk"]);
+/* 22 Dec (Soham): a new line every time, so you learn to recognise the language / script, not one passage.
+   LGT = lgvtext.json {udhr file: [sentences from all 30 articles]}; the pick is fixed for the page it's on (WeakMap on study.pg). */
+let LGT = null; const LGPICK = new WeakMap();
+function lgLoadText() { if (LGT !== null) return; LGT = false; fetch("lgvtext.json?v=1").then(r => r.json()).then(d => { LGT = d; if (study?.pg && !study.pg.checked) render(); }).catch(() => { LGT = null; }); }
+function lgPick(a) {
+  const n = G.answers.indexOf(a), pg = study?.pg, rnd = k => Math.floor(Math.random() * k);
+  let m = pg ? LGPICK.get(pg) : null; if (pg && !m) LGPICK.set(pg, m = {});
+  if (m?.[n]) return m[n];
+  let q = {txt: a.txt, dir: a.dir || "ltr", ix: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].slice(0, a.nums?.length || 0), lang: a.src}, ok = true;
+  if (a.f === "num") { const ix = a.nums.map((_, i) => i).sort(() => Math.random() - .5); q.ix = ix.slice(0, Math.min(4, ix.length)); }
+  else if (a.f === "udhr" || a.f === "see") {
+    if (!LGT) ok = false;
+    else {
+      const opts = a.f === "see" ? (a.us || []).filter(u => LGT[u[1]]?.length) : (LGT[a.u]?.length ? [[a.n, a.u, a.dir]] : []);
+      if (opts.length) { const u = opts[rnd(opts.length)], L = LGT[u[1]], i = rnd(L.length); let t = L[i];
+        if (a.f === "see" && t.length > 110) { const c = t.lastIndexOf(" ", 100); t = (c > 30 ? t.slice(0, c) : t.slice(0, 60)) + " …"; }
+        q = {txt: t, dir: u[2] || "ltr", lang: u[0], other: L.length > 1 ? L[(i + 1 + rnd(L.length - 1)) % L.length] : null}; }
+    }
+  }
+  if (m && ok) m[n] = q;
+  return q;
+}
 function lgVoice(code) {   // the device's voice for a language, if it has one
   if (!code || !window.speechSynthesis) return null; const V = speechSynthesis.getVoices(), c = code.toLowerCase(), b = c.split("-")[0];
   return V.find(v => v.lang.toLowerCase() === c) || V.find(v => v.lang.toLowerCase().replace("_", "-").split("-")[0] === b) || null;
@@ -3801,16 +3825,17 @@ function lgVoice(code) {   // the device's voice for a language, if it has one
 try { speechSynthesis.onvoiceschanged = () => { if (study?.pg?.checked) render(); }; } catch {}
 function lgSpeak(i) {
   const a = G.answers[+i], v = lgVoice(a.tts); if (!v) return toastMsg("This device has no voice for that language");
-  const text = a.f === "num" ? a.nums.join(", ") : a.f === "udhr" ? a.txt.replace(/ …$/, "") : a.say || a.n;
+  const q = lgPick(a), text = a.f === "num" ? (study?.pg?.checked ? a.nums : q.ix.map(i => a.nums[i])).join(", ") : a.f === "udhr" ? q.txt.replace(/ …$/, "") : a.say || a.n;
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = a.f === "udhr" ? .95 : .85; speechSynthesis.speak(u);
 }
 function lgSayBtn(a) { const i = G.answers.indexOf(a); return lgVoice(a.tts) ? `<button class="lgsay" data-do="lgSpeak" data-arg="${i}" title="Hear it (your device's voice)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>Hear it</button>` : ""; }
 function lgExtra(nt, f, a) {   // shown with the answer once checked
   if (!LG_F.has(f)) return "";
   if (f === "hi" || f === "ty") return `${a.nat ? ` <span class="lgnat">${esc(a.nat)}</span>` : ""}${lgSayBtn(a)}${a.al?.length ? `<div class="mut tiny">Also: ${a.al.map(([w, r]) => esc(r && r !== w ? `${r} (${w})` : w)).join(", ")}</div>` : ""}`;
-  if (f === "udhr" || f === "num") return `${lgSayBtn(a)}`;
+  if (f === "num") return `${lgSayBtn(a)}`;
+  if (f === "udhr") { const q = lgPick(a); return `${lgSayBtn(a)}${q.other ? `<div class="mut tiny" style="margin-top:6px">Another line in ${esc(a.n)}:</div><div class="lgtxt" style="font-size:14px;margin-top:4px" dir="${q.dir}">${esc(q.other)}</div>` : ""}`; }
   if (f === "scr") return a.note ? `<div class="mut tiny">${esc(a.note)}</div>` : "";
-  if (f === "see") { const L = nt.users || []; return L.length ? `<div class="mut tiny">Used for ${L.map(esc).join(", ")}${a.src ? `. The sample is ${esc(a.src)}.` : ""}</div>` : ""; }
+  if (f === "see") { const L = nt.users || []; return L.length ? `<div class="mut tiny">Used for ${L.map(esc).join(", ")}${lgPick(a).lang ? `. This line is ${esc(lgPick(a).lang)}.` : ""}</div>` : ""; }
   if (f === "spk") return `<div class="mut tiny">${a.l1 != null ? `${fmt(a.l1)} million first-language` : ""}${a.l2 != null ? ` + ${fmt(a.l2)} million second-language` : ""} speakers (Ethnologue 2026)</div>`;
   return "";
 }
@@ -9006,7 +9031,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797932970";
+const SITE_BUILD = "1797933523";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -12275,7 +12300,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
   if (FLAGG) setTimeout(flagBoot, 1500);
   if (IMPG) setTimeout(impBoot, 1200);
-  if (LGVG) setTimeout(lgvBoot, 1200);
+  if (LGVG) setTimeout(lgvBoot, 1200); if (VOCG || ABCG) lgLoadText();
   if (LINGG) setTimeout(() => { lingBoot(); RWK = null; rwData(G.nations.find(n => n.f?.rlw != null) || {}); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
   auPill(); setInterval(auPill, 4000);
 })();
