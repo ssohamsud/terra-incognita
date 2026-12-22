@@ -1866,7 +1866,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
   <header>
     <div class="brand"><button class="logo" id="brandName" data-do="logoHome" title="Home" aria-label="Incognita: home"><span class="lgm" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><clipPath id="lgc"><circle cx="20" cy="20" r="15"/></clipPath></defs><circle class="lgo" cx="20" cy="20" r="15"/><g clip-path="url(#lgc)"><g class="lgspin"><ellipse cx="20" cy="20" rx="6" ry="15"/><ellipse cx="20" cy="20" rx="12" ry="15"/><path d="M20 5v30"/><ellipse cx="44" cy="20" rx="6" ry="15"/><ellipse cx="44" cy="20" rx="12" ry="15"/><path d="M44 5v30"/></g><path d="M5 14h30M5 26h30M5 20h30" class="lglat"/></g><circle class="lgr" cx="20" cy="20" r="18.5"/><circle class="lgsat" cx="20" cy="1.5" r="1.6"/></svg></span><span class="lgw">Incognita</span></button><small id="brandSub">World subdivisions campaign</small>
       <button class="deckbtn" id="deckBtn" data-do="deckDD" title="Switch deck"><span id="deckSec">Geography</span><b id="deckName">World subdivisions</b><i>&#9662;</i></button>
-      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="rail">Ferroviae · UK stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="sea">Maria · Seas & lakes</option><option value="iso">Notae · Country codes</option><option value="tel">Numeri · Dialling codes</option><option value="out">Formae · Country outlines</option><option value="atlas">Atlas · Country dossiers</option><option value="imp">Imperia · Former states</option><option value="ling">Linguae · Languages</option><option value="opp">Oppida · Cities of the world</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="raga">Ragas · Hindustani ragas</option><option value="sp">Caelum · Space</option><option value="bone">Ossa · Bones</option><option value="mus">Musculi · Muscles</option></select></label></div>
+      <label class="modesel" hidden><select id="modeSel" aria-label="Game"><option value="world">Terra · World subdivisions</option><option value="tube">Tube · London stations</option><option value="rail">Ferroviae · UK stations</option><option value="elem">Elementa · Periodic table</option><option value="cur">Moneta · Currencies</option><option value="cap">Capita · Capitals</option><option value="flag">Vexilla · Flags</option><option value="city">Urbes · Cities</option><option value="riv">Flumina · Rivers</option><option value="sea">Maria · Seas & lakes</option><option value="iso">Notae · Country codes</option><option value="tel">Numeri · Dialling codes</option><option value="out">Formae · Country outlines</option><option value="atlas">Atlas · Country dossiers</option><option value="imp">Imperia · Former states</option><option value="ling">Linguae · Languages</option><option value="say">Verba · Say it</option><option value="voc">Voces · Guess the language</option><option value="abc">Litterae · Scripts</option><option value="opp">Oppida · Cities of the world</option><option value="mtn">Montes · Mountains</option><option value="pop">Populi · Populations</option><option value="astra">Astra · Constellations</option><option value="pres">Praesides · US presidents</option><option value="apt">Portae · Airport codes</option><option value="ukpm">Ministri · UK prime ministers</option><option value="sci">Sapientes · Scientists</option><option value="lm">Mirabilia · Landmarks</option><option value="ev">Annales · Key events</option><option value="raga">Ragas · Hindustani ragas</option><option value="sp">Caelum · Space</option><option value="bone">Ossa · Bones</option><option value="mus">Musculi · Muscles</option></select></label></div>
     <div class="lvl"><div class="badge" id="lvlBadge"><span id="lvlNum">1</span></div>
       <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="rk" id="rank">Stowaway</span><span class="xp" id="xpTotal"></span></div>
       <div class="bar"><i id="xpBar" style="background:var(--accent);width:0"></i></div><div class="xp" id="xpNext"></div></div></div>
@@ -2183,16 +2183,18 @@ function frAdopt(o, who) {   // make their theme usable here: custom colours bec
   return {name: o.name, vars: o.vars};
 }
 function frApplyNow(o) { if (!o || o.name === "default") { try { localStorage.removeItem(TH_LS); } catch {} applyTheme(null); } else { applyTheme(o.vars); try { localStorage.setItem(TH_LS, JSON.stringify(o)); } catch {} } drawThemes(); pushThemeSoon(); }
-const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "atlas", "imp", "rail", "ling", "opp"];
+const GAMES = ["world", "tube", "elem", "cur", "cap", "flag", "city", "riv", "mtn", "pop", "astra", "pres", "apt", "ukpm", "sci", "lm", "ev", "sp", "raga", "bone", "mus", "sea", "iso", "tel", "out", "atlas", "imp", "rail", "ling", "opp", "say", "voc", "abc"];
 const ARCHIVED = new Set(["raga", "cap", "out", "pop", "cur", "iso", "tel"]);   // 13 Dec: the Atlas covers capitals, flags, outlines, populations, currencies, ISO + dialling codes (progress imported by atlImport)   // 9 Dec: ragas + Raga Lab archived (Soham); Music gets composers next
 const GAME = (() => { try { const q = new URLSearchParams(location.search).get("game"); if (q) return GAMES.includes(q) ? q : "world"; const l = localStorage.getItem("terra-game"); return GAMES.includes(l) && !ARCHIVED.has(l) ? l : ["cap", "flag", "out", "pop", "cur", "iso", "tel"].includes(l) ? "atlas" : "world"; } catch { return "world"; } })();
 const RAILG = GAME === "rail";   // 12 Dec: Ferroviae Incognitae = every UK station (runs on the geographic Tube engine)
 const TGEO = RAILG || GAME === "tube" && (() => { try { return localStorage.getItem("terra-tube-map") === "geo"; } catch { return false; } })();   // 11 Dec: geographic Tube map (metro-memory.com data)
-const TUBE = GAME === "tube" || RAILG, ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", OUTG = GAME === "out", IMPG = GAME === "imp", LINGG = GAME === "ling", OPPG = GAME === "opp", ATLAS0 = GAME === "atlas", ATLG = ATLAS0 || IMPG || LINGG, BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG || OUTG || ATLG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
-const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", imp: "I_", ling: "N_", opp: "O_", rail: "q_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
-const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", imp: "imp_", ling: "ling_", opp: "opp_", rail: "rail_"}[GAME];   // leaderboard column prefix
+const TUBE = GAME === "tube" || RAILG, ELEM = GAME === "elem", CAPG = GAME === "cap", FLAGG = GAME === "flag", CITYG = GAME === "city", RIVG = GAME === "riv", MTNG = GAME === "mtn", POPG = GAME === "pop", ASTG = GAME === "astra", PRESG = GAME === "pres", APTG = GAME === "apt", PMG = GAME === "ukpm", SCIG = GAME === "sci", LMG = GAME === "lm", EVG = GAME === "ev", SPG = GAME === "sp", RAGAG = GAME === "raga", BONEG = GAME === "bone", MUSG = GAME === "mus", SEAG = GAME === "sea", ISOG = GAME === "iso", TELG = GAME === "tel", OUTG = GAME === "out", IMPG = GAME === "imp", LINGG = GAME === "ling", OPPG = GAME === "opp", ATLAS0 = GAME === "atlas", SAYG = GAME === "say", VOCG = GAME === "voc", ABCG = GAME === "abc", LGVG = SAYG || VOCG || ABCG, ATLG = ATLAS0 || IMPG || LINGG || LGVG, BODYG = BONEG || MUSG, PORTG = PRESG || PMG || SCIG || EVG || SPG, CUR = GAME === "cur" || CAPG || FLAGG || CITYG || RIVG || MTNG || POPG || ASTG || PRESG || APTG || PMG || SCIG || LMG || EVG || SPG || RAGAG || BODYG || SEAG || ISOG || TELG || OUTG || ATLG, LBLD = TUBE || ELEM;   // CAPG (capitals) runs on the country-prompt engine built for currencies   // LBLD: labelled maps (names appear once known)
+const PFX = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", imp: "I_", ling: "N_", opp: "O_", rail: "q_", say: "S_", voc: "V_", abc: "L_"}[GAME];   // tube docs are stored as t_profile, t_log, t_c3 ...; elements as e_...
+const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", imp: "imp_", ling: "ling_", opp: "opp_", rail: "rail_", say: "say_", voc: "voc_", abc: "abc_"}[GAME];   // leaderboard column prefix
 const T = OPPG
   ? {brand: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines", cont: "continent", Cont: "Continent", ctry: "country", ctries: "countries", Ctry: "Country", item: "city", items: "cities", tour: "Grand Tour"}
+  : LGVG
+  ? {brand: SAYG ? "Verba Incognita" : VOCG ? "Voces Incognitae" : "Litterae Incognitae", sub: SAYG ? "Hello and thank you in every language" : VOCG ? "Read a sentence or hear the numbers: which language is it?" : "The world's writing systems", cont: "continent", Cont: "Continent", ctry: "family", ctries: "families", Ctry: "Family", item: SAYG ? "phrase" : "card", items: SAYG ? "phrases" : "cards", tour: "Grand Tour"}
   : LINGG
   ? {brand: "Linguae Incognitae", sub: "Every language: where it's spoken and the family it belongs to", cont: "continent", Cont: "Continent", ctry: "region", ctries: "regions", Ctry: "Region", item: "fact", items: "facts", tour: "Grand Tour"}
   : IMPG
@@ -2297,10 +2299,10 @@ function setGame(g) {
 }
 function pickGame(entries) {   // keep only this game's docs, under their plain names
   const o = {}; XP_ALL = entries;
-  for (const [k, v] of entries) { if (k.startsWith("pk_")) continue; if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_pub") { PUBDOC = v; continue; } if (k === "x_shop") { SHOPDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvcibnwdjqzAINO]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
+  for (const [k, v] of entries) { if (k.startsWith("pk_")) continue; if (k === "x_exp") { XP_DBDOC = v; continue; } if (k === "x_pub") { PUBDOC = v; continue; } if (k === "x_shop") { SHOPDOC = v; continue; } if (k === "x_flights") { if (v && typeof v === "object" && v.fl) FLIGHTS = v; continue; } const g = /^[tempfurhosyakglvcibnwdjqzAINOSVL]_/.test(k) ? k.slice(0, 2) : ""; if (g === PFX) o[k.slice(PFX.length)] = v; }
   return o;
 }
-const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail"}[GAME];
+const LS_KEY = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail", say: "-say", voc: "-voc", abc: "-abc"}[GAME];
 /* ---- accounts + cloud saves on the GitHub copy (Supabase; each account can only read/write its own rows) */
 const SUPA = {url: "https://lcribzfqesdhyonaynjh.supabase.co", key: "sb_publishable_wUdi0M3loXOubqnID-Eo-w_FmoUWihC"};
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
@@ -2602,7 +2604,7 @@ function renderPeek() {
   $("#pane").innerHTML = h;
 }
 let LB = null, LBMODE = GAME, lbSort = LBK + "xp", LBOPEN = false;
-const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", imp: "imp_", ling: "ling_", opp: "opp_", rail: "rail_"})[m];
+const LBKOF = m => ({world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", flag: "flag_", city: "city_", riv: "riv_", mtn: "mtn_", pop: "pop_", astra: "astra_", pres: "pres_", apt: "apt_", ukpm: "ukpm_", sci: "sci_", lm: "lm_", ev: "ev_", sp: "sp_", raga: "raga_", bone: "bone_", mus: "mus_", sea: "sea_", iso: "iso_", tel: "tel_", out: "out_", atlas: "atlas_", imp: "imp_", ling: "ling_", opp: "opp_", rail: "rail_", say: "say_", voc: "voc_", abc: "abc_"})[m];
 const ITEMSOF = {world: "Regions", tube: "Stations", elem: "Elements", cur: "Currencies"};
 async function loadRanks() {
   if (STORE.mode !== "supa") return;
@@ -2616,9 +2618,9 @@ var LBX = {topic: "mix", tab: "all"};
 // Overall board: every player's total across all decks (sum of the per-deck xp columns that exist), their global rank and where it comes from
 var GLB = null;
 const LBCOLS = [["world", "", "Subdivisions"], ["cur", "cur_", "Currencies"], ["cap", "cap_", "Capitals"], ["flag", "flag_", "Flags"], ["city", "city_", "Cities"],
-  ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"], ["bone", "bone_", "Bones"], ["mus", "mus_", "Muscles"], ["sea", "sea_", "Seas & lakes"], ["iso", "iso_", "Country codes"], ["tel", "tel_", "Dialling codes"], ["out", "out_", "Outlines"], ["atlas", "atlas_", "Atlas"], ["imp", "imp_", "Former states"], ["ling", "ling_", "Languages"], ["opp", "opp_", "Cities"], ["rail", "rail_", "UK stations"], ["raga", "raga_", "Ragas"], ["pub", "pub_", "Pub quiz"]];
+  ["riv", "riv_", "Rivers"], ["mtn", "mtn_", "Mountains"], ["pop", "pop_", "Populations"], ["tube", "tube_", "Tube"], ["elem", "elem_", "Elements"], ["astra", "astra_", "Constellations"], ["pres", "pres_", "Presidents"], ["apt", "apt_", "Airports"], ["ukpm", "ukpm_", "UK PMs"], ["sci", "sci_", "Scientists"], ["lm", "lm_", "Landmarks"], ["ev", "ev_", "Key events"], ["sp", "sp_", "Space"], ["bone", "bone_", "Bones"], ["mus", "mus_", "Muscles"], ["sea", "sea_", "Seas & lakes"], ["iso", "iso_", "Country codes"], ["tel", "tel_", "Dialling codes"], ["out", "out_", "Outlines"], ["atlas", "atlas_", "Atlas"], ["imp", "imp_", "Former states"], ["ling", "ling_", "Languages"], ["say", "say_", "Say it"], ["voc", "voc_", "Guess the language"], ["abc", "abc_", "Scripts"], ["opp", "opp_", "Cities"], ["rail", "rail_", "UK stations"], ["raga", "raga_", "Ragas"], ["pub", "pub_", "Pub quiz"]];
 const DECKCOL = {world: "#4f9de8", cur: "#e8c15a", cap: "#c77dff", flag: "#ff5d73", city: "#ff9f43", riv: "#2ed3c6", mtn: "#9aa8bc", pop: "#6ee07a",
-  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2", bone: "#efe6cf", mus: "#d4574e", sea: "#3fa7e0", iso: "#9fd36b", tel: "#ff9f5a", out: "#f2c84b", atlas: "#d9a35b", imp: "#c0533a", ling: "#2ec4b6", opp: "#ff9f43", rail: "#56c2a8", raga: "#ff6fb5", pub: "#ffb347"};
+  tube: "#ff8fd0", elem: "#c6f04a", astra: "#7f7bff", pres: "#b5835a", apt: "#fff07a", ukpm: "#8ec5ff", sci: "#2fa37d", lm: "#e66fff", ev: "#f4b6a0", sp: "#dfe7f2", bone: "#efe6cf", mus: "#d4574e", sea: "#3fa7e0", iso: "#9fd36b", tel: "#ff9f5a", out: "#f2c84b", atlas: "#d9a35b", imp: "#c0533a", ling: "#2ec4b6", say: "#ff8a65", voc: "#9b8cff", abc: "#e6c35c", opp: "#ff9f43", rail: "#56c2a8", raga: "#ff6fb5", pub: "#ffb347"};
 // a deck-coloured bar (biggest first) + a key that names every segment, so the colours always match the labels
 function deckBarHTML(parts, unit) {   // parts: [[deckKey, name, value]]
   const ps = parts.filter(p => p[2] > 0).sort((x, y) => y[2] - x[2]), tot = ps.reduce((t, p) => t + p[2], 0) || 1;
@@ -2769,11 +2771,12 @@ async function loadStore() {
   if (window.claude?.use) banner("Progress is saved in this browser only. Open the page signed in to claude.ai to keep it across devices.");
   try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch { return {}; }
 }
+var ORPH = {};   // 22 Dec: per doc, saved cards whose id isn't in this deck any more (Say it / Guess the language / Scripts left Linguae): kept as they are
 function docBody(id) {
   if (id === "profile") return S;
   if (id === "log") return LOG;
   if (id[0] === "n") return {notes: notesOf(+id.slice(1))};
-  const ci = +id.slice(1), cards = {};
+  const ci = +id.slice(1), cards = {...(ORPH[id] || {})};
   for (const n of OWN[ci] || []) { const q = G.answers[n].id; if (REC[q]) cards[q] = REC[q]; }
   return {cards};
 }
@@ -3375,7 +3378,7 @@ function tgZoom(v) {   // keep lines, dots and names a readable size on screen a
 
 /* ================================================================== map */
 async function loadMap() {
-  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg", out: "outlines.svg", atlas: "atlas.svg", imp: "imperia.svg", ling: "linguae.svg", opp: "oppida.svg", rail: "rail.svg"}[GAME])).text();
+  $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg", out: "outlines.svg", atlas: "atlas.svg", imp: "imperia.svg", ling: "linguae.svg", say: "lgvmap.svg", voc: "lgvmap.svg", abc: "lgvmap.svg", opp: "oppida.svg", rail: "rail.svg"}[GAME])).text();
   svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); svg.classList.toggle("body", BODYG); if (PORTG) fillPortraits(); if (ASTG && G?.kind) svg.classList.add("sky");
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -3676,7 +3679,7 @@ function lingLangs(k) {   // a place's languages from its cards (main, also, reg
 const lingNat = name => G.nations.find(n => n.lang && n.n === name);
 function lingView(ks, pts) {
   let b = [1e9, 1e9, -1e9, -1e9]; const add = (x0, y0, x1, y1) => { b = [Math.min(b[0], x0), Math.min(b[1], y0), Math.max(b[2], x1), Math.max(b[3], y1)]; };
-  ks.forEach(k => { const q = G.nations[k].b; if (q) add(...q); }); (pts || []).forEach(p => add(p[0], p[1], p[0], p[1]));
+  ks.forEach(k => { const q = G.nations[k]?.b; if (q) add(...q); }); (pts || []).forEach(p => add(p[0], p[1], p[0], p[1]));
   if (b[0] > b[2]) return WORLD;
   let w = (b[2] - b[0]) * 1.35 + 10, h = (b[3] - b[1]) * 1.35 + 8; if (w / h > 16 / 9) h = w * 9 / 16; else w = h * 16 / 9;
   w = Math.min(w, 810); h = Math.min(h, 456); return [(b[0] + b[2]) / 2 - w / 2, (b[1] + b[3]) / 2 - h / 2, w, h];
@@ -3740,11 +3743,53 @@ function lingHome() {
   $("#ahset").ontoggle = e => { AHSET = e.target.open; };
   $("#contpick").onchange = e => ACT.setCont(e.target.value);
 }
+/* ---- 22 Dec: SAY IT (say), GUESS THE LANGUAGE (voc), SCRIPTS (abc): Linguae's one-shot cards as three decks of their own (verba/voces/litterae.json,
+   from jarvis/geo/linguae/oneshot/build_oneshot.py). Same card ids as in Linguae, so lgvBoot copies progress + notes over once (S.lgvImp). */
+async function lgvBoot() {
+  if (!S || S.lgvImp >= 1) return;
+  let C = {}, D = {}; try { C = deckCards("ling") || {}; D = deckDocs("ling") || {}; } catch {}
+  const idx = new Map(G.answers.map((a, n) => [a.id, n])), dirty = new Set(); let moved = 0, notes = 0;
+  for (const [id, r] of Object.entries(C)) { const n = idx.get(id); if (n == null || !r) continue; const cur = REC[id]; if (cur && cur[3] >= r[3]) continue; REC[id] = [...r]; st[n] = stateOf(REC[id]); dirty.add("c" + G.answers[n].c); moved++; }
+  for (const [k, d] of Object.entries(D)) if (/^n\d+$/.test(k)) for (const [q, t] of Object.entries(d?.notes || {})) { const n = idx.get(q); if (n == null || !t || NOTES[q]) continue; setNote(q, G.answers[n].c, t); notes++; }
+  S.lgvImp = 1; markDirty(...dirty, "profile");
+  if (moved || notes) { paint(); render(); toastMsg(`Brought your progress over from Languages of the world: ${moved} card${moved === 1 ? "" : "s"}${notes ? `, ${notes} note${notes === 1 ? "" : "s"}` : ""}`); }
+}
+function lgvHome() {
+  const focus = S.settings.focus ?? null, c = counts(focus), c0 = counts(null), rev = c0.due + c0.rl, todo = c.newLeft + c.lrn + c.due;
+  const sp = atlSpeedSets(), o = atlOff(), V = vs();
+  const kn = f => { let k = 0, t = 0; G.answers.forEach((a, n) => { if (a.f !== f) return; t++; if (atlKnown(V[n])) k++; }); return [k, t]; };
+  const P = SAYG ? [["hi", "Hello", "How do you say hello? Type it in Latin letters, then hear it", '<path d="M4 5h16v10H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/>'],
+      ["ty", "Thank you", "The same for thank you", '<path d="M7 11l3 3 7-7"/><path d="M4 5h16v14H4z"/>']]
+    : VOCG ? [["udhr", "Read it", "Article 1 of the Universal Declaration of Human Rights, in nearly 200 languages", '<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 13h8M8 16h5"/>'],
+      ["num", "Count it", "One to ten: which language counts like this?", '<path d="M7 5l-2 2M7 5v14M12 9a2.5 2.5 0 0 1 5 0c0 2-5 4-5 7h5"/>']]
+    : [["see", "Name the script", "A line of text: which writing system is it?", '<path d="M4 19c3-8 6-12 8-12s2 4 0 6-5 2-5 2M14 19l3-9 3 9M15 16h4"/>'],
+      ["scr", "Who writes with it", "Which script does each language use?", '<path d="M4 5h9v7H8l-4 3z"/><path d="M11 9h9v7h-2v3l-4-3h-3z"/>']];
+  const greet = GREET.map(w => `<span>${esc(w)}</span>`).join("");
+  const how = SAYG ? "Each language's page asks hello and thank you together. Latin letters are fine (spasibo, konnichiwa); after checking you see the native script and can hear it, using your device's voices."
+    : VOCG ? "Name the language from a sentence or from its numbers one to ten. Small typos are fine, but another language's name never is (Slovak is not Slovene)."
+    : "Learn to recognise each writing system from a line of text, and which script each language is written in.";
+  $("#pane").innerHTML = `<div class="lg">
+  <div class="card lg-hero"><div class="lg-rib" aria-hidden="true"><div>${greet}${greet}</div></div>
+    <div class="kick">${esc(T.brand)}</div><h2 class="lg-h">${esc(deckOf(GAME)?.name || T.brand)}</h2>
+    <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
+    <button class="btn wide ah-go" id="go" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn something new") : "All done for now"}</button>
+    <div class="row" style="justify-content:center;margin-top:10px;gap:8px">${speedChip()}<span class="mut tiny">Speed: right answers move on by themselves</span></div></div>
+  <div class="lg-paths">${P.map(([f, t, sub, ic]) => { const [k, n] = kn(f), d = sp[f]?.length || 0; if (!n) return ""; return `<div class="card lg-path ${o.has(f) ? "off" : ""}">
+      <div class="lg-pi"><svg viewBox="0 0 24 24">${ic}</svg></div><b>${t}</b><small class="mut">${sub}</small>
+      <div class="lg-bar"><i style="width:${(100 * k / Math.max(1, n)).toFixed(1)}%"></i></div><small class="mut">${fmt(k)} of ${fmt(n)} known</small>
+      <div class="lg-pb"><button class="btn sec" data-do="lingDrill" data-arg="${f}">${d ? `Practise · ${d} due` : "Practise"}</button></div></div>`; }).join("")}</div>
+  <details class="card ah-set" id="ahset" ${AHSET ? "open" : ""}><summary><span>Settings</span><small class="mut">${P.filter(x => !o.has(x[0])).length} of ${P.length} on</small></summary>
+    <div class="ah-lab mut tiny">Ask me about</div><div class="atlfs ah-f">${P.map(([f, t]) => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}">${t}</button>`).join("")}</div>
+    <div class="ah-lab mut tiny">How it works</div><div class="mut tiny">${how} Progress you made on these in Languages of the world came with you.</div>
+  </details></div>`;
+  $("#go").onclick = () => startStudy(focus);
+  $("#ahset").ontoggle = e => { AHSET = e.target.open; };
+}
 function lingDrill(f) {   // speed round of one kind: everything due + up to 15 new (f may be "hi,ty")
   const F = f.split(","), SS = atlSpeedSets(), due = F.flatMap(x => SS[x] || []), nw = []; G.answers.forEach((a, n) => { if (F.includes(a.f) && !a.x && !REC[a.id] && atlOn(n)) nw.push(n); });
   nw.sort((x, y) => (G.answers[y].p || 0) - (G.answers[x].p || 0) || x - y);
   const q = [...due.sort(() => Math.random() - .5), ...nw.slice(0, 15)]; if (!q.length) return toastMsg("Nothing to practise here right now");
-  sel = null; UNDO = []; study = {focus: null, reviewsOnly: false, done: 0, n: null, shown: false, typed: null, speed: {f: F[0], q, right: 0, wrong: 0, tot: q.length}};
+  sel = null; UNDO = []; study = {focus: null, reviewsOnly: false, done: 0, n: null, shown: false, typed: null, speed: {f: F[0], q, right: 0, wrong: 0, tot: q.length, lg: 1}};
   svg.classList.add("play"); $("#legend").hidden = true; setTabs(); nextStudy();
 }
 /* ---- 22 Dec: LINGUAE ONE-SHOT (jarvis/geo/linguae/oneshot/build_oneshot.py): Say it (hi, ty), Guess the language (udhr), Numbers (num), Scripts (scr, see), Speakers (spk) */
@@ -3770,7 +3815,7 @@ function lgExtra(nt, f, a) {   // shown with the answer once checked
   return "";
 }
 function lingFamNote(nt) {   // after a family card: the branch's other languages (and the map shows where it's spoken)
-  if (!nt?.lang) return ""; if (LT.painted !== nt.n) { LT.painted = nt.n; setTimeout(() => ltPaintLang(nt.n), 0); } const t = G.tree.find(x => x.fam === nt.fam), b = t?.br.find(x => x.name === nt.br); if (!b) return "";
+  if (!nt?.lang) return ""; if (!LGVG && LT.painted !== nt.n) { LT.painted = nt.n; setTimeout(() => ltPaintLang(nt.n), 0); } const t = G.tree.find(x => x.fam === nt.fam), b = t?.br.find(x => x.name === nt.br); if (!b) return "";
   const others = b.langs.filter(l => l !== nt.n);
   return `<div class="lg-note"><span class="ftag" style="--fc:${nt.col}">${esc(nt.fam)}${nt.br !== nt.fam ? " · " + esc(nt.br) : ""}</span>${others.length ? ` <span class="mut tiny">Also ${nt.br === nt.fam ? "in this family" : "in this branch"}: ${others.slice(0, 12).map(esc).join(", ")}${others.length > 12 ? "…" : ""}</span>` : ` <span class="mut tiny">The only one of its kind here.</span>`}</div>`;
 }
@@ -4922,11 +4967,11 @@ function atlSpeed(f) {
 function atlSpeedNext() {
   const d = study.speed;
   if (!d.q.length) { const m = `${ATL_F[d.f]}: all clear · ${d.right} right, ${d.wrong} missed`; study.speed = null; study.pg = null; endStudy(); return toastMsg(m); }
-  atlShow(d.q.shift(), false, {one: true, speed: true});
+  atlShow(d.q.shift(), false, {one: true, speed: !d.lg || speedOn()});   // 22 Dec: language practice rounds only auto-advance with the Speed toggle on
 }
 function atlSpeedHd(s) {
   const d = s.speed, left = d.q.length + 1, done = Math.max(0, d.tot - d.q.length - 1);
-  return `<div class="atldrillhd spd"><div><div class="kick">Speed round · ${esc(ATL_F[d.f])}</div><b>${left} left</b><small class="mut"> · ${d.right} right, ${d.wrong} missed</small>
+  return `<div class="atldrillhd spd"><div><div class="kick">${d.lg ? "Practice" : "Speed round"} · ${esc(ATL_F[d.f])}${d.lg ? " " + speedChip() : ""}</div><b>${left} left</b><small class="mut"> · ${d.right} right, ${d.wrong} missed</small>
     <i class="spbar"><i style="width:${100 * Math.min(1, done / Math.max(1, d.tot))}%"></i></i></div><button class="btn sec" data-do="endStudy">Stop</button></div>`;
 }
 /* ---- ATLAS HOME (15 Dec glow-up): one hero with the numbers + Start, speed rounds, two tiles, everything else folded into Settings */
@@ -5057,7 +5102,7 @@ document.addEventListener("keydown", e => {   // on a passport page: Cmd/Ctrl+En
   if (!ATLG || !study?.pg || e.key !== "Enter" || e.isComposing || ($("#ppview") && !$("#ppview").hidden)) return;
   const inField = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || ""); if (document.activeElement?.tagName === "TEXTAREA") return;
   if (!study.pg.checked && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); atlCheck(); }
-  else if (study.pg.checked && !inField && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) atlStamp(study.speed ? null : atlSug(study.pg)); }
+  else if (study.pg.checked && !inField && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) atlStamp(study.pg.speed ? null : atlSug(study.pg)); }
   else if (!study.pg.checked && !inField) { if (document.activeElement?.tagName === "BUTTON") return; e.preventDefault(); e.stopPropagation(); if (study.pg.one && !e.repeat && study.pg.pick.loc != null) atlCheck(); }
 }, true);
 setTimeout(() => Object.assign(ACT, {lgSpeak, speedToggle, setRet: v => { try { localStorage.setItem("terra-retention", String(+v)); } catch {} openSet("profile"); }, openBook, closeBook, openDossier, closeDossier, dossierMap, atlToggle, atlChoose, atlCheck, atlOver, atlStamp, atlStudyPage, atlDrill, atlSpeed, ahSet: () => { AHSET = true; render(); setTimeout(() => $("#ahset")?.scrollIntoView({behavior: "smooth", block: "start"}), 50); },
@@ -5243,6 +5288,7 @@ function segBar(k, total) {
 function renderStudyHome() {
   if (IMPG) return impHome();
   if (LINGG) return lingHome();
+  if (LGVG) return lgvHome();
   if (OPPG) return oppHome();
   if (ATLAS0) return atlHome();
   const focus = S.settings.focus ?? null, c = counts(focus);
@@ -7021,7 +7067,7 @@ async function loadFocusBoard() {
   FB = error ? {error: error.message} : data;
   if (LBOPEN) renderLB();
 }
-const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"], ["astra", "Constellations"], ["pres", "Presidents"], ["apt", "Airports"], ["ukpm", "UK PMs"], ["sci", "Scientists"], ["lm", "Landmarks"], ["ev", "Key events"], ["sp", "Space"], ["bone", "Bones"], ["mus", "Muscles"], ["sea", "Seas & lakes"], ["iso", "Country codes"], ["tel", "Dialling codes"], ["out", "Outlines"], ["atlas", "Atlas"], ["imp", "Former states"], ["ling", "Languages"], ["opp", "Cities"], ["rail", "UK stations"], ["raga", "Ragas"]];
+const MODES = [["world", "World"], ["tube", "Tube"], ["elem", "Elements"], ["cur", "Currencies"], ["cap", "Capitals"], ["flag", "Flags"], ["city", "Cities"], ["riv", "Rivers"], ["mtn", "Mountains"], ["pop", "Populations"], ["astra", "Constellations"], ["pres", "Presidents"], ["apt", "Airports"], ["ukpm", "UK PMs"], ["sci", "Scientists"], ["lm", "Landmarks"], ["ev", "Key events"], ["sp", "Space"], ["bone", "Bones"], ["mus", "Muscles"], ["sea", "Seas & lakes"], ["iso", "Country codes"], ["tel", "Dialling codes"], ["out", "Outlines"], ["atlas", "Atlas"], ["imp", "Former states"], ["ling", "Languages"], ["say", "Say it"], ["voc", "Guess the language"], ["abc", "Scripts"], ["opp", "Cities"], ["rail", "UK stations"], ["raga", "Ragas"]];
 const focusTotal = r => (r.ext_min || 0) + (r.flight_min || 0) + (r.web_min || 0);
 function renderFocusBoard() {
   const f = focusToday();
@@ -7109,11 +7155,11 @@ const xpDayKey = (topic, day) => `${topic}@${day}`;   // history / leaderboard k
 const xpTopicOf = key => String(key).includes("@") ? key.split("@")[0] : null;
 const xpToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };   // local midnight, not the 4 am study reset
 let XPFILT = (() => { try { return ["all", "seen", "new"].includes(localStorage.getItem("terra-exp-filter")) ? localStorage.getItem("terra-exp-filter") : "all"; } catch { return "all"; } })();
-const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", imp: "I_", ling: "N_", opp: "O_", rail: "q_"};
+const XP_PRE = {world: "", tube: "t_", elem: "e_", cur: "m_", cap: "p_", flag: "f_", city: "u_", riv: "r_", mtn: "h_", pop: "o_", astra: "s_", pres: "y_", apt: "a_", ukpm: "k_", sci: "g_", lm: "l_", ev: "v_", sp: "c_", raga: "i_", bone: "b_", mus: "n_", sea: "w_", iso: "d_", tel: "j_", out: "z_", atlas: "A_", imp: "I_", ling: "N_", opp: "O_", rail: "q_", say: "S_", voc: "V_", abc: "L_"};
 function xpSeenSets() {   // quiz ids you've studied in each game (any card with a review record)
   const docs = {};
   if (XP_ALL) for (const [k, v] of XP_ALL) docs[k] = v;
-  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
+  else for (const [g, p] of Object.entries(XP_PRE)) { try { const l = JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail", say: "-say", voc: "-voc", abc: "-abc"}[g]) || "{}"); for (const [k, v] of Object.entries(l)) docs[p + k] = v; } catch {} }
   try { for (const [k, v] of Object.entries(allProgress())) docs[PFX + k] = v; } catch {}
   const out = {};
   for (const [g, p] of Object.entries(XP_PRE)) { const s = new Set(), re = new RegExp(`^${p}c\\d+$`); for (const [k, v] of Object.entries(docs)) if (re.test(k)) for (const [q, r] of Object.entries(v?.cards || {})) if (r) s.add(q); out[g] = s; }
@@ -8014,11 +8060,11 @@ async function xpAddNote(m, a, fact) {
   let cur = null;
   if (STORE.mode === "supa") { const {data, error} = await STORE.sb.from("progress").select("data").eq("user_id", STORE.uid).eq("doc_id", id).maybeSingle(); if (error) throw error; cur = data?.data; }
   else if (STORE.mode === "db") cur = (XP_ALL || []).find(([k]) => k === id)?.[1];
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail", say: "-say", voc: "-voc", abc: "-abc"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); cur = l["n" + a.c]; }
   const body = {notes: {...(cur?.notes || {}), [a.id]: add(cur?.notes?.[a.id] || "")}};
   if (STORE.mode === "supa") { const {error} = await STORE.sb.from("progress").upsert({user_id: STORE.uid, doc_id: id, data: body, updated_at: new Date().toISOString()}); if (error) throw error; }
   else if (STORE.mode === "db") await STORE.db.doc(`data/users/${STORE.uid}/${id}`).set(JSON.parse(JSON.stringify(body)));
-  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
+  else { const LK = "terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail", say: "-say", voc: "-voc", abc: "-abc"}[m]; const l = JSON.parse(localStorage.getItem(LK) || "{}"); l["n" + a.c] = body; localStorage.setItem(LK, JSON.stringify(l)); }
   if (XP_ALL) { const e = XP_ALL.find(([k]) => k === id); if (e) e[1] = body; else XP_ALL.push([id, body]); }
 }
 function xpDist(i) {   // every valid answer for prompt i, grouped by tier
@@ -8106,21 +8152,21 @@ const SECTIONS = [
     {g: "bone", name: "Bones", lat: "Ossa Incognita", sub: "The whole skeleton, 102 cards"}, {g: "mus", name: "Muscles", lat: "Musculi Incogniti", sub: "125 main muscles on the body"}]},
   {id: "lang", name: "Languages", col: "#2ec4b6", blurb: "Where every language is spoken, and how they're related", icon: '<path d="M4 5h9v7H8l-4 3z"/><path d="M11 9h9v7h-2v3l-4-3h-3z"/>', decks: [
     {g: "ling", name: "Languages of the world", lat: "Linguae Incognitae", sub: "Main and regional languages of every place, and the family tree they belong to"},
-    {soon: "Say it", lat: "Verba Incognita"}, {soon: "Scripts", lat: "Litterae Incognitae"}, {soon: "Guess the language", lat: "Voces Incognitae"}]},
+    {g: "say", name: "Say it", lat: "Verba Incognita", sub: "Hello and thank you in 170 languages: type it, then hear it"}, {g: "voc", name: "Guess the language", lat: "Voces Incognitae", sub: "The same sentence in 197 languages, and counting to ten in 126"}, {g: "abc", name: "Scripts", lat: "Litterae Incognitae", sub: "27 writing systems: name them on sight, and which one each language uses"}]},
   {id: "music", name: "Music", col: "#e66fff", blurb: "Scales, sounds and the stories behind them", icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', decks: [
     {soon: "Composers", lat: "Compositores Incogniti"}, {soon: "Instruments", lat: "Instrumenta Incognita"}]},   // archived: {g: "raga", name: "Indian ragas", lat: "Ragas Incogniti", sub: "34 Hindustani ragas on the 12-note wheel"}
 ];
 const SECTIONS_ALL = SECTIONS.map(sc => ({...sc, decks: [...sc.decks]}));   // 13 Dec: archived decks leave every list but keep their XP (globalStats)
 SECTIONS.forEach(sc => { sc.decks = sc.decks.filter(d => !ARCHIVED.has(d.g)); });
-const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 2971, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3696, imp: 1421, ling: 658, opp: 6006, rail: 3174};
+const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 2971, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3696, imp: 1421, ling: 751, say: 328, voc: 323, abc: 105, opp: 6006, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
 function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, profile...)
   if (g === GAME) { try { return allProgress(); } catch { return {}; } }
   const pre = XP_PRE[g], out = {};
-  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvcibnwdjqzAINO]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
-  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail"}[g]) || "{}"); } catch { return {}; }
+  if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvcibnwdjqzAINOSVL]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
+  try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail", say: "-say", voc: "-voc", abc: "-abc"}[g]) || "{}"); } catch { return {}; }
 }
 // Every saved card of a deck, ONE record per card. Old saves can hold the same card in two docs (the Tube moved from areas to lines);
 // counting raw docs double-counted those, and stale copies stayed "due" forever. Same rule as loading: keep the copy with the most reviews.
@@ -8960,7 +9006,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797903781";
+const SITE_BUILD = "1797932970";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10041,7 +10087,7 @@ const DECK_ICON = {
   bone: '<path d="M7 4.5a2 2 0 1 0-2.5 2.5L17 19.5a2 2 0 1 0 2.5-2.5z"/><path d="M4.5 7a2 2 0 1 1 2.5-2.5M17 19.5a2 2 0 1 0 2.5-2.5"/>',
   mus: '<path d="M5 19c0-6 3-9 6-11l2-4 3 1-1 4c2 2 4 5 4 10"/><path d="M9 14c2-1 4-1 6 0"/>',
   atlas: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="11" r="3"/>',
-  imp: '<path d="M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10h18L12 4z"/>', ling: '<path d="M4 5h9v7H8l-4 3z"/><path d="M11 9h9v7h-2v3l-4-3h-3z"/>', opp: '<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
+  imp: '<path d="M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10h18L12 4z"/>', ling: '<path d="M4 5h9v7H8l-4 3z"/><path d="M11 9h9v7h-2v3l-4-3h-3z"/>', say: '<path d="M4 5h16v10H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/>', voc: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 13h8M8 16h5"/>', abc: '<path d="M4 19c3-8 6-12 8-12s2 4 0 6-5 2-5 2M14 19l3-9 3 9M15 16h4"/>', opp: '<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
   out: '<path d="M7 4l5 2 6-1 2 6-3 4 1 5-6-2-4 3-3-5 1-5z"/>',
   tel: '<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   iso: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h7M15 10h2"/>',
@@ -10616,7 +10662,7 @@ const PROPS = {
   pint: [["WWWW...", "YYYYKK.", "YYYYK.K", "YYYYK.K", "YYYYKK.", "KKKK..."], {W: "#fffbe8", Y: "#d9932a"}],
 };
 const PROPOF = {tube: "card", elem: "flask", flag: "flag", world: "map", cap: "map", city: "map", riv: "map", mtn: "map", pop: "map", cur: "coin",
-  astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", bone: "book", mus: "book", sea: "map", iso: "ticket", tel: "ticket", out: "map", atlas: "map", imp: "book", ling: "book", opp: "map", rail: "ticket", pub: "pint"};
+  astra: "star", sp: "star", pres: "book", ukpm: "book", ev: "book", sci: "flask", apt: "ticket", lm: "camera", bone: "book", mus: "book", sea: "map", iso: "ticket", tel: "ticket", out: "map", atlas: "map", imp: "book", ling: "book", say: "book", voc: "book", abc: "book", opp: "map", rail: "ticket", pub: "pint"};
 for (const [k, [rows, pal]] of Object.entries(PROPS)) SHOPI["prop_" + k] = ["prop_" + k, "gear", k, 0, 1, "c", "", HAT(rows, pal)];
 const SLOTS = [["hat", "Hats"], ["coat", "Coats"], ["legs", "Trousers"], ["feet", "Shoes"], ["gear", "Gear"], ["pet", "Companions"], ["bg", "Backdrops"]];
 const COLLS = [...new Set(SHOP.filter(it => it[8]).map(it => it[8]))];   // limited collections (own tab)
@@ -12190,7 +12236,7 @@ document.addEventListener("mouseover", e => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (play || study) return; tab = b.dataset.t; RUNVIEW = null; if (tab !== "ranks") unpeek(); if (tab !== "flights") fmode(false); if (tab !== "campaign" && sel !== null) back(); setTabs(); render(); closeLB(); });
 setInterval(() => { if (!play && !study && document.visibilityState === "visible" && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000);
 (async () => {
-  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: TGEO ? "tubegeo.json" : "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", out: "outlines.json", atlas: "atlas.json", imp: "imperia.json", ling: "linguae.json", opp: "oppida.json", rail: "rail.json"}[GAME]).then(r => r.json()), loadStore()]);
+  const [g, docs] = await Promise.all([fetch({world: "game.json", tube: TGEO ? "tubegeo.json" : "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", out: "outlines.json", atlas: "atlas.json", imp: "imperia.json", ling: "linguae.json", say: "verba.json", voc: "voces.json", abc: "litterae.json", opp: "oppida.json", rail: "rail.json"}[GAME]).then(r => r.json()), loadStore()]);
   if (!FLIGHTS) { try { const l = JSON.parse(localStorage.getItem(FL_LS) || "null"); if (l?.fl) FLIGHTS = l; } catch {} }
   else { try { localStorage.setItem(FL_LS, JSON.stringify(FLIGHTS)); } catch {} }
   loadFlightData().catch(() => {});
@@ -12216,7 +12262,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   backfillRuns();
   const tidy = new Set();   // docs holding cards that now belong elsewhere get rewritten (the tube moved from areas to lines)
   for (const [id, d] of Object.entries(docs)) {
-    if (/^c\d+$/.test(id)) for (const [q, r] of Object.entries(d.cards || {})) { if (!REC[q] || r[3] > REC[q][3]) REC[q] = r; const n = qIndex(q); if (n == null ? !(ATLAS0 && /^atl-fs-|-(lang|rlg)$/.test(q)) : "c" + G.answers[n].c !== id) tidy.add(id), n != null && tidy.add("c" + G.answers[n].c); }
+    if (/^c\d+$/.test(id)) for (const [q, r] of Object.entries(d.cards || {})) { if (!REC[q] || r[3] > REC[q][3]) REC[q] = r; const n = qIndex(q); if (n == null && LINGG && /-(hi|ty|udhr|num|scr|see)$/.test(q)) (ORPH[id] ||= {})[q] = r; if (n == null ? !(ATLAS0 && /^atl-fs-|-(lang|rlg)$/.test(q)) : "c" + G.answers[n].c !== id) tidy.add(id), n != null && tidy.add("c" + G.answers[n].c); }
     if (/^n\d+$/.test(id)) for (const [q, t] of Object.entries(d.notes || {})) { NOTES[q] = t; const n = q[0] === "C" ? null : qIndex(q); if (n != null && "n" + G.answers[n].c !== id) tidy.add(id), tidy.add("n" + G.answers[n].c); }
   }
   st = G.answers.map(a => stateOf(REC[a.id]));
@@ -12229,6 +12275,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
   if (FLAGG) setTimeout(flagBoot, 1500);
   if (IMPG) setTimeout(impBoot, 1200);
+  if (LGVG) setTimeout(lgvBoot, 1200);
   if (LINGG) setTimeout(() => { lingBoot(); RWK = null; rwData(G.nations.find(n => n.f?.rlw != null) || {}); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
   auPill(); setInterval(auPill, 4000);
 })();
