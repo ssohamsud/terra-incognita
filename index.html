@@ -108,6 +108,67 @@ main{display:grid;grid-template-columns:1fr 420px;min-height:0;position:relative
 .htile.soon{opacity:.45;border-style:dashed}.htile.soon svg{width:30px;height:30px;color:var(--mut);margin:12px 0}.htile.soon:hover{opacity:.8}
 body.athome .tabs,body.athome #legend{visibility:hidden}
 #libview,#pbview{position:absolute;inset:0;z-index:42;overflow-y:auto;background:var(--bg,#0b1118)}#libview .lbin,#pbview .lbin{max-width:1180px}
+/* Mappa Incognita (fog-of-war progress) — its own night palette, like the home globe */
+#fogview{position:fixed;inset:0;z-index:60;background:#050c16;color:#dce9f2;--fm:#8fa7b8;--fl:rgba(160,200,230,.12);--fa:#f3c969;font-family:var(--sans,Inter,system-ui,sans-serif)}
+#fogin{position:absolute;inset:0;display:flex;flex-direction:column}
+.fogload{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--fm);font-size:14px}
+.fogspin{width:34px;height:34px;border-radius:50%;border:2px solid rgba(243,201,105,.18);border-top-color:#f3c969;animation:fogspin 1s linear infinite}
+@keyframes fogspin{to{transform:rotate(360deg)}}
+.foghead{display:flex;align-items:center;gap:18px;padding:16px 22px 12px;border-bottom:1px solid var(--fl);background:linear-gradient(#08131f,#050c16)}
+.fogkick{font:600 11px/1 var(--sans,Inter,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:#7fe0d2;margin-bottom:6px}
+.foghead h2{margin:0;font:600 26px/1.1 var(--serif,Georgia,serif);color:#f4f8fb;letter-spacing:.01em}
+.foglayers{margin-left:auto;display:flex;gap:4px;padding:4px;border:1px solid var(--fl);border-radius:999px;background:rgba(255,255,255,.02)}
+.foglayers button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--fm);transition:.2s}
+.foglayers button:hover{color:#e8f2f8}.foglayers button.on{background:rgba(243,201,105,.14);color:#ffe3a0;box-shadow:inset 0 0 0 1px rgba(243,201,105,.35)}
+.fogbtns{display:flex;gap:6px}
+.fogib{all:unset;cursor:pointer;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--fl);color:var(--fm);transition:.2s}
+.fogib:hover{color:#fff;background:rgba(255,255,255,.05)}.fogib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fogbody{flex:1;min-height:0;display:grid;grid-template-columns:1fr 400px}
+.fogmap{position:relative;min-width:0;overflow:hidden}
+#fogcv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#fogcv:active{cursor:grabbing}
+.fogmap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(3,8,14,.85)}
+.foglegend{position:absolute;left:20px;bottom:20px;z-index:2;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fm);padding:9px 14px;border-radius:999px;background:rgba(5,12,22,.72);border:1px solid var(--fl);backdrop-filter:blur(8px)}
+.foglegend i{width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,#16202c,#213e52 25%,#3a96a0 60%,#ecc462)}
+.fogzoom{position:absolute;right:18px;bottom:20px;z-index:2;display:flex;flex-direction:column;gap:6px}
+.fogzoom button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:#cfe0ea;background:rgba(5,12,22,.72);border:1px solid var(--fl);backdrop-filter:blur(8px)}
+.fogzoom button:hover{color:#fff;border-color:rgba(243,201,105,.4)}.fogzoom svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.fogtip{position:absolute;z-index:3;pointer-events:none;min-width:200px;max-width:260px;padding:12px 14px;border-radius:12px;background:rgba(6,14,25,.92);border:1px solid rgba(243,201,105,.25);box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(10px);font-size:12.5px}
+.fogtn{font:600 16px var(--serif,Georgia,serif);color:#fff;margin-bottom:6px}
+.fogtp{display:flex;align-items:center;gap:8px;margin-bottom:8px}.fogtp b{font-size:12px;color:#ffe3a0;white-space:nowrap}
+.fogtp i,.fogc i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.fogtp em,.fogc em{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3a96a0,#f3c969)}
+.fogtr{display:flex;justify-content:space-between;gap:10px;padding:2px 0;color:#c4d5e0}.fogtr span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dc);margin-right:7px;vertical-align:1px}
+.fogtr small,.fogsh small{color:var(--fm);font-weight:500}
+.fogside{overflow-y:auto;border-left:1px solid var(--fl);background:linear-gradient(180deg,#081320,#060e19);padding:6px 22px 30px;scrollbar-width:thin;scrollbar-color:#1d3346 transparent}
+.fogside section{padding:18px 0;border-bottom:1px solid var(--fl)}.fogside section:last-child{border:0}
+.foghero{display:flex;align-items:center;gap:18px}
+.fogring .trk{fill:none;stroke:rgba(255,255,255,.06);stroke-width:9}.fogring .arc{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .3s;filter:drop-shadow(0 0 6px rgba(243,201,105,.35))}
+.fogherotx{display:flex;flex-direction:column;gap:3px}.fogherotx>b{font:600 40px/1 var(--serif,Georgia,serif);color:#fff;font-variant-numeric:tabular-nums}
+.fogherotx>span{font-size:13px;color:#ffe3a0;letter-spacing:.04em}.fogherotx small{font-size:12px;color:var(--fm);margin-top:6px}.fogherotx small b{color:#dce9f2}
+.fogcb{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;font-size:12.5px;padding:4px 0;color:#c4d5e0}
+.fogcb div{height:6px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}.fogcb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2f7f8c,#7fe0d2);transition:width .3s}
+.fogcb b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:#e8f2f8}
+.fogtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fogt{padding:13px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--fl)}.fogt b{display:block;font:600 22px var(--serif,Georgia,serif);color:var(--tc,#fff);font-variant-numeric:tabular-nums}
+.fogt span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fm)}
+.foglvl{display:flex;gap:14px;align-items:center}.foglvl>div:last-child{flex:1;display:flex;flex-direction:column;gap:3px}.foglvl b{font-size:15px;color:#fff}.foglvl span,.foglvl small{font-size:12px;color:var(--fm)}
+.fogxp{height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin:4px 0 2px}.fogxp i{display:block;height:100%;background:linear-gradient(90deg,#7fe0d2,#f3c969)}
+.fogk{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--fm);margin-bottom:10px}
+.fogsec{margin:0 0 14px}.fogsh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;font-size:13.5px;font-weight:600;color:color-mix(in srgb,var(--sc) 70%,#fff)}
+.fogsh b{color:#e8f2f8;font-variant-numeric:tabular-nums}
+.fogd{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:132px 1fr 40px;align-items:center;gap:10px;padding:4px 6px;margin:0 -6px;border-radius:7px;font-size:12.5px;color:#c4d5e0}
+.fogd:hover{background:rgba(255,255,255,.04);color:#fff}.fogd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fogd i{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}.fogd em{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.fogd em.k{background:var(--dc);opacity:.55}.fogd em.f{background:var(--dc)}.fogd b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:#e8f2f8}
+.fogmini{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--fm)}.fogmini b{color:#e8f2f8}
+.fogextra{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:10px}.fogextra div{display:flex;flex-direction:column}.fogextra b{font:600 18px var(--serif,Georgia,serif);color:#fff}.fogextra span{font-size:11px;color:var(--fm)}
+.foglists{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fogc{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr 34px;grid-template-rows:auto 4px;column-gap:8px;row-gap:4px;padding:6px 6px;margin:0 -6px;border-radius:7px;font-size:12.5px;color:#c4d5e0}
+.fogc:hover{background:rgba(255,255,255,.04);color:#fff}.fogc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fogc i{grid-column:1;grid-row:2}.fogc b{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font-size:12px;color:#ffe3a0}
+.fogside .emb{transform:scale(.9)}
+body.infog #phnav{display:none}
+@media (max-width:900px){.fogbody{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow-y:auto}.fogside{border-left:0;border-top:1px solid var(--fl);overflow:visible}.foglayers{display:none}.foghead h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.fogring .arc,.fogcb i{transition:none}}
+.fognote{margin:-6px 0 0;padding:0 0 16px;border-bottom:1px solid var(--fl);font-size:12px;line-height:1.5;color:var(--fm)}
 .deckbtn{display:flex;align-items:baseline;gap:7px;margin-top:5px;background:var(--panel);border:1px solid var(--dim);border-radius:999px;padding:4px 12px;color:var(--ink);font:600 12.5px var(--sans);cursor:pointer;max-width:100%}
 .deckbtn span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}.deckbtn i{font-style:normal;color:var(--mut);font-size:10px}.deckbtn:hover{border-color:var(--accent)}
 .ffhead{margin:0 2px 10px}.ffhead .tiny{margin-top:2px}.addwrap{position:relative}.addpop{position:absolute;right:0;top:calc(100% + 8px);z-index:70;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;width:230px;box-shadow:0 14px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px;animation:tin .18s ease both}
@@ -1815,7 +1876,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -1844,6 +1905,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
     <div id="homeview" hidden><div class="lbin" id="homein"></div></div>
     <div id="libview" hidden><div class="lbin" id="libin"></div></div>
     <div id="pbview" hidden><div class="lbin" id="pbin"></div></div>
+    <div id="fogview" hidden><div id="fogin"></div></div>
     <div id="shopview" hidden><div class="lbin" id="shopin"></div></div>
     <div id="aboutview" hidden><div class="abin" id="aboutin"></div></div>
     <div id="frview" hidden><div class="frwrap" id="frin"></div></div>
@@ -8092,6 +8154,282 @@ function renderLib() {   // one section at a time; pin decks to the home screen
           <span class="pin ${on ? "on" : ""}" data-do="pinDeck" data-arg="${d.g}">${on ? "Pinned" : "Pin"}</span></button>`; }).join("")}</div>
       ${soon.length ? `<div class="mut tiny" style="margin-top:14px">Coming soon: ${soon.map(d => esc(d.soon)).join(", ")}</div>` : ""}</div>`;
 }
+/* ================================================================== MAPPA INCOGNITA (22 Dec): the fog-of-war progress map + a summary of everything.
+   game/fog.json (jarvis/geo/fog/build_fog.py): every map card's position {d: {deck: {i: ids, p: [x, y, r, ...]}}}, country shapes s [[iso, d]], names n, continents c.
+   A mask (3 px per map unit) gets a soft white disc for every card you've seen (stronger + wider once known / fortified); the fog is drawn over the map
+   and the mask is cut out of it. Country "charted" % = the mask over that country's land, weighted by real area (cos lat). */
+const FOG = {open: false, data: null, layer: "all", view: null, t0: 0, hover: null, intro: 0};
+const FOG_K = 3, FOG_W = 810 * FOG_K, FOG_H = 450 * FOG_K;
+const FOG_LAYERS = [["all", "Everything", null], ["geo", "Geography", ["world", "opp", "atlas", "city", "riv", "sea", "mtn", "flag"]],
+  ["travel", "Travel", ["tube", "rail", "apt", "lm"]], ["hist", "Former states", ["imp"]], ["lang", "Languages", ["ling"]]];
+const FOG_NAME = {world: "Subdivisions", opp: "Cities", atlas: "Atlas facts", city: "Biggest cities", riv: "Rivers", sea: "Seas & lakes", mtn: "Mountains", flag: "Flags",
+  tube: "London stations", rail: "UK stations", apt: "Airports", lm: "Landmarks", imp: "Former states", ling: "Languages"};
+const FOG_CONTS = ["Europe", "Asia", "Africa", "North America", "South America", "Oceania"];
+const fogLat = y => (261.237 - y) / 3.353;
+function fogState(r) { return !r ? 0 : r[5] < 0 ? (r[1] >= 21 ? 3 : 2) : r[3] > 0 || r[6] ? 1 : 0; }
+
+async function openFog() {
+  if (play || study) return; hideOverlays(); try { ACT.closeGames?.(); } catch {}
+  FOG.open = true; FOG.view = null; $("#fogview").hidden = false; document.body.classList.add("infog");
+  $("#fogin").innerHTML = `<div class="fogload"><div class="fogspin"></div><span>Charting your world…</span></div>`;
+  try {
+    if (!FOG.data) FOG.data = await (await fetch("fog.json?v=" + (window.GAMES_V || 1))).json();
+  } catch { $("#fogin").innerHTML = `<div class="fogload"><span>Couldn't load the map. Try again in a moment.</span><button class="btn sec" data-do="closeFog">Close</button></div>`; return; }
+  fogSetup(); fogBuild(true);
+}
+function closeFog() { FOG.open = false; const v = $("#fogview"); if (v) v.hidden = true; document.body.classList.remove("infog"); cancelAnimationFrame(FOG.raf); }
+
+function fogSetup() {
+  const D = FOG.data;
+  if (!FOG.shapes) {
+    FOG.shapes = D.s.map(([iso, d]) => ({iso, p: new Path2D(d)}));
+    // static layers at mask resolution: land (base), country ids (for picking + per-country %), sprite for the soft discs, fog clouds
+    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+    FOG.mask = mk(FOG_W, FOG_H); FOG.ids = mk(FOG_W, FOG_H); FOG.base = mk(FOG_W, FOG_H);
+    const ic = FOG.ids.getContext("2d"); ic.setTransform(FOG_K, 0, 0, FOG_K, 0, 0); ic.imageSmoothingEnabled = false;
+    FOG.shapes.forEach((s, i) => { ic.fillStyle = `rgb(${(i + 1) & 255},${(i + 1) >> 8},77)`; ic.fill(s.p); });
+    const id = ic.getImageData(0, 0, FOG_W, FOG_H).data, own = new Int16Array(FOG_W * FOG_H).fill(-1), area = new Float64Array(FOG.shapes.length);
+    const sx = new Float64Array(FOG.shapes.length), sy = new Float64Array(FOG.shapes.length);
+    for (let y = 0; y < FOG_H; y++) { const w = Math.cos(fogLat(y / FOG_K) * Math.PI / 180); for (let x = 0; x < FOG_W; x++) { const o = 4 * (y * FOG_W + x);
+      if (id[o + 2] !== 77) continue; const k = id[o] + 256 * id[o + 1] - 1; if (k < 0 || k >= FOG.shapes.length) continue; own[y * FOG_W + x] = k; area[k] += w; sx[k] += x * w; sy[k] += y * w; } }
+    FOG.own = own; FOG.area = area; FOG.shapes.forEach((s, i) => { const b = D.b?.[s.iso]; s.cx = b ? (b[0] + b[2]) / 2 : area[i] ? sx[i] / area[i] / FOG_K : 0; s.cy = b ? (b[1] + b[3]) / 2 : area[i] ? sy[i] / area[i] / FOG_K : 0;
+      s.bw = b ? b[2] - b[0] : Math.sqrt(area[i]) / FOG_K; s.bh = b ? b[3] - b[1] : s.bw; });
+    FOG.glow = mk(FOG_W, FOG_H);
+    const sp = FOG.sprite = mk(128, 128), sc = sp.getContext("2d"), g = sc.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.45, "rgba(255,255,255,.85)"); g.addColorStop(.75, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    sc.fillStyle = g; sc.fillRect(0, 0, 128, 128);
+    FOG.cloud = fogClouds(mk);
+    // which country each card sits in (for the hover card + "where your knowledge is")
+    FOG.where = {};
+    for (const [g2, d] of Object.entries(D.d)) { const w = FOG.where[g2] = new Int16Array(d.i.length); for (let j = 0; j < d.i.length; j++) { const x = Math.round(d.p[3 * j] * FOG_K), y = Math.round(d.p[3 * j + 1] * FOG_K); w[j] = x >= 0 && y >= 0 && x < FOG_W && y < FOG_H ? own[y * FOG_W + x] : -1; } }
+  }
+  // the cards you have, per deck (live REC for the open deck)
+  FOG.rec = {}; for (const g2 of Object.keys(D.d)) { try { FOG.rec[g2] = g2 === GAME ? Object.fromEntries(Object.entries(REC)) : deckCards(g2); } catch { FOG.rec[g2] = {}; } }
+}
+function fogClouds(mk) {   // tileable fbm value noise, 512 px, two tones of night fog
+  const N = 512, c = mk(N, N), x = c.getContext("2d"), img = x.createImageData(N, N), r = gRng(31);
+  const oct = [8, 16, 32, 64].map(f => { const g = new Float32Array(f * f); for (let i = 0; i < g.length; i++) g[i] = r(); return {f, g}; });
+  const sm = t => t * t * (3 - 2 * t);
+  for (let y = 0; y < N; y++) for (let X = 0; X < N; X++) {
+    let v = 0, a = .55, t = 0;
+    for (const {f, g} of oct) { const fx = X / N * f, fy = y / N * f, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = sm(fx - x0), ty = sm(fy - y0);
+      const q = (i, j) => g[((j % f) * f) + (i % f)]; const v0 = q(x0, y0) * (1 - tx) + q(x0 + 1, y0) * tx, v1 = q(x0, y0 + 1) * (1 - tx) + q(x0 + 1, y0 + 1) * tx;
+      v += a * (v0 * (1 - ty) + v1 * ty); t += a; a *= .5; }
+    v /= t; const o = 4 * (y * N + X), s = Math.pow(v, 1.4);
+    img.data[o] = 30 + 62 * s; img.data[o + 1] = 40 + 68 * s; img.data[o + 2] = 56 + 80 * s; img.data[o + 3] = 255 * (.9 + .1 * v);
+  }
+  x.putImageData(img, 0, 0); return c;
+}
+
+// one pass: discs into the mask (animated on open: oldest first), per-country %, the lit base map
+function fogBuild(intro) {
+  const D = FOG.data, keep = FOG_LAYERS.find(l => l[0] === FOG.layer)?.[2];
+  const pts = [];
+  for (const [g2, d] of Object.entries(D.d)) {
+    if (keep && !keep.includes(g2)) continue; const R = FOG.rec[g2] || {};
+    for (let j = 0; j < d.i.length; j++) { const r = R[d.i[j]], s = fogState(r); if (s) pts.push([d.p[3 * j], d.p[3 * j + 1], d.p[3 * j + 2], s, r[9] || (r[0] - r[1] * 864e5) || 0, g2, j]); }
+  }
+  pts.sort((a, b) => a[4] - b[4]); FOG.pts = pts;
+  FOG.tot = new Float64Array(FOG.shapes.length);
+  for (const [g2, d] of Object.entries(D.d)) { if (keep && !keep.includes(g2)) continue; for (const k of FOG.where[g2]) if (k >= 0) FOG.tot[k]++; }
+  FOG.stars = pts.filter(p => p[3] === 3).sort(() => Math.random() - .5).slice(0, 420).map(p => [p[0], p[1], Math.random() * 6.3, .6 + Math.random()]);
+  const m = FOG.mask.getContext("2d"); m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, FOG_W, FOG_H);
+  FOG.drawn = 0; FOG.intro = intro && pts.length && !matchMedia("(prefers-reduced-motion: reduce)").matches ? performance.now() : 0;
+  if (!FOG.intro) fogDisc(pts.length);
+  fogStats(); fogPaint();
+  if (!FOG.view) fogHome();
+  FOG.tipK = null; $("#fogin").innerHTML = fogHTML(); fogWire(); fogLoop();
+}
+const FOG_SHAPE = new Set(["atlas", "ling", "flag"]);   // facts about a whole country light the country itself, not a circle
+function fogDisc(upto) {   // draw cards FOG.drawn..upto into the mask
+  const m = FOG.mask.getContext("2d"), A = [0, .12, .3, .55], M = [0, .8, 1, 1.2], SA = [0, .015, .035, .06], acc = new Map();
+  for (let i = FOG.drawn; i < upto; i++) { const [x, y, r, s, , g2, j] = FOG.pts[i], k = FOG_SHAPE.has(g2) && r >= 2.5 ? FOG.where[g2][j] : -1;
+    if (k >= 0) { acc.set(k, 1 - (1 - (acc.get(k) || 0)) * (1 - SA[s])); continue; }
+    const R = Math.max(2.2, r * FOG_K * M[s] * 1.35); m.globalAlpha = A[s]; m.drawImage(FOG.sprite, x * FOG_K - R, y * FOG_K - R, 2 * R, 2 * R); }
+  if (acc.size) { m.save(); m.setTransform(FOG_K, 0, 0, FOG_K, 0, 0); if ("filter" in m) m.filter = "blur(5px)"; m.fillStyle = "#fff";
+    for (const [k, a] of acc) { m.globalAlpha = a; m.fill(FOG.shapes[k].p); } m.restore(); }
+  m.globalAlpha = 1; FOG.drawn = upto;
+}
+function fogStats() {   // charted = share of everything to learn in that country (fortified 1, known .7, seen .25); continents + world weighted by real land area
+  const n = FOG.shapes.length, got = new Float64Array(n), Wt = [0, .25, .7, 1];
+  for (let i = 0; i < FOG.drawn; i++) { const p = FOG.pts[i], k = FOG.where[p[5]][p[6]]; if (k >= 0) got[k] += Wt[p[3]]; }
+  const C = {}; let W = 0, L = 0;
+  FOG.shapes.forEach((s, i) => { s.n = FOG.tot[i]; s.pct = FOG.tot[i] ? Math.min(1, got[i] / FOG.tot[i]) : 0; const a = FOG.tot[i] ? FOG.area[i] : 0, ct = FOG.data.c[s.iso];
+    if (ct && a) { (C[ct] ||= [0, 0]); C[ct][0] += s.pct * a; C[ct][1] += a; } W += a; L += s.pct * a; });
+  FOG.world = W ? L / W : 0; FOG.cont = C;
+}
+function fogPaint() {   // the lit map under the fog: ocean, graticule, land tinted by how charted each country is
+  const b = FOG.base.getContext("2d"); b.setTransform(1, 0, 0, 1, 0, 0);
+  const g = b.createRadialGradient(FOG_W * .5, FOG_H * .45, 50, FOG_W * .5, FOG_H * .5, FOG_W * .62);
+  g.addColorStop(0, "#16384f"); g.addColorStop(1, "#0a1b2b"); b.fillStyle = g; b.fillRect(0, 0, FOG_W, FOG_H);
+  b.setTransform(FOG_K, 0, 0, FOG_K, 0, 0); b.strokeStyle = "rgba(120,170,210,.10)"; b.lineWidth = .25;
+  for (let lon = -180; lon <= 180; lon += 15) { const x = 2.2513 * lon + 380.552; b.beginPath(); b.moveTo(x, 261.237 - 3.353 * 80); b.lineTo(x, 261.237 + 3.353 * 80); b.stroke(); }
+  for (let lat = -75; lat <= 75; lat += 15) { const y = -3.353 * lat + 261.237; b.beginPath(); b.moveTo(-30, y); b.lineTo(840, y); b.stroke(); }
+  const mix = (a, c, t) => a.map((v, i) => Math.round(v + (c[i] - v) * t));
+  const lo = [26, 48, 64], mid = [48, 132, 142], hi = [226, 190, 112];
+  for (const s of FOG.shapes) { const p = Math.sqrt(s.pct), c = p < .6 ? mix(lo, mid, p / .6) : mix(mid, hi, (p - .6) / .4); s.col = `rgb(${c})`; }
+  const gl = FOG.glow.getContext("2d"); gl.setTransform(1, 0, 0, 1, 0, 0); gl.globalCompositeOperation = "source-over"; gl.clearRect(0, 0, FOG_W, FOG_H);
+  gl.fillStyle = "#f6cf7a"; gl.fillRect(0, 0, FOG_W, FOG_H); gl.globalCompositeOperation = "destination-in"; gl.drawImage(FOG.mask, 0, 0); gl.globalCompositeOperation = "source-over";
+}
+function fogFit() { const cv = $("#fogcv"), cw = cv?.clientWidth || 800, ch = cv?.clientHeight || 450, w = Math.max(830, 410 * cw / ch); return {w, x: 405 - w / 2, y: 228 - w * ch / cw / 2}; }   // whole world, any screen shape
+function fogHome() { FOG.view = null; }
+
+function fogLoop() {
+  cancelAnimationFrame(FOG.raf);
+  const cv = $("#fogcv"); if (!cv) return; const ctx = cv.getContext("2d"), fl = document.createElement("canvas"), fc = fl.getContext("2d");
+  let last = 0;
+  const frame = now => {
+    if (!FOG.open || !document.body.contains(cv)) return;
+    FOG.raf = requestAnimationFrame(frame); if (now - last < 30) return; last = now;
+    const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (FOG.intro) {   // replay: discs appear oldest first over ~2.6 s, numbers count up with them
+      const f = Math.min(1, (now - FOG.intro) / 2600), e = 1 - Math.pow(1 - f, 2.2), upto = Math.round(e * FOG.pts.length);
+      if (upto > FOG.drawn) fogDisc(upto);
+      if (f >= 1) { FOG.intro = 0; fogStats(); fogPaint(); fogNums(1); } else if (Math.round(now / 140) !== FOG.tick) { FOG.tick = Math.round(now / 140); fogStats(); fogPaint(); fogNums(e); }
+    }
+    if (!FOG.view) FOG.view = fogFit();
+    const v = FOG.view, s = cv.width / v.w, vh = H * dpr / s;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#050c16"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(s / FOG_K, 0, 0, s / FOG_K, -v.x * s, -v.y * s); ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(FOG.base, 0, 0);
+    ctx.setTransform(s, 0, 0, s, -v.x * s, -v.y * s);
+    for (const sh of FOG.shapes) { ctx.fillStyle = sh.col; ctx.fill(sh.p); }
+    ctx.strokeStyle = "rgba(170,220,235,.3)"; ctx.lineWidth = .6 * dpr / s; for (const sh of FOG.shapes) ctx.stroke(sh.p);
+    ctx.setTransform(s / FOG_K, 0, 0, s / FOG_K, -v.x * s, -v.y * s);
+    // warm light where you've been
+    ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = .13; ctx.drawImage(FOG.glow, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    // fortified places twinkle
+    ctx.setTransform(s, 0, 0, s, -v.x * s, -v.y * s);
+    const t = now / 1000, st = Math.max(.25, 2.2 / s * dpr);
+    for (const [x, y, ph, sz] of FOG.stars) { if (x < v.x - 2 || x > v.x + v.w + 2 || y < v.y - 2 || y > v.y + vh + 2) continue;
+      const a = .35 + .65 * Math.max(0, Math.sin(t * 1.7 * sz + ph)); ctx.globalAlpha = a; ctx.fillStyle = "#fff3c4"; const q = st * sz * (.7 + .5 * a);
+      ctx.beginPath(); ctx.moveTo(x - q, y); ctx.lineTo(x, y - q * .22); ctx.lineTo(x + q, y); ctx.lineTo(x, y + q * .22); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x, y - q); ctx.lineTo(x + q * .22, y); ctx.lineTo(x, y + q); ctx.lineTo(x - q * .22, y); ctx.closePath(); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    // the fog: drifting clouds (two layers) at half resolution, with the mask cut out
+    const fw = Math.ceil(cv.width / 2), fh = Math.ceil(cv.height / 2); if (fl.width !== fw || fl.height !== fh) { fl.width = fw; fl.height = fh; }
+    fc.setTransform(1, 0, 0, 1, 0, 0); fc.globalCompositeOperation = "source-over"; fc.clearRect(0, 0, fw, fh);
+    const tile = (sc, dx, dy, a) => { const T = 512 * sc, ox = ((-v.x * s / 2 * .35 + dx) % T + T) % T - T, oy = ((-v.y * s / 2 * .35 + dy) % T + T) % T - T; fc.globalAlpha = a;
+      for (let X = ox; X < fw; X += T) for (let Y = oy; Y < fh; Y += T) fc.drawImage(FOG.cloud, X, Y, T + 1, T + 1); };
+    tile(1.6, t * 9, t * 3, 1); tile(.9, -t * 14, t * 6, .55); fc.globalAlpha = 1;
+    fc.globalCompositeOperation = "destination-out"; fc.setTransform(s / 2 / FOG_K, 0, 0, s / 2 / FOG_K, -v.x * s / 2, -v.y * s / 2); fc.drawImage(FOG.mask, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .97; ctx.drawImage(fl, 0, 0, cv.width, cv.height); ctx.globalAlpha = 1;
+    // names of the countries you've charted, once zoomed in
+    if (v.w < 260) { ctx.setTransform(s, 0, 0, s, -v.x * s, -v.y * s); ctx.textAlign = "center"; ctx.font = `600 ${11 * dpr / s}px Inter, system-ui, sans-serif`;
+      for (const sh of FOG.shapes) if (sh.pct > .25 && FOG.area[FOG.shapes.indexOf(sh)] > (v.w / 830) * 900) { const nm = FOG.data.n[sh.iso] || ""; ctx.lineWidth = 3 * dpr / s; ctx.strokeStyle = "rgba(4,10,18,.8)"; ctx.strokeText(nm, sh.cx, sh.cy); ctx.fillStyle = sh.pct > .7 ? "#ffe9a8" : "#d8ecf6"; ctx.fillText(nm, sh.cx, sh.cy); } }
+    // hover outline
+    if (FOG.hover != null) { const sh = FOG.shapes[FOG.hover]; ctx.setTransform(s, 0, 0, s, -v.x * s, -v.y * s); ctx.lineWidth = 1.6 * dpr / s; ctx.strokeStyle = "rgba(255,233,168,.95)"; ctx.stroke(sh.p); }
+  };
+  FOG.raf = requestAnimationFrame(frame);
+}
+
+// ---- the summary panel
+function fogTotals() {
+  const decks = SECTIONS.flatMap(sc => sc.decks.filter(d => d.g).map(d => ({...d, sec: sc, st: deckStats(d.g)})));
+  let reviews = 0, today = 0; const T0 = dayStart(0);
+  for (const d of decks) { try { for (const r of Object.values(d.g === GAME ? REC : deckCards(d.g))) { reviews += (r?.[3] || 0) + (r?.[4] || 0); if (r?.[9] >= T0) today++; } } catch {} }
+  const P = (() => { try { return pubLoad(); } catch { return {}; } })(), pk = Math.max(0, (() => { try { return pubKnown(); } catch { return 0; } })());
+  const pm = (() => { try { return pubMastered(); } catch { return 0; } })(), acc = (P.right || 0) + (P.wrong || 0) ? (P.right || 0) / ((P.right || 0) + (P.wrong || 0)) : null;
+  const g = globalStats(), day = (() => { try { return gxDayStats(); } catch { return {streak: 0, today: 0}; } })();
+  const fl = (() => { try { return FLIGHTS ? flightStats() : null; } catch { return null; } })(), wal = (() => { try { return wallet(); } catch { return null; } })();
+  const circ = (() => { try { return pqStanding(); } catch { return null; } })();
+  return {decks, reviews, today, P, pk, pm, acc, g, day, fl, wal, circ, known: decks.reduce((t, d) => t + d.st.known, 0), mast: decks.reduce((t, d) => t + d.st.mast, 0), seen: decks.reduce((t, d) => t + d.st.seen, 0)};
+}
+function fogRing(p, size = 132) {
+  const r = size / 2 - 9, c = 2 * Math.PI * r;
+  return `<svg class="fogring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><defs><linearGradient id="fogrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0d2"/><stop offset="1" stop-color="#f3c969"/></linearGradient></defs>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="trk"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="arc" stroke="url(#fogrg)" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+}
+const fogPct = p => p >= .1 ? (100 * p).toFixed(1) + "%" : p > 0 ? (100 * p).toFixed(2) + "%" : "0%";
+function fogNums(e) {   // live numbers while the intro plays
+  const el = $("#fogpct"); if (!el) return; el.textContent = fogPct(FOG.world);
+  const arc = $("#fogin .fogring .arc"); if (arc) { const c = +arc.getAttribute("stroke-dasharray"); arc.setAttribute("stroke-dashoffset", c * (1 - FOG.world)); }
+  const lit = FOG.shapes.filter(s => s.pct > .02).length; const l = $("#foglit"); if (l) l.textContent = lit;
+  const fu = $("#fogfull"); if (fu) fu.textContent = FOG.shapes.filter(s => s.pct > .8).length;
+  document.querySelectorAll("#fogin [data-cont]").forEach(x => { const c = FOG.cont[x.dataset.cont]; const p = c && c[1] ? c[0] / c[1] : 0; x.querySelector("i").style.width = (100 * p).toFixed(1) + "%"; x.querySelector("b").textContent = fogPct(p); });
+  if (e >= 1) { const lb = $("#foglists"); if (lb) lb.innerHTML = fogLists(); }
+}
+function fogLists() {
+  const S = FOG.shapes.map((s, i) => ({...s, i, a: FOG.area[i]})).filter(s => s.a > 0 && s.n && FOG.data.n[s.iso]);
+  const bright = S.filter(s => s.pct > .01).sort((a, b) => b.pct - a.pct || b.a - a.a).slice(0, 6);
+  const dark = S.filter(s => s.pct < .12).sort((a, b) => b.a * (1 - b.pct) - a.a * (1 - a.pct)).slice(0, 6);
+  const row = s => `<button class="fogc" data-do="fogFly" data-arg="${s.i}"><span>${esc(FOG.data.n[s.iso])}</span><i><em style="width:${(100 * s.pct).toFixed(1)}%"></em></i><b>${Math.round(100 * s.pct)}%</b></button>`;
+  return `<div class="fogcol"><div class="fogk">Brightest lands</div>${bright.length ? bright.map(row).join("") : `<div class="mut tiny">Learn a few cards and the first lands will light up.</div>`}</div>
+    <div class="fogcol"><div class="fogk">Darkest corners</div>${dark.map(row).join("")}</div>`;
+}
+function fogHTML() {
+  const T = FOG.T = fogTotals(), lit = FOG.shapes.filter(s => s.pct > .02).length, full = FOG.shapes.filter(s => s.pct > .8).length, n = FOG.shapes.length;
+  const secs = SECTIONS.map(sc => { const ds = T.decks.filter(d => d.sec === sc); if (!ds.length) return ""; const k = ds.reduce((t, d) => t + d.st.known, 0), tot = ds.reduce((t, d) => t + d.st.total, 0);
+    return `<div class="fogsec" style="--sc:${sc.col}"><div class="fogsh"><span>${esc(sc.name)}</span><b>${fmt(k)}<small> / ${fmt(tot)}</small></b></div>
+      ${ds.map(d => { const p = d.st.known / d.st.total, f = d.st.mast / d.st.total; return `<button class="fogd" data-do="libGo" data-arg="${d.g}" style="--dc:${DECKCOL[d.g] || sc.col}" title="${esc(d.name)}: ${fmt(d.st.known)} known, ${fmt(d.st.mast)} fortified, ${fmt(d.st.seen)} seen">
+        <span>${esc(d.name)}</span><i><em class="k" style="width:${(100 * p).toFixed(1)}%"></em><em class="f" style="width:${(100 * f).toFixed(1)}%"></em></i><b>${p >= .995 ? "100" : (100 * p).toFixed(p < .1 && p > 0 ? 1 : 0)}%</b></button>`; }).join("")}</div>`; }).join("");
+  const tile = (v, l, c) => `<div class="fogt" ${c ? `style="--tc:${c}"` : ""}><b>${v}</b><span>${l}</span></div>`;
+  const pubT = T.circ && TIERS?.[T.circ.st] ? TIERS[T.circ.st].n : null;
+  return `<div class="foghead"><div><div class="fogkick">Mappa Incognita</div><h2>Your world, charted</h2></div>
+      <div class="foglayers">${FOG_LAYERS.map(([k, l]) => `<button class="${FOG.layer === k ? "on" : ""}" data-do="fogLayer" data-arg="${k}">${l}</button>`).join("")}</div>
+      <div class="fogbtns"><button class="fogib" data-do="fogReplay" title="Replay your journey"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button class="fogib" data-do="closeFog" title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+    <div class="fogbody"><div class="fogmap"><canvas id="fogcv"></canvas>
+        <div class="foglegend"><span>Fog</span><i></i><span>Charted</span></div>
+        <div class="fogzoom"><button data-do="fogZoom" data-arg="1.6" aria-label="Zoom in">+</button><button data-do="fogZoom" data-arg="0.625" aria-label="Zoom out">&minus;</button><button data-do="fogReset" aria-label="Whole world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/></svg></button></div>
+        <div class="fogtip" id="fogtip" hidden></div></div>
+      <aside class="fogside">
+        <section class="foghero">${fogRing(FOG.world)}<div class="fogherotx"><b id="fogpct">${fogPct(FOG.world)}</b><span>of the world revealed</span>
+          <small><b id="foglit">${lit}</b> of ${n} countries lit · <b id="fogfull">${full}</b> fully charted</small></div></section>
+        <p class="fognote">Every card you know about a place burns away a little fog. A country is charted by the share of its cards you know: fortified ones count in full.</p>
+        <section class="fogconts">${FOG_CONTS.map(c => { const v = FOG.cont[c], p = v && v[1] ? v[0] / v[1] : 0; return `<div class="fogcb" data-cont="${c}"><span>${c}</span><div><i style="width:${(100 * p).toFixed(1)}%"></i></div><b>${fogPct(p)}</b></div>`; }).join("")}</section>
+        <section class="fogtiles">${tile(fmt(T.known + T.pk), "things known")}${tile(fmt(T.mast + T.pm), "fortified", "#f3c969")}${tile(fmt(T.reviews), "answers given")}${tile(T.day.streak, T.day.streak === 1 ? "day streak" : "day streak", "#ff9f5a")}</section>
+        <section class="foglvl"><div>${emblem(T.g.L, T.g.rank[2])}</div><div><b>${esc(T.g.rank[1])}</b><span>Level ${T.g.L} · ${fmt(T.g.xp)} XP</span><div class="fogxp"><i style="width:${(100 * T.g.f).toFixed(1)}%"></i></div><small>${fmt(T.g.toNext)} XP to level ${T.g.L + 1}</small></div></section>
+        <section><div class="fogk">Every subject</div>${secs}
+          <div class="fogsec" style="--sc:#ffb347"><div class="fogsh"><span>Pub Quiz</span><b>${fmt(T.pk)}<small> known</small></b></div>
+            <div class="fogmini">${T.acc != null ? `<span><b>${Math.round(100 * T.acc)}%</b> right</span>` : ""}<span><b>${fmt(T.pm)}</b> fortified</span>${pubT ? `<span>Circuit: <b>${esc(pubT)}</b></span>` : ""}</div></div></section>
+        <section class="fogextra">${T.fl ? `<div><b>${fmt(T.fl.sec / 3600)}</b><span>focus hours</span></div><div><b>${fmt(T.fl.n || 0)}</b><span>flights</span></div>` : ""}${T.wal ? `<div><b>${fmt(T.wal.bal)}</b><span>Aurei</span></div>` : ""}<div><b>${fmt(T.today)}</b><span>cards today</span></div></section>
+        <section class="foglists" id="foglists">${fogLists()}</section>
+      </aside></div>`;
+}
+function fogWire() {
+  const cv = $("#fogcv"); if (!cv) return; let drag = null, moved = false; const pinch = new Map();
+  const toMap = (e) => { const r = cv.getBoundingClientRect(), v = FOG.view || (FOG.view = fogFit()), s = r.width / v.w; return [v.x + (e.clientX - r.left) / s, v.y + (e.clientY - r.top) / s, r]; };
+  const zoomAt = (f, cx, cy) => { const v = FOG.view, w = Math.max(6, Math.min(900, v.w / f)), k = w / v.w; v.x = cx - (cx - v.x) * k; v.y = cy - (cy - v.y) * k; v.w = w; };
+  cv.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = toMap(e); zoomAt(Math.exp(-e.deltaY * .0018), x, y); }, {passive: false});
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pinch.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY, FOG.view.x, FOG.view.y]; moved = false; });
+  cv.addEventListener("pointermove", e => {
+    if (pinch.has(e.pointerId) && pinch.size === 2) { const [a, b] = [...pinch.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pinch.set(e.pointerId, [e.clientX, e.clientY]); const [c, d] = [...pinch.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
+      const [x, y] = toMap({clientX: (c[0] + d[0]) / 2, clientY: (c[1] + d[1]) / 2}); if (d0 > 0) zoomAt(d1 / d0, x, y); moved = true; drag = null; return; }
+    if (drag) { const r = cv.getBoundingClientRect(), s = r.width / FOG.view.w, dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; FOG.view.x = drag[2] - dx / s; FOG.view.y = drag[3] - dy / s; }
+    const [x, y, r] = toMap(e), X = Math.round(x * FOG_K), Y = Math.round(y * FOG_K), k = X >= 0 && Y >= 0 && X < FOG_W && Y < FOG_H ? FOG.own[Y * FOG_W + X] : -1;
+    FOG.hover = k >= 0 ? k : null; const tip = $("#fogtip");
+    if (k < 0 || drag && moved) { tip.hidden = true; return; }
+    tip.hidden = false; if (FOG.tipK !== k) { FOG.tipK = k; tip.innerHTML = fogTip(k); } const tx = e.clientX - r.left, ty = e.clientY - r.top;
+    tip.style.left = Math.min(r.width - tip.offsetWidth - 10, tx + 16) + "px"; tip.style.top = Math.min(r.height - tip.offsetHeight - 10, ty + 14) + "px";
+  });
+  const up = e => { pinch.delete(e.pointerId); drag = null; };
+  cv.addEventListener("pointerup", e => { if (!moved && FOG.hover != null) fogFly(FOG.hover); up(e); }); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerleave", () => { FOG.hover = null; const t = $("#fogtip"); if (t) t.hidden = true; });
+  cv.addEventListener("dblclick", e => { const [x, y] = toMap(e); zoomAt(2, x, y); });
+}
+function fogTip(k) {
+  const sh = FOG.shapes[k], by = {};   // (cached per country while the pointer stays on it: FOG.tipK)
+  for (const [g2, d] of Object.entries(FOG.data.d)) { const w = FOG.where[g2], R = FOG.rec[g2] || {}; let n = 0, kn = 0; for (let j = 0; j < d.i.length; j++) if (w[j] === k) { n++; if (fogState(R[d.i[j]]) >= 2) kn++; } if (n) by[g2] = [kn, n]; }
+  const rows = Object.entries(by).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1] || b[1][1] - a[1][1]).slice(0, 6);
+  return `<div class="fogtn">${esc(FOG.data.n[sh.iso] || sh.iso)}</div><div class="fogtp"><i><em style="width:${(100 * sh.pct).toFixed(1)}%"></em></i><b>${fogPct(sh.pct)} charted</b></div>
+    ${rows.length ? rows.map(([g2, [kn, n]]) => `<div class="fogtr"><span style="--dc:${DECKCOL[g2] || "#8ab"}">${FOG_NAME[g2] || g2}</span><b>${fmt(kn)}<small> / ${fmt(n)}</small></b></div>`).join("") : `<div class="mut tiny">Nothing to learn here yet.</div>`}`;
+}
+function fogFly(k) {   // glide to a country
+  const sh = FOG.shapes[+k]; if (!sh) return; const cv = $("#fogcv"), asp = (cv?.clientHeight || 500) / (cv?.clientWidth || 800), w = Math.max(14, Math.min(300, Math.max(sh.bw * 1.8, sh.bh * 1.8 / asp)));
+  const from = {...FOG.view}, to = {w, x: sh.cx - w / 2, y: sh.cy - w * asp / 2}, t0 = performance.now();
+  const step = now => { const f = Math.min(1, (now - t0) / 700), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; for (const q of ["x", "y", "w"]) FOG.view[q] = from[q] + (to[q] - from[q]) * e; if (f < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+Object.assign(ACT, {
+  openFog, closeFog, fogFly,
+  fogLayer: k => { FOG.layer = k; fogBuild(false); },
+  fogReplay: () => fogBuild(true),
+  fogZoom: f => { const v = FOG.view, cv = $("#fogcv"), h = v.w * (cv.clientHeight / cv.clientWidth), cx = v.x + v.w / 2, cy = v.y + h / 2, w = Math.max(6, Math.min(900, v.w / +f)); FOG.view = {w, x: cx - w / 2, y: cy - w * (cv.clientHeight / cv.clientWidth) / 2}; },
+  fogReset: () => { const to = fogFit(), from = {...FOG.view}, t0 = performance.now(); const st = now => { const f = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - f, 3); for (const q of ["x", "y", "w"]) FOG.view[q] = from[q] + (to[q] - from[q]) * e; if (f < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); },
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && FOG.open) closeFog(); });
+
 function openPB() { if (play || study) return; if (PQOPEN) pqHide(); closeLB(); if (XPOPEN) closeXP(); closeLib(); if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); } $("#pbview").hidden = false; $("#navPb").classList.add("on"); renderPB(); }
 function closePB() { const v = $("#pbview"); if (v) v.hidden = true; $("#navPb")?.classList.remove("on"); }
 function renderPB() {
@@ -8107,7 +8445,7 @@ function renderPB() {
     <div class="pbhero"><button class="pfav pxav" data-do="openShop" title="Dress your explorer at the Outpost">${avatarSVG(shLoad().eq, true, "avs")}</button>
       <div style="flex:1;min-width:200px"><div style="font:800 26px var(--serif)">${fmt(tot)} things known</div><div class="mut">${fmt(mast)} fortified · ${started} of ${decks.length} decks started · ${STORE.mode === "supa" ? "saved to your account" : STORE.mode === "db" ? "saved to claude.ai" : "saved in this browser"}</div>
         <div style="margin-top:10px;max-width:560px">${deckBarHTML(decks.map(d => [d.g, d.name, d.st.known]), "known")}</div></div>
-      <div class="btns"><button class="btn" data-do="openHome">Home</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
+      <div class="btns"><button class="btn" data-do="openFog">Your world, charted</button><button class="btn sec" data-do="openHome">Home</button><button class="btn sec" data-do="openSet">Settings</button></div></div>
     ${(() => { const g = globalStats(); return `<div class="ladder">${GRANKS.map(([lv, n, c]) => `<div class="lad ${g.L >= lv ? "got" : ""} ${g.rank[3] === n ? "now" : ""}" style="--ec:${c}" title="${n} · levels ${lv}${lv < OMNI ? "-" + (lv + NDIV - 1) : "+"}">${emblem(lv, c)}<span>${g.rank[3] === n ? esc(g.rank[1]) : n}</span></div>`).join("")}</div>`; })()}
     <div class="pbtiles">${tile(fmt(tot), "known")}${tile(fmt(mast), "fortified")}${tile(decks.reduce((t, d) => t + d.st.medals, 0), "medals")}${XP_OFF ? "" : tile(fmt(lg), "expedition leagues") + tile(inc, "Incognita finds")}${tile($("#hStreak")?.textContent || 0, "day streak")}</div>
     <div class="pbcols"><div>${SECTIONS.map(sc => { const ds = decks.filter(d => d.sec === sc); return `<div class="libsec" style="--sc:${sc.col}"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(sc.name)}</h3><span class="mut tiny">${sc.decks.length - ds.length} coming</span></div>
@@ -8622,7 +8960,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797899661";
+const SITE_BUILD = "1797903781";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -9325,7 +9663,7 @@ Object.assign(ACT, {
 });
 setInterval(() => { if (frOn() && document.visibilityState === "visible") frLoad(); }, 30000);
 
-function hideOverlays() { try { closeWho(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
+function hideOverlays() { try { closeWho(); } catch {} try { if (FOG.open) closeFog(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
   closeLB(); closeLib(); closePB(); closeShop(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide(); if (typeof RL !== "undefined" && RL.open) closeRL();
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
@@ -11900,11 +12238,11 @@ function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); rep
   try { const h = auAmt(wallet().bal); if (b.innerHTML !== h) b.innerHTML = h; } catch {}
 }
 </script>
-<link rel="stylesheet" href="games.css?v=28">
-<link rel="stylesheet" href="phone.css?v=28">
-<script>window.GAMES_V = 28;</script>
-<script src="games.js?v=28"></script>
-<script src="phone.js?v=28"></script>
+<link rel="stylesheet" href="games.css?v=29">
+<link rel="stylesheet" href="phone.css?v=29">
+<script>window.GAMES_V = 29;</script>
+<script src="games.js?v=29"></script>
+<script src="phone.js?v=29"></script>
 
 
 </body></html>
