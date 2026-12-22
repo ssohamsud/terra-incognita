@@ -3098,13 +3098,34 @@ function wholeOrder() {   // whole deck: every unfinished group, easiest first, 
   return G.countries.map((c, i) => [i, c, countryStats(c)]).filter(([, , s]) => !s.done)
     .sort((a, b) => a[1].tier - b[1].tier || b[2].frac - a[2].frac || a[1].a.length - b[1].a.length).map(x => x[0]);
 }
+/* NEW-CARD ORDER (World deck). Hand orders for some countries (anchors, then rivers/borders as chains, then fill in by area);
+   every other country spreads out from its best-known region, each new card touching what you already know. S.settings.newOrd "fame" = old order. */
+const NEW_ORDER = {Luxembourg: ["Luxembourg", "Mersch", "Ettelbruck", "Diekirch", "Esch-sur-Alzette", "Hesperange", "Roeser", "Bettembourg", "Schifflange", "Walferdange", "Steinsel", "Lorentzweiler", "Lintgen", "Colmar-Berg", "Schieren", "Schengen", "Remich", "Stadtbredimus", "Wormeldange", "Grevenmacher", "Mertert", "Erpeldange-sur-Sûre", "Bettendorf", "Reisdorf", "Echternach", "Rosport-Mompach", "Bourscheid", "Esch-sur-Sûre", "Lac de la Haute-Sûre", "Tandel", "Vianden", "Putscheid", "Parc Hosingen", "Boulaide", "Rambrouch", "Ell", "Beckerich", "Habscht", "Steinfort", "Käerjeng", "Pétange", "Strassen", "Bertrange", "Weiler-la-Tour", "Contern", "Sandweiler", "Schuttrange", "Niederanven", "Mamer", "Kopstal", "Kehlen", "Koerich", "Garnich", "Dippach", "Differdange", "Sanem", "Mondercange", "Reckange-sur-Mess", "Leudelange", "Dudelange", "Kayl", "Rumelange", "Frisange", "Bous-Waldbredimus", "Lenningen", "Dalheim", "Mondorf-les-Bains", "Junglinster", "Betzdorf", "Flaxweiler", "Biwer", "Manternach", "Berdorf", "Beaufort", "Waldbillig", "Consdorf", "Bech", "Bissen", "Helperknapp", "Fischbach", "Larochette", "Nommern", "Heffingen", "Redange-sur-Attert", "Groussbus-Wal", "Préizerdaul", "Useldange", "Vichten", "Saeul", "Feulen", "Mertzig", "Vallée de l'Ernz", "Wiltz", "Winseler", "Kiischpelt", "Goesdorf", "Clervaux", "Wincrange", "Weiswampach", "Troisvierges"]};
+function mapOrder(ci, ns) {
+  if (GAME !== "world" || S.settings.newOrd === "fame" || ns.length < 2) return ns;
+  const c = G.countries[ci], hand = c && NEW_ORDER[c.name];
+  if (hand) { const rk = new Map(hand.map((n, i) => [n, i])); return ns.slice().sort((x, y) => (rk.get(G.answers[x].n) ?? 999) - (rk.get(G.answers[y].n) ?? 999) || G.answers[y].p - G.answers[x].p); }
+  const mid = n => { const b = G.answers[n].b; return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
+  const known = grp(ci).a.filter(n => REC[G.answers[n].id]).map(mid), left = ns.slice(), out = [];
+  if (!known.length) known.push(mid(left[0]));   // ns is already best-known first: start there
+  const pt = left.map(mid), w = left.map(n => 1 - .004 * G.answers[n].p), dist = pt.map(([x, y]) => Math.min(...known.map(k => (x - k[0]) ** 2 + (y - k[1]) ** 2)));
+  const used = left.map(() => false);
+  for (let t = 0; t < left.length; t++) {   // Prim-style: always the unlearned region closest to everything learned so far
+    let bi = -1, bd = Infinity;
+    for (let i = 0; i < left.length; i++) if (!used[i] && dist[i] * w[i] < bd) { bd = dist[i] * w[i]; bi = i; }
+    used[bi] = true; out.push(left[bi]); const [x0, y0] = pt[bi];
+    for (let i = 0; i < left.length; i++) if (!used[i]) dist[i] = Math.min(dist[i], (pt[i][0] - x0) ** 2 + (pt[i][1] - y0) ** 2);
+  }
+  return out;
+}
 function newQueue(focus) {
   if (OPPG && (focus == null || focus === "*")) return G.answers.map((_, n) => n).filter(n => !REC[G.answers[n].id] && cardOn(n)).sort((x, y) => G.answers[y].p - G.answers[x].p || x - y);   // cities: most famous first, worldwide
   const cs = focus === "*" ? wholeOrder() : isReg(focus) ? regOrder(+focus.slice(1)) : focus != null ? [focus] : campaignOrder();
   const out = [], seen = new Set(), ul = RAGAG ? rgUnlocked() : null;
   for (const ci of cs) {
     const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !seen.has(n) && (!ul || ul.has(G.answers[n].n)) && cardOn(n)).sort((x, y) => G.answers[y].p - G.answers[x].p);
-    ns.forEach(n => seen.add(n)); out.push(...ns);
+    const ord = mapOrder(ci, ns);
+    ord.forEach(n => seen.add(n)); out.push(...ord);
     if (out.length > 600 && focus !== "*") break;
   }
   return out;
@@ -5345,6 +5366,7 @@ function renderStudyHome() {
     ${(() => { const c0 = counts(null), r = c0.due + c0.rl; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
+    ${GAME === "world" ? `<div class="setting"><span class="mut">New cards</span><select id="newOrd"><option value="map"${S.settings.newOrd !== "fame" ? " selected" : ""}>In map order (neighbour by neighbour)</option><option value="fame"${S.settings.newOrd === "fame" ? " selected" : ""}>Best-known first</option></select></div>` : ""}
     <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : ATLG ? "One passport page per place (333 countries, territories, disputed areas, remote islands and Antarctic claims). You fill in the whole page at once: click it on the map, pick its flag and outline, type the rest. Each field is remembered on its own, so a page comes back when any of its fields is due. Switch off any category you don't want right now" : OUTG ? "A country or territory appears as a silhouette, drawn to its own shape with the width in km. Type its name; the map shows it once you answer" : TELG ? "An international dialling code appears with its continent (+44, +1 876...). Type the country; the map shows it once you answer" : ISOG ? "A 3-letter ISO country code appears, with its 2-letter code and continent. Type the country; the map shows it once you answer" : SEAG ? "A sea, gulf, strait or lake lights up on the map. Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the map (mountain regions drawn in shaded relief), with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
@@ -5354,6 +5376,7 @@ function renderStudyHome() {
   $("#revgo").onclick = () => startStudy(null, true);
   if ($("#allgo")) $("#allgo").onclick = () => { S.settings.focus = "*"; markDirty("profile"); startStudy("*"); };
   $("#contpick").onchange = e => ACT.setCont(e.target.value);
+  if ($("#newOrd")) $("#newOrd").onchange = e => { S.settings.newOrd = e.target.value; markDirty("profile"); render(); };
   $("#focus").onchange = e => { const v = e.target.value; S.settings.focus = v === "" ? null : v === "A" || v === "*" || v[0] === "R" ? v : +v; if (v[0] === "R") flyTo(G.regs[+v.slice(1)].view); markDirty("profile"); render(); if (v === "A" && AROUND) flyTo(AROUND.view); };
   if (TUBE) {
     const ks = [10, 20, 30, 50], k0 = AROUND?.k || 20;
@@ -9069,7 +9092,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1797968592";
+const SITE_BUILD = "1797968859";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
