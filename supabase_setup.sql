@@ -123,6 +123,10 @@ alter table public.leaderboard
   add column if not exists abc_known int not null default 0,
   add column if not exists abc_mastered int not null default 0,
   add column if not exists abc_map text,
+  add column if not exists nba_xp int not null default 0,
+  add column if not exists nba_known int not null default 0,
+  add column if not exists nba_mastered int not null default 0,
+  add column if not exists nba_map text,
   add column if not exists opp_xp int not null default 0,
   add column if not exists opp_known int not null default 0,
   add column if not exists opp_mastered int not null default 0,
@@ -175,6 +179,7 @@ alter table public.focus_day
   add column if not exists say int default 0,
   add column if not exists voc int default 0,
   add column if not exists abc int default 0,
+  add column if not exists nba int default 0,
   add column if not exists opp int default 0,
   add column if not exists rail int default 0;
 alter table public.focus_day enable row level security;
