@@ -1855,6 +1855,46 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
 .ppflag{height:22px;width:auto;vertical-align:-3px;margin-right:9px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
 #world .fcov{fill:color-mix(in srgb,var(--hi) 70%,transparent)!important}#world .fpart{fill:color-mix(in srgb,var(--hi) 30%,transparent)!important}.flagcov{margin-top:8px;font-size:13px;line-height:1.5}.flagcov b{color:var(--ink);font-weight:600}
 .flagctx{margin-top:6px;font-size:13px}
+
+/* NBA trophy cabinet (fixed arena palette, not themed) */
+#world.cabinet{font-family:var(--serif,Georgia,serif)}
+#world.cabinet .cabw{fill:url(#wood);stroke:#2a1608;stroke-width:3;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+#world.cabinet .cabg{fill:#0b1222;fill-opacity:.88;stroke:#d9b44a;stroke-opacity:.45;stroke-width:1.5}
+#world.cabinet .cabsheen{fill:url(#sheen);pointer-events:none}
+#world.cabinet .conf{fill:#e8c766;font-size:15px;letter-spacing:.34em;text-anchor:middle;font-weight:600}
+#world.cabinet .brand{fill:#f3dc8a;font-size:22px;letter-spacing:.5em;text-anchor:middle;font-weight:700}
+#world.cabinet .shw{fill:url(#wood)}#world.cabinet .shg{fill:#e6c35c;opacity:.85}
+#world.cabinet .plate{fill:url(#gold);stroke:#7a5a10;stroke-width:.8}
+#world.cabinet .platet{fill:#3a2804;font-size:11px;letter-spacing:.28em;text-anchor:middle;font-weight:700;font-family:var(--pxlab,inherit)}
+#world.cabinet .court{fill:none;stroke:#f4ead2;stroke-opacity:.35;stroke-width:3}
+#world.cabinet .seam{fill:none;stroke:#7a5308;stroke-width:2;opacity:.7}#world.cabinet .net{fill:none;stroke:#7a5308;stroke-width:1.4;opacity:.65}
+#world.cabinet .tglow{fill:#ffd76a;opacity:.07}
+#world.cabinet .tplate{fill:#3a2804;font-size:10px;letter-spacing:.25em;text-anchor:middle;font-weight:700}
+#world.cabinet .tname,#world.cabinet .tname2{fill:#e8c766;text-anchor:middle;letter-spacing:.3em;font-size:12px;font-weight:600}#world.cabinet .tname2{font-size:9px;opacity:.75}
+#world.cabinet .trophy{filter:drop-shadow(0 0 22px rgba(255,210,100,.35))}
+#world.cabinet .pl{cursor:pointer}
+#world.cabinet .pl .plf{fill:url(#glass);stroke:#3a4a6c;stroke-width:1.2;transition:stroke .3s,filter .3s}
+#world.cabinet .pl .pls{fill:#fff;opacity:.035;pointer-events:none}
+#world.cabinet .pl .plq{fill:#3a4a6c;font-size:40px;text-anchor:middle;font-weight:700}
+#world.cabinet .pl.pd .plq{font-size:22px}
+#world.cabinet .pl .nimg{opacity:0;transition:opacity .4s}
+#world.cabinet .pl .pln{fill:#e9eefb;font-size:15px;text-anchor:middle;font-weight:600;opacity:0}
+#world.cabinet .pl.pd .pln{font-size:12px}
+#world.cabinet .pl .pt text{fill:#e8c766;font-size:13px;font-weight:700}#world.cabinet .pl .pt{opacity:0}
+#world.cabinet .pl .pt0{fill:#6f7c96;font-size:10px;text-anchor:middle;letter-spacing:.08em;opacity:0}
+#world.cabinet .pl .plb0{fill:#24304a}#world.cabinet .pl .plb{fill:url(#gold);transition:width .5s}
+#world.cabinet .pl.s1 .plf{stroke:#e07a3c}#world.cabinet .pl.s1 .nimg{opacity:.28;filter:grayscale(1)}#world.cabinet .pl.s1 .plq{opacity:0}
+#world.cabinet .pl.s4 .plf{stroke:#e05555}
+#world.cabinet .pl.s2 .nimg,#world.cabinet .pl.s3 .nimg,#world.cabinet .pl.ask .nimg{opacity:1;filter:none}
+#world.cabinet .pl.s2 :is(.pln,.pt,.pt0),#world.cabinet .pl.s3 :is(.pln,.pt,.pt0),#world.cabinet .pl.ask :is(.pln,.pt,.pt0){opacity:1}
+#world.cabinet .pl.s2 .plq,#world.cabinet .pl.s3 .plq,#world.cabinet .pl.ask .plq{opacity:0}
+#world.cabinet .pl.s2 .plf{stroke:#2fb68e}
+#world.cabinet .pl.s3 .plf{stroke:#e6c35c;stroke-width:2;filter:drop-shadow(0 0 10px rgba(230,195,92,.45))}
+#world.cabinet .pl.ask .plf{stroke:#fff3c4;stroke-width:3;filter:drop-shadow(0 0 18px rgba(255,220,120,.8));animation:plask 1.4s ease-in-out infinite}
+#world.cabinet .pl.sel .plf{stroke:#9fd0ff;stroke-width:2.4}
+#world.cabinet .pl:hover .plf{stroke-width:2.4}
+@keyframes plask{50%{filter:drop-shadow(0 0 30px rgba(255,220,120,1))}}
+@media (prefers-reduced-motion:reduce){#world.cabinet .pl.ask .plf{animation:none}}
 .nbalogo{display:block;width:160px;height:160px;object-fit:contain;margin:14px auto 4px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
 .nbacols{display:flex;justify-content:center;gap:0;margin:16px auto 6px;width:220px;height:64px;border-radius:10px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.3),0 0 0 1px var(--line)}.nbacols i{flex:1}
 .atlrate{margin:14px 0 6px}
@@ -2197,7 +2237,23 @@ const LBK = {world: "", tube: "tube_", elem: "elem_", cur: "cur_", cap: "cap_", 
 // 23 Dec: ARENA INCOGNITA (NBA). nbaimg.json = logos + portraits (webp); a.img = shown as the prompt, a.pic = the player's portrait after you answer,
 // a.cols = team colour swatches, a.ctx = context line before you answer. Every card points at its franchise's arena dot (a.tn, aliased in loadMap).
 let NBAIMG = null;
-if (NBAG) fetch("nbaimg.json").then(r => r.json()).then(d => { NBAIMG = d; if (study) render(); }).catch(() => {});
+if (NBAG) fetch("nbaimg.json").then(r => r.json()).then(d => { NBAIMG = d; nbaFill(); if (study) render(); }).catch(() => {});
+// The trophy cabinet: a plaque per franchise (data-a = its logo card, or the first card of a defunct team). A plaque lights up once its own card is
+// known (so the cabinet never gives a logo away); its bar = share of all that team's cards you know.
+let NBAF = null;
+function nbaFr() { if (NBAF) return NBAF; NBAF = new Map(); G.answers.forEach((a, n) => { const t = a.tn ?? n; if (!NBAF.has(t)) NBAF.set(t, []); NBAF.get(t).push(n); }); return NBAF; }
+function nbaPaint(n) {
+  const t = G.answers[n].tn ?? n, V = vs(), v = V[t], cards = nbaFr().get(t) || [];
+  EL[t].forEach(p => p.setAttribute("class", `${baseCls(p)} s${v}`));
+  const k = cards.filter(i => V[i] === 2 || V[i] === 3).length, b = document.querySelector(`#world .plb[data-b="${t}"]`);
+  if (b) b.setAttribute("width", ((+b.previousElementSibling.getAttribute("width")) * (cards.length ? k / cards.length : 0)).toFixed(1));
+}
+function nbaTip(n) {
+  const a = G.answers[n], v = vs()[n], cards = nbaFr().get(n) || [], V = vs(), k = cards.filter(i => V[i] === 2 || V[i] === 3).length;
+  const open = v === 2 || v === 3 || EL[n]?.[0]?.classList.contains("ask");
+  return open ? `<b>${esc(a.tm || a.n)}</b><span>${k} of ${cards.length} cards known</span>` : `<b>A team you haven't learned yet</b><span>${cards.length} cards · learn its logo to put it in the cabinet</span>`;
+}
+function nbaFill() { if (!NBAIMG) return; document.querySelectorAll("#world image.nimg").forEach(im => { const u = NBAIMG[im.dataset.k]; if (u) im.setAttribute("href", u); }); }
 function nbaCard(a, shown) {
   const im = k => NBAIMG?.[k] ? `<img class="${a.kind === "logo" ? "nbalogo" : "presq"}" alt="" src="${NBAIMG[k]}">` : `<div class="presq mut">loading picture...</div>`;
   let h = "";
@@ -3420,7 +3476,7 @@ function tgZoom(v) {   // keep lines, dots and names a readable size on screen a
 /* ================================================================== map */
 async function loadMap() {
   $("#map").innerHTML = await (await fetch({world: "world.svg", tube: TGEO ? "tubegeo.svg" : "tube.svg", elem: "elements.svg", cur: "currency.svg", cap: "capitals.svg", flag: "flags.svg", city: "cities.svg", riv: "rivers.svg", mtn: "mountains.svg", pop: "populations.svg", astra: "astra.svg", pres: "presidents.svg", apt: "airportq.svg", ukpm: "ukpm.svg", sci: "scientists.svg", lm: "landmarks.svg", ev: "events.svg", sp: "space.svg", raga: "ragas.svg", bone: "bones.svg", mus: "muscles.svg", sea: "seas.svg", iso: "isocodes.svg", tel: "phone.svg", out: "outlines.svg", atlas: "atlas.svg", imp: "imperia.svg", ling: "linguae.svg", say: "lgvmap.svg", voc: "lgvmap.svg", abc: "lgvmap.svg", nba: "nba.svg", opp: "oppida.svg", rail: "rail.svg"}[GAME])).text();
-  svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); svg.classList.toggle("body", BODYG); if (PORTG) fillPortraits(); if (ASTG && G?.kind) svg.classList.add("sky");
+  svg = $("#world"); svg.classList.toggle("tube", LBLD); svg.classList.toggle("elem", ELEM); svg.classList.toggle("borders", RIVG || CITYG); svg.classList.toggle("body", BODYG); if (PORTG) fillPortraits(); if (NBAG) nbaFill(); if (ASTG && G?.kind) svg.classList.add("sky");
   LBL = []; svg.querySelectorAll("[data-l]").forEach(t => LBL[+t.dataset.l] = t);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   if (TGEO) tgDecorate();
@@ -5288,6 +5344,7 @@ function wireMap() {
       Promise.all([flushAll(), new Promise(r => setTimeout(r, 150))]).finally(() => location.reload()); }); }
 }
 function tipFor(n) {
+  if (NBAG) return nbaTip(n);
   const a = G.answers[n], c = G.countries[a.c];
   if (ATLG) { const nt = G.nations[a.k]; if (study && !(study.pg?.checked || study.hq?.checked)) return null;   // no names while you fill in a page (it would give "Where is it?" away)
     return `<b>${esc(nt.n)}</b><span>${atlDone(nt)} of ${atlFacets(nt).length} facts known${study ? "" : " · click for its page"}</span>`; }
@@ -5302,8 +5359,8 @@ function tipFor(n) {
 }
 let LBL = [];
 const lbl = (n, on) => LBL[n]?.classList.toggle("on", !!on);
-const baseCls = e => e.classList.contains("od") ? "m od" : e.classList.contains("par") ? "r par" : e.classList.contains("pf") ? ["pf", "sci", "ev", "sp"].filter(k => e.classList.contains(k)).join(" ") : ["m", "cap", "rv", "rvhit", "mt", "cn", "pf", "rg"].find(k => e.classList.contains(k)) || (e.classList.contains("lk") ? "r lk" : "r");   // the shape kind survives repainting
-function paintOne(n) { const v = ATLG ? atlV(n) : OPPG ? oppV(n) : vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${baseCls(p)} s${v}`)); if (LBLD) lbl(n, v === 2 || v === 3); }
+const baseCls = e => e.classList.contains("pl") ? (e.classList.contains("pd") ? "pl pd" : "pl") : e.classList.contains("od") ? "m od" : e.classList.contains("par") ? "r par" : e.classList.contains("pf") ? ["pf", "sci", "ev", "sp"].filter(k => e.classList.contains(k)).join(" ") : ["m", "cap", "rv", "rvhit", "mt", "cn", "pf", "rg"].find(k => e.classList.contains(k)) || (e.classList.contains("lk") ? "r lk" : "r");   // the shape kind survives repainting
+function paintOne(n) { if (NBAG) return nbaPaint(n); const v = ATLG ? atlV(n) : OPPG ? oppV(n) : vs()[n]; EL[n].forEach(p => p.setAttribute("class", `${baseCls(p)} s${v}`)); if (LBLD) lbl(n, v === 2 || v === 3); }
 function paint() {
   const t = $("#peekTag"); if (t) { t.hidden = !PEEK?.s; if (PEEK?.s) t.textContent = `Viewing ${PEEK.row.username}'s map`; }
   st.forEach((_, n) => paintOne(n));
@@ -5321,6 +5378,7 @@ function onRegionClick(n) {
 }
 function windowFor(n) {
   if (ELEM) return WORLD;
+  if (NBAG) { const b = G.answers[n].b; return b[1] > 860 ? [300, 560, 1000, 450] : b[0] < 800 ? [0, 30, 1000, 750] : [600, 30, 1000, 750]; }   // trophy cabinet: show the team's whole conference cabinet
   if (TUBE) { const a = G.answers[n], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = a.vw || 240; return [cx - w / 2, cy - w * .375, w, w * .75]; }
   if (OUTG || ATLG) { const b = G.answers[n].b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = Math.max(b[2] - b[0], (b[3] - b[1]) * 4 / 3, .8) * 1.8; return [cx - w / 2, cy - w * .375, w, w * .75]; }   // outlines: fly right to the country, even a tiny island
   const a = G.answers[n], c = G.countries[a.c], b = a.b, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, k = c.core;
@@ -9135,7 +9193,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798066063";
+const SITE_BUILD = "1798066853";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
