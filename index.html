@@ -1448,6 +1448,7 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .gx-goals .kick{display:flex;justify-content:space-between;align-items:center}
 .ggoal{display:block;width:100%;text-align:left;margin-top:8px;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rc) 30%,transparent);background:color-mix(in srgb,var(--rc) 7%,transparent);color:var(--ink);cursor:pointer;font:inherit}
 .ggoal:hover{background:color-mix(in srgb,var(--rc) 14%,transparent)}.ggoal b{display:block;font-size:13.5px;margin-top:4px}.ggoal small{color:var(--mut);font-size:11px}
+.ggdue{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:color-mix(in srgb,#ff8a5c var(--cmix),var(--ink))}.ggoal.grev{--rc:var(--mut);border-style:dashed}
 .ggoal.big b{font-size:16px}.ggoal.addm{text-align:center;border-style:dashed;--rc:var(--accent)}
 .gx-goals.empty b{display:block;margin:6px 0 4px;font-size:15px}.gx-goals.empty .btn{margin-top:8px}
 .gg-maint{margin-top:8px}.gx-sep{height:1px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin:12px 0}
@@ -3367,7 +3368,7 @@ function counts(focus) {
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
   const gt = PATHSET ? {need: 0} : goalGate();   // 25 Dec GOALS: decks that aren't a goal are reviews only; goal decks get at least the pace's daily new cards
   if (ATLAS0 && !PATHSET) gt.maint = true;   // 25 Dec: new Atlas cards only come through the Grand Path
-  const left = PATHSET ? Math.max(0, GP_NEW - (today()[1] - PATHN0)) : gt.maint ? 0 : Math.max(0, Math.max(S.settings.goal, gt.need || 0) + (S.extra[dayKey()] || 0) - today()[1]);
+  const left = PATHSET ? Math.max(0, (PATH?.nw || GP_NEW) - (today()[1] - PATHN0)) : gt.maint ? 0 : Math.max(0, Math.max(S.settings.goal, gt.need || 0) + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
   return {lrn, due, rl, newLeft: gt.maint ? 0 : focus === "*" || (OPPG && typeof focus === "number") ? newAvail : Math.min(left, newAvail), newAvail, maint: !!gt.maint};   // Cities: a country campaign has no daily limit   // whole deck: no daily new-card limit, keep going
 }
@@ -4187,7 +4188,7 @@ const oppSpeed = () => speedOn();   // off (default): every answer waits so you 
 const playA = L => OPPG ? L.filter(n => G.answers[n].f === "n") : L;   // Recall / Locate: one entry per city
 let OPPS = {g: null, f: 1, a: null};
 const oppOn = n => { const a = G.answers[n]; if (study?.of && a.f !== study.of) return false; if (a.f === "p" && !REC[a.id] && study?.of !== "p") { const r = REC[G.answers[n - 1]?.id]; return !!r && r[5] < 0 && r[0] - r[1] * 864e5 < dayStart(0) - 6 * 36e5; } return true; };   // a new "find" card waits until its "name the dot" card graduated on an earlier day
-const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && (PATHSET ? PATHSET.has(G.answers[n].id) : ringOn(n) && goalOn(n));   // 25 Dec: flag rings + goal scope only limit NEW cards; a Grand Path step limits the deck to its cards
+const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && (PATHSET ? PATHSET.has(G.answers[n].id) : ringOn(n) && goalOn(n) && !((REVX || study?.reviewsOnly) && grevHas(G.answers[n].id)));   // 25 Dec: goal cards' reviews live in the goal, not in Reviews   // 25 Dec: flag rings + goal scope only limit NEW cards; a Grand Path step limits the deck to its cards
 function oppV(n) { const V = vs(), b = n & ~1, x = V[b] || 0, y = V[b + 1] || 0; if (x >= 2 && y >= 2) return Math.min(x, y); if (x === 4 || y === 4) return 4; return x || y ? (x >= 2 || y >= 2 ? 2 : 1) : 0; }
 function oppFr(a) { const c = G.countries[a.c], fr = c.fr[a.fr] || c.fr[0]; return {x: fr[0], y: fr[1], w: fr[2], h: fr[3], lat: fr[4], k: c.k}; }
 const oppFOf = a => { const F = oppFr(a); return Math.max(.35, Math.min(3, 1.0068 * Math.cos(F.lat * Math.PI / 180) * F.k[1] / F.k[0])); };
@@ -4596,7 +4597,7 @@ function atlRender() {
     return;
   }
   h += `<div class="ppage" style="--pc:${atlCol(nt.cont)}"><div class="pphd"><div><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}${nNew ? ` · ${nNew === pg.fields.length ? "new page" : `${nNew} new`}` : ""}</div>
-      <div class="ppname">${(!IMPG || pg.checked) ? atlFlag(nt.code, "ppflag") : ""}${esc(nt.n)}</div></div>${PATHF ? `<span class="mut tiny">The Grand Path</span>` : atlPart() ? `<span class="mut tiny">${esc(atlPart().name)}</span>` : `<button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button>`}</div>
+      <div class="ppname">${(!IMPG || pg.checked) ? atlFlag(nt.code, "ppflag") : ""}${esc(nt.n)}</div></div>${PATHF ? `<span class="mut tiny">${PATH?.goal ? esc(PATH.label) : "The Grand Path"}</span>` : atlPart() ? `<span class="mut tiny">${esc(atlPart().name)}</span>` : `<button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button>`}</div>
       ${s.fpop ? atlFieldsHTML() : ""}
       <div class="atlrows">${B.map(f => atlRowHTML(pg, f)).join("")}</div>
       ${B.length < pg.fields.length ? `<details class="atlpred" ${ATLPRE ? "open" : ""}><summary>${pg.checked || s.drill ? "The rest of the page" : "Already on your page"} <small class="mut">${pg.fields.length - B.length}</small></summary><div class="atlrows pre">${pg.fields.filter(f => !pg.blank.has(f)).map(f => atlRowHTML(pg, f)).join("")}</div></details>` : ""}`;
@@ -4726,7 +4727,7 @@ function oidShow(n) {
 function oidRender() {
   const s = study, o = s.oid, nt = G.nations[o.k], done = o.res != null, c = counts(s.focus);
   $("#pane").innerHTML = `${typeof speedChip === "function" ? `<div class="atlstrip">${speedChip()}<span><b class="c-due">${c.due + c.rl}</b> review <b class="c-lrn">${c.lrn - c.rl}</b> learning <b class="c-new">${c.newLeft}</b> new</span><button class="lnk" data-do="endStudy">End</button></div>` : ""}
-    <div class="card oidcard ${done ? (o.res ? "ok" : "no") : ""}"><div class="kick">${PATHF ? "The Grand Path · Recognise" : "Recognise"}${o.hl ? "" : ` · ${esc(nt.cont || "")}`}</div>
+    <div class="card oidcard ${done ? (o.res ? "ok" : "no") : ""}"><div class="kick">${PATHF && !PATH?.goal ? "The Grand Path · Recognise" : "Recognise"}${o.hl ? "" : ` · ${esc(nt.cont || "")}`}</div>
       <div class="oidsil ${o.hl ? "hl" : ""}">${atlSil(nt.code, "oidsvg") || `<div class="oidhl"><i></i><b>Too small for an outline</b><span>Name the place pulsing on the map</span></div>`}</div>
       ${done ? `<div class="oidans"><b>${esc(nt.n)}</b><span>${o.res ? (o.how === "map" ? "Found it on the map" : "Right") : o.picked != null ? `You clicked ${esc(G.nations[o.picked].n)}` : o.raw ? `You typed "${esc(o.raw)}"` : "Passed"}</span></div>
         ${o.res ? "" : `<div class="btns" style="justify-content:center"><button class="btn sec" data-do="oidOver">I was right</button></div>`}
@@ -9485,7 +9486,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798165191";
+const SITE_BUILD = "1798199087";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10242,6 +10243,22 @@ function goalRefresh() {   // recompute the "new cards only from the goal's scop
   GCACHE.t = 0;
   const mine = goalsOn().filter(x => x.g === GAME);
   GSET = mine.length && mine.every(x => x.ids) ? new Set(mine.flatMap(x => x.ids)) : null;
+  GREV = !mine.length ? null : mine.some(x => !x.ids) ? "all" : GSET;
+}
+var GREV = null, REVX = false;
+const grevHas = id => !!GREV && (GREV === "all" || GREV.has(id));
+function goalDue(x) {   // reviews due today among the goal's cards
+  const cards = x.g === GAME && S ? REC : deckCards(x.g), now = Date.now(), end = dayStart(1); let n = 0;
+  const due = r => r && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end);
+  if (x.ids) { for (const id of x.ids) if (due(cards[id])) n++; } else for (const r of Object.values(cards)) if (due(r)) n++;
+  return n;
+}
+const GOAL_AF = {"part:cap": ["cap", "fcap", "city"], "part:cur": ["cur"], "part:geo": ["loc", "out"], "part:code": ["iso", "tel"], "part:facts": ["pop", "high", "bord", "ind", "sov"], "part:names": ["oldn", "ren"]};
+function goalSession(x) {   // a goal = its own session: only the goal's cards, reviews first, then today's new ones
+  const pt = x.g === "atlas" && /^part:/.test(x.sc || "") ? (ATL_PARTS.find(p => "part:" + p.id === x.sc)?.f || GOAL_AF[x.sc]) : null;
+  const p = goalPace(x);
+  PATH = {label: goalLabel(x), goal: x.id, role: x.role, nw: Math.max(10, p.need || 0), steps: [{g: x.g, name: deckName(x.g), ids: x.ids, f: pt || null}], i: 0};
+  pathSave(); pathRun();
 }
 const goalOn = n => !GSET || GSET.has(G.answers[n].id) || !!REC[G.answers[n].id];
 // FLAG RINGS: new flags only from the chosen ring (1 Core, 2 + Famous, 3 everything); started cards always review
@@ -10273,11 +10290,11 @@ function goalHomeHTML() {
       <div class="ggt"><span class="ggrole">${x.role === "main" ? "Main goal" : "Side goal"}</span><span class="ggst ${cls}">${txt}</span></div>
       <b>${esc(goalLabel(x))}</b>
       <i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i>
-      <small>${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.left ? `${p.days} day${p.days > 1 ? "s" : ""} left · about ${fmt(p.need)} new a day` : "done"}</small></button>`; };
+      <small>${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.left ? `${p.days} day${p.days > 1 ? "s" : ""} left · about ${fmt(p.need)} new a day` : "done"}</small>${(d => d ? `<span class="ggdue">${fmt(d)} review${d > 1 ? "s" : ""} due</span>` : "")(goalDue(x))}</button>`; };
   return `<div class="gx-goals"><div class="kick">Goals <button class="gglink" data-do="openGoals">Edit</button></div>
     ${main ? row(main, true) : `<button class="ggoal big addm" data-do="openGoals" data-arg="new">+ Set a main goal</button>`}
     ${sides.map(x => row(x, false)).join("")}
-    <div class="mut tiny gg-maint">Everything else: reviews only.</div>
+    ${(n => n ? `<button class="ggoal grev" data-do="gxReview"><div class="ggt"><span class="ggrole">Reviews</span><span class="ggst ok">${fmt(n)} due</span></div><b>Everything else</b><small>Reviews from decks and cards outside your goals</small></button>` : `<div class="mut tiny gg-maint">Everything else: reviews only (none due).</div>`)(revRows().reduce((t, r) => t + r.n, 0))}
     <button class="gxc-more" data-do="openLib">All decks</button></div>`;
 }
 
@@ -10410,10 +10427,8 @@ Object.assign(ACT, {
   gmNext: role => { goalModalClose(); openGoals("new"); if (GFORM) { GFORM.role = goalsOn().some(x => x.role === "main") ? "side" : "main"; renderGoals(); } },
   goalGo: id => {   // open the goal's deck and start: reviews first (startStudy does), then the scope's new cards
     const x = goalsAll().list.find(y => y.id === id); if (!x) return;
-    try { sessionStorage.setItem("terra-in", "1"); } catch {}
-    const pt = x.g === "atlas" && /^part:/.test(x.sc || "") ? x.sc.slice(5) : null;   // an Atlas part goal opens that part
-    if (x.g === GAME) { if (pt) { S.settings.atlPart = pt; markDirty("profile"); } hideOverlays(); closeHome(); goalRefresh(); startStudy(null); }
-    else { try { sessionStorage.setItem("terra-auto", "new"); if (pt) sessionStorage.setItem("terra-atlpart", pt); } catch {} setGame(x.g); }
+    if (study) endStudy();
+    goalSession(x);
   },
   goalFreeToday: () => { try { localStorage.setItem("terra-goal-free", dayKey() + "|" + GAME); } catch {} GCACHE.t = 0; render(); },
 });
@@ -10460,7 +10475,7 @@ var PATH = (() => { try { return JSON.parse(sessionStorage.getItem("terra-path")
 var PATHSET = null, PATHF = null, PATHN0 = 0;
 const pathStep = () => PATH && PATH.steps[PATH.i];
 function pathSave() { try { PATH ? sessionStorage.setItem("terra-path", JSON.stringify(PATH)) : sessionStorage.removeItem("terra-path"); } catch {} }
-function pathActivate() { const st = pathStep(); if (!st || st.g !== GAME) { PATHSET = null; PATHF = null; return false; } PATHSET = new Set(st.ids); PATHF = st.f || null; PATHN0 = today()[1]; GCACHE.t = 0; return true; }
+function pathActivate() { const st = pathStep(); if (!st || st.g !== GAME) { PATHSET = null; PATHF = null; return false; } PATHSET = new Set(st.ids || G.answers.filter(a => !a.x).map(a => a.id)); PATHF = st.f || null; PATHN0 = today()[1]; GCACHE.t = 0; return true; }
 const gpLearned = r => !!r && (r[5] < 0 || gotOnce(r));
 async function gpLoad() {
   if (!GP) GP = await (await fetch("geopath.json?v=1")).json();
@@ -10511,13 +10526,18 @@ function pathLeave() { PATH = null; pathSave(); PATHSET = null; PATHF = null; GC
 function pathNext() {
   if (!PATH) return;
   PATH.i++; pathSave();
-  if (!pathStep()) { const lab = PATH.label; PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; if (study) endStudy(); openPath(); toastF(`${lab}: session done`); return; }
+  if (!pathStep()) { const lab = PATH.label, gl = PATH.goal; PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; if (study) endStudy(); if (gl) openHome(); else openPath(); toastF(`${lab}: session done`); return; }
   pathRun();
 }
 function pathDoneHTML() {   // on the "Session complete" card while a path step runs
   if (!PATHSET || !PATH) return "";
   if (PATH.quiz) return gpQuizEndHTML();
   const nx = PATH.steps[PATH.i + 1], c = counts(null), more = c.newAvail > 0 && c.newLeft === 0;
+  if (PATH.goal) { const x = goalsAll().list.find(y => y.id === PATH.goal), p = x && goalPace(x);
+    return `<div class="card gpdone"><div class="kick">${PATH.role === "main" ? "Main goal" : "Side goal"} · ${esc(PATH.label)}</div>
+    <b>${c.newAvail ? "Today's share is done" : "Every card in this goal is started"}</b>
+    ${p ? `<i class="ggbar" style="--rc:${DECKCOL[x.g] || "var(--accent)"}"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i><div class="mut tiny">${fmt(p.k)} / ${fmt(p.tgt)} known${p.left ? ` · ${p.days} day${p.days > 1 ? "s" : ""} left` : ""}</div>` : ""}
+    <div class="btns">${more ? `<button class="btn" data-do="pathMore">${fmt(PATH.nw || GP_NEW)} more new</button>` : ""}<button class="btn ${more ? "sec" : ""}" data-do="pathNext">Back home</button></div></div>`; }
   return `<div class="card gpdone"><div class="kick">The Grand Path · ${esc(PATH.label)}</div>
     <b>Step ${PATH.i + 1} of ${PATH.steps.length} done: ${esc(pathStep().name)}</b>
     <div class="gpsteps">${PATH.steps.map((s, i) => `<span class="${i < PATH.i + 1 ? "done" : i === PATH.i + 1 ? "next" : ""}">${esc(s.name)}</span>`).join("<i></i>")}</div>
@@ -10527,7 +10547,7 @@ function pathDoneHTML() {   // on the "Session complete" card while a path step 
 function pathBannerHTML() {
   if (!PATH) return "";
   const st = pathStep(), here = PATHSET && st;
-  return `<div class="card gpdone"><div class="kick">The Grand Path · ${esc(PATH.label)}</div>
+  return `<div class="card gpdone"><div class="kick">${PATH.goal ? (PATH.role === "main" ? "Main goal" : "Side goal") : "The Grand Path"} · ${esc(PATH.label)}</div>
     <b>${here ? `Step ${PATH.i + 1} of ${PATH.steps.length}: ${esc(st.name)}` : `Session paused at ${esc(st?.name || "")}`}</b>
     <div class="btns"><button class="btn" data-do="pathResume">${here ? "Continue" : "Go back to it"}</button><button class="btn sec" data-do="pathLeave">Leave the session</button></div></div>`;
 }
@@ -12561,10 +12581,13 @@ const PINS = { get() { try { return JSON.parse(localStorage.getItem("terra-pins"
   set(v) { try { localStorage.setItem("terra-pins", JSON.stringify(v)); } catch {} } };
 const ATLAS_FIELDS = ["loc", "flag", "fh", "out", "sov", "ind", "oldn", "cap", "fcap", "city", "ren", "pop", "cur", "high", "bord", "iso", "tel"];
 function deckDue(g) {   // cards to review today (+ learning cards due within 20 min) for any deck
-  if (g === GAME) { try { const c = counts(null); return c.due + c.rl; } catch { return 0; } }
+  if (g === GAME) { if (PATHSET) { const s0 = PATHSET, f0 = PATHF; PATHSET = null; PATHF = null; try { return deckDue(g); } finally { PATHSET = s0; PATHF = f0; } }
+    REVX = true; try { const c = counts(null); return c.due + c.rl; } catch { return 0; } finally { REVX = false; } }
   const now = Date.now(), end = dayStart(1); let n = 0;
+  const gx = goalsOn().filter(x => x.g === g); if (gx.some(x => !x.ids)) return 0;   // a whole-deck goal: all its reviews are in the goal
+  const gs = gx.length ? new Set(gx.flatMap(x => x.ids)) : null;
   let off = null; if (g === "atlas" || g === "imp") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); if (ATLAS_FIELDS.every(x => off.has(x))) off = null; } catch {} off = new Set([...(off || []), "flag", "fh"]); }   // 21 Dec: flags left both   // Atlas fields you've switched off don't count
-  for (const [id, r] of Object.entries(deckCards(g))) if (!(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
+  for (const [id, r] of Object.entries(deckCards(g))) if (!gs?.has(id) && !(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
   return n;
 }
 function homeDecks(g) {   // pinned decks, or (until you pin some) the decks you've started, biggest first
@@ -13038,6 +13061,7 @@ Object.assign(ACT, {
   gxClose: () => gxSelect(null),
   gxPqCat: c => { openPQ().then(() => pqStart("endless", c)); },
   gxDue: () => { GXDUE = !GXDUE; gxTodayUp(); },
+  gxReview: () => { GXDUE = true; gxTodayUp(); document.querySelector(".gx-today")?.scrollIntoView({block: "nearest", behavior: "smooth"}); },
   gxPqRev: () => { openPQ().then(() => pqStart("review", pubDue("pub") ? "pub" : "jep")); },
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && HOMEOPEN && GX.sel && !document.querySelector("#deckdd:not([hidden])")) { gxSelect(null); e.stopImmediatePropagation(); } }, true);
