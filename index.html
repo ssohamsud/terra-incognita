@@ -1546,6 +1546,31 @@ button.gpc{cursor:pointer}button.gpc:hover{border-color:color-mix(in srgb,var(--
 .oidcard.ok .oidsvg{fill:#3fcf8e}.oidcard.no .oidsvg{fill:var(--err,#e5534b)}
 .oidans{text-align:center;margin:4px 0 10px}.oidans b{display:block;font:800 26px var(--serif)}.oidans span{color:var(--mut);font-size:13px}
 .oidcard .type{width:100%;text-align:center}
+/* Grand Path quizzes (25 Dec) */
+body.qz #pane .spdrow,body.qz #pane .atlstrip,body.qz #pane .undob,body.qz #pane .row:has(>.counts),body.qz .gpdone.qzend~.qcard{display:none}
+.qzhd{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 14px;align-items:center;margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.qzhd .qzt b{display:block;font-size:14px}.qzn{text-align:center;line-height:1}.qzn b{font-size:18px;display:block}.qzn small{font-size:10px;color:var(--mut)}.qzn.ok b{color:#3fcf8e}
+.qzbar{grid-column:1/-1;height:4px;border-radius:3px;background:var(--line);overflow:hidden}.qzbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qznext{display:flex;justify-content:center}.qznext button{min-width:180px}.qznext button.ok{border-color:#3fcf8e;color:color-mix(in srgb,#3fcf8e var(--cmix),var(--ink))}
+.qzres{text-align:center}.qzres h3{margin:4px 0 8px}.qzscore{position:relative;width:110px;height:110px;margin:6px auto}.qzscore svg{width:100%;height:100%;transform:rotate(-90deg)}
+.qzscore circle{fill:none;stroke-width:8}.qzscore .b{stroke:var(--line)}.qzscore .f{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray 1s}.qzscore .f.gold{stroke:#f5c542}.qzscore .f.silver{stroke:#c8d0dc}.qzscore .f.bronze{stroke:#d08a4f}
+.qzscore b{position:absolute;inset:0;display:grid;place-items:center;font:800 26px var(--serif)}.qzsub{font-weight:600;margin-bottom:4px}
+.qzmd{padding:1px 8px;border-radius:9px;font-size:12px;font-weight:700;color:#1b1408}.qzmd.gold{background:#f5c542}.qzmd.silver{background:#c8d0dc}.qzmd.bronze{background:#d08a4f}
+.qzmiss{margin:10px 0;text-align:left}.qzmiss summary{cursor:pointer;font-weight:600}.qzmiss div{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.qzmiss span{font-size:12px;padding:2px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.qzperf{margin:10px 0;font-weight:700;color:color-mix(in srgb,#3fcf8e var(--cmix),var(--ink))}
+.gpq{grid-column:1/-1;margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.gpqhd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-end;margin-bottom:12px}.gpqhd p{max-width:560px;margin:4px 0 0}
+.gpqtabs{display:flex;flex-wrap:wrap;gap:6px}.gpqtabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer}
+.gpqtabs button.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 18%,transparent)}.gpqtabs em{font-style:normal;margin-left:6px;padding:0 6px;border-radius:8px;background:var(--lc);color:#111;font-size:11px}
+.gpqt{overflow-x:auto}.gpqt table{border-collapse:separate;border-spacing:4px;width:100%;font-size:12.5px}.gpqt th{text-align:left;font-weight:600;white-space:nowrap;padding-right:8px}.gpqt thead th{color:var(--mut);font-weight:500;text-align:center}
+.gpqt td{text-align:center;min-width:70px}.gpqt td.na{color:var(--dim)}.gpqt td.lk span{display:inline-block;color:var(--dim);font-size:11.5px}
+.qzc{width:100%;padding:6px 4px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;cursor:pointer}
+.qzc.new{border-color:var(--accent);color:var(--acct)}.qzc.gold{background:#f5c54233;border-color:#f5c542}.qzc.silver{background:#c8d0dc2a;border-color:#c8d0dc}.qzc.bronze{background:#d08a4f2e;border-color:#d08a4f}
+.qzdot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--accent)}.qzdot.gold{background:#f5c542}.qzdot.silver{background:#c8d0dc}.qzdot.bronze{background:#d08a4f}.qzdot.done{background:var(--mut)}
+.gphome{padding:4px 2px}.gphome h2{margin:2px 0 12px;font:800 26px var(--serif)}.gphl{display:grid;gap:7px;margin-bottom:14px}.gphl div{display:grid;grid-template-columns:130px 1fr 38px;gap:8px;align-items:center;font-size:12.5px}
+.gphl i{height:6px;border-radius:4px;background:var(--line);overflow:hidden}.gphl b{display:block;height:100%;background:var(--lc)}.gphl small{text-align:right;color:var(--mut)}
+.gphb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.natmore{margin-top:12px}.natmore summary{cursor:pointer;color:var(--mut);font-size:13px;padding:6px 0}.natmore summary small{margin-left:6px;color:var(--dim)}
 /* Friends */
 #frview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
 .frwrap{max-width:1180px;margin:0 auto;padding:22px}
@@ -3338,6 +3363,7 @@ function counts(focus) {
   const check = n => { const r = REC[G.answers[n].id]; if (!r || !cardOn(n)) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) { lrn++; if (gotOnce(r)) rl++; } } else if (r[0] < endDay) due++; };
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
   const gt = PATHSET ? {need: 0} : goalGate();   // 25 Dec GOALS: decks that aren't a goal are reviews only; goal decks get at least the pace's daily new cards
+  if (ATLAS0 && !PATHSET) gt.maint = true;   // 25 Dec: new Atlas cards only come through the Grand Path
   const left = PATHSET ? Math.max(0, GP_NEW - (today()[1] - PATHN0)) : gt.maint ? 0 : Math.max(0, Math.max(S.settings.goal, gt.need || 0) + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
   return {lrn, due, rl, newLeft: gt.maint ? 0 : focus === "*" || (OPPG && typeof focus === "number") ? newAvail : Math.min(left, newAvail), newAvail, maint: !!gt.maint};   // Cities: a country campaign has no daily limit   // whole deck: no daily new-card limit, keep going
@@ -3656,7 +3682,8 @@ const ATL_PARTS = [
   {id: "facts", name: "Country facts", f: ["pop", "high", "bord", "ind", "sov"], sub: "Population, highest point, borders, independence, who it belongs to", ic: '<path d="M4 20l6-12 3 6 2-3 5 9z"/><circle cx="17" cy="6" r="2"/>'},
   {id: "names", name: "Names through time", f: ["oldn", "ren"], sub: "Old country names, renamed cities", ic: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'},
 ];
-const atlPart = () => (typeof ATLAS0 !== "undefined" && ATLAS0 && ATL_PARTS.find(p => p.id === S?.settings?.atlPart)) || null;
+const ATL_ARCH = true;   // 25 Dec: Atlas parts archived (the Grand Path replaced them)
+const atlPart = () => (typeof ATLAS0 !== "undefined" && ATLAS0 && !ATL_ARCH && ATL_PARTS.find(p => p.id === S?.settings?.atlPart)) || null;
 const atlOff = () => { if (PATHF) return new Set([...(G?.fields || []).filter(f => !PATHF.includes(f)), ...FLAG_OUT]); const pt = atlPart(); if (pt) return new Set([...(G?.fields || []).filter(f => !pt.f.includes(f)), ...FLAG_OUT]); const o = new Set([...(S.settings?.atlOff || []), ...FLAG_OUT]); if (G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(FLAG_OUT); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
 const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !PATHSET && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
 const LG_ONE = new Set(["udhr", "num", "see"]);   // 22 Dec: "name the language / script" cards always come alone (the page heading would give it away)
@@ -4560,7 +4587,7 @@ function atlRender() {
         <div class="mut tiny">${atlMapF(pg) === f ? (matchMedia("(pointer: coarse)").matches ? "Tap the country it is today. Zoom in with two fingers for small ones." : "Click the country it is today, then Enter.") : f === "ren" ? "Type today's name of each city. Enter moves on." : f === "rlg" ? "Type the language spoken in each region. Enter moves on." : a.L ? "Enter after each one; Enter on an empty box checks. Careful: one that isn't right and the card is marked wrong." : f === "loc" ? matchMedia("(pointer: coarse)").matches ? "Tap the map. Zoom in with two fingers for small islands." : "Click the map, then Enter." : ""}</div>`
       : s.speed ? `${lingFamNote((f === "fam" || LG_F.has(f)) && nt)}<div class="btns"><button class="btn" data-do="atlStamp">Next <kbd>↵</kbd></button>${nt.lang || nt.script ? "" : `<button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button>`}</div>${res === 1 ? `<div class="mut tiny">Right · next one coming</div>` : `<div class="mut tiny">${res > 0 ? "Partly right" : "Missed"}: it comes back in a few cards. Click the mark to change it.</div>`}`
       : `${lingFamNote((f === "fam" || LG_F.has(f)) && nt)}${atlGradeBar(pg)}<div class="btns">${nt.lang || nt.script ? "" : `<button class="btn sec" data-do="openDossier" data-arg="${pg.k}">See the passport</button>`}<button class="btn sec" data-do="endStudy">End session</button></div>${fsNote(nt, 1)}
-        <div class="mut tiny">${res === 1 ? "" : res > 0 ? "Partly right: it comes back a bit sooner. " : "It comes back in a moment. "}Click the mark to change it.</div>
+        <div class="mut tiny">${res === 1 || QZ() ? "" : res > 0 ? "Partly right: it comes back a bit sooner. " : "It comes back in a moment. "}Click the mark to change it.</div>
         <div class="notehd"><span>Your note on ${esc(nt.n)}</span></div>${noteBox(G.answers[nt.f.loc ?? nt.f[f]].id, nt.c, "Anything that helps you remember this place (saved automatically)")}`}</div>`;
     $("#pane").innerHTML = h; if (!pg.checked) atlWirePage(); else $("#pane").focus({preventScroll: true});
     return;
@@ -4673,7 +4700,7 @@ const OID_ALIAS = {us: ["usa", "america", "unitedstates", "us"], gb: ["uk", "bri
   ba: ["bosnia", "bih"], nl: ["holland", "netherlands"], ru: ["russia"], va2: [], fm: ["micronesia"], cv: ["capeverde", "caboverde"], ps: ["palestine"], tw: ["taiwan"], bs: ["bahamas"], gm: ["gambia"],
   st: ["saotome", "saotomeandprincipe"], vc: ["stvincent", "saintvincent"], kn: ["stkitts", "saintkitts"], lc: ["stlucia", "saintlucia"], tt: ["trinidad"], ag: ["antigua"], pg: ["png"], sb: ["solomons", "solomonislands"]};
 const oidFold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^the\s+/, "").replace(/\bsaint\b/g, "st").replace(/&/g, "and").replace(/[^a-z]/g, "");
-function oidOn(a) { return ATLAS0 && (a.f === "loc" || a.f === "out") && !G.nations[a.k].fs && (PATHF ? PATHF.includes("out") || PATHF.includes("loc") : atlPart()?.id === "geo"); }
+function oidOn(a) { return ATLAS0 && (a.f === "loc" || a.f === "out") && !G.nations[a.k].fs; }
 function oidMatch(raw, k) {
   const t = oidFold(raw); if (!t) return false;
   const nt = G.nations[k], forms = new Set([oidFold(nt.n), ...(OID_ALIAS[nt.code] || [])]);
@@ -4723,6 +4750,7 @@ function oidClick(n, e) {
 function oidAuto() { const o = study.oid; if (o.res && typeof speedOn === "function" && speedOn() && [G.nations[o.k].f.loc, G.nations[o.k].f.out].some(i => i != null && REC[G.answers[i].id])) setTimeout(() => { if (study?.oid === o) oidGrade(3); }, 800); }
 function oidGrade(g) {
   const s = study, o = s?.oid; if (!o || o.res == null) return; g = +g;
+  if (QZ()) { const n = o.n; s.oid = null; return gpQuizRec(o.res === 1, n); }
   const nt = G.nations[o.k], now = Date.now(), end = dayStart(1);
   for (const f of ["loc", "out"]) { const n = nt.f[f]; if (n == null || !cardOn(n)) continue; const a = G.answers[n], r = REC[a.id];
     const up = !r || (r[5] < 0 ? r[0] < end : r[0] <= now + 20 * MIN) || f === G.answers[o.n].f; if (!up && o.res) continue;   // not due + right: leave it alone
@@ -4889,6 +4917,7 @@ function atlGradeBar(pg) {
 function atlStamp(choice) {
   choice = choice == null || choice === "" ? null : +choice;
   const s = study, pg = s?.pg; if (!pg?.checked) return;
+  if (QZ()) { const ok = [...pg.blank].every(f => (pg.over[f] ?? pg.res[f]) === 1), n = s.n; s.pg = null; return gpQuizRec(ok, n); }
   const nt = G.nations[pg.k], due = atlDueSet(pg);
   const D = s.drill;
   for (const f of pg.fields.filter(x => pg.blank.has(x))) {
@@ -5669,7 +5698,7 @@ function renderStudyHome() {
   if (LINGG) return lingHome(), gpre();
   if (LGVG) return lgvHome(), gpre();
   if (OPPG) return oppHome(), gpre();
-  if (ATLAS0) return atlHome(), gpre();
+  if (ATLAS0) return gpHome(), gpre();   // 25 Dec: the old Atlas home (parts, passport mode) is archived; atlHome() kept
   const focus = S.settings.focus ?? null, c = counts(focus);
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
@@ -5755,6 +5784,7 @@ function undoGrade() {
   showStudy(u.n); reveal(u.raw);   // back on that card, answer showing, ready to grade again
 }
 function nextStudy() {
+  if (QZ()) return gpQuizNext();
   if (ATLG && study.drill) return atlDrillNext();
   if (ATLG && study.speed) return atlSpeedNext();
   let n = nextCard(study.focus, study.reviewsOnly);
@@ -5802,7 +5832,8 @@ let KBTYPED = false;   // phones: the keyboard only opens by itself once you've 
 document.addEventListener("input", e => { if (e.target.closest?.("#pane") && e.target.matches("#ans,.atlin,.fhin")) KBTYPED = true; });
 document.addEventListener("click", e => { if (e.target.id === "show" && !$("#ans")?.value.trim()) KBTYPED = false; }, true);
 const autoKb = () => KBTYPED || !matchMedia("(pointer: coarse)").matches;
-function renderStudy() {
+function renderStudy() { renderStudy0(); gpQuizDeco(); }
+function renderStudy0() {
   const s = study;
   if (ATLG && s.hq && s.n != null) return fhRender();
   if (ATLG && s.oid && s.n != null) return oidRender();
@@ -5865,6 +5896,7 @@ var UNDO = [];
 function grade(g) {
   const s = study; if (!s || !s.shown || s.oid || (ATLG && (s.pg || s.hq))) return;
   clearTimeout(s.autoT); s.auto = false;
+  if (QZ()) return gpQuizRec(OPPG ? (s.og || 0) >= 3 : s.typed === true, s.n);
   const n = s.n, a = G.answers[n], wasNew = !REC[a.id], d0 = dayKey();
   UNDO.push({n, id: a.id, c: a.c, g, rec: REC[a.id] ? [...REC[a.id]] : undefined, st: st[n], day: d0, row: LOG.days[d0] ? [...LOG.days[d0]] : undefined,
     known: LOG.known[a.id], done: s.done, raw: s.raw || ""}); if (UNDO.length > 20) UNDO.shift();
@@ -8556,7 +8588,7 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 /* ================================================================== Library (sections and decks) + profile board */
 const SECTIONS = [
   {id: "geo", name: "Geography", col: "#4f9de8", blurb: "Nations: every country, region and city. Natural World: the land and water itself", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
-    {g: "world", grp: "nat", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", grp: "nat", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", grp: "nat", name: "Atlas", lat: "Atlas Incognitus", sub: "Six parts (capitals, currencies, shapes, codes, country facts, names through time) + Passport mode to practise everything together"}, {g: "cur", grp: "nat", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
+    {g: "world", grp: "nat", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", grp: "nat", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", grp: "nat", name: "The Grand Path", lat: "Atlas Incognitus", sub: "Every country and territory, layer by layer"}, {g: "cur", grp: "nat", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
     {g: "cap", grp: "nat", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "imp", grp: "nat", name: "Former states", lat: "Imperia Incognita", sub: "281 empires and kingdoms of the past, told as stories on a timeline"}, {g: "flag", grp: "nat", name: "Flags", lat: "Vexilla Incognita", sub: "Countries, regions, cities, older flags, former countries, organisations"}, 
     {g: "city", grp: "nat", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", grp: "earth", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
     {g: "sea", grp: "earth", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", grp: "earth", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
@@ -8636,7 +8668,7 @@ function geoLibHTML(ready) {
     return `<div class="geogrp ${id}"><div class="geogh"><h3>${nm}</h3><p class="mut tiny">${blurb}</p></div>
       ${id === "nat" ? `<button class="gphero" data-do="openPath"><div class="gphv"><svg viewBox="0 0 120 60"><path d="M6 50 C 30 50, 26 12, 52 14 S 84 46, 112 10" class="t"/>${[6, 34, 60, 86, 112].map((x, i) => `<circle cx="${x}" cy="${[50, 26, 22, 34, 10][i]}" r="4.5" style="fill:${GP_COL[i]}"/>`).join("")}</svg></div>
         <div><div class="kick">Start here</div><b>The Grand Path</b><small>Five layers, the whole world at each one: recognise every place, then essentials, then facts and subdivisions, then cities, then history.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
-      <div class="libgrid">${ds.map(libTile).join("")}</div></div>`; }).join("");
+      ${id === "nat" ? `<details class="natmore"><summary>Practise one deck on its own <small>${ds.filter(d => d.g !== "atlas").length} decks</small></summary><div class="libgrid">${ds.filter(d => d.g !== "atlas").map(libTile).join("")}</div></details>` : `<div class="libgrid">${ds.map(libTile).join("")}</div>`}</div>`; }).join("");
 }
 /* ================================================================== MAPPA INCOGNITA (22 Dec): the fog-of-war progress map + a summary of everything.
    game/fog.json (jarvis/geo/fog/build_fog.py): every map card's position {d: {deck: {i: ids, p: [x, y, r, ...]}}}, country shapes s [[iso, d]], names n, continents c.
@@ -9444,7 +9476,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798164130";
+const SITE_BUILD = "1798164461";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10426,7 +10458,7 @@ async function gpLoad() {
   if (!GPF) { try { GPF = await (await fetch("fog.json")).json(); } catch { GPF = {s: [], b: {}}; } }
 }
 function gpCompute() {
-  const C = {}; for (const g of GP_DECKS) C[g] = g === GAME && S ? REC : deckCards(g);
+  const C = {}; for (const g of GP_DECKS) C[g] = g === GAME && S ? REC : deckCards(g); GPCC = C;
   const now = Date.now(), end = dayStart(1);
   GPC = GP.places.map(p => {
     const L = p.L.map(items => { let k = 0, s = 0, t = 0, d = 0, nw = 0; items.forEach(it => { const ids = Array.isArray(it[1]) ? it[1] : [it[1]], cs = C[it[0]] || {};
@@ -10475,6 +10507,7 @@ function pathNext() {
 }
 function pathDoneHTML() {   // on the "Session complete" card while a path step runs
   if (!PATHSET || !PATH) return "";
+  if (PATH.quiz) return gpQuizEndHTML();
   const nx = PATH.steps[PATH.i + 1], c = counts(null), more = c.newAvail > 0 && c.newLeft === 0;
   return `<div class="card gpdone"><div class="kick">The Grand Path · ${esc(PATH.label)}</div>
     <b>Step ${PATH.i + 1} of ${PATH.steps.length} done: ${esc(pathStep().name)}</b>
@@ -10519,7 +10552,7 @@ function renderPath() {
   if (nx) { const [r, li] = nx, c = GPR[r][li], L = GP.layers[li];
     nextHTML = `<div class="gpnext" style="--lc:${GP_COL[li]}"><div class="gpnl"><div class="kick">Up next <span class="gpchip">Layer ${li + 1}</span></div><h3>${esc(L.name)} · ${esc(GP.regions[r].name)}</h3>
       <p>${esc(L.sub)}. ${fmt(c.el)} place${c.el === 1 ? "" : "s"} ready · ${fmt(c.todo)} card${c.todo === 1 ? "" : "s"} to learn${c.d ? ` · ${fmt(c.d)} due` : ""}</p></div>
-      <button class="btn gpgo" data-do="gpCell" data-arg="${r}:${li}">Start<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`; }
+      <button class="btn gpgo" data-do="gpCell" data-arg="${r}:${li}:s">Start<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`; }
   else nextHTML = `<div class="gpnext done"><div class="gpnl"><div class="kick">The whole path</div><h3>Every layer you can reach is learned</h3><p>Keep up your reviews. New layers open as regions reach 90%.</p></div></div>`;
   let lastCont = null;
   const rows = ord.map(r => { const rg = GP.regions[r], cn = GP.conts[rg.cont] || "Elsewhere", head = cn !== lastCont ? `<div class="gpch">${esc(cn)}</div>` : ""; lastCont = cn;
@@ -10529,7 +10562,7 @@ function renderPath() {
       if (!c.t) return `<div class="gpc none"><span>-</span></div>`;
       if (!c.open) return `<div class="gpc lock" title="Opens when ${esc(GP.layers[li - 1].name)} here reaches 90%"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>`;
       return `<button class="gpc ${isNext ? "nx" : ""} ${full ? "full" : ""}" style="--lc:${GP_COL[li]};--p:${(100 * c.pct).toFixed(1)}%" data-do="gpCell" data-arg="${r}:${li}" title="${esc(GP.layers[li].name)} · ${esc(rg.name)}: ${fmt(c.k)} / ${fmt(c.t)}${c.d ? ` · ${c.d} due` : ""}">
-        <i></i><span>${full ? `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : Math.floor(100 * c.pct) + "%"}</span>${c.d ? `<em>${c.d}</em>` : ""}</button>`; }).join("")}</div>`; }).join("");
+        <i></i><span>${full ? `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : Math.floor(100 * c.pct) + "%"}</span>${full ? (() => { const b = (shLoad().gpq || {})[`r:${r}:${li}`]; return `<u class="qzdot ${b ? gpMedal(b.b) || "done" : "new"}" title="${b ? `Quiz best ${b.b}%` : "Quiz ready"}"></u>`; })() : ""}${c.d ? `<em>${c.d}</em>` : ""}</button>`; }).join("")}</div>`; }).join("");
   $("#pathin").innerHTML = `<div class="gp ${GPSEL ? "withp" : ""}">
     <div class="gptop"><div><div class="kick">Geography · Nations</div><h1>The Grand Path</h1>
       <p class="mut">Every country and territory, layer by layer. The whole world learns to recognise before it learns capitals, and capitals before history.</p></div>
@@ -10542,6 +10575,7 @@ function renderPath() {
         ${gpMapSVG()}<div class="gptip" id="gptip" hidden></div><div class="mut tiny">A place takes a layer's colour once that whole layer is learned. Click any place for its profile.</div></div>
       <div class="gpmat"><div class="gpmhd"><span></span>${GP.layers.map((L, li) => `<span style="--lc:${GP_COL[li]}">${li + 1}<small>${esc(L.name)}</small></span>`).join("")}</div>${rows}</div>
     </div>
+    ${gpQuizPanelHTML()}
     <aside class="gpprof" id="gpprof">${GPSEL ? gpProfileHTML(GPSEL) : ""}</aside></div>`;
   const m = $(".gpmap"), tip = $("#gptip");
   m.onmousemove = e => { const t = e.target.closest("[data-gc]"); if (!t) { tip.hidden = true; return; } const i = GP.places.findIndex(p => p.code === t.dataset.gc);
@@ -10576,12 +10610,133 @@ Object.assign(ACT, {
   pathMore: () => { PATHN0 = today()[1]; GCACHE.t = 0; startStudy(null); },
   pathResume: () => { if (PATHSET) { closePath(); hideOverlays(); closeHome(); startStudy(null); } else pathRun(); },
   gpCell: a => { const [r, li] = String(a).split(":").map(Number), c = GPR[r][li]; if (!c.open) return;
+    if (c.t && c.k >= c.t && !String(a).endsWith(":s")) return gpQuizStart(`r:${r}:${li}`);   // a fully learned cell = its quiz
     const pl = GP.places.map((p, i) => i).filter(i => GP.places[i].r === r && (li === 0 || GPC[i].L[li - 1].k >= GPC[i].L[li - 1].t));
     gpGo(`${GP.layers[li].name} · ${GP.regions[r].name}`, gpSteps(pl, li), {r, li}); },
   gpPlace: code => { GPSEL = code || null; renderPath(); },
   gpStudyPlace: code => { const i = GP.places.findIndex(p => p.code === code); if (i < 0) return; const li = GPC[i].reached; if (li >= GP.layers.length) return;
     gpGo(`${GP.places[i].n} · ${GP.layers[li].name}`, gpSteps([i], li), {code}); },
   gpDossier: code => { closePath(); try { const k = G.nations.findIndex(n => n.code === code); if (k >= 0) openDossier(k); } catch {} },
+});
+
+/* ---------------- GRAND PATH QUIZZES (25 Dec, Soham: "make sure there are quizzes for each stage"). A quiz = every card of one kind (all currencies, all outlines...)
+   in a scope (the world or a continent), or a whole region x layer cell. It opens once every card in it is learned. No scheduling: just a test, one question each,
+   right = moves on by itself, a miss shows the answer (and a learned card you miss becomes due now). Best % + time per quiz in the shop doc SH.gpq[key] {b, s, n, at}.
+   Runs on the path session machinery: PATH.quiz {key, right, tot, qi, miss, t0}, one step per deck, PATHSET = the step's ids (shuffled, outlines one per place). */
+const GPQ_K = {shape: "Outlines & places", flag: "Flags", cap: "Capitals", cur: "Currencies", city: "Biggest cities", pop: "Populations", high: "Highest points", bord: "Borders",
+  sov: "Who it belongs to", iso: "ISO codes", tel: "Dialling codes", ling: "Languages", world: "Subdivisions", opp: "Cities", ind: "Independence", oldn: "Old names",
+  fcap: "Former capitals", ren: "Renamed cities", flagold: "Older flags", imp: "Former states"};
+var GPK = null, GPCC = null, GPQL = null;
+const QZ = () => !!(PATHSET && PATH?.quiz);
+function gpKindOf(it, li) { const g = it[0]; if (g === "atlas") { const f = String(Array.isArray(it[1]) ? it[1][0] : it[1]).split("-").pop(); return f === "loc" || f === "out" ? "shape" : f; } if (g === "flag") return li === 0 ? "flag" : "flagold"; return g; }
+function gpKinds() {
+  if (GPK) return GPK; GPK = {};
+  GP.places.forEach((p, i) => p.L.forEach((items, li) => items.forEach(it => { const k = gpKindOf(it, li), K = GPK[k] ||= {k, li, g: it[0], P: {}}; (K.P[i] ||= []).push(...(Array.isArray(it[1]) ? it[1] : [it[1]])); })));
+  return GPK;
+}
+const gpScopeName = sc => sc === "w" ? "the world" : GP.conts[+sc.slice(1)] || "Elsewhere";
+const gpInScope = (i, sc) => sc === "w" || GP.regions[GP.places[i].r].cont === +sc.slice(1);
+function gpKStat(K, sc) { let k = 0, t = 0; for (const [i, ids] of Object.entries(K.P)) { if (!gpInScope(+i, sc)) continue; const cs = GPCC[K.g] || {}; for (const id of ids) { t++; if (gpLearned(cs[id])) k++; } } return {k, t, ready: t > 0 && k >= t}; }
+const gpQF = (g, k, li) => g === "atlas" ? (k === "shape" ? ["loc", "out"] : k ? [k] : GP_AF[li]) : g === "ling" ? ["lang"] : g === "imp" ? ["loc", "beg", "end"] : null;
+function gpShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function gpOnePerPlace(ids) {   // outlines: "Where is it" + "Outline" are one question, so keep one card per place
+  const seen = new Set(); return ids.filter(id => { const m = /^atl-(.+)-(loc|out)$/.exec(id); if (!m) return true; if (seen.has(m[1])) return false; seen.add(m[1]); return true; });
+}
+const gpMedal = p => p >= 100 ? "gold" : p >= 90 ? "silver" : p >= 75 ? "bronze" : "";
+function gpQuizStart(key) {
+  gpKinds(); const [t, a, b] = key.split(":"); let steps = [], label;
+  if (t === "k") { const K = GPK[a]; if (!K) return; const ids = []; for (const [i, xs] of Object.entries(K.P)) if (gpInScope(+i, b)) ids.push(...xs);
+    steps = [{g: K.g, name: GP_DNAME[K.g], ids: gpShuffle(gpOnePerPlace(ids)), f: gpQF(K.g, a === "shape" ? "shape" : K.g === "atlas" ? a : null)}]; label = `${GPQ_K[a] || a} of ${gpScopeName(b)}`; }
+  else { const r = +a, li = +b, by = {};
+    GP.places.forEach(p => { if (p.r !== r) return; p.L[li].forEach(it => (by[it[0]] ||= []).push(...(Array.isArray(it[1]) ? it[1] : [it[1]]))); });
+    steps = GP_DECKS.filter(g => by[g]?.length).map(g => ({g, name: GP_DNAME[g], ids: gpShuffle(gpOnePerPlace(by[g])), f: gpQF(g, null, li)})); label = `${GP.layers[li].name} · ${GP.regions[r].name}`; }
+  steps = steps.filter(s => s.ids.length); if (!steps.length) return toastF("Nothing to quiz here yet.");
+  PATH = {label, steps, i: 0, quiz: {key, right: 0, tot: 0, qi: 0, miss: [], t0: Date.now()}}; pathSave(); pathRun();
+}
+function gpQuizN() { return PATH.steps.reduce((t, s) => t + s.ids.length, 0); }
+function gpQuizNext() {
+  const q = PATH.quiz, st = pathStep(); study.pg = null; study.oid = null;
+  while (q.qi < st.ids.length) { const n = qIndex(st.ids[q.qi]); if (n == null) { q.qi++; continue; } pathSave();
+    const a = G.answers[n]; if (ATLAS0 && oidOn(a)) return oidShow(n); if (ATLG) return atlShow(n, false, {one: true}); return showStudy(n); }
+  q.qi = 0; pathSave(); showStudy(null);
+}
+function gpQName(a) { return ATLG && a.k != null ? (a.f === "loc" || a.f === "out" ? G.nations[a.k].n : `${G.nations[a.k].n}: ${a.n}`) : a.n; }
+function gpQuizRec(ok, n) {
+  const q = PATH.quiz, a = G.answers[n]; q.tot++;
+  if (ok) q.right++;
+  else { q.miss.push([GAME, a.id, gpQName(a)]); const r = REC[a.id]; if (r && r[5] < 0 && r[0] > Date.now()) { REC[a.id] = [...r]; REC[a.id][0] = Date.now(); st[n] = stateOf(REC[a.id]); markDirty("c" + a.c); } }
+  q.qi++; pathSave(); study.done++; study.shown = false;
+  document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk")); try { atlPins(null); } catch {}
+  gpQuizNext();
+}
+function gpQuizOk() { const s = study; return s.oid ? s.oid.res === 1 : s.pg ? [...s.pg.blank].every(f => (s.pg.over[f] ?? s.pg.res[f]) === 1) : OPPG ? (s.og || 0) >= 3 : s.typed === true; }
+function gpQuizGo() { const s = study; if (!s) return; if (s.oid) return oidGrade(3); if (s.pg) return atlStamp(); grade(3); }
+function gpQuizDeco() {
+  document.body.classList.toggle("qz", QZ());
+  if (!QZ() || !study || study.n == null) return;
+  const s = study, q = PATH.quiz, N = gpQuizN(), pane = $("#pane");
+  pane.insertAdjacentHTML("afterbegin", `<div class="qzhd"><div class="qzt"><span class="kick">Quiz${PATH.steps.length > 1 ? ` · part ${PATH.i + 1} of ${PATH.steps.length}` : ""}</span><b>${esc(PATH.label)}</b></div>
+    <div class="qzn"><b>${Math.min(q.tot + 1, N)}</b><small>of ${fmt(N)}</small></div><div class="qzn ok"><b>${q.right}</b><small>right</small></div><button class="lnk" data-do="pathLeave">End</button>
+    <div class="qzbar"><i style="width:${(100 * q.tot / N).toFixed(1)}%"></i></div></div>`);
+  const answered = s.oid ? s.oid.res != null : s.pg ? s.pg.checked : s.shown;
+  if (!answered) return;
+  const ok = gpQuizOk();
+  pane.querySelectorAll(".rate,.oppauto").forEach(el => { el.outerHTML = `<div class="rate qznext"><button class="${ok ? "ok" : "no"}" data-do="qzNext">${ok ? "Right · next" : "Next"}<small>Enter</small></button></div>`; });
+  const tag = q.tot + ":" + s.n;
+  if (ok && s.qzFor !== tag) { s.qzFor = tag; setTimeout(() => { if (study === s && QZ() && PATH.quiz.tot + ":" + s.n === tag) gpQuizGo(); }, 900); }
+}
+function gpQuizEndHTML() {
+  const q = PATH.quiz, nx = PATH.steps[PATH.i + 1];
+  if (nx) return `<div class="card gpdone qzend"><div class="kick">Quiz · ${esc(PATH.label)}</div><b>Part ${PATH.i + 1} of ${PATH.steps.length} done · ${q.right} of ${q.tot} right so far</b>
+    <div class="btns"><button class="btn" data-do="pathNext">Next part: ${esc(nx.name)}</button><button class="btn sec" data-do="pathLeave">Stop the quiz</button></div></div>`;
+  const pct = q.tot ? Math.round(100 * q.right / q.tot) : 0, secs = Math.round((Date.now() - q.t0) / 1000);
+  if (!q.saved) { const sh = shLoad(); sh.gpq ||= {}; const old = sh.gpq[q.key]; q.prev = old ? old.b : null;
+    if (!old || pct > old.b || (pct === old.b && secs < (old.s || 1e9))) sh.gpq[q.key] = {b: pct, s: secs, n: q.tot, at: Date.now()};
+    q.saved = 1; q.secs = secs; pathSave(); shSave(); }
+  const md = gpMedal(pct), C = 2 * Math.PI * 40, tm = q.secs >= 60 ? `${Math.floor(q.secs / 60)} min ${q.secs % 60} s` : `${q.secs} s`;
+  return `<div class="card gpdone qzend qzres"><div class="kick">Quiz complete</div><h3>${esc(PATH.label)}</h3>
+    <div class="qzscore"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" class="b"/><circle cx="48" cy="48" r="40" class="f ${md}" style="stroke-dasharray:${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${pct}%</b></div>
+    <div class="qzsub">${q.right} of ${q.tot} right · ${tm}${md ? ` · <span class="qzmd ${md}">${md[0].toUpperCase() + md.slice(1)}</span>` : ""}</div>
+    <div class="mut tiny">${q.prev == null ? "First try at this quiz." : pct > q.prev ? `New best (was ${q.prev}%).` : `Best so far: ${Math.max(q.prev, pct)}%.`}${q.miss.length ? " The ones you missed are due for review now." : ""}</div>
+    ${q.miss.length ? `<details class="qzmiss" ${q.miss.length <= 12 ? "open" : ""}><summary>${q.miss.length} missed</summary><div>${q.miss.slice(0, 80).map(m => `<span>${esc(m[2])}</span>`).join("")}${q.miss.length > 80 ? `<span class="mut">+${q.miss.length - 80} more</span>` : ""}</div></details>` : `<div class="qzperf">Every single one. Perfect.</div>`}
+    <div class="btns"><button class="btn" data-do="gpQuiz" data-arg="${q.key}">Try again</button><button class="btn sec" data-do="pathNext">Back to the path</button></div></div>`;
+}
+function gpQuizPanelHTML() {
+  const K = Object.values(gpKinds()), scopes = ["w", ...GP.conts.map((_, i) => "c" + i)], sh = shLoad().gpq || {};
+  const layers = GP.layers.map((L, li) => { const ks = K.filter(x => x.li === li); let ready = 0; ks.forEach(x => scopes.forEach(sc => { if (gpKStat(x, sc).ready) ready++; })); return {li, ks, ready}; });
+  if (GPQL == null) { const f = layers.find(x => x.ready); GPQL = f ? f.li : 0; }
+  const cur = layers[GPQL];
+  const cell = (x, sc) => { const s = gpKStat(x, sc), key = `k:${x.k}:${sc}`, b = sh[key];
+    if (!s.t) return `<td class="na">-</td>`;
+    if (!s.ready) return `<td class="lk" title="Learn every card first: ${fmt(s.k)} of ${fmt(s.t)}"><span>${Math.floor(100 * s.k / s.t)}%</span></td>`;
+    return `<td><button class="qzc ${b ? gpMedal(b.b) || "done" : "new"}" data-do="gpQuiz" data-arg="${key}" title="${esc(GPQ_K[x.k])} of ${esc(gpScopeName(sc))} · ${fmt(s.t)} questions">${b ? b.b + "%" : "Quiz"}</button></td>`; };
+  return `<div class="gpq"><div class="gpqhd"><div><div class="kick">Quizzes</div><p class="mut tiny">Each quiz opens once you've learned every card in it. It's a straight test, no scheduling: gold = 100%, silver 90%, bronze 75%.
+    Finished a whole region's layer? Click its ticked cell in the table above for that region's quiz.</p></div>
+    <div class="gpqtabs">${layers.map(x => `<button class="${x.li === GPQL ? "on" : ""}" style="--lc:${GP_COL[x.li]}" data-do="gpQL" data-arg="${x.li}">${x.li + 1} ${esc(GP.layers[x.li].name)}${x.ready ? `<em>${x.ready}</em>` : ""}</button>`).join("")}</div></div>
+    <div class="gpqt"><table><thead><tr><th></th>${scopes.map(sc => `<th>${sc === "w" ? "World" : esc(GP.conts[+sc.slice(1)])}</th>`).join("")}</tr></thead>
+    <tbody>${cur.ks.map(x => `<tr><th>${esc(GPQ_K[x.k] || x.k)}</th>${scopes.map(sc => cell(x, sc)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+function gpQuizReady() { if (!GP || !GPCC) return 0; const sh = shLoad().gpq || {}; let n = 0; const scopes = ["w", ...GP.conts.map((_, i) => "c" + i)];
+  Object.values(gpKinds()).forEach(x => scopes.forEach(sc => { if (!sh[`k:${x.k}:${sc}`] && gpKStat(x, sc).ready) n++; })); return n; }
+// ---- the Atlas deck's home is now the Grand Path (25 Dec, Soham: the old Atlas parts / passport mode archived; their code stays)
+function gpHome() {
+  const pane = $("#pane");
+  if (!GP || !GPF) { pane.innerHTML = `<div class="gpload"><i></i>Charting your path…</div>`; gpLoad().then(() => { if (!study && tab === "study") render(); }); return; }
+  gpCompute(); const W = gpWorld(), nx = gpNext(), c = counts(null), due = c.due + c.rl, qr = gpQuizReady();
+  let up = "";
+  if (nx) { const [r, li] = nx, cc = GPR[r][li]; up = `<div class="gpnext" style="--lc:${GP_COL[li]}"><div class="gpnl"><div class="kick">Up next <span class="gpchip">Layer ${li + 1}</span></div><h3>${esc(GP.layers[li].name)} · ${esc(GP.regions[r].name)}</h3>
+    <p>${fmt(cc.todo)} card${cc.todo === 1 ? "" : "s"} to learn${cc.d ? ` · ${fmt(cc.d)} due` : ""}</p></div><button class="btn gpgo" data-do="gpCell" data-arg="${r}:${li}:s">Start<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`; }
+  pane.innerHTML = `<div class="gphome"><div class="kick">Geography · Nations</div><h2>The Grand Path</h2>
+    <div class="gphl">${GP.layers.map((L, li) => `<div style="--lc:${GP_COL[li]}"><span>${li + 1} ${esc(L.name)}</span><i><b style="width:${(100 * W[li].pct).toFixed(1)}%"></b></i><small>${Math.round(100 * W[li].pct)}%</small></div>`).join("")}</div>
+    ${up}
+    <div class="gphb">${due ? `<button class="btn" data-do="gpRev">Review ${fmt(due)} due</button>` : `<span class="mut tiny">No reviews due.</span>`}
+      <button class="btn sec" data-do="openPath">Open the full path${qr ? ` · ${qr} quiz${qr === 1 ? "" : "zes"} ready` : ""}</button></div></div>`;
+}
+Object.assign(ACT, {
+  gpQuiz: async key => { await gpLoad(); gpCompute(); gpQuizStart(key); },
+  qzNext: () => gpQuizGo(),
+  gpQL: li => { GPQL = +li; renderPath(); },
+  gpRev: () => { PATH = null; pathSave(); PATHSET = null; PATHF = null; startStudy(null, true); },
 });
 
 function hideOverlays() { try { closeGoals(); } catch {} try { closePath(); } catch {}  try { closeWho(); } catch {} try { if (FOG.open) closeFog(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
