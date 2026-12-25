@@ -1546,6 +1546,8 @@ button.gpc{cursor:pointer}button.gpc:hover{border-color:color-mix(in srgb,var(--
 .oidcard.ok .oidsvg{fill:#3fcf8e}.oidcard.no .oidsvg{fill:var(--err,#e5534b)}
 .oidans{text-align:center;margin:4px 0 10px}.oidans b{display:block;font:800 26px var(--serif)}.oidans span{color:var(--mut);font-size:13px}
 .oidcard .type{width:100%;text-align:center}
+.oidsil.hl{height:120px}.oidhl{display:grid;justify-items:center;gap:4px;text-align:center}.oidhl b{font-size:15px}.oidhl span{color:var(--mut);font-size:13px}
+.oidhl i{width:16px;height:16px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 0 var(--hi);animation:oidp 1.4s infinite}@keyframes oidp{70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
 /* Grand Path quizzes (25 Dec) */
 body.qz #pane .spdrow,body.qz #pane .atlstrip,body.qz #pane .undob,body.qz #pane .row:has(>.counts),body.qz .gpdone.qzend~.qcard{display:none}
 .qzhd{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 14px;align-items:center;margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
@@ -3345,6 +3347,7 @@ function mapOrder(ci, ns) {
   return out;
 }
 function newQueue(focus) {
+  if (PATHSET && focus == null) { const out = []; for (const id of PATHSET) { const n = qIndex(id); if (n != null && !REC[id] && cardOn(n)) out.push(n); } return out; }   // 25 Dec: a Grand Path step learns exactly its cards, whatever section the deck is on (Flags only offered its current section, so steps ended at once)
   if (OPPG && (focus == null || focus === "*")) return G.answers.map((_, n) => n).filter(n => !REC[G.answers[n].id] && cardOn(n)).sort((x, y) => G.answers[y].p - G.answers[x].p || x - y);   // cities: most famous first, worldwide
   const cs = focus === "*" ? wholeOrder() : isReg(focus) ? regOrder(+focus.slice(1)) : focus != null ? [focus] : campaignOrder();
   const out = [], seen = new Set(), ul = RAGAG ? rgUnlocked() : null;
@@ -4711,19 +4714,25 @@ function oidMatch(raw, k) {
 }
 function oidShow(n) {
   const a = G.answers[n]; study.n = n; study.pg = null; study.shown = false; study.typed = null;
-  study.oid = {n, k: a.k, raw: "", res: null, how: null, picked: null};
-  document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk")); ring(null); flyTo(WORLD, 500); render();
+  study.oid = {n, k: a.k, raw: "", res: null, how: null, picked: null, hl: !atlSil(G.nations[a.k].code, "x")};
+  document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk")); ring(null);
+  const ln = G.nations[a.k].f.loc;
+  if (study.oid.hl && ln != null) {   // 25 Dec: specks with no outline (Rockall, Clipperton...) pulse on a zoomed-out map with their neighbours instead
+    EL[ln]?.forEach(x => x.classList.add("atlpk")); const v = windowFor(ln), w = Math.max(v[2], 150), h = w * v[3] / v[2];
+    const z = [v[0] + v[2] / 2 - w / 2, v[1] + v[3] / 2 - h / 2, w, h]; ring(ln, z); flyTo(z, 600);
+  } else flyTo(WORLD, 500);
+  render();
 }
 function oidRender() {
   const s = study, o = s.oid, nt = G.nations[o.k], done = o.res != null, c = counts(s.focus);
   $("#pane").innerHTML = `${typeof speedChip === "function" ? `<div class="atlstrip">${speedChip()}<span><b class="c-due">${c.due + c.rl}</b> review <b class="c-lrn">${c.lrn - c.rl}</b> learning <b class="c-new">${c.newLeft}</b> new</span><button class="lnk" data-do="endStudy">End</button></div>` : ""}
-    <div class="card oidcard ${done ? (o.res ? "ok" : "no") : ""}"><div class="kick">${PATHF ? "The Grand Path · Recognise" : "Shapes & places"} · ${esc(nt.cont || "")}</div>
-      <div class="oidsil">${atlSil(nt.code, "oidsvg") || `<div class="mut">No outline for this one: click it on the map</div>`}</div>
+    <div class="card oidcard ${done ? (o.res ? "ok" : "no") : ""}"><div class="kick">${PATHF ? "The Grand Path · Recognise" : "Recognise"}${o.hl ? "" : ` · ${esc(nt.cont || "")}`}</div>
+      <div class="oidsil ${o.hl ? "hl" : ""}">${atlSil(nt.code, "oidsvg") || `<div class="oidhl"><i></i><b>Too small for an outline</b><span>Name the place pulsing on the map</span></div>`}</div>
       ${done ? `<div class="oidans"><b>${esc(nt.n)}</b><span>${o.res ? (o.how === "map" ? "Found it on the map" : "Right") : o.picked != null ? `You clicked ${esc(G.nations[o.picked].n)}` : o.raw ? `You typed "${esc(o.raw)}"` : "Passed"}</span></div>
         ${o.res ? "" : `<div class="btns" style="justify-content:center"><button class="btn sec" data-do="oidOver">I was right</button></div>`}
         <div class="rate atlrate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === (o.res ? 3 : 1) ? "sug" : ""}" data-do="oidGrade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${g}</small></button>`).join("")}</div>
         <div class="mut tiny" style="text-align:center">Enter = ${o.res ? "Good" : "Again"}</div>`
-      : `<div class="mut" style="text-align:center;margin:4px 0 10px">Which place is this? Type it, or click it on the map.</div>
+      : `<div class="mut" style="text-align:center;margin:4px 0 10px">${o.hl ? "Which place is highlighted on the map?" : "Which place is this? Type it, or click it on the map."}</div>
         <input class="type" id="oidin" placeholder="Type the place" autocomplete="off" spellcheck="false" value="${esc(o.raw)}">
         <div class="btns" style="justify-content:center"><button class="btn" data-do="oidCheck">Check</button><button class="btn sec" data-do="oidPass">I don't know</button></div>`}
     </div>`;
@@ -4738,7 +4747,7 @@ function oidCheck() { const o = study?.oid; if (!o || o.res != null) return; if 
 function oidPass() { const o = study?.oid; if (!o || o.res != null) return; o.res = 0; o.how = "pass"; oidReveal(); render(); }
 function oidClick(n, e) {
   const o = study?.oid; if (!o) return;
-  if (o.res != null) return;
+  if (o.res != null || o.hl) return;
   let k = n != null ? G.answers[n].k : null;
   if (k == null && e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()), tol = VB.w * .025; let bd = tol, ba = Infinity;
     G.nations.forEach((nt, i) => { const b = nt.b; if (!b || nt.fs || nt.f.loc == null) return; const dx = Math.max(b[0] - q.x, 0, q.x - b[2]), dy = Math.max(b[1] - q.y, 0, q.y - b[3]), d = Math.hypot(dx, dy), ar = (b[2] - b[0]) * (b[3] - b[1]);
@@ -9476,7 +9485,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798164461";
+const SITE_BUILD = "1798165191";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
