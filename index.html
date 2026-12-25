@@ -1542,6 +1542,10 @@ button.gpc{cursor:pointer}button.gpc:hover{border-color:color-mix(in srgb,var(--
 .gphv svg{width:120px;height:60px;display:block}.gphv .t{fill:none;stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:2;stroke-dasharray:4 4}
 .gplaunch{border-color:color-mix(in srgb,#4f9de8 45%,var(--line))!important;background:color-mix(in srgb,#4f9de8 10%,transparent)!important}
 @media (max-width:980px){.gpgrid{grid-template-columns:1fr}.gplayers{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.gpwrap{padding:18px 14px 80px}.gpnext{flex-direction:column;align-items:stretch}}
+.oidcard .kick{text-align:center}.oidsil{display:grid;place-items:center;height:190px;margin:8px 0}.oidsvg{max-width:88%;max-height:180px;width:100%;height:100%;fill:var(--accent)}
+.oidcard.ok .oidsvg{fill:#3fcf8e}.oidcard.no .oidsvg{fill:var(--err,#e5534b)}
+.oidans{text-align:center;margin:4px 0 10px}.oidans b{display:block;font:800 26px var(--serif)}.oidans span{color:var(--mut);font-size:13px}
+.oidcard .type{width:100%;text-align:center}
 /* Friends */
 #frview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
 .frwrap{max-width:1180px;margin:0 auto;padding:22px}
@@ -4661,6 +4665,74 @@ function atlSugShow(inp, f) {
   el.querySelectorAll("button").forEach((b, i) => b.onmousedown = e => { e.preventDefault(); inp.value = sg[i]; inp.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", bubbles: true})); inp.focus(); });
 }
 const atlMapF = pg => pg.blank.has("loc") ? "loc" : pg.one && pg.blank.has("oldn") ? "oldn" : null;
+/* ---- OUTLINE ID (25 Dec, Soham): in the Grand Path's Recognise layer and the Atlas "Shapes & places" part, "Where is it?" + "Outline" are ONE question:
+   the outline appears (no name, no choices), type the place or click it on the map. One answer grades both cards (if they're up). study.oid {n, k, raw, res, how, picked} */
+const OID_ALIAS = {us: ["usa", "america", "unitedstates", "us"], gb: ["uk", "britain", "greatbritain", "unitedkingdom"], cd: ["drc", "drcongo", "congokinshasa", "democraticrepublicofcongo"],
+  cg: ["congo", "congobrazzaville", "republicofcongo"], ae: ["uae", "emirates"], cf: ["car"], kr: ["korea", "southkorea"], kp: ["northkorea", "dprk"], cz: ["czechia", "czechrepublic"],
+  mk: ["macedonia", "northmacedonia"], sz: ["swaziland", "eswatini"], ci: ["ivorycoast", "cotedivoire"], tl: ["easttimor", "timorleste"], mm: ["burma", "myanmar"], va: ["vatican", "vaticancity", "holysee"],
+  ba: ["bosnia", "bih"], nl: ["holland", "netherlands"], ru: ["russia"], va2: [], fm: ["micronesia"], cv: ["capeverde", "caboverde"], ps: ["palestine"], tw: ["taiwan"], bs: ["bahamas"], gm: ["gambia"],
+  st: ["saotome", "saotomeandprincipe"], vc: ["stvincent", "saintvincent"], kn: ["stkitts", "saintkitts"], lc: ["stlucia", "saintlucia"], tt: ["trinidad"], ag: ["antigua"], pg: ["png"], sb: ["solomons", "solomonislands"]};
+const oidFold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^the\s+/, "").replace(/\bsaint\b/g, "st").replace(/&/g, "and").replace(/[^a-z]/g, "");
+function oidOn(a) { return ATLAS0 && (a.f === "loc" || a.f === "out") && !G.nations[a.k].fs && (PATHF ? PATHF.includes("out") || PATHF.includes("loc") : atlPart()?.id === "geo"); }
+function oidMatch(raw, k) {
+  const t = oidFold(raw); if (!t) return false;
+  const nt = G.nations[k], forms = new Set([oidFold(nt.n), ...(OID_ALIAS[nt.code] || [])]);
+  (G.answers[nt.f.loc]?.ti || []).forEach(x => forms.add(oidFold(x[1])));
+  if (forms.has(t)) return true;
+  if (G.nations.some((o, i) => i !== k && !o.fs && oidFold(o.n) === t)) return false;   // the exact name of another place is wrong, not a typo
+  return [...forms].some(f => (f.length >= 6 && atlLev(t, f) <= 1) || (f.length >= 10 && atlLev(t, f) <= 2));
+}
+function oidShow(n) {
+  const a = G.answers[n]; study.n = n; study.pg = null; study.shown = false; study.typed = null;
+  study.oid = {n, k: a.k, raw: "", res: null, how: null, picked: null};
+  document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk")); ring(null); flyTo(WORLD, 500); render();
+}
+function oidRender() {
+  const s = study, o = s.oid, nt = G.nations[o.k], done = o.res != null, c = counts(s.focus);
+  $("#pane").innerHTML = `${typeof speedChip === "function" ? `<div class="atlstrip">${speedChip()}<span><b class="c-due">${c.due + c.rl}</b> review <b class="c-lrn">${c.lrn - c.rl}</b> learning <b class="c-new">${c.newLeft}</b> new</span><button class="lnk" data-do="endStudy">End</button></div>` : ""}
+    <div class="card oidcard ${done ? (o.res ? "ok" : "no") : ""}"><div class="kick">${PATHF ? "The Grand Path · Recognise" : "Shapes & places"} · ${esc(nt.cont || "")}</div>
+      <div class="oidsil">${atlSil(nt.code, "oidsvg") || `<div class="mut">No outline for this one: click it on the map</div>`}</div>
+      ${done ? `<div class="oidans"><b>${esc(nt.n)}</b><span>${o.res ? (o.how === "map" ? "Found it on the map" : "Right") : o.picked != null ? `You clicked ${esc(G.nations[o.picked].n)}` : o.raw ? `You typed "${esc(o.raw)}"` : "Passed"}</span></div>
+        ${o.res ? "" : `<div class="btns" style="justify-content:center"><button class="btn sec" data-do="oidOver">I was right</button></div>`}
+        <div class="rate atlrate">${[1, 2, 3, 4].map(g => `<button class="r${g} ${g === (o.res ? 3 : 1) ? "sug" : ""}" data-do="oidGrade" data-arg="${g}">${["Again", "Hard", "Good", "Easy"][g - 1]}<small>${g}</small></button>`).join("")}</div>
+        <div class="mut tiny" style="text-align:center">Enter = ${o.res ? "Good" : "Again"}</div>`
+      : `<div class="mut" style="text-align:center;margin:4px 0 10px">Which place is this? Type it, or click it on the map.</div>
+        <input class="type" id="oidin" placeholder="Type the place" autocomplete="off" spellcheck="false" value="${esc(o.raw)}">
+        <div class="btns" style="justify-content:center"><button class="btn" data-do="oidCheck">Check</button><button class="btn sec" data-do="oidPass">I don't know</button></div>`}
+    </div>`;
+  const inp = $("#oidin");
+  if (inp) { inp.oninput = e => { o.raw = e.target.value; }; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); oidCheck(); } }; if (!matchMedia("(pointer:coarse)").matches || KBTYPED) setTimeout(() => inp.focus(), 30); }
+}
+function oidReveal() {
+  const o = study.oid, n = G.nations[o.k].f.loc; if (n == null) return;
+  EL[n]?.forEach(x => x.classList.add("atlpk")); const v = windowFor(n); ring(n, v); flyTo(v, 600);
+}
+function oidCheck() { const o = study?.oid; if (!o || o.res != null) return; if (!o.raw.trim()) return oidPass(); o.res = oidMatch(o.raw, o.k) ? 1 : 0; o.how = "type"; oidReveal(); render(); oidAuto(); }
+function oidPass() { const o = study?.oid; if (!o || o.res != null) return; o.res = 0; o.how = "pass"; oidReveal(); render(); }
+function oidClick(n, e) {
+  const o = study?.oid; if (!o) return;
+  if (o.res != null) return;
+  let k = n != null ? G.answers[n].k : null;
+  if (k == null && e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()), tol = VB.w * .025; let bd = tol, ba = Infinity;
+    G.nations.forEach((nt, i) => { const b = nt.b; if (!b || nt.fs || nt.f.loc == null) return; const dx = Math.max(b[0] - q.x, 0, q.x - b[2]), dy = Math.max(b[1] - q.y, 0, q.y - b[3]), d = Math.hypot(dx, dy), ar = (b[2] - b[0]) * (b[3] - b[1]);
+      if (d < bd || (d === bd && ar < ba)) { bd = d; ba = ar; k = i; } }); }
+  if (k == null) return;
+  if (EL[G.nations[k].f.loc]?.every(x => x.classList.contains("par")) && k !== o.k) return;   // a whole-country outline behind its parts (UK around England)
+  o.picked = k; o.res = k === o.k || G.nations[k].code === G.nations[o.k].code ? 1 : 0; o.how = "map"; oidReveal(); render(); oidAuto();
+}
+function oidAuto() { const o = study.oid; if (o.res && typeof speedOn === "function" && speedOn() && [G.nations[o.k].f.loc, G.nations[o.k].f.out].some(i => i != null && REC[G.answers[i].id])) setTimeout(() => { if (study?.oid === o) oidGrade(3); }, 800); }
+function oidGrade(g) {
+  const s = study, o = s?.oid; if (!o || o.res == null) return; g = +g;
+  const nt = G.nations[o.k], now = Date.now(), end = dayStart(1);
+  for (const f of ["loc", "out"]) { const n = nt.f[f]; if (n == null || !cardOn(n)) continue; const a = G.answers[n], r = REC[a.id];
+    const up = !r || (r[5] < 0 ? r[0] < end : r[0] <= now + 20 * MIN) || f === G.answers[o.n].f; if (!up && o.res) continue;   // not due + right: leave it alone
+    const wasNew = !r, nr = schedule(r, g, now, {grad: wasNew && o.res === 1 && g >= 3}); REC[a.id] = nr; st[n] = stateOf(nr); logReview(a.id, wasNew, nr[5] < 0); s.done++; markDirty("c" + a.c); }
+  markDirty("log"); UNDO = [];
+  document.querySelectorAll("#world .atlpk").forEach(x => x.classList.remove("atlpk"));
+  s.oid = null; checkEvents(); nextStudy();
+}
+document.addEventListener("keydown", e => { const o = study?.oid; if (!o || o.res == null || e.target.tagName === "INPUT") return; if (e.key === "Enter") { e.preventDefault(); oidGrade(o.res ? 3 : 1); } else if (/^[1-4]$/.test(e.key)) oidGrade(+e.key); });
+setTimeout(() => Object.assign(ACT, {oidCheck, oidPass, oidGrade, oidOver: () => { const o = study?.oid; if (o) { o.res = 1; render(); } }}), 0);
 function atlMapClick(n, e) {
   const pg = study?.pg; if (!pg || pg.checked || !atlMapF(pg)) return;
   let k = n != null ? G.answers[n].k : null;
@@ -5477,7 +5549,7 @@ function wireMap() {
       const n = el?._n ?? el?.closest?.("[data-a]")?._n; if (n !== undefined && el.closest("#map")) return n; }
     return undefined; };
   window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
-  m.addEventListener("click", e => { if (moved) return; if (OPPG && study) { oppMapClick(e); return; } const n = e.target._n ?? e.target.closest?.("[data-a]")?._n ?? (ATLG && study?.pg ? undefined : near(e)); if (n === undefined) { if (ATLG && study?.pg) atlMapClick(null, e); return; } onRegionClick(n); });
+  m.addEventListener("click", e => { if (moved) return; if (OPPG && study) { oppMapClick(e); return; } if (ATLG && study?.oid) { oidClick(e.target._n ?? e.target.closest?.("[data-a]")?._n ?? null, e); return; } const n = e.target._n ?? e.target.closest?.("[data-a]")?._n ?? (ATLG && study?.pg ? undefined : near(e)); if (n === undefined) { if (ATLG && study?.pg) atlMapClick(null, e); return; } onRegionClick(n); });
   m.addEventListener("mousemove", e => {
     const n = e.target._n;
     if (hov !== null && hov !== n) EL[hov].forEach(p => p.classList.remove("hov"));
@@ -5691,6 +5763,7 @@ function nextStudy() {
 }
 function showStudy(n) {
   if (OPPG) return oppShow(n);
+  if (ATLAS0 && n != null && !study?.fh && !study?.drill && !study?.speed && oidOn(G.answers[n])) return oidShow(n);   // 25 Dec: outline -> type it or click the map
   if (ATLG && n != null) return study?.fh ? fhShow(n) : atlShow(n, false, REC[G.answers[n].id] ? (S.settings.atlRev === "one" ? {one: true} : {rev: true}) : {});   // learned before = a review page (or one question, by setting); new = the whole page
   st.forEach((_, i) => EL[i].forEach(e => e.setAttribute("class", baseCls(e))));
   if (n == null) { ring(null); study.n = null; render(); return; }
@@ -5732,6 +5805,7 @@ const autoKb = () => KBTYPED || !matchMedia("(pointer: coarse)").matches;
 function renderStudy() {
   const s = study;
   if (ATLG && s.hq && s.n != null) return fhRender();
+  if (ATLG && s.oid && s.n != null) return oidRender();
   if (ATLG && s.pg && s.n != null) return atlRender();
   if (OPPG && s.n != null) return oppRender();
   if (s.n == null) {
@@ -9370,7 +9444,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798162998";
+const SITE_BUILD = "1798163489";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
