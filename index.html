@@ -5863,7 +5863,7 @@ function reveal(raw) {
 // UNDO: every grade remembers what it changed, so a mis-click (Easy instead of Hard) can be taken back and re-graded. Up to 20 steps.
 var UNDO = [];
 function grade(g) {
-  const s = study; if (!s || !s.shown || (ATLG && (s.pg || s.hq))) return;
+  const s = study; if (!s || !s.shown || s.oid || (ATLG && (s.pg || s.hq))) return;
   clearTimeout(s.autoT); s.auto = false;
   const n = s.n, a = G.answers[n], wasNew = !REC[a.id], d0 = dayKey();
   UNDO.push({n, id: a.id, c: a.c, g, rec: REC[a.id] ? [...REC[a.id]] : undefined, st: st[n], day: d0, row: LOG.days[d0] ? [...LOG.days[d0]] : undefined,
@@ -5885,8 +5885,8 @@ document.addEventListener("keydown", e => {
   const inField = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
   if ((e.key === "Enter" || e.key === " ") && document.activeElement?.tagName === "BUTTON") return;   // the button's own click handles it
   if (document.activeElement?.tagName === "TEXTAREA") { if (e.key === "Escape") document.activeElement.blur(); return; }   // typing a note
-  if (study && study.n != null) {
-    if (study.shown) {
+  if (study && study.n != null && !study.oid && !study.pg) {   // 25 Dec: outline cards + passport pages have their own keys
+    if (study.shown && !inField) {   // never grade from keys typed into a box (Soham: "san" + space was accepted)
       if (e.repeat) { e.preventDefault(); return; }
       if (/^[1-4]$/.test(e.key)) { e.preventDefault(); grade(+e.key); return; }
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); grade(OPPG ? study.og || 1 : study.typed === false ? 1 : 3); return; }
@@ -9444,7 +9444,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798163489";
+const SITE_BUILD = "1798164130";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
