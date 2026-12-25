@@ -1421,6 +1421,56 @@ svg.avs,svg.art,.px8 svg,svg.au{image-rendering:pixelated}
 .emb.px8.big b{font:400 57px var(--pxfont);text-shadow:4px 4px 0 rgba(0,0,0,.55)}.lad .emb.px8 b{font-size:15px}.glrow .emb.px8 b{font-size:18px}
 .emb.px8.prism svg{animation:pxprism 3s linear infinite}@keyframes pxprism{to{filter:hue-rotate(360deg)}}
 /* the Outpost */
+/* Goals (25 Dec) */
+#goalview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg)}
+.glgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin:16px 0}
+.glcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;border-top:3px solid var(--rc,var(--line))}
+.glcard h3{margin:6px 0 10px;font-size:19px}
+.gadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:160px;border-style:dashed;cursor:pointer;color:var(--ink);font:inherit}
+.gadd:hover{border-color:var(--accent)}.gadd b{font-size:17px}.gadd small{color:var(--mut)}
+.ggt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ggrole{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.ggst{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--ink)}
+.ggst.ahead,.ggst.done{background:color-mix(in srgb,#3ccf7a 22%,transparent)}.ggst.ok{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.ggst.behind{background:color-mix(in srgb,#ffb03a 26%,transparent)}.ggst.late{background:color-mix(in srgb,var(--err,#e5534b) 26%,transparent)}
+.ggbar{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:8px 0 6px}
+.ggbar>i{display:block;height:100%;border-radius:99px;background:var(--rc,var(--accent));transition:width .6s}
+.gnums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.gnums div{text-align:center}.gnums b{display:block;font-size:20px}.gnums small{color:var(--mut);font-size:11px}
+.gform .gfl{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:12px;color:var(--mut)}
+.gform select,.gform input{font:inherit;font-size:14px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.gfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gfsum{margin:10px 0;padding:10px;border-radius:10px;background:var(--panel2);font-size:13px}
+.gfwarn{margin:8px 0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,#ffb03a 16%,transparent);font-size:12.5px}
+.gglink{border:0;background:none;color:var(--acct);font:inherit;font-weight:700;cursor:pointer;padding:0 0 0 6px;font-size:inherit;letter-spacing:0;text-transform:none}
+.ghow ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.55}.ghow li{margin:3px 0}
+.gpast{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.gpast:last-child{border:0}
+.gpast span{font-size:12px;font-weight:700}.gpast.stop span{color:var(--mut);font-weight:400}.gpast small{grid-column:1/-1;color:var(--mut);font-size:11px}
+.gx-goals .kick{display:flex;justify-content:space-between;align-items:center}
+.ggoal{display:block;width:100%;text-align:left;margin-top:8px;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rc) 30%,transparent);background:color-mix(in srgb,var(--rc) 7%,transparent);color:var(--ink);cursor:pointer;font:inherit}
+.ggoal:hover{background:color-mix(in srgb,var(--rc) 14%,transparent)}.ggoal b{display:block;font-size:13.5px;margin-top:4px}.ggoal small{color:var(--mut);font-size:11px}
+.ggoal.big b{font-size:16px}.ggoal.addm{text-align:center;border-style:dashed;--rc:var(--accent)}
+.gx-goals.empty b{display:block;margin:6px 0 4px;font-size:15px}.gx-goals.empty .btn{margin-top:8px}
+.gg-maint{margin-top:8px}.gx-sep{height:1px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin:12px 0}
+.gbanner{border-left:3px solid var(--rc,var(--accent))}.gbanner b{display:block;margin:4px 0 2px}.gbanner.maint{--rc:#ffb03a}
+.gbanner-s{margin:0 0 10px}
+.ringcard .ringrow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit;opacity:.55}
+.ringcard .ringrow.on{opacity:1;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ringrow div{flex:1;min-width:0}.ringrow b{display:flex;justify-content:space-between;font-size:13.5px}.ringrow b small{color:var(--mut);font-weight:600}.ringrow>div>small{display:block;color:var(--mut);font-size:11px;margin:2px 0 6px}
+.ringn{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+details.smore{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}details.smore summary{cursor:pointer;font-size:12.5px;color:var(--mut);font-weight:700;list-style:none}
+details.smore summary::before{content:"+ "}details.smore[open] summary::before{content:"\2212  "}
+#goalmodal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.55)}#goalmodal[hidden]{display:none}
+.gmbox{position:relative;overflow:hidden;width:min(460px,92vw);max-height:86vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.gmbox h2{margin:6px 0 8px}.gmbox .btns{justify-content:center}
+.gmau{display:inline-block;margin:6px 0 10px;padding:6px 14px;border-radius:999px;font-weight:800;font-size:18px;background:color-mix(in srgb,#ffd45a 26%,transparent)}
+.gwk{display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}.gwk b{display:block}.gwk small{color:var(--mut);font-size:12px}
+.gwkb{display:flex;gap:6px;flex:none}.gwkb .btn{padding:5px 9px;font-size:12px}
+.gmconf{position:absolute;inset:0;pointer-events:none}.gmconf i{position:absolute;top:-10px;left:var(--x);width:7px;height:12px;border-radius:2px;background:hsl(calc(var(--i)*47) 80% 60%);animation:gmfall 2.4s calc(var(--i)*.06s) ease-in forwards}
+@keyframes gmfall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gmconf{display:none}}
+.gx-tgoal{display:none;width:100%;text-align:left;margin:8px 0 2px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;--rc:var(--accent)}
+.gx-tgoal span{font-size:12.5px;font-weight:700}.gx-tgoal small{color:var(--mut);font-size:11px}.gx-tgoal .ggbar{margin:5px 0 3px;height:6px}
+@media (max-width:760px){.gx-tgoal{display:block}}.ph .gx-tgoal{display:block}
 /* Friends */
 #frview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
 .frwrap{max-width:1180px;margin:0 auto;padding:22px}
@@ -1919,7 +1969,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navGoal" data-do="openGoals" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -1952,6 +2002,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
     <div id="shopview" hidden><div class="lbin" id="shopin"></div></div>
     <div id="aboutview" hidden><div class="abin" id="aboutin"></div></div>
     <div id="frview" hidden><div class="frwrap" id="frin"></div></div>
+    <div id="goalview" hidden><div class="lbin" id="goalin"></div></div>
     <div id="lvlup" hidden></div>
     <aside>
       <div class="tabs" id="tabs">
@@ -3210,9 +3261,10 @@ function counts(focus) {
   const pool = focus != null ? grp(focus).a : null;
   const check = n => { const r = REC[G.answers[n].id]; if (!r || !cardOn(n)) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) { lrn++; if (gotOnce(r)) rl++; } } else if (r[0] < endDay) due++; };
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
-  const left = Math.max(0, S.settings.goal + (S.extra[dayKey()] || 0) - today()[1]);
+  const gt = goalGate();   // 25 Dec GOALS: decks that aren't a goal are reviews only; goal decks get at least the pace's daily new cards
+  const left = gt.maint ? 0 : Math.max(0, Math.max(S.settings.goal, gt.need || 0) + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
-  return {lrn, due, rl, newLeft: focus === "*" || (OPPG && typeof focus === "number") ? newAvail : Math.min(left, newAvail), newAvail};   // Cities: a country campaign has no daily limit   // whole deck: no daily new-card limit, keep going
+  return {lrn, due, rl, newLeft: gt.maint ? 0 : focus === "*" || (OPPG && typeof focus === "number") ? newAvail : Math.min(left, newAvail), newAvail, maint: !!gt.maint};   // Cities: a country campaign has no daily limit   // whole deck: no daily new-card limit, keep going
 }
 function nextCard(focus, reviewsOnly = false) {
   const now = Date.now(), endDay = dayStart(1);
@@ -4018,7 +4070,7 @@ const oppSpeed = () => speedOn();   // off (default): every answer waits so you 
 const playA = L => OPPG ? L.filter(n => G.answers[n].f === "n") : L;   // Recall / Locate: one entry per city
 let OPPS = {g: null, f: 1, a: null};
 const oppOn = n => { const a = G.answers[n]; if (study?.of && a.f !== study.of) return false; if (a.f === "p" && !REC[a.id] && study?.of !== "p") { const r = REC[G.answers[n - 1]?.id]; return !!r && r[5] < 0 && r[0] - r[1] * 864e5 < dayStart(0) - 6 * 36e5; } return true; };   // a new "find" card waits until its "name the dot" card graduated on an earlier day
-const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n));
+const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && ringOn(n) && goalOn(n);   // 25 Dec: flag rings + goal scope only limit NEW cards
 function oppV(n) { const V = vs(), b = n & ~1, x = V[b] || 0, y = V[b + 1] || 0; if (x >= 2 && y >= 2) return Math.min(x, y); if (x === 4 || y === 4) return 4; return x || y ? (x >= 2 || y >= 2 ? 2 : 1) : 0; }
 function oppFr(a) { const c = G.countries[a.c], fr = c.fr[a.fr] || c.fr[0]; return {x: fr[0], y: fr[1], w: fr[2], h: fr[3], lat: fr[4], k: c.k}; }
 const oppFOf = a => { const F = oppFr(a); return Math.max(.35, Math.min(3, 1.0068 * Math.cos(F.lat * Math.PI / 180) * F.k[1] / F.k[0])); };
@@ -5429,12 +5481,14 @@ function segBar(k, total) {
 }
 
 /* ---------------- study home */
+var STUDYMORE = false;
 function renderStudyHome() {
-  if (IMPG) return impHome();
-  if (LINGG) return lingHome();
-  if (LGVG) return lgvHome();
-  if (OPPG) return oppHome();
-  if (ATLAS0) return atlHome();
+  const gpre = () => { const h = goalBannerHTML(); if (h) $("#pane").insertAdjacentHTML("afterbegin", h); };   // 25 Dec: goal / reviews-only banner on every deck home
+  if (IMPG) return impHome(), gpre();
+  if (LINGG) return lingHome(), gpre();
+  if (LGVG) return lgvHome(), gpre();
+  if (OPPG) return oppHome(), gpre();
+  if (ATLAS0) return atlHome(), gpre();
   const focus = S.settings.focus ?? null, c = counts(focus);
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
@@ -5443,11 +5497,11 @@ function renderStudyHome() {
     .map(([r, ri]) => `<option value="R${ri}" ${focus === "R" + ri ? "selected" : ""}>Region: ${esc(r.name)} (${r.a.length})</option>`)).concat(G.countries.map((cc, i) => [i, cc]).sort((a, b) => a[1].name.localeCompare(b[1].name))
     .map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)} (${G.tiers[cc.tier]})</option>`))
     .concat(AROUND ? [`<option value="A" ${focus === "A" ? "selected" : ""}>${esc(AROUND.name)} (${AROUND.a.length})</option>`] : []).join("");
-  const goalDone = c.newLeft === 0 && c.newAvail > 0;
+  const goalDone = !c.maint && c.newLeft === 0 && c.newAvail > 0;
   const contDone = focus == null && c.newAvail === 0;
   const others = G.conts.map((_, k) => k).filter(k => k !== K && !contStats(k).done);
   const nextK = others[0] ?? -1;   // easiest unfinished continent next
-  $("#pane").innerHTML = `<div class="card"><div class="kick">Current ${T.cont} · ${K + 1} of ${G.conts.length}</div><h3>${esc(G.conts[K].name)}</h3>
+  $("#pane").innerHTML = `${goalBannerHTML()}${FLAGG ? ringCardHTML() : ""}<div class="card"><div class="kick">Current ${T.cont} · ${K + 1} of ${G.conts.length}</div><h3>${esc(G.conts[K].name)}</h3>
     <div class="mut tiny">${fmt(ks.known)} of ${fmt(ks.total)} ${T.items} claimed · ${contCountries(K).filter(i => countryStats(G.countries[i]).done).length} of ${contCountries(K).length} ${T.ctries} conquered</div>
     <div style="margin-top:10px">${segBar(ks.k, ks.total)}</div>
     ${contDone && nextK >= 0 ? `<div class="mut" style="margin-top:10px">You've started every ${T.item} in ${esc(G.conts[K].name)}. Keep up the reviews, try the ${T.cont} Recall, then move on.</div><div class="btns"><button class="btn" data-do="setCont" data-arg="${nextK}">Move on to ${esc(G.conts[nextK].name)}</button><button class="btn sec" data-do="startRecallCont" data-arg="${K}">${esc(G.conts[K].name)} Recall</button></div>` : ""}
@@ -5459,11 +5513,13 @@ function renderStudyHome() {
       return `<button class="rllaunch start" data-do="rgOpenLesson" data-arg="${nx.id}"><span class="rlli">${i + 1}</span><div><b>${i ? "Next lesson" : "Start here"}: ${esc(nx.title)}</b><small>${p.done.length} of ${RG_LESSONS.length} lessons · new ragas unlock as you go</small><i class="gx-pb"><i style="width:${100 * p.done.length / RG_LESSONS.length}%"></i></i></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })() : ""}
     ${RAGAG ? `<button class="rllaunch" data-do="openRL"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>Explore, compare, the raga clock, build a raga by ear</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
     ${ATLG ? atlBookBtn() : ""}
-    ${focus !== "*" ? (() => { const w = counts("*"), left = w.newAvail + w.lrn + w.due; return `<div class="btns"><button class="btn sec wide" id="allgo" ${left ? "" : "disabled style='opacity:.5'"} title="Every card in this deck in one go: reviews first, then every new card, no daily limit">${left ? `Study the whole deck (${fmt(left)} left)` : "Whole deck done"}</button></div>`; })() : ""}
     ${(() => { const c0 = counts(null), r = c0.due + c0.rl; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
+    <details class="smore" ${STUDYMORE ? "open" : ""}><summary>More ways to study</summary>
+    ${focus !== "*" ? (() => { const w = counts("*"), left = w.newAvail + w.lrn + w.due; return `<div class="btns"><button class="btn sec wide" id="allgo" ${left ? "" : "disabled style='opacity:.5'"} title="Every card in this deck in one go: reviews first, then every new card, no daily limit">${left ? `Study the whole deck (${fmt(left)} left)` : "Whole deck done"}</button></div>`; })() : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
     ${GAME === "world" ? `<div class="setting"><span class="mut">New cards</span><select id="newOrd"><option value="map"${S.settings.newOrd !== "fame" ? " selected" : ""}>In map order (neighbour by neighbour)</option><option value="fame"${S.settings.newOrd === "fame" ? " selected" : ""}>Best-known first</option></select></div>` : ""}
+    </details>
     <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : ATLG ? "One passport page per place (333 countries, territories, disputed areas, remote islands and Antarctic claims). You fill in the whole page at once: click it on the map, pick its flag and outline, type the rest. Each field is remembered on its own, so a page comes back when any of its fields is due. Switch off any category you don't want right now" : OUTG ? "A country or territory appears as a silhouette, drawn to its own shape with the width in km. Type its name; the map shows it once you answer" : NBAG ? "A logo, a portrait or a question about the NBA. Type the team or the player; their arena lights up on the map once you answer" : TELG ? "An international dialling code appears with its continent (+44, +1 876...). Type the country; the map shows it once you answer" : ISOG ? "A 3-letter ISO country code appears, with its 2-letter code and continent. Type the country; the map shows it once you answer" : SEAG ? "A sea, gulf, strait or lake lights up on the map. Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the map (mountain regions drawn in shaded relief), with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
@@ -5471,6 +5527,7 @@ function renderStudyHome() {
     <div class="btns"><button class="btn sec" data-do="selectCountry" data-arg="${nxt}">View</button><button class="btn sec" data-do="${IDENTG ? "startIdent" : "startRecall"}" data-arg="${nxt}">${IDENTG ? "Identify" : "Recall"}</button><button class="btn sec" data-do="startLocate" data-arg="${nxt}">Locate</button></div></div>`; })() : ""}`;
   $("#go").onclick = () => startStudy(focus);
   $("#revgo").onclick = () => startStudy(null, true);
+  { const sm = document.querySelector("details.smore"); if (sm) sm.ontoggle = () => { STUDYMORE = sm.open; }; }
   if ($("#allgo")) $("#allgo").onclick = () => { S.settings.focus = "*"; markDirty("profile"); startStudy("*"); };
   $("#contpick").onchange = e => ACT.setCont(e.target.value);
   if ($("#newOrd")) $("#newOrd").onchange = e => { S.settings.newOrd = e.target.value; markDirty("profile"); render(); };
@@ -9193,7 +9250,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798115794";
+const SITE_BUILD = "1798160447";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -9897,7 +9954,254 @@ Object.assign(ACT, {
 });
 setInterval(() => { if (frOn() && document.visibilityState === "visible") frLoad(); }, 30000);
 
-function hideOverlays() { try { closeWho(); } catch {} try { if (FOG.open) closeFog(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
+/* ================================================================== GOALS (25 Dec 2026)
+   One MAIN goal, up to two SIDE goals; every other deck is reviews only ("maintenance") while any goal is active.
+   Saved inside the shop doc (SH.goals, synced like the Outpost): {list: [goal], chk: last weekly check (ms)}.
+   goal = {id, g deck, sc scope key, sn scope name, ids [card ids] | null (null = whole deck), tgt cards to know, base known at start,
+           at start ms, due ms, role "main" | "side", st "on" | "done" | "stop", fin ms, wk known at the last weekly check, au Aurei paid}.
+   "Known" = graduated (r[5] < 0), the same rule as deckStats. Goal decks get at least the pace's daily new cards (goalGate().need). */
+var GSET = null, GCACHE = {t: 0, v: null}, GOALOPEN = false, GFORM = null, GWEEK = false;
+const DAYMS = 86400000;
+function goalsAll() { const sh = shLoad(); sh.goals ||= {list: [], chk: 0}; sh.goals.list ||= []; return sh.goals; }
+function goalsOn() { return goalsAll().list.filter(x => x.st === "on"); }
+function deckName(g) { return SECTIONS_ALL.flatMap(x => x.decks).find(d => d.g === g)?.name || g; }
+function goalLabel(x) { return x.ids ? `${deckName(x.g)} · ${x.sn}` : deckName(x.g); }
+function goalProg(x) {
+  const cards = x.g === GAME && S ? REC : deckCards(x.g);
+  let k = 0, tot;
+  if (x.ids) { for (const id of x.ids) { const r = cards[id]; if (r && r[5] < 0) k++; } tot = x.ids.length; }
+  else { for (const r of Object.values(cards)) if (r && r[5] < 0) k++; tot = DECK_N[x.g] || k; }
+  return {k: Math.min(k, tot), tot};
+}
+function goalPace(x) {
+  const now = Date.now(), {k, tot} = goalProg(x), tgt = Math.min(x.tgt, tot), left = Math.max(0, tgt - k);
+  const days = Math.max(1, Math.ceil((x.due - now) / DAYMS)), span = Math.max(1, x.due - x.at);
+  const exp = x.base + (tgt - x.base) * Math.min(1, Math.max(0, (now - x.at) / span));
+  return {k, tot, tgt, left, days, need: Math.ceil(left / days), diff: Math.round(k - exp), pct: tgt ? k / tgt : 0, late: now > x.due && left > 0};
+}
+function goalStatus(p) {
+  if (!p.left) return ["done", "Finished"];
+  if (p.late) return ["late", "Past the date"];
+  if (p.diff >= Math.max(3, p.tgt * .04)) return ["ahead", `Ahead by ${fmt(p.diff)}`];
+  if (p.diff > -Math.max(3, p.tgt * .02)) return ["ok", "On track"];
+  return ["behind", `Behind by ${fmt(-p.diff)}`];
+}
+// what the open deck is allowed today
+function goalFree() { try { return localStorage.getItem("terra-goal-free") === dayKey() + "|" + GAME; } catch { return false; } }
+function goalGate() {
+  if (Date.now() - GCACHE.t < 1500 && GCACHE.v) return GCACHE.v;
+  let v = {};
+  const on = goalsOn();
+  if (on.length) {
+    const mine = on.filter(x => x.g === GAME);
+    if (!mine.length) v = {maint: !goalFree()};
+    else {
+      let need = 0; try { need = Math.max(...mine.map(x => goalPace(x).need)); } catch {}
+      v = {need, mine};
+    }
+  }
+  GCACHE = {t: Date.now(), v};
+  return v;
+}
+function goalRefresh() {   // recompute the "new cards only from the goal's scope" set for the open deck
+  GCACHE.t = 0;
+  const mine = goalsOn().filter(x => x.g === GAME);
+  GSET = mine.length && mine.every(x => x.ids) ? new Set(mine.flatMap(x => x.ids)) : null;
+}
+const goalOn = n => !GSET || GSET.has(G.answers[n].id) || !!REC[G.answers[n].id];
+// FLAG RINGS: new flags only from the chosen ring (1 Core, 2 + Famous, 3 everything); started cards always review
+const flagRing = () => (S && S.settings && S.settings.ring) || 2;
+const ringOn = n => !FLAGG || !(G.answers[n].ring > flagRing()) || !!REC[G.answers[n].id];
+function ringStats() {
+  const o = [1, 2, 3].map(() => ({k: 0, t: 0}));
+  G.answers.forEach(a => { if (!a.ring) return; const s = o[a.ring - 1]; s.t++; const r = REC[a.id]; if (r && r[5] < 0) s.k++; });
+  return o;
+}
+function ringCardHTML() {
+  const rs = ringStats(), R = flagRing(), nm = G.rings || ["Core", "Famous", "Deep"];
+  const sub = ["Countries and the main territories", "US states, Canadian provinces, German states, the big cities, famous former countries", "Municipalities, small cities, older flags: only if one grabs you"];
+  return `<div class="card ringcard"><div class="kick">What to learn</div>
+    ${rs.map((s, i) => `<button class="ringrow ${i < R ? "on" : ""}" data-do="setRing" data-arg="${i + 1}" title="Learn new flags up to here">
+      <span class="ringn">${i + 1}</span><div><b>${esc(nm[i])} <small>${fmt(s.k)} / ${fmt(s.t)}</small></b><small>${sub[i]}</small><i class="gx-pb"><i style="width:${s.t ? 100 * s.k / s.t : 0}%"></i></i></div></button>`).join("")}
+    <div class="mut tiny" style="margin-top:6px">New flags come from the lit rings only (now: ${R === 1 ? "Core" : R === 2 ? "Core + Famous" : "everything"}). Tap a ring to change. Flags you've started always come back for review.</div></div>`;
+}
+
+// ------------------------------------------------------------------ the home card
+function goalHomeHTML() {
+  const on = goalsOn(), main = on.find(x => x.role === "main"), sides = on.filter(x => x.role !== "main");
+  if (!on.length) return `<div class="gx-goals empty"><div class="kick">Goals</div><b>Pick what you're working on</b>
+    <p class="mut tiny">One main goal, up to two side goals. Every other deck goes reviews only, so you stop hopping around.</p>
+    <button class="btn wide" data-do="openGoals" data-arg="new">Set your first goal</button>
+    <button class="gxc-more" data-do="openLib">Or browse all decks</button></div>`;
+  const row = (x, big) => { const p = goalPace(x), [cls, txt] = goalStatus(p), col = DECKCOL[x.g] || "var(--accent)";
+    return `<button class="ggoal ${big ? "big" : ""}" data-do="goalGo" data-arg="${x.id}" style="--rc:${col}">
+      <div class="ggt"><span class="ggrole">${x.role === "main" ? "Main goal" : "Side goal"}</span><span class="ggst ${cls}">${txt}</span></div>
+      <b>${esc(goalLabel(x))}</b>
+      <i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i>
+      <small>${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.left ? `${p.days} day${p.days > 1 ? "s" : ""} left · about ${fmt(p.need)} new a day` : "done"}</small></button>`; };
+  return `<div class="gx-goals"><div class="kick">Goals <button class="gglink" data-do="openGoals">Edit</button></div>
+    ${main ? row(main, true) : `<button class="ggoal big addm" data-do="openGoals" data-arg="new">+ Set a main goal</button>`}
+    ${sides.map(x => row(x, false)).join("")}
+    <div class="mut tiny gg-maint">Everything else: reviews only.</div>
+    <button class="gxc-more" data-do="openLib">All decks</button></div>`;
+}
+
+// ------------------------------------------------------------------ the goals screen
+function openGoals(arg) {
+  if (play || study) return;
+  hideOverlays(); GOALOPEN = true;
+  if (arg === "new") GFORM = goalNewForm();
+  $("#goalview").hidden = false; renderGoals();
+}
+function closeGoals() { if (!GOALOPEN) return; GOALOPEN = false; GFORM = null; const v = $("#goalview"); if (v) v.hidden = true; if (typeof HOMEOPEN !== "undefined" && HOMEOPEN) renderHome(); }
+function goalNewForm() {
+  const on = goalsOn(), started = homeDecks(globalStats()).map(d => d.g);
+  const g = on.some(x => x.g === GAME) ? (started.find(x => !on.some(y => y.g === x)) || GAME) : GAME;
+  return {g, sc: "all", role: on.some(x => x.role === "main") ? "side" : "main", scopes: null, tgt: null, due: null};
+}
+const DECK_JSON = g => ({world: "game.json", tube: "tube.json", elem: "elements.json", cur: "currency.json", cap: "capitals.json", flag: "flags.json", city: "cities.json", riv: "rivers.json", mtn: "mountains.json", pop: "populations.json", astra: "astra.json", pres: "presidents.json", apt: "airportq.json", ukpm: "ukpm.json", sci: "scientists.json", lm: "landmarks.json", ev: "events.json", sp: "space.json", raga: "ragas.json", bone: "bones.json", mus: "muscles.json", sea: "seas.json", iso: "isocodes.json", tel: "phone.json", out: "outlines.json", atlas: "atlas.json", imp: "imperia.json", ling: "linguae.json", say: "verba.json", voc: "voces.json", abc: "litterae.json", nba: "nba.json", opp: "oppida.json", rail: "rail.json"})[g];
+const GSCOPE = {};   // deck -> [{key, name, ids}]
+async function goalScopes(g) {
+  if (GSCOPE[g]) return GSCOPE[g];
+  let J = g === GAME ? G : null;
+  if (!J) { try { J = await (await fetch(DECK_JSON(g))).json(); } catch { return GSCOPE[g] = []; } }
+  const vis = J.answers.map((a, n) => [a, n]).filter(([a]) => !a.x), out = [];
+  if (J.rings) [1, 2].forEach(r => out.push({key: "ring" + r, name: r === 1 ? "Core flags" : "Core + Famous flags", ids: vis.filter(([a]) => a.ring && a.ring <= r).map(([a]) => a.id)}));
+  (J.conts || []).forEach((c, k) => { const set = new Set(); J.countries.forEach(cc => { if (cc.cont === k) cc.a.forEach(n => set.add(n)); });
+    const ids = vis.filter(([a, n]) => set.has(n)).map(([a]) => a.id); if (ids.length && ids.length < vis.length) out.push({key: "s" + k, name: c.name, ids}); });
+  return GSCOPE[g] = out;
+}
+function goalFormNums(F) {   // total + known + a suggested date for the form's deck/scope
+  const sc = F.sc !== "all" && (F.scopes || []).find(s => s.key === F.sc);
+  const x = {g: F.g, ids: sc ? sc.ids : null};
+  const {k, tot} = goalProg(x), rate = F.role === "main" ? 40 : 15, left = Math.max(0, (F.tgt ?? tot) - k);
+  const days = Math.max(7, Math.ceil(left / rate));
+  return {sc, k, tot, left, sugg: dayStart(days) - 1};
+}
+function renderGoals() {
+  const A = goalsAll(), on = goalsOn(), past = A.list.filter(x => x.st !== "on").sort((a, b) => (b.fin || 0) - (a.fin || 0));
+  const card = x => { const p = goalPace(x), [cls, txt] = goalStatus(p), col = DECKCOL[x.g] || "var(--accent)";
+    return `<div class="glcard" style="--rc:${col}"><div class="ggt"><span class="ggrole">${x.role === "main" ? "Main goal" : "Side goal"}</span><span class="ggst ${cls}">${txt}</span></div>
+      <h3>${esc(goalLabel(x))}</h3><i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i>
+      <div class="gnums"><div><b>${fmt(p.k)}</b><small>known</small></div><div><b>${fmt(p.tgt)}</b><small>target</small></div><div><b>${p.left ? p.days : 0}</b><small>days left</small></div><div><b>${fmt(p.need)}</b><small>new a day</small></div></div>
+      <div class="mut tiny">Finish by ${new Date(x.due).toLocaleDateString(undefined, {weekday: "short", day: "numeric", month: "short"})} · started ${new Date(x.at).toLocaleDateString(undefined, {day: "numeric", month: "short"})} with ${fmt(x.base)} known</div>
+      <div class="btns"><button class="btn" data-do="goalGo" data-arg="${x.id}">Study it</button>
+        <button class="btn sec" data-do="goalExt" data-arg="${x.id}">+1 week</button>
+        ${x.role !== "main" ? `<button class="btn sec" data-do="goalMain" data-arg="${x.id}">Make main</button>` : ""}
+        <button class="btn sec" data-do="goalStop" data-arg="${x.id}">Stop</button></div></div>`; };
+  let form = "";
+  if (GFORM) {
+    const F = GFORM, decks = SECTIONS.flatMap(s => s.decks.filter(d => d.g && !ARCHIVED.has(d.g)).map(d => [s, d]));
+    const busy = new Set(on.map(x => x.g + "|" + (x.sc || "all")));
+    if (!F.scopes) goalScopes(F.g).then(s => { if (GFORM === F) { F.scopes = s; renderGoals(); } });
+    const N = goalFormNums(F), tgt = Math.min(F.tgt ?? N.tot, N.tot), due = F.due ?? N.sugg;
+    const mains = on.filter(x => x.role === "main").length, sides = on.length - mains;
+    const full = F.role === "main" ? mains >= 1 : sides >= 2;
+    form = `<div class="glcard gform"><div class="kick">New goal</div>
+      <label class="gfl">Deck<select id="gfDeck">${SECTIONS.filter(s => s.decks.some(d => d.g)).map(s => `<optgroup label="${esc(s.name)}">${decks.filter(([s2]) => s2 === s).map(([, d]) => `<option value="${d.g}" ${d.g === F.g ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <label class="gfl">Part<select id="gfScope"><option value="all">The whole deck (${fmt(DECK_N[F.g] || 0)})</option>${(F.scopes || []).map(s => `<option value="${s.key}" ${s.key === F.sc ? "selected" : ""}>${esc(s.name)} (${fmt(s.ids.length)})</option>`).join("")}${F.scopes ? "" : `<option disabled>Loading the parts…</option>`}</select></label>
+      <div class="gfrow"><label class="gfl">Cards to know<input id="gfTgt" type="number" min="${N.k + 1}" max="${N.tot}" value="${tgt}"></label>
+        <label class="gfl">Finish by<input id="gfDue" type="date" value="${new Date(due).toISOString().slice(0, 10)}"></label></div>
+      <div class="gfl">Type<div class="seg"><button class="${F.role === "main" ? "on" : ""}" data-do="gfRole" data-arg="main">Main goal</button><button class="${F.role !== "main" ? "on" : ""}" data-do="gfRole" data-arg="side">Side goal</button></div></div>
+      <div class="gfsum">You know <b>${fmt(N.k)}</b> of these ${fmt(N.tot)}. Reaching ${fmt(tgt)} by that date is about <b>${fmt(Math.ceil(Math.max(0, tgt - N.k) / Math.max(1, Math.ceil((due - Date.now()) / DAYMS))))} new cards a day</b>.</div>
+      ${busy.has(F.g + "|" + F.sc) ? `<div class="gfwarn">You already have this as a goal.</div>` : full ? `<div class="gfwarn">${F.role === "main" ? "You already have a main goal. Make this a side goal, or stop the main one first." : "You already have two side goals. Finish or stop one first."}</div>` : tgt <= N.k ? `<div class="gfwarn">You already know that many. Pick a bigger target or another part.</div>` : ""}
+      <div class="btns"><button class="btn" data-do="gfSave" ${busy.has(F.g + "|" + F.sc) || full || tgt <= N.k ? "disabled style='opacity:.5'" : ""}>Set this goal</button><button class="btn sec" data-do="gfCancel">Cancel</button></div></div>`;
+  }
+  $("#goalin").innerHTML = `<div class="lbhead"><div><div class="kick">Goals</div><h2>What you're working on</h2>
+      <div class="mut tiny" style="margin-top:4px">One main goal, up to two side goals. Decks that aren't a goal are reviews only, so nothing you've learned slips while you focus.</div></div>
+      <button class="lbx" data-do="closeGoals" aria-label="Close">&times;</button></div>
+    <div class="glgrid">${on.sort((a, b) => (a.role === "main" ? 0 : 1) - (b.role === "main" ? 0 : 1)).map(card).join("")}${form}
+      ${!GFORM && on.length < 3 ? `<button class="glcard gadd" data-do="gfNew"><b>+ New goal</b><small>${on.length ? `${3 - on.length} slot${3 - on.length > 1 ? "s" : ""} free` : "Start with your main goal"}</small></button>` : ""}</div>
+    <div class="glcard ghow"><div class="kick">How it works</div><ul>
+      <li><b>Main goal first.</b> Do your reviews, then your main goal's new cards. Side goals get new cards after that.</li>
+      <li><b>The daily number adjusts itself.</b> A goal deck always lets you learn at least the cards a day you need to finish on time.</li>
+      <li><b>Other decks: reviews only.</b> You can still learn new cards there for one day with "Learn new here today", but it's on purpose, not by habit.</li>
+      <li><b>Weekly check.</b> Once a week you'll see how each goal went and can keep going, extend it or stop it.</li>
+      <li><b>Finishing pays.</b> A finished goal earns Aurei (more for bigger goals) and goes into your trophy list below.</li></ul></div>
+    ${past.length ? `<div class="glcard"><div class="kick">Finished and stopped</div>${past.map(x => `<div class="gpast ${x.st}"><b>${esc(goalLabel(x))}</b><span>${x.st === "done" ? `Finished ${new Date(x.fin).toLocaleDateString(undefined, {day: "numeric", month: "short"})}${x.au ? ` · +${fmt(x.au)} Aurei` : ""}` : `Stopped ${new Date(x.fin || x.at).toLocaleDateString(undefined, {day: "numeric", month: "short"})}`}</span><small>${fmt(x.tgt)} cards · ${Math.max(1, Math.round(((x.fin || Date.now()) - x.at) / DAYMS))} days</small></div>`).join("")}</div>` : ""}`;
+  const D = $("#gfDeck"); if (D) D.onchange = e => { GFORM = {...GFORM, g: e.target.value, sc: "all", scopes: null, tgt: null, due: null}; renderGoals(); };
+  const Sc = $("#gfScope"); if (Sc) Sc.onchange = e => { GFORM.sc = e.target.value; GFORM.tgt = null; GFORM.due = null; renderGoals(); };
+  const Tg = $("#gfTgt"); if (Tg) Tg.onchange = e => { GFORM.tgt = Math.max(1, +e.target.value || 0); GFORM.due = null; renderGoals(); };
+  const Du = $("#gfDue"); if (Du) Du.onchange = e => { const t = Date.parse(e.target.value + "T23:59:00"); if (t > Date.now()) GFORM.due = t; renderGoals(); };
+}
+function goalSaveForm() {
+  const F = GFORM; if (!F) return;
+  const N = goalFormNums(F), tgt = Math.min(F.tgt ?? N.tot, N.tot), due = F.due ?? N.sugg, A = goalsAll();
+  const x = {id: "g" + Date.now().toString(36), g: F.g, sc: F.sc, sn: N.sc ? N.sc.name : "", ids: N.sc ? N.sc.ids : null, tgt, base: N.k, wk: N.k, at: Date.now(), due, role: F.role, st: "on"};
+  A.list.push(x); if (!A.chk) A.chk = Date.now();
+  GFORM = null; shSave(); goalRefresh(); renderGoals(); toastF(`Goal set: ${goalLabel(x)}`);
+}
+// finishing + the weekly check
+function goalReward(x) { return Math.round(100 + Math.min(4000, x.tgt - x.base) * .6); }
+function goalTick() {
+  const A = goalsAll(); let fin = null;
+  for (const x of goalsOn()) { const p = goalPace(x); if (!p.left) { x.st = "done"; x.fin = Date.now(); x.au = goalReward(x); const sh = shLoad(); sh.gau = (sh.gau || 0) + x.au; fin = x; } }
+  if (fin) { shSave(); goalRefresh(); goalDoneModal(fin); return; }
+  if (goalsOn().length && A.chk && Date.now() - A.chk > 7 * DAYMS && !GWEEK && typeof HOMEOPEN !== "undefined" && HOMEOPEN && !play && !study) goalWeekModal();
+}
+function goalModal(html) { let m = $("#goalmodal"); if (!m) { m = document.createElement("div"); m.id = "goalmodal"; document.body.appendChild(m); } m.innerHTML = `<div class="gmbox">${html}</div>`; m.hidden = false; }
+function goalModalClose() { const m = $("#goalmodal"); if (m) m.hidden = true; if (typeof HOMEOPEN !== "undefined" && HOMEOPEN) renderHome(); if (GOALOPEN) renderGoals(); }
+function goalDoneModal(x) {
+  const days = Math.max(1, Math.round((x.fin - x.at) / DAYMS)), early = Math.round((x.due - x.fin) / DAYMS);
+  goalModal(`<div class="gmconf">${Array.from({length: 26}, (_, i) => `<i style="--i:${i};--x:${(i * 37) % 100}%"></i>`).join("")}</div>
+    <div class="kick">Goal complete</div><h2>${esc(goalLabel(x))}</h2>
+    <p>${fmt(x.tgt)} cards known, in ${days} day${days > 1 ? "s" : ""}${early > 0 ? `, ${early} day${early > 1 ? "s" : ""} early` : early < 0 ? "" : ", right on time"}.</p>
+    <div class="gmau">+${fmt(x.au)} Aurei</div>
+    <p class="mut tiny">It's reviews only from now on, so it stays learned. What's next?</p>
+    <div class="btns"><button class="btn" data-do="gmNext" data-arg="${x.role}">Set the next goal</button><button class="btn sec" data-do="goalModalClose">Later</button></div>`);
+}
+function goalWeekModal() {
+  GWEEK = true; const A = goalsAll();
+  const rows = goalsOn().map(x => { const p = goalPace(x), [cls, txt] = goalStatus(p), gain = p.k - (x.wk ?? x.base);
+    return `<div class="gwk"><div><b>${esc(goalLabel(x))}</b><small>+${fmt(Math.max(0, gain))} this week · ${fmt(p.k)} / ${fmt(p.tgt)} · <span class="ggst ${cls}">${txt}</span></small></div>
+      <div class="gwkb"><button class="btn sec" data-do="goalExt" data-arg="${x.id}">+1 week</button><button class="btn sec" data-do="goalStop" data-arg="${x.id}">Stop</button></div></div>`; }).join("");
+  goalModal(`<div class="kick">Weekly check</div><h2>How did this week go?</h2>${rows}
+    <p class="mut tiny">Behind? Extend the date rather than giving up. Lost interest? Stop it and pick something you'll actually do.</p>
+    <div class="btns"><button class="btn" data-do="gwDone">Keep going</button></div>`);
+  A._pend = true;
+}
+Object.assign(ACT, {
+  openGoals, closeGoals, goalModalClose,
+  setRing: r => { S.settings.ring = +r; markDirty("profile"); render(); },
+  gfNew: () => { GFORM = goalNewForm(); renderGoals(); },
+  gfCancel: () => { GFORM = null; renderGoals(); },
+  gfRole: r => { GFORM.role = r; GFORM.due = null; renderGoals(); },
+  gfSave: goalSaveForm,
+  goalExt: id => { const x = goalsAll().list.find(y => y.id === id); if (!x) return; x.due = Math.max(x.due, Date.now()) + 7 * DAYMS; shSave(); goalRefresh(); if ($("#goalmodal") && !$("#goalmodal").hidden) goalWeekModal(); else renderGoals(); },
+  goalStop: id => { const x = goalsAll().list.find(y => y.id === id); if (!x || !confirm(`Stop "${goalLabel(x)}"? Your progress stays; the deck goes back to reviews only.`)) return; x.st = "stop"; x.fin = Date.now(); shSave(); goalRefresh(); if ($("#goalmodal") && !$("#goalmodal").hidden) { if (goalsOn().length) goalWeekModal(); else goalModalClose(); } else renderGoals(); },
+  goalMain: id => { const on = goalsOn(); on.forEach(x => { if (x.role === "main") x.role = "side"; }); const x = on.find(y => y.id === id); if (x) x.role = "main"; shSave(); renderGoals(); },
+  gwDone: () => { const A = goalsAll(); A.chk = Date.now(); goalsOn().forEach(x => x.wk = goalProg(x).k); delete A._pend; shSave(); goalModalClose(); },
+  gmNext: role => { goalModalClose(); openGoals("new"); if (GFORM) { GFORM.role = goalsOn().some(x => x.role === "main") ? "side" : "main"; renderGoals(); } },
+  goalGo: id => {   // open the goal's deck and start: reviews first (startStudy does), then the scope's new cards
+    const x = goalsAll().list.find(y => y.id === id); if (!x) return;
+    try { sessionStorage.setItem("terra-in", "1"); } catch {}
+    if (x.g === GAME) { hideOverlays(); closeHome(); goalRefresh(); startStudy(null); }
+    else { try { sessionStorage.setItem("terra-auto", "new"); } catch {} setGame(x.g); }
+  },
+  goalFreeToday: () => { try { localStorage.setItem("terra-goal-free", dayKey() + "|" + GAME); } catch {} GCACHE.t = 0; render(); },
+});
+setInterval(() => { try { if (S && SH) goalTick(); } catch {} }, 8000);
+function goalBannerHTML() {
+  const on = goalsOn(); if (!on.length) return "";
+  const gt = goalGate();
+  if (gt.maint) return `<div class="card gbanner maint"><div class="kick">Reviews only</div><b>${esc(deckName(GAME))} isn't one of your goals</b>
+    <div class="mut tiny">Your reviews here still come up, so nothing slips. New cards are paused while you work on your goals.</div>
+    <div class="btns"><button class="btn sec" data-do="goalsHere">Make it a goal</button><button class="btn sec" data-do="goalFreeToday">Learn new here today</button></div></div>`;
+  if (!gt.mine) return `<div class="mut tiny gbanner-s">Learning new cards here today (not a goal).</div>`;
+  const main = on.find(x => x.role === "main");
+  let nudge = "";
+  if (main && main.g !== GAME && gt.mine.every(x => x.role !== "main")) {
+    const mp = goalPace(main), d = deckDocs(main.g).log?.days?.[dayKey()]?.[1] || 0;
+    if (mp.left && d < mp.need) nudge = `<div class="gfwarn">Main goal first: ${esc(goalLabel(main))} needs about ${fmt(mp.need - d)} more new cards today. <button class="gglink" data-do="goalGo" data-arg="${main.id}">Go there</button></div>`;
+  }
+  return gt.mine.map(x => { const p = goalPace(x), [cls, txt] = goalStatus(p);
+    return `<div class="card gbanner" style="--rc:${DECKCOL[x.g] || "var(--accent)"}"><div class="ggt"><span class="ggrole">${x.role === "main" ? "Main goal" : "Side goal"}</span><span class="ggst ${cls}">${txt}</span></div>
+      <b>${esc(goalLabel(x))}</b><i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i>
+      <div class="mut tiny">${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.days} days left · about ${fmt(p.need)} new a day${x.ids ? " · new cards only from this part" : ""}</div></div>`; }).join("") + nudge;
+}
+Object.assign(ACT, { goalsHere: () => { openGoals("new"); if (GFORM) { GFORM.g = GAME; GFORM.scopes = null; GFORM.role = goalsOn().some(x => x.role === "main") ? "side" : "main"; renderGoals(); } } });
+
+function hideOverlays() { try { closeGoals(); } catch {}  try { closeWho(); } catch {} try { if (FOG.open) closeFog(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
   closeLB(); closeLib(); closePB(); closeShop(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide(); if (typeof RL !== "undefined" && RL.open) closeRL();
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
@@ -12109,11 +12413,13 @@ function gxTodayHTML(g) {
       const rows = revRows(), due = rows.reduce((t, x) => t + x.n, 0);
       const ds = gxDayStats(), pct = Math.min(1, ds.today / ds.goal), C = 2 * Math.PI * 26;
       let nw = 0, lr = 0; try { const c = counts(null); nw = c.newLeft; lr = c.lrn - c.rl; } catch {}
+      const gm = goalsOn().find(x => x.role === "main") || goalsOn()[0];
       return `<div class="gx-today"><div class="kick">Today</div>
         <div class="gxt-row"><button class="gxt-ring" data-do="gxGoal" title="Change your daily goal"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gxr-b"/><circle cx="32" cy="32" r="26" class="gxr-f" style="stroke:var(--accent);stroke-dasharray:${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${fmt(ds.today)}</b><small>of ${fmt(ds.goal)}</small></span></button>
           <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div><div><b>${fmt(nw)}</b><small>new in ${esc(SECTIONS.flatMap(x => x.decks).find(d => d.g === GAME)?.name || "this deck")}</small></div></div></div>
+        ${gm ? (() => { const p = goalPace(gm); return `<button class="gx-tgoal" data-do="openGoals"><span>${esc(goalLabel(gm))}</span><i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i><small>${fmt(p.k)} / ${fmt(p.tgt)} · ${goalStatus(p)[1]}</small></button>`; })() : ""}
         ${GXDUE && due ? revTiles(rows) : ""}
-        <button class="gx-cta ${due ? "pick" : ""} ${GXDUE && due ? "open" : ""}" data-do="${due ? "gxDue" : "studyToday"}"${due ? ` aria-expanded="${GXDUE}"` : ""}><span>${due ? `Review ${fmt(due)}` : lr ? "Keep learning" : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+        <button class="gx-cta ${due ? "pick" : ""} ${GXDUE && due ? "open" : ""}" data-do="${due ? "gxDue" : "studyToday"}"${due ? ` aria-expanded="${GXDUE}"` : ""}><span>${due ? `Review ${fmt(due)}` : lr ? "Keep learning" : gm ? `Goal: ${esc(goalLabel(gm))}` : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
 }
 function gxTodayUp() { const el = document.querySelector(".gx-today"); if (!el || !HOMEOPEN) return; const t = document.createElement("template"); t.innerHTML = gxTodayHTML(globalStats()); el.replaceWith(t.content.firstElementChild); }
 function renderHome() {
@@ -12131,8 +12437,9 @@ function renderHome() {
     ${(() => {   // 13 Dec: TODAY (left) + CONTINUE (right) + a compass row under the globe
       const cont = homeDecks(g).slice(0, 5);
       const ring = (p, col) => `<svg class="gxr" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="gxr-b"/><circle cx="18" cy="18" r="15" class="gxr-f" style="stroke:${col};stroke-dasharray:${(94.2 * p).toFixed(1)} 94.2"/></svg>`;
+      if (goalsOn().length || !cont.length) return gxTodayHTML(g) + `<div class="gx-cont">${goalHomeHTML()}</div>`;
       return gxTodayHTML(g) + `
-      <div class="gx-cont"><div class="kick">Continue</div>${cont.length ? cont.map(d => { const n = deckDue(d.g), p = d.st.total ? d.st.known / d.st.total : 0;
+      <div class="gx-cont">${goalHomeHTML()}<div class="gx-sep"></div><div class="kick">Continue</div>${cont.length ? cont.map(d => { const n = deckDue(d.g), p = d.st.total ? d.st.known / d.st.total : 0;
         return `<button class="gxc-row" data-do="homeGo" data-arg="${d.g}" style="--rc:${DECKCOL[d.g] || d.sec.col}">${ring(p, DECKCOL[d.g] || d.sec.col)}<div><b>${esc(d.name)}</b><small>${Math.round(p * 100)}% known</small></div>${n ? `<em class="hdue">${fmt(n)}</em>` : ""}</button>`; }).join("") : `<p class="mut tiny">Start a deck and it shows up here.</p>`}
         <button class="gxc-more" data-do="openLib">All decks · pin your favourites</button></div>`; })()}
     <div class="gx-bottom"><nav class="gx-compass">${GX.lands.map((L, i) => `<button class="gx-land" style="--sc:${L.col};--i:${i}" data-do="gxGo" data-arg="${L.id}"><i></i>${esc(L.name)}${L.due ? ` <em>${fmt(L.due)}</em>` : ""}</button>`).join("")}</nav>
@@ -12222,6 +12529,8 @@ Object.assign(ACT, {
     const g = globalStats(), due = g.decks.map(d => ({g: d.g, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
     let lr = 0; try { const c = counts(null); lr = c.lrn - c.rl; } catch {}
     if (!due.length && pubDue()) return ACT.gxPqRev();
+    const gm = goalsOn().find(x => x.role === "main") || goalsOn()[0];   // 25 Dec: nothing due -> your main goal
+    if (!due.length && !lr && gm) return ACT.goalGo(gm.id);
     const tgt = due[0]?.g || (lr ? GAME : (homeDecks(g)[0] || g.decks[0]).g), mode = due.length ? "rev" : "new";
     try { sessionStorage.setItem("terra-in", "1"); } catch {}
     if (tgt === GAME) { closeHome(); startStudy(null, mode === "rev"); }
@@ -12476,6 +12785,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   paint(); render(); flyTo(G.conts[curCont()].view, 900);
   if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
   if (FLAGG) setTimeout(flagBoot, 1500);
+  try { goalRefresh(); } catch {}
   if (IMPG) setTimeout(impBoot, 1200);
   if (LGVG) setTimeout(lgvBoot, 1200); if (VOCG || ABCG) lgLoadText();
   if (LINGG) setTimeout(() => { lingBoot(); RWK = null; rwData(G.nations.find(n => n.f?.rlw != null) || {}); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
@@ -12487,10 +12797,10 @@ function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); rep
   try { const h = auAmt(wallet().bal); if (b.innerHTML !== h) b.innerHTML = h; } catch {}
 }
 </script>
-<link rel="stylesheet" href="games.css?v=30">
+<link rel="stylesheet" href="games.css?v=31">
 <link rel="stylesheet" href="phone.css?v=29">
-<script>window.GAMES_V = 30;</script>
-<script src="games.js?v=30"></script>
+<script>window.GAMES_V = 31;</script>
+<script src="games.js?v=31"></script>
 <script src="phone.js?v=29"></script>
 
 
