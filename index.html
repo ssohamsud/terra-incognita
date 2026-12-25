@@ -1471,6 +1471,14 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .gx-tgoal{display:none;width:100%;text-align:left;margin:8px 0 2px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;--rc:var(--accent)}
 .gx-tgoal span{font-size:12.5px;font-weight:700}.gx-tgoal small{color:var(--mut);font-size:11px}.gx-tgoal .ggbar{margin:5px 0 3px;height:6px}
 @media (max-width:760px){.gx-tgoal{display:block}}.ph .gx-tgoal{display:block}
+.atlparts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atlpt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+.atlpt:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}.atlpt>div{flex:1;min-width:0}.atlpt b{display:flex;align-items:center;gap:6px;font-size:13.5px}.atlpt small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.atlpt .gx-pb{margin:7px 0 0}.atlpt,.ringrow{--rc:var(--accent)}.atlpt em{margin-left:auto}
+.atlpi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent)}.atlpi svg{width:18px;height:18px;fill:none;stroke:var(--acct);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.atlpt.pass{margin-top:8px;border-style:dashed}
+.ahcrumb{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px}.ahcrumb .lnk{font-size:12px;background:none;border:0;padding:0;cursor:pointer;color:var(--acct);font-weight:700}
+.ah-two.one{grid-template-columns:1fr}
 /* Friends */
 #frview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
 .frwrap{max-width:1180px;margin:0 auto;padding:22px}
@@ -3570,7 +3578,18 @@ const atlFlag = (code, cls) => { const x = ATLIMG?.flag?.[code]; return x ? `<im
 function atlSil(code, cls) { const o = OUTIMG?.[code] || ATLIMG?.sil?.[code]; return o ? `<svg class="${cls}" viewBox="${o.v}" aria-hidden="true"><path d="${o.d}" fill-rule="evenodd"/></svg>` : ""; }
 // ---- which fields are switched on
 const FLAG_OUT = ["flag", "fh"];   // 21 Dec (Soham): flags left the Atlas and Imperia for the Flags deck; still shown on pages, never asked
-const atlOff = () => { const o = new Set([...(S.settings?.atlOff || []), ...FLAG_OUT]); if (G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(FLAG_OUT); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
+/* 25 Dec: ATLAS PARTS (Soham: everything mixed together was annoying). Six focused parts over the SAME cards (one card per fact, so progress is shared);
+   S.settings.atlPart = part id (only that part's fields are asked), "pass" = Passport mode (everything together, your field toggles), null = the parts hub. */
+const ATL_PARTS = [
+  {id: "cap", name: "Capitals", f: ["cap", "fcap", "city"], sub: "Capital, former capitals, biggest city", ic: '<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/>'},
+  {id: "cur", name: "Currencies", f: ["cur"], sub: "Every currency, plus currency recall", ic: '<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v11"/>'},
+  {id: "geo", name: "Shapes & places", f: ["loc", "out"], sub: "Where it is on the map, its outline", ic: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'},
+  {id: "code", name: "Codes", f: ["iso", "tel"], sub: "ISO codes and dialling codes", ic: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>'},
+  {id: "facts", name: "Country facts", f: ["pop", "high", "bord", "ind", "sov"], sub: "Population, highest point, borders, independence, who it belongs to", ic: '<path d="M4 20l6-12 3 6 2-3 5 9z"/><circle cx="17" cy="6" r="2"/>'},
+  {id: "names", name: "Names through time", f: ["oldn", "ren"], sub: "Old country names, renamed cities", ic: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'},
+];
+const atlPart = () => (typeof ATLAS0 !== "undefined" && ATLAS0 && ATL_PARTS.find(p => p.id === S?.settings?.atlPart)) || null;
+const atlOff = () => { const pt = atlPart(); if (pt) return new Set([...(G?.fields || []).filter(f => !pt.f.includes(f)), ...FLAG_OUT]); const o = new Set([...(S.settings?.atlOff || []), ...FLAG_OUT]); if (G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(FLAG_OUT); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
 const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
 const LG_ONE = new Set(["udhr", "num", "see"]);   // 22 Dec: "name the language / script" cards always come alone (the page heading would give it away)
 const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !LG_ONE.has(f) && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)) && (f !== "rlw" || ((!!REC[G.answers[nt.f[f]].id] || !!REC[G.answers[nt.f.rlg]?.id]) && rwLangs(nt).length > 0)));
@@ -4479,7 +4498,7 @@ function atlRender() {
     return;
   }
   h += `<div class="ppage" style="--pc:${atlCol(nt.cont)}"><div class="pphd"><div><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}${nNew ? ` · ${nNew === pg.fields.length ? "new page" : `${nNew} new`}` : ""}</div>
-      <div class="ppname">${(!IMPG || pg.checked) ? atlFlag(nt.code, "ppflag") : ""}${esc(nt.n)}</div></div><button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button></div>
+      <div class="ppname">${(!IMPG || pg.checked) ? atlFlag(nt.code, "ppflag") : ""}${esc(nt.n)}</div></div>${atlPart() ? `<span class="mut tiny">${esc(atlPart().name)}</span>` : `<button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button>`}</div>
       ${s.fpop ? atlFieldsHTML() : ""}
       <div class="atlrows">${B.map(f => atlRowHTML(pg, f)).join("")}</div>
       ${B.length < pg.fields.length ? `<details class="atlpred" ${ATLPRE ? "open" : ""}><summary>${pg.checked || s.drill ? "The rest of the page" : "Already on your page"} <small class="mut">${pg.fields.length - B.length}</small></summary><div class="atlrows pre">${pg.fields.filter(f => !pg.blank.has(f)).map(f => atlRowHTML(pg, f)).join("")}</div></details>` : ""}`;
@@ -5169,8 +5188,32 @@ function atlCurHTML() {
     <div class="ah-sp">${[-1, 0, 1, 2, 3, 4, 5].map(k => { const n = atlCurPool(k).length, m = S.medals?.["@" + ATLCUR_NM(k)]?.r;
       return n ? `<button data-do="atlCurRecall" data-arg="cur:${k}"><span>${k < 0 ? "Whole world" : esc(G.conts[k].name)}${m ? `<small class="mut" style="display:block;font-size:11px">${Math.round(m.best)}%${m.time ? " · " + fmtTime(m.time) : ""}</small>` : ""}</span><b>${n}</b></button>` : ""; }).join("")}</div></div>`;
 }
-function atlHome() {
+function atlPartStats() {
+  const now = Date.now(), end = dayStart(1), m = {}, fp = {};
+  ATL_PARTS.forEach(p => { m[p.id] = {k: 0, t: 0, d: 0}; p.f.forEach(f => fp[f] = p.id); });
+  G.answers.forEach(a => { if (a.x) return; const id = fp[a.f]; if (!id) return; const s = m[id]; s.t++; const r = REC[a.id]; if (!r) return;
+    if (r[5] < 0) { s.k++; if (r[0] < end) s.d++; } else if (gotOnce(r) && r[0] <= now + 20 * MIN) s.d++; });
+  return m;
+}
+function atlHome() { const p = S.settings.atlPart; return p === "pass" || atlPart() ? atlHomeFull() : atlHub(); }
+function atlHub() {
+  const m = atlPartStats(), c0 = counts(null), rev = c0.due + c0.rl, N = G.nations || [], stamped = N.filter(atlStamped).length, weak = atlWeak().length;
+  $("#pane").innerHTML = `<div class="ah">
+  <div class="card ah-hero"><div class="kick">Atlas</div><h3 style="margin:2px 0 4px">Pick a part</h3>
+    <div class="mut tiny">Each part is its own deck. Passport mode mixes everything together. It's the same cards, so progress counts in both.</div>
+    ${rev ? `<button class="btn wide ah-go" data-do="atlRevAll">Review everything · ${fmt(rev)}</button>` : ""}</div>
+  <div class="atlparts">${ATL_PARTS.map(p => { const s = m[p.id];
+    return `<button class="atlpt" data-do="atlPartGo" data-arg="${p.id}"><i class="atlpi"><svg viewBox="0 0 24 24">${p.ic}</svg></i><div><b>${esc(p.name)}${s.d ? ` <em class="hdue">${fmt(s.d)}</em>` : ""}</b><small>${esc(p.sub)}</small>
+      <i class="gx-pb"><i style="width:${s.t ? (100 * s.k / s.t).toFixed(1) : 0}%"></i></i><small>${fmt(s.k)} / ${fmt(s.t)} known</small></div></button>`; }).join("")}</div>
+  <button class="atlpt pass" data-do="atlPartGo" data-arg="pass"><i class="atlpi"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg></i><div><b>Passport mode</b><small>Whole passport pages: every fact about a place together, with your own field choices</small></div></button>
+  <div class="ah-two">
+    <button class="ah-tile" data-do="openBook"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg><b>${stamped}<small>/${N.length}</small></b><span>Passport book</span></button>
+    <button class="ah-tile weak" data-do="atlDrill" ${weak ? "" : "disabled"}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><b>${weak}</b><span>Weak spots</span></button>
+  </div></div>`;
+}
+function atlHomeFull() {
   const focus = S.settings.focus ?? null, c = counts(focus), c0 = counts(null), rev = c0.due + c0.rl, K = curCont();
+  const PT = atlPart();
   const N = G.nations || [], stamped = N.filter(atlStamped).length, weak = atlWeak().length, sp = atlSpeedSets();
   const spF = (G.fields || Object.keys(ATL_F)).filter(f => sp[f]?.length);
   const label = focus === "*" ? "the whole atlas" : focus != null ? grp(focus).name : G.conts[K].name;
@@ -5180,23 +5223,24 @@ function atlHome() {
     .concat(G.countries.map((cc, i) => [i, cc]).filter(([, cc]) => !cc.hide).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)}</option>`)).join("");
   const o = atlOff();
   $("#pane").innerHTML = `<div class="ah">
-  <div class="card ah-hero"><div class="kick">Atlas · today</div>
+  <div class="ahcrumb"><button class="lnk" data-do="atlPartGo" data-arg="">&larr; All parts</button><b>${PT ? esc(PT.name) : "Passport mode"}</b></div>
+  <div class="card ah-hero"><div class="kick">${PT ? `Atlas · ${esc(PT.name)}` : "Passport mode · everything together"}</div>
     <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
     <button class="btn wide ah-go" id="go" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn new places") : "All done for now"}</button>
     <div class="ah-sub mut tiny">New facts from <b>${esc(label)}</b> · <button class="lnk" data-do="ahSet">change</button>${goalDone ? ` · <button class="lnk" data-do="more" data-arg="10">+10 new</button>` : ""}</div></div>
   <div class="card ah-speed"><div class="ah-h"><div class="kick">Speed rounds</div><span class="mut tiny">${spF.length ? "One kind of fact at a time" : ""}</span></div>
     ${spF.length ? `<div class="ah-sp">${spF.map(f => `<button data-do="atlSpeed" data-arg="${f}"><span>${esc(ATL_F[f])}</span><b>${sp[f].length}</b></button>`).join("")}</div>`
       : `<div class="mut tiny">Nothing due. Reviews show up here grouped by kind, so you can clear all your capitals in one go.</div>`}</div>
-  ${atlCurHTML()}
-  <div class="ah-two">
-    <button class="ah-tile" data-do="openBook"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg><b>${stamped}<small>/${N.length}</small></b><span>Passport book</span></button>
-    <button class="ah-tile weak" data-do="atlDrill" ${weak ? "" : "disabled"}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><b>${weak}</b><span>Weak spots</span></button>
+  ${!PT || PT.id === "cur" ? atlCurHTML() : ""}
+  ${PT ? "" : `<div class="ah-two">`}${PT ? `<div class="ah-two one">` : ""}
+    ${PT ? "" : `<button class="ah-tile" data-do="openBook"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg><b>${stamped}<small>/${N.length}</small></b><span>Passport book</span></button>`}
+    <button class="ah-tile weak" data-do="atlDrill" ${weak ? "" : "disabled"}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><b>${weak}</b><span>Weak spots${PT ? " in " + esc(PT.name) : ""}</span></button>
   </div>
-  <details class="card ah-set" id="ahset" ${AHSET ? "open" : ""}><summary><span>Settings</span><small class="mut">${(G.fields || []).filter(f => ATL_F[f] && !o.has(f)).length} fields on · ${(S.settings.atlRev || "page") === "page" ? "reviews as pages" : "one question at a time"}</small></summary>
+  <details class="card ah-set" id="ahset" ${AHSET ? "open" : ""}><summary><span>Settings</span><small class="mut">${PT ? PT.f.map(f => ATL_F[f]).join(", ") : (G.fields || []).filter(f => ATL_F[f] && !o.has(f)).length + " fields on"} · ${(S.settings.atlRev || "page") === "page" ? "reviews as pages" : "one question at a time"}</small></summary>
     <div class="ah-row"><span class="mut tiny">New facts from</span><select id="focus">${opts}</select></div>
     <div class="ah-row"><span class="mut tiny">Continent</span><select id="contpick">${G.conts.map((k, i) => `<option value="${i}" ${i === K ? "selected" : ""}>${esc(k.name)} · ${fmt(contStats(i).known)}/${fmt(contStats(i).total)}</option>`).join("")}</select></div>
     <div class="ah-lab mut tiny">Reviews come up as</div><div class="atlfs">${[["page", "The place's page"], ["one", "One question at a time"]].map(([k, l]) => `<button class="chip ${(S.settings.atlRev || "page") === k ? "on" : ""}" data-do="atlRevMode" data-arg="${k}">${l}</button>`).join("")}</div>
-    <div class="ah-lab mut tiny">Fields (off = never asked)</div><div class="atlfs ah-f">${(G.fields || Object.keys(ATL_F)).filter(f => ATL_F[f]).map(f => `<button class="chip ${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="${f}">${ATL_F[f]}</button>`).join("")}</div>
+    ${PT ? "" : `<div class="ah-lab mut tiny">Fields (off = never asked)</div><div class="atlfs ah-f">\${(G.fields || Object.keys(ATL_F)).filter(f => ATL_F[f]).map(f => \`<button class="chip \${o.has(f) ? "" : "on"}" data-do="atlToggle" data-arg="\${f}">\${ATL_F[f]}</button>\`).join("")}</div>`}
     <div class="ah-lab mut tiny">How it works</div><div class="mut tiny">Each place has a passport page and every field on it is remembered on its own. New places come as a whole page; reviews bring back only what's due. A new fact you get right first time is done until tomorrow; misses come back in the session.</div>
   </details></div>`;
   $("#go").onclick = () => startStudy(focus);
@@ -8374,7 +8418,7 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 /* ================================================================== Library (sections and decks) + profile board */
 const SECTIONS = [
   {id: "geo", name: "Geography", col: "#4f9de8", blurb: "The world, region by region", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
-    {g: "world", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", name: "Atlas", lat: "Atlas Incognitus", sub: "Every place: where, flag, capital, currency, borders... one passport page each"}, {g: "cur", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
+    {g: "world", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", name: "Atlas", lat: "Atlas Incognitus", sub: "Six parts (capitals, currencies, shapes, codes, country facts, names through time) + Passport mode to practise everything together"}, {g: "cur", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
     {g: "cap", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "flag", name: "Flags", lat: "Vexilla Incognita", sub: "Countries, regions, cities, older flags, former countries, organisations"}, 
     {g: "city", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
     {g: "sea", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
@@ -9251,7 +9295,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798160804";
+const SITE_BUILD = "1798161049";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10067,6 +10111,7 @@ async function goalScopes(g) {
   let J = g === GAME ? G : null;
   if (!J) { try { J = await (await fetch(DECK_JSON(g))).json(); } catch { return GSCOPE[g] = []; } }
   const vis = J.answers.map((a, n) => [a, n]).filter(([a]) => !a.x), out = [];
+  if (g === "atlas") ATL_PARTS.forEach(p => out.push({key: "part:" + p.id, name: p.name, ids: vis.filter(([a]) => p.f.includes(a.f)).map(([a]) => a.id)}));
   if (J.rings) [1, 2].forEach(r => out.push({key: "ring" + r, name: r === 1 ? "Core" : "Core + Famous", ids: vis.filter(([a]) => a.ring && a.ring <= r).map(([a]) => a.id)}));
   (J.conts || []).forEach((c, k) => { const set = new Set(); J.countries.forEach(cc => { if (cc.cont === k) cc.a.forEach(n => set.add(n)); });
     const ids = vis.filter(([a, n]) => set.has(n)).map(([a]) => a.id); if (ids.length && ids.length < vis.length) out.push({key: "s" + k, name: c.name, ids}); });
@@ -10176,8 +10221,9 @@ Object.assign(ACT, {
   goalGo: id => {   // open the goal's deck and start: reviews first (startStudy does), then the scope's new cards
     const x = goalsAll().list.find(y => y.id === id); if (!x) return;
     try { sessionStorage.setItem("terra-in", "1"); } catch {}
-    if (x.g === GAME) { hideOverlays(); closeHome(); goalRefresh(); startStudy(null); }
-    else { try { sessionStorage.setItem("terra-auto", "new"); } catch {} setGame(x.g); }
+    const pt = x.g === "atlas" && /^part:/.test(x.sc || "") ? x.sc.slice(5) : null;   // an Atlas part goal opens that part
+    if (x.g === GAME) { if (pt) { S.settings.atlPart = pt; markDirty("profile"); } hideOverlays(); closeHome(); goalRefresh(); startStudy(null); }
+    else { try { sessionStorage.setItem("terra-auto", "new"); if (pt) sessionStorage.setItem("terra-atlpart", pt); } catch {} setGame(x.g); }
   },
   goalFreeToday: () => { try { localStorage.setItem("terra-goal-free", dayKey() + "|" + GAME); } catch {} GCACHE.t = 0; render(); },
 });
@@ -10200,6 +10246,10 @@ function goalBannerHTML() {
       <b>${esc(goalLabel(x))}</b><i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i>
       <div class="mut tiny">${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.days} days left · about ${fmt(p.need)} new a day${x.ids ? " · new cards only from this part" : ""}</div></div>`; }).join("") + nudge;
 }
+Object.assign(ACT, {
+  atlPartGo: id => { S.settings.atlPart = id || null; markDirty("profile"); GCACHE.t = 0; paint(); render(); },
+  atlRevAll: () => startStudy(null, true),
+});
 Object.assign(ACT, { goalsHere: () => { openGoals("new"); if (GFORM) { GFORM.g = GAME; GFORM.scopes = null; GFORM.role = goalsOn().some(x => x.role === "main") ? "side" : "main"; renderGoals(); } } });
 
 function hideOverlays() { try { closeGoals(); } catch {}  try { closeWho(); } catch {} try { if (FOG.open) closeFog(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
@@ -12787,6 +12837,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
   if (FLAGG) setTimeout(flagBoot, 1500);
   try { goalRefresh(); } catch {}
+  if (ATLAS0) { try { const pt = sessionStorage.getItem("terra-atlpart"); if (pt) { sessionStorage.removeItem("terra-atlpart"); S.settings.atlPart = pt; } } catch {} }
   if (IMPG) setTimeout(impBoot, 1200);
   if (LGVG) setTimeout(lgvBoot, 1200); if (VOCG || ABCG) lgLoadText();
   if (LINGG) setTimeout(() => { lingBoot(); RWK = null; rwData(G.nations.find(n => n.f?.rlw != null) || {}); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
