@@ -4187,6 +4187,7 @@ function oppHome() {
     <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
     <button class="btn wide ah-go" data-do="oppGo" data-arg="" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn new cities") : "All done for now"}</button>
     <div class="ah-sub mut tiny">${fmt(known)} of ${fmt(tot)} cities known both ways · new from <b>${esc(label)}</b>${c.newAvail && !c.newLeft ? ` · <button class="lnk" data-do="more" data-arg="10">+10 new</button>` : ""}</div></div>
+  ${ringCardHTML()}
   <div class="card oppcamp"><div class="kick">Campaign</div>
     <select id="focus" class="oppsel">${opts}</select>
     ${fc ? `<div class="oppcp"><div class="oppcpt"><b>${esc(fc.name)}</b><span class="mut tiny">${fk} of ${ft} cities you can name</span></div><i class="oppcpb"><i style="width:${(100 * fk / Math.max(1, ft)).toFixed(1)}%"></i></i>
@@ -9250,7 +9251,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798160447";
+const SITE_BUILD = "1798160804";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10011,19 +10012,19 @@ function goalRefresh() {   // recompute the "new cards only from the goal's scop
 const goalOn = n => !GSET || GSET.has(G.answers[n].id) || !!REC[G.answers[n].id];
 // FLAG RINGS: new flags only from the chosen ring (1 Core, 2 + Famous, 3 everything); started cards always review
 const flagRing = () => (S && S.settings && S.settings.ring) || 2;
-const ringOn = n => !FLAGG || !(G.answers[n].ring > flagRing()) || !!REC[G.answers[n].id];
+const ringOn = n => !G.rings || typeof S?.settings?.focus === "number" || !(G.answers[n].ring > flagRing()) || !!REC[G.answers[n].id];   // a country / set you picked yourself ignores the rings   // any deck whose json has rings (flags, cities)
 function ringStats() {
   const o = [1, 2, 3].map(() => ({k: 0, t: 0}));
-  G.answers.forEach(a => { if (!a.ring) return; const s = o[a.ring - 1]; s.t++; const r = REC[a.id]; if (r && r[5] < 0) s.k++; });
+  G.answers.forEach(a => { if (!a.ring || (OPPG && a.f === "p")) return; const s = o[a.ring - 1]; s.t++; const r = REC[a.id]; if (r && r[5] < 0) s.k++; });   // cities: count each city once (its "name the dot" card)
   return o;
 }
 function ringCardHTML() {
   const rs = ringStats(), R = flagRing(), nm = G.rings || ["Core", "Famous", "Deep"];
-  const sub = ["Countries and the main territories", "US states, Canadian provinces, German states, the big cities, famous former countries", "Municipalities, small cities, older flags: only if one grabs you"];
+  const sub = G.ringsub || ["", "", ""], what = OPPG ? "cities" : "flags";
   return `<div class="card ringcard"><div class="kick">What to learn</div>
-    ${rs.map((s, i) => `<button class="ringrow ${i < R ? "on" : ""}" data-do="setRing" data-arg="${i + 1}" title="Learn new flags up to here">
+    ${rs.map((s, i) => `<button class="ringrow ${i < R ? "on" : ""}" data-do="setRing" data-arg="${i + 1}" title="Learn new cards up to here">
       <span class="ringn">${i + 1}</span><div><b>${esc(nm[i])} <small>${fmt(s.k)} / ${fmt(s.t)}</small></b><small>${sub[i]}</small><i class="gx-pb"><i style="width:${s.t ? 100 * s.k / s.t : 0}%"></i></i></div></button>`).join("")}
-    <div class="mut tiny" style="margin-top:6px">New flags come from the lit rings only (now: ${R === 1 ? "Core" : R === 2 ? "Core + Famous" : "everything"}). Tap a ring to change. Flags you've started always come back for review.</div></div>`;
+    <div class="mut tiny" style="margin-top:6px">New ${what} come from the lit rings only (now: ${R === 1 ? "Core" : R === 2 ? "Core + Famous" : "everything"}). Tap a ring to change. ${what[0].toUpperCase() + what.slice(1)} you've started always come back for review.</div></div>`;
 }
 
 // ------------------------------------------------------------------ the home card
@@ -10066,7 +10067,7 @@ async function goalScopes(g) {
   let J = g === GAME ? G : null;
   if (!J) { try { J = await (await fetch(DECK_JSON(g))).json(); } catch { return GSCOPE[g] = []; } }
   const vis = J.answers.map((a, n) => [a, n]).filter(([a]) => !a.x), out = [];
-  if (J.rings) [1, 2].forEach(r => out.push({key: "ring" + r, name: r === 1 ? "Core flags" : "Core + Famous flags", ids: vis.filter(([a]) => a.ring && a.ring <= r).map(([a]) => a.id)}));
+  if (J.rings) [1, 2].forEach(r => out.push({key: "ring" + r, name: r === 1 ? "Core" : "Core + Famous", ids: vis.filter(([a]) => a.ring && a.ring <= r).map(([a]) => a.id)}));
   (J.conts || []).forEach((c, k) => { const set = new Set(); J.countries.forEach(cc => { if (cc.cont === k) cc.a.forEach(n => set.add(n)); });
     const ids = vis.filter(([a, n]) => set.has(n)).map(([a]) => a.id); if (ids.length && ids.length < vis.length) out.push({key: "s" + k, name: c.name, ids}); });
   return GSCOPE[g] = out;
