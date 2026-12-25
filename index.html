@@ -3052,7 +3052,7 @@ function notesOf(ci) {
   for (const n of OWN[ci] || []) { const q = G.answers[n].id; if (NOTES[q]) out[q] = NOTES[q]; }
   return out;
 }
-const QIDX = {}; function qIndex(q) { if (!Object.keys(QIDX).length) G.answers.forEach((a, n) => QIDX[a.id] = n); return QIDX[q]; }
+const QIDX = {}; let QIDXN = 0; function qIndex(q) { if (QIDXN !== G.answers.length) { G.answers.forEach((a, n) => QIDX[a.id] = n); QIDXN = G.answers.length; } return QIDX[q]; }
 function setNote(key, ci, text) {
   text = text.replace(/\s+$/, "");
   if (text) NOTES[key] = text; else delete NOTES[key];
@@ -8631,8 +8631,13 @@ const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 300
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
 (() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
-function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, profile...)
+const DDCACHE = {}, DCCACHE = {};   // 25 Dec: other decks' saves don't change while you're here; rescanning them on every render made the site lag
+function deckDocs(g) {
   if (g === GAME) { try { return allProgress(); } catch { return {}; } }
+  const c = DDCACHE[g]; if (c && Date.now() - c.t < 5000 && c.x === XP_ALL) return c.v;
+  const v = deckDocs0(g); DDCACHE[g] = {t: Date.now(), v, x: XP_ALL}; return v;
+}
+function deckDocs0(g) {   // every saved doc of one deck, under plain names (c3, profile...)
   const pre = XP_PRE[g], out = {};
   if (XP_ALL) { for (const [k, v] of XP_ALL) { if (/^x_/.test(k)) continue; const p = /^[tempfurhosyakglvcibnwdjqzAINOSVLB]_/.test(k) ? k.slice(0, 2) : ""; if (p === pre) out[k.slice(pre.length)] = v; } return out; }
   try { return JSON.parse(localStorage.getItem("terra-incognita-v1" + {world: "", tube: "-tube", elem: "-elem", cur: "-cur", cap: "-cap", flag: "-flag", city: "-city", riv: "-riv", mtn: "-mtn", pop: "-pop", astra: "-astra", pres: "-pres", apt: "-apt", ukpm: "-ukpm", sci: "-sci", lm: "-lm", ev: "-ev", sp: "-sp", raga: "-raga", bone: "-bone", mus: "-mus", sea: "-sea", iso: "-iso", tel: "-tel", out: "-out", atlas: "-atlas", imp: "-imp", ling: "-ling", opp: "-opp", rail: "-rail", say: "-say", voc: "-voc", abc: "-abc", nba: "-nba"}[g]) || "{}"); } catch { return {}; }
@@ -8640,11 +8645,21 @@ function deckDocs(g) {   // every saved doc of one deck, under plain names (c3, 
 // Every saved card of a deck, ONE record per card. Old saves can hold the same card in two docs (the Tube moved from areas to lines);
 // counting raw docs double-counted those, and stale copies stayed "due" forever. Same rule as loading: keep the copy with the most reviews.
 function deckCards(g) {
+  if (g !== GAME) { const c = DCCACHE[g], d = deckDocs(g); if (c && c.d === d) return c.v; const v = deckCards0(g); DCCACHE[g] = {d, v}; return v; }
+  return deckCards0(g);
+}
+function deckCards0(g) {
   const out = {};
   for (const [k, d] of Object.entries(deckDocs(g))) if (/^c\d+$/.test(k)) for (const [q, r] of Object.entries(d?.cards || {})) { if (r && (!out[q] || r[3] > out[q][3])) out[q] = r; }
   return out;
 }
+const DSCACHE = {};
 function deckStats(g) {
+  if (g === GAME) return deckStats0(g);
+  const d = deckDocs(g), c = DSCACHE[g]; if (c && c.d === d) return c.v;
+  const v = deckStats0(g); DSCACHE[g] = {d, v}; return v;
+}
+function deckStats0(g) {
   const docs = deckDocs(g), S2 = docs.profile || {};
   let seen = 0, known = 0, mast = 0;
   for (const r of Object.values(deckCards(g))) { seen++; if (r[5] < 0) { known++; if (r[1] >= 21) mast++; } }
@@ -9486,7 +9501,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798199087";
+const SITE_BUILD = "1798207980";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -12553,7 +12568,9 @@ const GRANKS = GRANK_LIST.map(([n, c], i) => [1 + NDIV * i, n, c]).concat([[OMNI
 const gxpFor = L => Math.round(10 * Math.pow(L - 1, 2.2));   // 9 Dec: gentler curve, many more levels (L32 ~ 19k XP, Omniscient L126 ~ 407k XP)
 const glevelOf = xp => { let L = 1; while (gxpFor(L + 1) <= xp) L++; return L; };
 const grankOf = L => { const r = rankInfo(L); return [r.start, r.full, r.col, r.name, r.div]; };   // [from level, "Name II", colour, base name, division]
-function globalStats() {
+let GSC = null;   // 25 Dec: home asked for this 8 times per render
+function globalStats() { if (GSC && Date.now() - GSC.t < 2000) return GSC.v; const v = globalStats0(); GSC = {t: Date.now(), v}; return v; }
+function globalStats0() {
   const all = SECTIONS_ALL.flatMap(sc => sc.decks.filter(d => d.g).map(d => ({...d, sec: sc, st: deckStats(d.g)}))), decks = all.filter(d => !ARCHIVED.has(d.g));
   let xp = 0, known = 0;
   for (const d of all) {
@@ -12583,11 +12600,17 @@ const ATLAS_FIELDS = ["loc", "flag", "fh", "out", "sov", "ind", "oldn", "cap", "
 function deckDue(g) {   // cards to review today (+ learning cards due within 20 min) for any deck
   if (g === GAME) { if (PATHSET) { const s0 = PATHSET, f0 = PATHF; PATHSET = null; PATHF = null; try { return deckDue(g); } finally { PATHSET = s0; PATHF = f0; } }
     REVX = true; try { const c = counts(null); return c.due + c.rl; } catch { return 0; } finally { REVX = false; } }
+  const cards = deckCards(g), gsig = goalsOn().filter(x => x.g === g).map(x => x.id).join(), ck = DUECACHE[g];
+  if (ck && ck.c === cards && ck.s === gsig && Date.now() - ck.t < 30000) return ck.n;
+  const n0 = deckDue0(g, cards); DUECACHE[g] = {c: cards, s: gsig, t: Date.now(), n: n0}; return n0;
+}
+const DUECACHE = {};
+function deckDue0(g, cards) {
   const now = Date.now(), end = dayStart(1); let n = 0;
   const gx = goalsOn().filter(x => x.g === g); if (gx.some(x => !x.ids)) return 0;   // a whole-deck goal: all its reviews are in the goal
   const gs = gx.length ? new Set(gx.flatMap(x => x.ids)) : null;
   let off = null; if (g === "atlas" || g === "imp") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); if (ATLAS_FIELDS.every(x => off.has(x))) off = null; } catch {} off = new Set([...(off || []), "flag", "fh"]); }   // 21 Dec: flags left both   // Atlas fields you've switched off don't count
-  for (const [id, r] of Object.entries(deckCards(g))) if (!gs?.has(id) && !(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
+  for (const [id, r] of Object.entries(cards)) if (!gs?.has(id) && !(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
   return n;
 }
 function homeDecks(g) {   // pinned decks, or (until you pin some) the decks you've started, biggest first
