@@ -1479,6 +1479,69 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .atlpt.pass{margin-top:8px;border-style:dashed}
 .ahcrumb{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px}.ahcrumb .lnk{font-size:12px;background:none;border:0;padding:0;cursor:pointer;color:var(--acct);font-weight:700}
 .ah-two.one{grid-template-columns:1fr}
+/* The Grand Path (25 Dec) */
+#pathview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:radial-gradient(1200px 600px at 15% -10%,color-mix(in srgb,#4f9de8 14%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,#c77dff 10%,transparent),transparent 60%),var(--bg);
+  --gp-land:color-mix(in srgb,var(--ink) 19%,var(--bg));--gp-seen:color-mix(in srgb,var(--ink) 32%,var(--bg));--gp-off:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.gpwrap{max-width:1360px;margin:0 auto;padding:26px 28px 60px}
+.gpload{display:flex;align-items:center;gap:12px;justify-content:center;padding:120px 0;color:var(--mut)}.gpload i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:gpspin .8s linear infinite}
+@keyframes gpspin{to{transform:rotate(360deg)}}
+.gptop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.gptop h1{font:800 clamp(34px,4.4vw,56px)/1.02 var(--serif);margin:6px 0 8px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--ink) 55%,#4f9de8));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gptop p{max-width:640px;margin:0;font-size:14px}
+.gplayers{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0 14px}
+.gpl{display:flex;gap:10px;align-items:center;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);position:relative;overflow:hidden}
+.gpl::after{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:linear-gradient(90deg,var(--lc),transparent)}
+.gpl span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--lc) var(--cmix),var(--ink));font-weight:800}.gpl b{display:block;font-size:14.5px}.gpl small{color:var(--mut);font-size:11px}
+.gpring .b{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:4}.gpring .f{fill:none;stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:22px 22px;transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
+.gpnext{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px;border-radius:20px;margin-bottom:18px;position:relative;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--lc) 16%,var(--panel)),var(--panel) 60%);border:1px solid color-mix(in srgb,var(--lc) 45%,var(--line));box-shadow:0 20px 50px -30px color-mix(in srgb,var(--lc) 80%,transparent)}
+.gpnext.done{--lc:#3fcf8e}.gpnext h3{margin:4px 0 4px;font:800 22px var(--serif)}.gpnext p{margin:0;color:var(--mut);font-size:13px}
+.gpchip{margin-left:8px;letter-spacing:.04em;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--lc) 22%,transparent);color:color-mix(in srgb,var(--lc) var(--cmix),var(--ink))}
+.gpgo{display:flex;align-items:center;gap:8px;font-size:16px;padding:12px 22px;border-radius:14px;flex:none}.gpgo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+.gpgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.gpmapw{position:relative;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line)}
+.gpmaphd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.gpkey{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mut)}.gpkey span{display:flex;align-items:center;gap:5px}.gpkey i{width:9px;height:9px;border-radius:3px}
+.gpmap{width:100%;height:auto;display:block;margin:4px 0 8px}
+.gpmap path,.gpmap circle{stroke:var(--bg);stroke-width:.25;cursor:pointer;transition:fill .5s,opacity .2s}.gpmap .off{cursor:default}
+.gpmap path:not(.off):hover,.gpmap circle:hover{opacity:.75}.gpmap .sel{stroke:var(--ink);stroke-width:.9}
+.gptip{position:absolute;pointer-events:none;padding:7px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);z-index:3}.gptip small{display:block;color:var(--mut)}
+.gpmat{padding:14px 14px 10px;border-radius:20px;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);max-height:640px;overflow:auto}
+.gpmhd,.gprow{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(5,minmax(38px,1fr));gap:5px;align-items:center}
+.gpmhd{position:sticky;top:-14px;z-index:2;background:var(--panel);padding:8px 0 8px}.gpmhd span{text-align:center;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--lc) var(--cmix),var(--ink))}.gpmhd small{display:block;font-size:9px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpch{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:800;margin:12px 0 4px}
+.gprow{margin:3px 0}.gprn b{display:block;font-size:12.5px}.gprn small{color:var(--mut);font-size:10.5px}
+.gpc{position:relative;height:34px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);overflow:hidden;display:grid;place-items:center;font:inherit;color:var(--ink);padding:0}
+button.gpc{cursor:pointer}button.gpc:hover{border-color:color-mix(in srgb,var(--lc) 70%,var(--line))}
+.gpc i{position:absolute;inset:auto 0 0 0;height:var(--p);background:linear-gradient(0deg,color-mix(in srgb,var(--lc) 55%,transparent),color-mix(in srgb,var(--lc) 18%,transparent));transition:height .8s cubic-bezier(.2,.7,.2,1)}
+.gpc span{position:relative;font-size:11px;font-weight:800}.gpc span svg{width:15px;height:15px;fill:none;stroke:var(--ink);stroke-width:2.6;display:block}
+.gpc em{position:absolute;top:2px;right:3px;font-style:normal;font-size:8.5px;font-weight:800;padding:0 4px;border-radius:5px;background:color-mix(in srgb,#ffd45a 40%,transparent)}
+.gpc.full{border-color:color-mix(in srgb,var(--lc) 70%,var(--line))}.gpc.full i{background:color-mix(in srgb,var(--lc) 60%,transparent)}
+.gpc.nx{border-color:var(--lc);box-shadow:0 0 0 2px color-mix(in srgb,var(--lc) 35%,transparent);animation:gppulse 2.2s ease-in-out infinite}
+@keyframes gppulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--lc) 15%,transparent)}}
+.gpc.lock svg{width:13px;height:13px;fill:none;stroke:var(--mut);stroke-width:2;opacity:.6}.gpc.none{border-style:dashed;opacity:.4}
+.gpprof{position:fixed;top:0;right:0;bottom:0;width:min(420px,96vw);z-index:5;overflow-y:auto;padding:22px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-30px 0 60px -30px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.gp.withp .gpprof{transform:none}
+.gpprof .gx-x{position:absolute;top:14px;right:14px}
+.gpph{display:flex;gap:14px;align-items:center;margin-bottom:10px}.gpph h2{margin:2px 0 6px;font:800 26px var(--serif)}
+.gpsil{width:86px;height:86px;flex:none;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--accent) 10%,transparent)}.gpsil path{fill:var(--accent)}.gpsil.dot{display:grid;place-items:center}.gpsil.dot::after{content:"";width:16px;height:16px;border-radius:50%;background:var(--accent)}
+.gpbadge{display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--lc) 20%,transparent);color:color-mix(in srgb,var(--lc) var(--cmix),var(--ink))}
+.gpdots{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 14px}.gpdots i{height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}.gpdots i.on{background:var(--lc)}
+.gpps{margin-top:14px;padding:12px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--lc)}.gpps.locked{opacity:.5}.gpps.done{background:color-mix(in srgb,var(--lc) 6%,transparent)}
+.gppsh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.gppsh span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--lc) 25%,transparent)}.gppsh b{flex:1}.gppsh small{color:var(--mut);font-size:11px}
+.gppi{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:12.5px}.gppi span{color:var(--mut)}.gppi b{font-weight:600}.gppi em{font-style:normal;color:var(--mut);font-weight:400}
+.gppi.ok b::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lc);margin:0 6px 1px 0}
+.gppb{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:5px 0 3px}.gppb i{display:block;height:100%;background:var(--lc)}.gppi small{color:var(--mut);font-size:11px}
+.gpdone{border-left:3px solid #4f9de8}.gpdone b{display:block;margin:4px 0 8px}
+.gpsteps{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11.5px}.gpsteps span{padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.gpsteps span.done{background:color-mix(in srgb,#3fcf8e 18%,transparent);color:var(--ink);border-color:transparent}.gpsteps span.next{border-color:var(--accent);color:var(--ink)}.gpsteps i{width:10px;height:1px;background:var(--line)}
+.geogrp{margin-top:18px}.geogrp .libgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.geogrp+.geogrp{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.geogh h3{margin:0 0 2px;font:800 22px var(--serif)}.geogh p{margin:0 0 12px}
+.gphero{display:flex;align-items:center;gap:16px;width:100%;text-align:left;margin:0 0 14px;padding:16px 18px;border-radius:18px;cursor:pointer;font:inherit;color:var(--ink);
+  border:1px solid color-mix(in srgb,#4f9de8 45%,var(--line));background:linear-gradient(115deg,color-mix(in srgb,#4f9de8 14%,var(--panel)),color-mix(in srgb,#c77dff 8%,var(--panel)))}
+.gphero:hover{border-color:#4f9de8}.gphero>div:nth-child(2){flex:1}.gphero b{display:block;font:800 20px var(--serif);margin:2px 0}.gphero small{color:var(--mut);font-size:12.5px}
+.gphv svg{width:120px;height:60px;display:block}.gphv .t{fill:none;stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:2;stroke-dasharray:4 4}
+.gplaunch{border-color:color-mix(in srgb,#4f9de8 45%,var(--line))!important;background:color-mix(in srgb,#4f9de8 10%,transparent)!important}
+@media (max-width:980px){.gpgrid{grid-template-columns:1fr}.gplayers{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.gpwrap{padding:18px 14px 80px}.gpnext{flex-direction:column;align-items:stretch}}
 /* Friends */
 #frview{position:absolute;inset:0;z-index:43;overflow-y:auto;background:var(--bg,#0b1118)}
 .frwrap{max-width:1180px;margin:0 auto;padding:22px}
@@ -1977,7 +2040,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navGoal" data-do="openGoals" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navPath" data-do="openPath" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg><span>The Grand Path</span></button><button class="tnav" id="navGoal" data-do="openGoals" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -2011,6 +2074,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
     <div id="aboutview" hidden><div class="abin" id="aboutin"></div></div>
     <div id="frview" hidden><div class="frwrap" id="frin"></div></div>
     <div id="goalview" hidden><div class="lbin" id="goalin"></div></div>
+    <div id="pathview" hidden><div class="gpwrap" id="pathin"></div></div>
     <div id="lvlup" hidden></div>
     <aside>
       <div class="tabs" id="tabs">
@@ -3269,8 +3333,8 @@ function counts(focus) {
   const pool = focus != null ? grp(focus).a : null;
   const check = n => { const r = REC[G.answers[n].id]; if (!r || !cardOn(n)) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) { lrn++; if (gotOnce(r)) rl++; } } else if (r[0] < endDay) due++; };
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
-  const gt = goalGate();   // 25 Dec GOALS: decks that aren't a goal are reviews only; goal decks get at least the pace's daily new cards
-  const left = gt.maint ? 0 : Math.max(0, Math.max(S.settings.goal, gt.need || 0) + (S.extra[dayKey()] || 0) - today()[1]);
+  const gt = PATHSET ? {need: 0} : goalGate();   // 25 Dec GOALS: decks that aren't a goal are reviews only; goal decks get at least the pace's daily new cards
+  const left = PATHSET ? Math.max(0, GP_NEW - (today()[1] - PATHN0)) : gt.maint ? 0 : Math.max(0, Math.max(S.settings.goal, gt.need || 0) + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
   return {lrn, due, rl, newLeft: gt.maint ? 0 : focus === "*" || (OPPG && typeof focus === "number") ? newAvail : Math.min(left, newAvail), newAvail, maint: !!gt.maint};   // Cities: a country campaign has no daily limit   // whole deck: no daily new-card limit, keep going
 }
@@ -3589,8 +3653,8 @@ const ATL_PARTS = [
   {id: "names", name: "Names through time", f: ["oldn", "ren"], sub: "Old country names, renamed cities", ic: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'},
 ];
 const atlPart = () => (typeof ATLAS0 !== "undefined" && ATLAS0 && ATL_PARTS.find(p => p.id === S?.settings?.atlPart)) || null;
-const atlOff = () => { const pt = atlPart(); if (pt) return new Set([...(G?.fields || []).filter(f => !pt.f.includes(f)), ...FLAG_OUT]); const o = new Set([...(S.settings?.atlOff || []), ...FLAG_OUT]); if (G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(FLAG_OUT); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
-const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
+const atlOff = () => { if (PATHF) return new Set([...(G?.fields || []).filter(f => !PATHF.includes(f)), ...FLAG_OUT]); const pt = atlPart(); if (pt) return new Set([...(G?.fields || []).filter(f => !pt.f.includes(f)), ...FLAG_OUT]); const o = new Set([...(S.settings?.atlOff || []), ...FLAG_OUT]); if (G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(FLAG_OUT); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
+const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !PATHSET && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
 const LG_ONE = new Set(["udhr", "num", "see"]);   // 22 Dec: "name the language / script" cards always come alone (the page heading would give it away)
 const atlFields = nt => (G.fields || Object.keys(ATL_F)).filter(f => nt.f[f] != null && !LG_ONE.has(f) && !atlOff().has(f) && !G.answers[nt.f[f]].x && (!IMPG || impFieldOn(nt, f)) && (f !== "rlw" || ((!!REC[G.answers[nt.f[f]].id] || !!REC[G.answers[nt.f.rlg]?.id]) && rwLangs(nt).length > 0)));
 function atlToggle(f) { const o = atlOff(); o.has(f) ? o.delete(f) : o.add(f); if ((G.fields || Object.keys(ATL_F)).filter(x => ATL_F[x]).every(x => o.has(x))) return toastMsg("Keep at least one field on"); S.settings.atlOff = [...o]; markDirty("profile"); paint(); if (study?.pg && !study.pg.checked) atlShow(study.n, true); else render(); renderBook(); }
@@ -4089,7 +4153,7 @@ const oppSpeed = () => speedOn();   // off (default): every answer waits so you 
 const playA = L => OPPG ? L.filter(n => G.answers[n].f === "n") : L;   // Recall / Locate: one entry per city
 let OPPS = {g: null, f: 1, a: null};
 const oppOn = n => { const a = G.answers[n]; if (study?.of && a.f !== study.of) return false; if (a.f === "p" && !REC[a.id] && study?.of !== "p") { const r = REC[G.answers[n - 1]?.id]; return !!r && r[5] < 0 && r[0] - r[1] * 864e5 < dayStart(0) - 6 * 36e5; } return true; };   // a new "find" card waits until its "name the dot" card graduated on an earlier day
-const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && ringOn(n) && goalOn(n);   // 25 Dec: flag rings + goal scope only limit NEW cards
+const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && (PATHSET ? PATHSET.has(G.answers[n].id) : ringOn(n) && goalOn(n));   // 25 Dec: flag rings + goal scope only limit NEW cards; a Grand Path step limits the deck to its cards
 function oppV(n) { const V = vs(), b = n & ~1, x = V[b] || 0, y = V[b + 1] || 0; if (x >= 2 && y >= 2) return Math.min(x, y); if (x === 4 || y === 4) return 4; return x || y ? (x >= 2 || y >= 2 ? 2 : 1) : 0; }
 function oppFr(a) { const c = G.countries[a.c], fr = c.fr[a.fr] || c.fr[0]; return {x: fr[0], y: fr[1], w: fr[2], h: fr[3], lat: fr[4], k: c.k}; }
 const oppFOf = a => { const F = oppFr(a); return Math.max(.35, Math.min(3, 1.0068 * Math.cos(F.lat * Math.PI / 180) * F.k[1] / F.k[0])); };
@@ -4498,7 +4562,7 @@ function atlRender() {
     return;
   }
   h += `<div class="ppage" style="--pc:${atlCol(nt.cont)}"><div class="pphd"><div><div class="kick">${esc(nt.kind || "Country")} · ${esc(nt.cont)}${nNew ? ` · ${nNew === pg.fields.length ? "new page" : `${nNew} new`}` : ""}</div>
-      <div class="ppname">${(!IMPG || pg.checked) ? atlFlag(nt.code, "ppflag") : ""}${esc(nt.n)}</div></div>${atlPart() ? `<span class="mut tiny">${esc(atlPart().name)}</span>` : `<button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button>`}</div>
+      <div class="ppname">${(!IMPG || pg.checked) ? atlFlag(nt.code, "ppflag") : ""}${esc(nt.n)}</div></div>${PATHF ? `<span class="mut tiny">The Grand Path</span>` : atlPart() ? `<span class="mut tiny">${esc(atlPart().name)}</span>` : `<button class="tnav tiny" data-do="atlFieldsPop" title="Choose which categories show up">Fields</button>`}</div>
       ${s.fpop ? atlFieldsHTML() : ""}
       <div class="atlrows">${B.map(f => atlRowHTML(pg, f)).join("")}</div>
       ${B.length < pg.fields.length ? `<details class="atlpred" ${ATLPRE ? "open" : ""}><summary>${pg.checked || s.drill ? "The rest of the page" : "Already on your page"} <small class="mut">${pg.fields.length - B.length}</small></summary><div class="atlrows pre">${pg.fields.filter(f => !pg.blank.has(f)).map(f => atlRowHTML(pg, f)).join("")}</div></details>` : ""}`;
@@ -5528,7 +5592,7 @@ function segBar(k, total) {
 /* ---------------- study home */
 var STUDYMORE = false;
 function renderStudyHome() {
-  const gpre = () => { const h = goalBannerHTML(); if (h) $("#pane").insertAdjacentHTML("afterbegin", h); };   // 25 Dec: goal / reviews-only banner on every deck home
+  const gpre = () => { const h = pathBannerHTML() + goalBannerHTML(); if (h) $("#pane").insertAdjacentHTML("afterbegin", h); };   // 25 Dec: goal / reviews-only banner on every deck home
   if (IMPG) return impHome(), gpre();
   if (LINGG) return lingHome(), gpre();
   if (LGVG) return lgvHome(), gpre();
@@ -5546,7 +5610,7 @@ function renderStudyHome() {
   const contDone = focus == null && c.newAvail === 0;
   const others = G.conts.map((_, k) => k).filter(k => k !== K && !contStats(k).done);
   const nextK = others[0] ?? -1;   // easiest unfinished continent next
-  $("#pane").innerHTML = `${goalBannerHTML()}${FLAGG ? ringCardHTML() : ""}<div class="card"><div class="kick">Current ${T.cont} · ${K + 1} of ${G.conts.length}</div><h3>${esc(G.conts[K].name)}</h3>
+  $("#pane").innerHTML = `${pathBannerHTML()}${goalBannerHTML()}${FLAGG ? ringCardHTML() : ""}<div class="card"><div class="kick">Current ${T.cont} · ${K + 1} of ${G.conts.length}</div><h3>${esc(G.conts[K].name)}</h3>
     <div class="mut tiny">${fmt(ks.known)} of ${fmt(ks.total)} ${T.items} claimed · ${contCountries(K).filter(i => countryStats(G.countries[i]).done).length} of ${contCountries(K).length} ${T.ctries} conquered</div>
     <div style="margin-top:10px">${segBar(ks.k, ks.total)}</div>
     ${contDone && nextK >= 0 ? `<div class="mut" style="margin-top:10px">You've started every ${T.item} in ${esc(G.conts[K].name)}. Keep up the reviews, try the ${T.cont} Recall, then move on.</div><div class="btns"><button class="btn" data-do="setCont" data-arg="${nextK}">Move on to ${esc(G.conts[nextK].name)}</button><button class="btn sec" data-do="startRecallCont" data-arg="${K}">${esc(G.conts[K].name)} Recall</button></div>` : ""}
@@ -5672,7 +5736,7 @@ function renderStudy() {
   if (OPPG && s.n != null) return oppRender();
   if (s.n == null) {
     const c = counts(s.focus);
-    $("#pane").innerHTML = (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard">${buddy("cheer", "qb", "All done!")}<div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
+    $("#pane").innerHTML = pathDoneHTML() + (UNDO.length ? `<button class="undob" data-do="undoGrade"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <b>${["Again", "Hard", "Good", "Easy"][UNDO[UNDO.length - 1].g - 1]}</b> on ${esc(G.answers[UNDO[UNDO.length - 1].n].n)}<kbd>Z</kbd></button>` : "") + `<div class="card qcard">${buddy("cheer", "qb", "All done!")}<div class="kick">Session complete</div><div class="qn" style="margin-top:6px">${s.done} card${s.done === 1 ? "" : "s"} studied</div>
       <div class="mut" style="margin-top:6px">${s.reviewsOnly ? "All reviews done." + (c.lrn > c.rl ? ` ${fmt(c.lrn - c.rl)} card${c.lrn - c.rl === 1 ? "" : "s"} you haven't got right yet will come up when you study this deck normally.` : "") : c.newAvail && !c.newLeft ? "Daily new-card goal reached." : RAGAG && rgUnlocked() && !c.newAvail ? "New ragas unlock as you finish lessons." : "Nothing else is due right now."}</div>
       ${RAGAG && rgUnlocked() && !c.newAvail ? (() => { const nx = RG_LESSONS.find(l => !rgPath().done.includes(l.id)); return nx ? `<div class="btns" style="justify-content:center"><button class="btn" data-do="rgOpenLesson" data-arg="${nx.id}">Lesson ${RG_LESSONS.indexOf(nx) + 1}: ${esc(nx.title)}</button></div>` : ""; })() : ""}
       ${s.reviewsOnly ? revNextHTML() : ""}
@@ -8417,19 +8481,19 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 
 /* ================================================================== Library (sections and decks) + profile board */
 const SECTIONS = [
-  {id: "geo", name: "Geography", col: "#4f9de8", blurb: "The world, region by region", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
-    {g: "world", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", name: "Atlas", lat: "Atlas Incognitus", sub: "Six parts (capitals, currencies, shapes, codes, country facts, names through time) + Passport mode to practise everything together"}, {g: "cur", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
-    {g: "cap", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "flag", name: "Flags", lat: "Vexilla Incognita", sub: "Countries, regions, cities, older flags, former countries, organisations"}, 
-    {g: "city", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
-    {g: "sea", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
-    {g: "pop", name: "Populations", lat: "Populi Incogniti", sub: "Every country, by population"}, {g: "iso", name: "Country codes", lat: "Notae Incognitae", sub: "All 252 ISO codes, territories too"}, {g: "tel", name: "Dialling codes", lat: "Numeri Incogniti", sub: "+44, +1 876... every country and territory"}, {g: "out", name: "Outlines", lat: "Formae Incognitae", sub: "Every country and territory by its shape"}]},
+  {id: "geo", name: "Geography", col: "#4f9de8", blurb: "Nations: every country, region and city. Natural World: the land and water itself", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
+    {g: "world", grp: "nat", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", grp: "nat", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", grp: "nat", name: "Atlas", lat: "Atlas Incognitus", sub: "Six parts (capitals, currencies, shapes, codes, country facts, names through time) + Passport mode to practise everything together"}, {g: "cur", grp: "nat", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
+    {g: "cap", grp: "nat", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "imp", grp: "nat", name: "Former states", lat: "Imperia Incognita", sub: "281 empires and kingdoms of the past, told as stories on a timeline"}, {g: "flag", grp: "nat", name: "Flags", lat: "Vexilla Incognita", sub: "Countries, regions, cities, older flags, former countries, organisations"}, 
+    {g: "city", grp: "nat", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", grp: "earth", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
+    {g: "sea", grp: "earth", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", grp: "earth", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
+    {g: "pop", grp: "nat", name: "Populations", lat: "Populi Incogniti", sub: "Every country, by population"}, {g: "iso", grp: "nat", name: "Country codes", lat: "Notae Incognitae", sub: "All 252 ISO codes, territories too"}, {g: "tel", grp: "nat", name: "Dialling codes", lat: "Numeri Incogniti", sub: "+44, +1 876... every country and territory"}, {g: "out", grp: "nat", name: "Outlines", lat: "Formae Incognitae", sub: "Every country and territory by its shape"}]},
   {id: "travel", name: "Travel", col: "#ff7a90", blurb: "Lines, airports and the places worth going", icon: '<path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/>', decks: [
     {g: "tube", name: "London stations", lat: "Tube Incognita", sub: "The Tube, Overground, DLR and more"},
     {g: "rail", name: "UK stations", lat: "Ferroviae Incognitae", sub: "Every station in Great Britain, trams and metros too"},
     {g: "apt", name: "Airport codes", lat: "Portae Incognitae", sub: "1,170 large airports"}, {soon: "Airlines", lat: "Alae Incognitae", url: "https://www.jetpunk.com/user-quizzes/2227725/airlines-by-country"},
     {g: "lm", name: "Landmarks", lat: "Mirabilia Incognita", sub: "188 wonders, from photos"}]},
   {id: "hist", name: "History & Politics", col: "#e8a35a", blurb: "Leaders, wars, treaties and turning points", icon: '<path d="M4 21h16M5 21V10M19 21V10M9 21V10M15 21V10M3 10l9-6 9 6z"/>', decks: [
-    {g: "imp", name: "Former states", lat: "Imperia Incognita", sub: "281 empires and kingdoms of the past, told as stories on a timeline"}, {g: "pres", name: "US presidents", lat: "Praesides Incogniti", sub: "All 47 presidencies, with portraits"}, {g: "ukpm", name: "UK prime ministers", lat: "Ministri Incogniti", sub: "All 58, Walpole to Starmer"},
+    {g: "pres", name: "US presidents", lat: "Praesides Incogniti", sub: "All 47 presidencies, with portraits"}, {g: "ukpm", name: "UK prime ministers", lat: "Ministri Incogniti", sub: "All 58, Walpole to Starmer"},
     {soon: "World leaders", lat: "Duces Incogniti", url: "https://www.jetpunk.com/user-quizzes/1955082/every-current-leader-in-the-world"}, {g: "ev", name: "Key events", lat: "Annales Incogniti", sub: "176 events on a timeline"},
     {soon: "Wars", lat: "Bella Incognita", url: "https://www.jetpunk.com/user-quizzes/1589594/every-human-major-conflict-or-war"}, {soon: "Treaties", lat: "Foedera Incognita", url: "https://www.jetpunk.com/user-quizzes/279144/famous-treaties-pacts-and-agreements"}]},
   {id: "sci", name: "Science", col: "#3fcf8e", blurb: "From the periodic table to the night sky", icon: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>', decks: [
@@ -8483,11 +8547,22 @@ function renderLib() {   // one section at a time; pin decks to the home screen
       <button class="lbx" data-do="closeLib" aria-label="Close">&times;</button></div>
     <div class="libtabs">${SECTIONS.map(x => `<button class="${x === sc ? "on" : ""}" style="--sc:${x.col}" data-do="libSec" data-arg="${x.id}">${esc(x.name)} <span>${x.decks.filter(d => d.g).length}</span></button>`).join("")}</div>
     <div class="libsec" style="--sc:${sc.col}"><div class="mut tiny">${esc(sc.blurb)}</div>
-      <div class="libgrid">${ready.map(d => { const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total), on = pins.includes(d.g);
+      ${sc.id === "geo" ? geoLibHTML(ready) : `<div class="libgrid">${ready.map(libTile).join("")}</div>`}
+      ${soon.length ? `<div class="mut tiny" style="margin-top:14px">Coming soon: ${soon.map(d => esc(d.soon)).join(", ")}</div>` : ""}</div>`;
+}
+function libTile(d) { const pins = PINS.get() || homeDecks(globalStats()).map(d => d.g); { const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total), on = pins.includes(d.g);
         return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
           <div><b>${esc(d.name)}</b><small>${st.seen ? `${fmt(st.known)} of ${fmt(st.total)} known` : `${fmt(st.total)} to learn`}</small><small style="color:color-mix(in srgb,var(--sc) var(--cmix),var(--ink))">${d.g === GAME ? "Studying now" : esc(d.sub)}</small></div>
-          <span class="pin ${on ? "on" : ""}" data-do="pinDeck" data-arg="${d.g}">${on ? "Pinned" : "Pin"}</span></button>`; }).join("")}</div>
-      ${soon.length ? `<div class="mut tiny" style="margin-top:14px">Coming soon: ${soon.map(d => esc(d.soon)).join(", ")}</div>` : ""}</div>`;
+          <span class="pin ${on ? "on" : ""}" data-do="pinDeck" data-arg="${d.g}">${on ? "Pinned" : "Pin"}</span></button>`; } }
+/* 25 Dec: Geography = two halves. NATIONS (the Grand Path + every country-based deck) and NATURAL WORLD (mountains, rivers, seas). */
+const GEO_GRP = [["nat", "Nations", "Every country and territory, then its regions, cities and history. Learn it all in order with the Grand Path."],
+  ["earth", "Natural World", "The land and water itself: mountains, rivers, seas and lakes. To be built out properly later."]];
+function geoLibHTML(ready) {
+  return GEO_GRP.map(([id, nm, blurb]) => { const ds = ready.filter(d => (d.grp || "nat") === id);
+    return `<div class="geogrp ${id}"><div class="geogh"><h3>${nm}</h3><p class="mut tiny">${blurb}</p></div>
+      ${id === "nat" ? `<button class="gphero" data-do="openPath"><div class="gphv"><svg viewBox="0 0 120 60"><path d="M6 50 C 30 50, 26 12, 52 14 S 84 46, 112 10" class="t"/>${[6, 34, 60, 86, 112].map((x, i) => `<circle cx="${x}" cy="${[50, 26, 22, 34, 10][i]}" r="4.5" style="fill:${GP_COL[i]}"/>`).join("")}</svg></div>
+        <div><div class="kick">Start here</div><b>The Grand Path</b><small>Five layers, the whole world at each one: recognise every place, then essentials, then facts and subdivisions, then cities, then history.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
+      <div class="libgrid">${ds.map(libTile).join("")}</div></div>`; }).join("");
 }
 /* ================================================================== MAPPA INCOGNITA (22 Dec): the fog-of-war progress map + a summary of everything.
    game/fog.json (jarvis/geo/fog/build_fog.py): every map card's position {d: {deck: {i: ids, p: [x, y, r, ...]}}}, country shapes s [[iso, d]], names n, continents c.
@@ -9295,7 +9370,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798161049";
+const SITE_BUILD = "1798162998";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10252,7 +10327,190 @@ Object.assign(ACT, {
 });
 Object.assign(ACT, { goalsHere: () => { openGoals("new"); if (GFORM) { GFORM.g = GAME; GFORM.scopes = null; GFORM.role = goalsOn().some(x => x.role === "main") ? "side" : "main"; renderGoals(); } } });
 
-function hideOverlays() { try { closeGoals(); } catch {}  try { closeWho(); } catch {} try { if (FOG.open) closeFog(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
+/* ================================================================== THE GRAND PATH (25 Dec 2026)
+   Soham's idea: learn every place layer by layer, the whole world at each layer, instead of one country's full history before others' basics.
+   game/geopath.json (jarvis/geo/path/build_path.py): places [{code, n, kind, r region, L: 5 layers of items [deck, id | [ids], label, value]}].
+   Cards stay in their own decks (atlas, flag, ling, world, opp, imp); progress is read from each deck (deckCards), so nothing is copied.
+   "Learned" = got right at least once (graduated or gotOnce). A place's layer is DONE when every card in it is learned.
+   Waves: a region's layer L opens once 90% of its layer L-1 is learned; inside it, a place only gets layer-L cards once its own layer L-1 is done.
+   A study session = steps, one per deck (sessionStorage "terra-path" {label, steps [{g, ids, f, name}], i, back}); each step restricts the deck to its ids
+   (PATHSET in cardOn: reviews and new cards), Atlas/Linguae/Imperia pages to the layer's fields (PATHF in atlOff), and caps new cards at GP_NEW per step. */
+const GP_DECKS = ["atlas", "flag", "ling", "world", "opp", "imp"];
+const GP_DNAME = {atlas: "Atlas", flag: "Flags", ling: "Languages", world: "World subdivisions", opp: "Cities of the world", imp: "Former states"};
+const GP_AF = [["loc", "out"], ["cap", "cur", "city"], ["pop", "high", "bord", "sov", "iso", "tel"], [], ["ind", "oldn", "fcap", "ren"]];
+const GP_COL = ["#4f9de8", "#3fcf8e", "#ffc94d", "#ff8a5c", "#c77dff"];
+const GP_NEW = 20, GP_OPEN = .9;
+var GP = null, GPF = null, GPOPEN = false, GPSEL = null, GPC = null, GPR = null;
+var PATH = (() => { try { return JSON.parse(sessionStorage.getItem("terra-path") || "null"); } catch { return null; } })();
+var PATHSET = null, PATHF = null, PATHN0 = 0;
+const pathStep = () => PATH && PATH.steps[PATH.i];
+function pathSave() { try { PATH ? sessionStorage.setItem("terra-path", JSON.stringify(PATH)) : sessionStorage.removeItem("terra-path"); } catch {} }
+function pathActivate() { const st = pathStep(); if (!st || st.g !== GAME) { PATHSET = null; PATHF = null; return false; } PATHSET = new Set(st.ids); PATHF = st.f || null; PATHN0 = today()[1]; GCACHE.t = 0; return true; }
+const gpLearned = r => !!r && (r[5] < 0 || gotOnce(r));
+async function gpLoad() {
+  if (!GP) GP = await (await fetch("geopath.json?v=1")).json();
+  if (!GPF) { try { GPF = await (await fetch("fog.json")).json(); } catch { GPF = {s: [], b: {}}; } }
+}
+function gpCompute() {
+  const C = {}; for (const g of GP_DECKS) C[g] = g === GAME && S ? REC : deckCards(g);
+  const now = Date.now(), end = dayStart(1);
+  GPC = GP.places.map(p => {
+    const L = p.L.map(items => { let k = 0, s = 0, t = 0, d = 0, nw = 0; items.forEach(it => { const ids = Array.isArray(it[1]) ? it[1] : [it[1]], cs = C[it[0]] || {};
+      for (const id of ids) { t++; const r = cs[id]; if (!r) { nw++; continue; } s++; if (gpLearned(r)) k++; if (r[5] < 0 ? r[0] < end : r[0] <= now + 20 * MIN) d++; } }); return {k, s, t, d, nw}; });
+    let reached = 0; for (let i = 0; i < L.length; i++) { if (L[i].k >= L[i].t) reached = i + 1; else break; }
+    return {L, reached};
+  });
+  GPR = GP.regions.map((rg, r) => GP.layers.map((_, li) => { let k = 0, t = 0, d = 0, el = 0, todo = 0;
+    GP.places.forEach((p, i) => { if (p.r !== r) return; const x = GPC[i].L[li]; k += x.k; t += x.t; d += x.d; if (li === 0 || GPC[i].L[li - 1].k >= GPC[i].L[li - 1].t) { el++; todo += x.t - x.k; } });
+    return {k, t, d, el, todo, pct: t ? k / t : 1}; }));
+  GPR.forEach((row, r) => row.forEach((c, li) => { c.open = li === 0 || row[li - 1].pct >= GP_OPEN; }));
+  return GPC;
+}
+function gpOrder() { const co = GP.conts; return GP.regions.map((x, r) => r).sort((a, b) => (GP.regions[a].cont ?? 9) - (GP.regions[b].cont ?? 9) || a - b); }
+function gpNext() {   // the whole world at layer 1 first, region by region; then layer 2...
+  const ord = gpOrder();
+  for (let li = 0; li < GP.layers.length; li++) for (const r of ord) { const c = GPR[r][li]; if (c.open && c.t && (c.todo > 0 || c.d > 0)) return [r, li]; }
+  return null;
+}
+// build a session: one step per deck, only places whose previous layer is done
+function gpSteps(places, li) {
+  const by = {};
+  places.forEach(i => { const p = GP.places[i]; p.L[li].forEach(it => { (by[it[0]] ||= []).push(...(Array.isArray(it[1]) ? it[1] : [it[1]])); }); });
+  const C = {}; for (const g of Object.keys(by)) C[g] = g === GAME && S ? REC : deckCards(g);
+  const now = Date.now(), end = dayStart(1);
+  return GP_DECKS.filter(g => by[g]?.length).map(g => ({g, name: GP_DNAME[g], ids: by[g], f: g === "atlas" ? GP_AF[li] : g === "ling" ? ["lang"] : g === "imp" ? ["loc", "beg", "end"] : null}))
+    .filter(st => st.ids.some(id => { const r = C[st.g][id]; return !r || !gpLearned(r) || (r[5] < 0 ? r[0] < end : r[0] <= now + 20 * MIN); }));
+}
+function gpGo(label, steps, back) {
+  if (!steps.length) return toastF("Nothing to do here right now: it's all learned and nothing is due.");
+  PATH = {label, steps, i: 0, back}; pathSave();
+  pathRun();
+}
+function pathRun() {
+  const st = pathStep(); if (!st) return;
+  try { sessionStorage.setItem("terra-in", "1"); } catch {}
+  if (st.g === GAME) { pathActivate(); closePath(); hideOverlays(); closeHome(); if (study) endStudy(); startStudy(null); }
+  else { try { sessionStorage.setItem("terra-auto", "new"); } catch {} setGame(st.g); }
+}
+function pathLeave() { PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; if (study) endStudy(); else render(); }
+function pathNext() {
+  if (!PATH) return;
+  PATH.i++; pathSave();
+  if (!pathStep()) { const lab = PATH.label; PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; if (study) endStudy(); openPath(); toastF(`${lab}: session done`); return; }
+  pathRun();
+}
+function pathDoneHTML() {   // on the "Session complete" card while a path step runs
+  if (!PATHSET || !PATH) return "";
+  const nx = PATH.steps[PATH.i + 1], c = counts(null), more = c.newAvail > 0 && c.newLeft === 0;
+  return `<div class="card gpdone"><div class="kick">The Grand Path · ${esc(PATH.label)}</div>
+    <b>Step ${PATH.i + 1} of ${PATH.steps.length} done: ${esc(pathStep().name)}</b>
+    <div class="gpsteps">${PATH.steps.map((s, i) => `<span class="${i < PATH.i + 1 ? "done" : i === PATH.i + 1 ? "next" : ""}">${esc(s.name)}</span>`).join("<i></i>")}</div>
+    <div class="btns">${nx ? `<button class="btn" data-do="pathNext">Next: ${esc(nx.name)}</button>` : `<button class="btn" data-do="pathNext">Back to the path</button>`}
+      ${more ? `<button class="btn sec" data-do="pathMore">${GP_NEW} more new here</button>` : ""}<button class="btn sec" data-do="pathLeave">Leave the session</button></div></div>`;
+}
+function pathBannerHTML() {
+  if (!PATH) return "";
+  const st = pathStep(), here = PATHSET && st;
+  return `<div class="card gpdone"><div class="kick">The Grand Path · ${esc(PATH.label)}</div>
+    <b>${here ? `Step ${PATH.i + 1} of ${PATH.steps.length}: ${esc(st.name)}` : `Session paused at ${esc(st?.name || "")}`}</b>
+    <div class="btns"><button class="btn" data-do="pathResume">${here ? "Continue" : "Go back to it"}</button><button class="btn sec" data-do="pathLeave">Leave the session</button></div></div>`;
+}
+
+// ------------------------------------------------------------------ the Grand Path screen
+async function openPath(code) {
+  if (play) return;
+  if (study && !PATHSET) return;
+  hideOverlays(); GPOPEN = true; $("#pathview").hidden = false;
+  if (!GP || !GPF) { $("#pathin").innerHTML = `<div class="gpload"><i></i>Charting your path…</div>`; await gpLoad(); }
+  if (!GPOPEN) return;
+  gpCompute(); if (code) GPSEL = code; renderPath();
+}
+function closePath() { if (!GPOPEN) return; GPOPEN = false; GPSEL = null; const v = $("#pathview"); if (v) v.hidden = true; if (typeof HOMEOPEN !== "undefined" && HOMEOPEN) renderHome(); }
+function gpWorld() {   // whole-world totals per layer
+  return GP.layers.map((_, li) => { let k = 0, t = 0; GPC.forEach(x => { k += x.L[li].k; t += x.L[li].t; }); return {k, t, pct: t ? k / t : 0}; });
+}
+function gpMapSVG() {
+  const idx = {}; GP.places.forEach((p, i) => idx[p.code] = i);
+  const fill = i => { if (i == null) return "var(--gp-off)"; const r = GPC[i].reached; return r ? GP_COL[r - 1] : GPC[i].L[0].s ? "var(--gp-seen)" : "var(--gp-land)"; };
+  const shapes = GPF.s.map(([c, d]) => `<path d="${d}" data-gc="${c}" fill="${fill(idx[c])}" class="${idx[c] == null ? "off" : ""} ${GPSEL === c ? "sel" : ""}"/>`).join("");
+  const have = new Set(GPF.s.map(x => x[0]));
+  const dots = GP.places.map((p, i) => { if (have.has(p.code)) return ""; const b = GPF.b[p.code]; if (!b) return ""; return `<circle cx="${((b[0] + b[2]) / 2).toFixed(1)}" cy="${((b[1] + b[3]) / 2).toFixed(1)}" r="2.1" data-gc="${p.code}" fill="${fill(i)}" class="${GPSEL === p.code ? "sel" : ""}"/>`; }).join("");
+  return `<svg class="gpmap" viewBox="0 -8 810 440" preserveAspectRatio="xMidYMid meet">${shapes}${dots}</svg>`;
+}
+function renderPath() {
+  const W = gpWorld(), nx = gpNext(), ord = gpOrder();
+  const reachedN = [1, 2, 3, 4, 5].map(L => GPC.filter(x => x.reached >= L).length), N = GP.places.length;
+  const pr = (p, col, sz = 46) => { const C = 2 * Math.PI * 18; return `<svg class="gpring" viewBox="0 0 44 44" style="width:${sz}px;height:${sz}px"><circle cx="22" cy="22" r="18" class="b"/><circle cx="22" cy="22" r="18" class="f" style="stroke:${col};stroke-dasharray:${(C * p).toFixed(1)} ${C.toFixed(1)}"/></svg>`; };
+  let nextHTML = "";
+  if (nx) { const [r, li] = nx, c = GPR[r][li], L = GP.layers[li];
+    nextHTML = `<div class="gpnext" style="--lc:${GP_COL[li]}"><div class="gpnl"><div class="kick">Up next <span class="gpchip">Layer ${li + 1}</span></div><h3>${esc(L.name)} · ${esc(GP.regions[r].name)}</h3>
+      <p>${esc(L.sub)}. ${fmt(c.el)} place${c.el === 1 ? "" : "s"} ready · ${fmt(c.todo)} card${c.todo === 1 ? "" : "s"} to learn${c.d ? ` · ${fmt(c.d)} due` : ""}</p></div>
+      <button class="btn gpgo" data-do="gpCell" data-arg="${r}:${li}">Start<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`; }
+  else nextHTML = `<div class="gpnext done"><div class="gpnl"><div class="kick">The whole path</div><h3>Every layer you can reach is learned</h3><p>Keep up your reviews. New layers open as regions reach 90%.</p></div></div>`;
+  let lastCont = null;
+  const rows = ord.map(r => { const rg = GP.regions[r], cn = GP.conts[rg.cont] || "Elsewhere", head = cn !== lastCont ? `<div class="gpch">${esc(cn)}</div>` : ""; lastCont = cn;
+    const np = GP.places.filter(p => p.r === r).length;
+    return head + `<div class="gprow"><div class="gprn"><b>${esc(rg.name)}</b><small>${np} places</small></div>${GPR[r].map((c, li) => {
+      const isNext = nx && nx[0] === r && nx[1] === li, full = c.t && c.k >= c.t;
+      if (!c.t) return `<div class="gpc none"><span>-</span></div>`;
+      if (!c.open) return `<div class="gpc lock" title="Opens when ${esc(GP.layers[li - 1].name)} here reaches 90%"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>`;
+      return `<button class="gpc ${isNext ? "nx" : ""} ${full ? "full" : ""}" style="--lc:${GP_COL[li]};--p:${(100 * c.pct).toFixed(1)}%" data-do="gpCell" data-arg="${r}:${li}" title="${esc(GP.layers[li].name)} · ${esc(rg.name)}: ${fmt(c.k)} / ${fmt(c.t)}${c.d ? ` · ${c.d} due` : ""}">
+        <i></i><span>${full ? `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : Math.floor(100 * c.pct) + "%"}</span>${c.d ? `<em>${c.d}</em>` : ""}</button>`; }).join("")}</div>`; }).join("");
+  $("#pathin").innerHTML = `<div class="gp ${GPSEL ? "withp" : ""}">
+    <div class="gptop"><div><div class="kick">Geography · Nations</div><h1>The Grand Path</h1>
+      <p class="mut">Every country and territory, layer by layer. The whole world learns to recognise before it learns capitals, and capitals before history.</p></div>
+      <button class="lbx" data-do="closePath" aria-label="Close">&times;</button></div>
+    ${PATH ? pathBannerHTML() : ""}
+    <div class="gplayers">${GP.layers.map((L, li) => `<div class="gpl" style="--lc:${GP_COL[li]}">${pr(W[li].pct, GP_COL[li])}<div><span>Layer ${li + 1}</span><b>${esc(L.name)}</b><small>${Math.round(100 * W[li].pct)}% · ${reachedN[li]} of ${N} places done</small></div></div>`).join("")}</div>
+    ${nextHTML}
+    <div class="gpgrid">
+      <div class="gpmapw"><div class="gpmaphd"><div class="kick">Your world</div><div class="gpkey">${GP.layers.map((L, li) => `<span><i style="background:${GP_COL[li]}"></i>${esc(L.name)}</span>`).join("")}</div></div>
+        ${gpMapSVG()}<div class="gptip" id="gptip" hidden></div><div class="mut tiny">A place takes a layer's colour once that whole layer is learned. Click any place for its profile.</div></div>
+      <div class="gpmat"><div class="gpmhd"><span></span>${GP.layers.map((L, li) => `<span style="--lc:${GP_COL[li]}">${li + 1}<small>${esc(L.name)}</small></span>`).join("")}</div>${rows}</div>
+    </div>
+    <aside class="gpprof" id="gpprof">${GPSEL ? gpProfileHTML(GPSEL) : ""}</aside></div>`;
+  const m = $(".gpmap"), tip = $("#gptip");
+  m.onmousemove = e => { const t = e.target.closest("[data-gc]"); if (!t) { tip.hidden = true; return; } const i = GP.places.findIndex(p => p.code === t.dataset.gc);
+    const nm = i >= 0 ? GP.places[i].n : (GPF.n?.[t.dataset.gc] || t.dataset.gc), rc = i >= 0 ? GPC[i].reached : 0; const bx = m.parentNode.getBoundingClientRect();
+    tip.hidden = false; tip.innerHTML = `<b>${esc(nm)}</b>${i >= 0 ? `<small>${rc ? `Layer ${rc} done · ${esc(GP.layers[rc - 1].name)}` : "Not started"}</small>` : ""}`; tip.style.left = (e.clientX - bx.left + 14) + "px"; tip.style.top = (e.clientY - bx.top + 10) + "px"; };
+  m.onmouseleave = () => { tip.hidden = true; };
+  m.onclick = e => { const t = e.target.closest("[data-gc]"); if (t && GP.places.some(p => p.code === t.dataset.gc)) ACT.gpPlace(t.dataset.gc); };
+}
+function gpProfileHTML(code) {
+  const i = GP.places.findIndex(p => p.code === code); if (i < 0) return "";
+  const p = GP.places[i], x = GPC[i], C = {}; for (const g of GP_DECKS) C[g] = g === GAME && S ? REC : deckCards(g);
+  const shape = GPF.s.find(s => s[0] === code), b = GPF.b[code];
+  const sil = shape && b ? (() => { const w = b[2] - b[0], h = b[3] - b[1], pad = Math.max(w, h) * .08; return `<svg class="gpsil" viewBox="${b[0] - pad} ${b[1] - pad} ${w + 2 * pad} ${h + 2 * pad}"><path d="${shape[1]}"/></svg>`; })() : `<div class="gpsil dot"></div>`;
+  const nxL = x.reached < GP.layers.length ? x.reached : -1;
+  const layer = (items, li) => { const L = x.L[li], open = li === 0 || x.L[li - 1].k >= x.L[li - 1].t, done = L.t && L.k >= L.t;
+    if (!items.length) return "";
+    return `<div class="gpps ${open ? "" : "locked"} ${done ? "done" : ""}" style="--lc:${GP_COL[li]}"><div class="gppsh"><span>${li + 1}</span><b>${esc(GP.layers[li].name)}</b><small>${done ? "Done" : open ? `${fmt(L.k)} / ${fmt(L.t)}` : "Locked"}</small></div>
+      ${items.map(it => { const ids = Array.isArray(it[1]) ? it[1] : [it[1]], cs = C[it[0]] || {}; let k = 0; ids.forEach(id => { if (gpLearned(cs[id])) k++; });
+        if (ids.length > 1) return `<div class="gppi grp"><span>${esc(it[2])}</span><div><i class="gppb"><i style="width:${(100 * k / ids.length).toFixed(1)}%"></i></i><small>${fmt(k)} / ${fmt(ids.length)} · ${esc(it[3])}</small></div></div>`;
+        const ok = k > 0, val = it[3] ? String(it[3]) : "";
+        return `<div class="gppi ${ok ? "ok" : ""}"><span>${esc(it[2])}</span><b>${ok ? (val ? esc(val.length > 60 ? val.slice(0, 58) + "…" : val) : "Learned") : `<em>${open ? "Not learned yet" : "Locked"}</em>`}</b></div>`; }).join("")}</div>`; };
+  return `<button class="gx-x" data-do="gpPlace" data-arg="" aria-label="Close">&times;</button>
+    <div class="gpph">${sil}<div><div class="kick">${esc(p.kind)} · ${esc(GP.regions[p.r]?.name || "")}</div><h2>${esc(p.n)}</h2>
+      <div class="gpbadge" style="--lc:${x.reached ? GP_COL[x.reached - 1] : "var(--mut)"}">${x.reached ? `Layer ${x.reached} · ${esc(GP.layers[x.reached - 1].name)} done` : "Not started"}</div></div></div>
+    <div class="gpdots">${GP.layers.map((L, li) => `<i class="${x.reached > li ? "on" : ""}" style="--lc:${GP_COL[li]}"></i>`).join("")}</div>
+    ${nxL >= 0 ? `<button class="btn wide" data-do="gpStudyPlace" data-arg="${code}">Study ${esc(p.n)} · ${esc(GP.layers[nxL].name)}</button>` : `<div class="mut tiny">Every layer learned. Its reviews keep it that way.</div>`}
+    ${p.L.map(layer).join("")}
+    ${GAME !== "atlas" ? "" : `<button class="btn sec wide" data-do="gpDossier" data-arg="${code}" style="margin-top:10px">Open its passport page</button>`}`;
+}
+Object.assign(ACT, {
+  openPath: () => openPath(), closePath, pathNext, pathLeave,
+  pathMore: () => { PATHN0 = today()[1]; GCACHE.t = 0; startStudy(null); },
+  pathResume: () => { if (PATHSET) { closePath(); hideOverlays(); closeHome(); startStudy(null); } else pathRun(); },
+  gpCell: a => { const [r, li] = String(a).split(":").map(Number), c = GPR[r][li]; if (!c.open) return;
+    const pl = GP.places.map((p, i) => i).filter(i => GP.places[i].r === r && (li === 0 || GPC[i].L[li - 1].k >= GPC[i].L[li - 1].t));
+    gpGo(`${GP.layers[li].name} · ${GP.regions[r].name}`, gpSteps(pl, li), {r, li}); },
+  gpPlace: code => { GPSEL = code || null; renderPath(); },
+  gpStudyPlace: code => { const i = GP.places.findIndex(p => p.code === code); if (i < 0) return; const li = GPC[i].reached; if (li >= GP.layers.length) return;
+    gpGo(`${GP.places[i].n} · ${GP.layers[li].name}`, gpSteps([i], li), {code}); },
+  gpDossier: code => { closePath(); try { const k = G.nations.findIndex(n => n.code === code); if (k >= 0) openDossier(k); } catch {} },
+});
+
+function hideOverlays() { try { closeGoals(); } catch {} try { closePath(); } catch {}  try { closeWho(); } catch {} try { if (FOG.open) closeFog(); } catch {} try { closeAbout(); } catch {} try { closeFR(); } catch {}   // close every full-screen view (home, pub quiz, library, profile, leaderboard, expedition) and the popovers
   closeLB(); closeLib(); closePB(); closeShop(); if (XPOPEN) closeXP(); if (PQOPEN) pqHide(); if (typeof RL !== "undefined" && RL.open) closeRL();
   if (HOMEOPEN) { HOMEOPEN = false; $("#homeview").hidden = true; document.body.classList.remove("athome"); }
   $("#deckdd").hidden = true; $("#addpop").hidden = true;
@@ -12428,7 +12686,7 @@ function gxPanelHTML(L) {
   const head = (kick, title, sub) => `<button class="gx-x" data-do="gxClose" aria-label="Close">&times;</button><div class="kick">${kick}</div><h2>${esc(title)}</h2>${sub ? `<p class="mut">${sub}</p>` : ""}`;
   if (L.kind === "sec") {
     const sc = SECTIONS.find(s => s.id === L.id), ready = sc.decks.filter(d => d.g), known = ready.reduce((t, d) => t + deckStats(d.g).known, 0);
-    return head("Continent", L.name, esc(sc.blurb) + ` · ${fmt(known)} known`) + (L.id === "music" && !ARCHIVED.has("raga") ? `<button class="rllaunch" data-do="openRL" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>See, hear and compare ragas on the 12-note wheel</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + `<div class="gx-list">${sc.decks.map((d, i) => {
+    return head("Continent", L.name, esc(sc.blurb) + ` · ${fmt(known)} known`) + (L.id === "geo" ? `<button class="rllaunch gplaunch" data-do="openPath" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg></span><div><b>The Grand Path</b><small>Every place, layer by layer. Start here</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + (L.id === "music" && !ARCHIVED.has("raga") ? `<button class="rllaunch" data-do="openRL" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>See, hear and compare ragas on the 12-note wheel</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + `<div class="gx-list">${sc.decks.map((d, i) => {
       if (!d.g) return `<div class="gx-row soon" style="--i:${i}"><span class="gx-ri">${icon("soon")}</span><div><b>${esc(d.soon)}</b><small>Uncharted</small></div></div>`;
       const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total), n = deckDue(d.g);
       return `<button class="gx-row" style="--i:${i};--rc:${DECKCOL[d.g] || L.col}" data-do="homeGo" data-arg="${d.g}" data-hreg="${d.g}"><span class="gx-ri">${icon(d.g)}</span>
@@ -12837,6 +13095,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (ATLAS0) setTimeout(async () => { await atlImport(); atlImportNotes(); atlClear15(); }, 1200);
   if (FLAGG) setTimeout(flagBoot, 1500);
   try { goalRefresh(); } catch {}
+  try { pathActivate(); } catch {}
   if (ATLAS0) { try { const pt = sessionStorage.getItem("terra-atlpart"); if (pt) { sessionStorage.removeItem("terra-atlpart"); S.settings.atlPart = pt; } } catch {} }
   if (IMPG) setTimeout(impBoot, 1200);
   if (LGVG) setTimeout(lgvBoot, 1200); if (VOCG || ABCG) lgLoadText();
@@ -12849,10 +13108,10 @@ function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); rep
   try { const h = auAmt(wallet().bal); if (b.innerHTML !== h) b.innerHTML = h; } catch {}
 }
 </script>
-<link rel="stylesheet" href="games.css?v=31">
+<link rel="stylesheet" href="games.css?v=32">
 <link rel="stylesheet" href="phone.css?v=29">
-<script>window.GAMES_V = 31;</script>
-<script src="games.js?v=31"></script>
+<script>window.GAMES_V = 32;</script>
+<script src="games.js?v=32"></script>
 <script src="phone.js?v=29"></script>
 
 
