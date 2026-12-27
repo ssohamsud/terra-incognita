@@ -9501,7 +9501,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798336426";
+const SITE_BUILD = "1798384453";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10278,7 +10278,18 @@ function goalSession(x) {   // a goal = its own session: only the goal's cards, 
 const goalOn = n => !GSET || GSET.has(G.answers[n].id) || !!REC[G.answers[n].id];
 // FLAG RINGS: new flags only from the chosen ring (1 Core, 2 + Famous, 3 everything); started cards always review
 const flagRing = () => (S && S.settings && S.settings.ring) || 2;
-const ringOn = n => !G.rings || typeof S?.settings?.focus === "number" || !(G.answers[n].ring > flagRing()) || !!REC[G.answers[n].id];   // a country / set you picked yourself ignores the rings   // any deck whose json has rings (flags, cities)
+const ringOn = n => !G.rings || typeof S?.settings?.focus === "number" || !!REC[G.answers[n].id] || (!(G.answers[n].ring > flagRing()) && flagWorldOK(G.answers[n]));
+/* 27 Dec (Soham): a region's flag only comes NEW once you know that region in World Subdivisions (a.wq = its world card ids; a.wc = no exact match,
+   so it waits until you know half that country's regions, ids in G.wctry). Picking a set yourself ignores this. Made by geo/vexilla/link_world.py. */
+let FWK = null;
+function flagWorldKnown() { const c = deckCards("world"); if (FWK && FWK.c === c) return FWK.s; const s = new Set(); for (const [q, r] of Object.entries(c)) if (r && gotOnce(r)) s.add(q); FWK = {c, s}; return s; }
+function flagWorldOK(a) {
+  if (!FLAGG || (!a.wq && a.wc == null)) return true;
+  const K = flagWorldKnown();
+  if (a.wq) return a.wq.some(q => K.has(q));
+  const ids = G.wctry?.[a.wc] || []; return !ids.length || ids.filter(q => K.has(q)).length * 2 >= ids.length;
+}
+function flagWaiting() { if (!FLAGG) return 0; const R = flagRing(); return G.answers.filter(a => (a.wq || a.wc != null) && !(a.ring > R) && !REC[a.id] && !flagWorldOK(a)).length; }   // a country / set you picked yourself ignores the rings   // any deck whose json has rings (flags, cities)
 function ringStats() {
   const o = [1, 2, 3].map(() => ({k: 0, t: 0}));
   G.answers.forEach(a => { if (!a.ring || (OPPG && a.f === "p")) return; const s = o[a.ring - 1]; s.t++; const r = REC[a.id]; if (r && r[5] < 0) s.k++; });   // cities: count each city once (its "name the dot" card)
@@ -10290,7 +10301,8 @@ function ringCardHTML() {
   return `<div class="card ringcard"><div class="kick">What to learn</div>
     ${rs.map((s, i) => `<button class="ringrow ${i < R ? "on" : ""}" data-do="setRing" data-arg="${i + 1}" title="Learn new cards up to here">
       <span class="ringn">${i + 1}</span><div><b>${esc(nm[i])} <small>${fmt(s.k)} / ${fmt(s.t)}</small></b><small>${sub[i]}</small><i class="gx-pb"><i style="width:${s.t ? 100 * s.k / s.t : 0}%"></i></i></div></button>`).join("")}
-    <div class="mut tiny" style="margin-top:6px">New ${what} come from the lit rings only (now: ${R === 1 ? "Core" : R === 2 ? "Core + Famous" : "everything"}). Tap a ring to change. ${what[0].toUpperCase() + what.slice(1)} you've started always come back for review.</div></div>`;
+    <div class="mut tiny" style="margin-top:6px">New ${what} come from the lit rings only (now: ${R === 1 ? "Core" : R === 2 ? "Core + Famous" : "everything"}). Tap a ring to change. ${what[0].toUpperCase() + what.slice(1)} you've started always come back for review.</div>
+    ${(() => { const w = flagWaiting(); return w ? `<div class="mut tiny" style="margin-top:6px"><b>${fmt(w)} region flags are waiting</b> until you know those regions in World Subdivisions (e.g. Brazil's states). Learn the region there and its flag joins here.</div>` : ""; })()}</div>`;
 }
 
 // ------------------------------------------------------------------ the home card
