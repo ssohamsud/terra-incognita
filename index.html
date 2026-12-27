@@ -4197,7 +4197,7 @@ const oppSpeed = () => speedOn();   // off (default): every answer waits so you 
 const playA = L => OPPG ? L.filter(n => G.answers[n].f === "n") : L;   // Recall / Locate: one entry per city
 let OPPS = {g: null, f: 1, a: null};
 const oppOn = n => { const a = G.answers[n]; if (study?.of && a.f !== study.of) return false; if (a.f === "p" && !REC[a.id] && study?.of !== "p") { const r = REC[G.answers[n - 1]?.id]; return !!r && r[5] < 0 && r[0] - r[1] * 864e5 < dayStart(0) - 6 * 36e5; } return true; };   // a new "find" card waits until its "name the dot" card graduated on an earlier day
-const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && (PATHSET ? PATHSET.has(G.answers[n].id) && (!FLAGG || !!REC[G.answers[n].id] || typeof S?.settings?.focus === "number" || (FPSEL() ? FPSEL().has(flagKey(G.answers[n])) : flagWorldOK(G.answers[n]))) : ringOn(n) && goalOn(n) && !((REVX || study?.reviewsOnly) && grevHas(G.answers[n].id)));   // 25 Dec: goal cards' reviews live in the goal, not in Reviews   // 25 Dec: flag rings + goal scope only limit NEW cards; a Grand Path step limits the deck to its cards
+const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && (PATHSET ? PATHSET.has(G.answers[n].id) && (!FLAGG || !!REC[G.answers[n].id] || typeof S?.settings?.focus === "number" || (FPSEL() ? FPSEL().has(flagKey(G.answers[n])) : flagWorldOK(G.answers[n]))) : ringOn(n) && (FLAGG && FPSEL() ? true : goalOn(n)) && !((REVX || study?.reviewsOnly) && grevHas(G.answers[n].id)));   // 25 Dec: goal cards' reviews live in the goal, not in Reviews   // 25 Dec: flag rings + goal scope only limit NEW cards; a Grand Path step limits the deck to its cards
 function oppV(n) { const V = vs(), b = n & ~1, x = V[b] || 0, y = V[b + 1] || 0; if (x >= 2 && y >= 2) return Math.min(x, y); if (x === 4 || y === 4) return 4; return x || y ? (x >= 2 || y >= 2 ? 2 : 1) : 0; }
 function oppFr(a) { const c = G.countries[a.c], fr = c.fr[a.fr] || c.fr[0]; return {x: fr[0], y: fr[1], w: fr[2], h: fr[3], lat: fr[4], k: c.k}; }
 const oppFOf = a => { const F = oppFr(a); return Math.max(.35, Math.min(3, 1.0068 * Math.cos(F.lat * Math.PI / 180) * F.k[1] / F.k[0])); };
@@ -9516,7 +9516,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798385174";
+const SITE_BUILD = "1798388048";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10260,7 +10260,7 @@ function goalGate() {
   const on = goalsOn();
   if (on.length) {
     const mine = on.filter(x => x.g === GAME);
-    if (!mine.length) v = {maint: !goalFree()};
+    if (!mine.length) v = {maint: !goalFree() && !(FLAGG && FPSEL())};   // 27 Dec: picked flag sets = you want new flags here
     else {
       let need = 0; try { need = Math.max(...mine.map(x => goalPace(x).need)); } catch {}
       v = {need, mine};
@@ -10363,13 +10363,15 @@ Object.assign(ACT, {
   fpTog: k => { const s2 = new Set(FPSEL() || []); s2.has(k) ? s2.delete(k) : s2.add(k); fpSave(s2); },
   fpAll: arg => { const [c, g, on] = arg.split("|"), gr = $("#fpview")._groups || {}, ks = g ? gr[g] || [] : Object.values(gr).flat(); const s2 = new Set(FPSEL() || []); ks.forEach(k => on === "1" ? s2.add(k) : s2.delete(k)); fpSave(s2); },
   fpReset: () => fpSave(new Set()),
+  fpLearn: () => { S.settings.focus = null; startStudy(null); },
 });
 function ringCardHTML() {
   if (FLAGG && FPSEL()) { const st = flagKeyStats(), sel = FPSEL(), t = [...sel].reduce((a, k) => a + (st[k]?.t || 0), 0), kn = [...sel].reduce((a, k) => a + (st[k]?.k || 0), 0);
     const names = [...sel].slice(0, 8).map(k => k === "g:all" ? "Organisations" : k.slice(2) + ({r: " regions", c: " cities", o: " (old)", n: "", f: "", g: ""}[k[0]])).join(", ");
     return `<div class="card ringcard"><div class="kick">What to learn</div><b>${fmt(sel.size)} sets you picked <small class="mut">${fmt(kn)} / ${fmt(t)} known</small></b>
       <i class="gx-pb" style="margin:6px 0"><i style="width:${t ? 100 * kn / t : 0}%"></i></i><div class="mut tiny">${esc(names)}${sel.size > 8 ? "…" : ""}</div>
-      <button class="btn wide" style="margin-top:8px" data-do="openFlagPick">Change what to learn</button></div>`; }
+      ${(() => { const c = counts(null), nw = c.newLeft; return nw ? `<button class="btn wide" style="margin-top:10px" data-do="fpLearn">Learn ${fmt(nw)} new flag${nw === 1 ? "" : "s"} now</button>` : `<div class="mut tiny" style="margin-top:8px">${c.newAvail ? "Today's new flags are done. Tomorrow brings more." : "Every flag in your picks has been started."}</div>`; })()}
+      <button class="btn wide sec" style="margin-top:8px" data-do="openFlagPick">Change what to learn</button></div>`; }
   return ringCardHTML0() .replace(/<\/div>$/, FLAGG ? `<button class="btn wide sec" style="margin-top:8px" data-do="openFlagPick">Or pick exactly which sets (Switzerland, UK cities…)</button></div>` : "</div>");
 }
 function ringCardHTML0() {
