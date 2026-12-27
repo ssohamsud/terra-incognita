@@ -1472,6 +1472,15 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .gx-tgoal{display:none;width:100%;text-align:left;margin:8px 0 2px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;--rc:var(--accent)}
 .gx-tgoal span{font-size:12.5px;font-weight:700}.gx-tgoal small{color:var(--mut);font-size:11px}.gx-tgoal .ggbar{margin:5px 0 3px;height:6px}
 @media (max-width:760px){.gx-tgoal{display:block}}.ph .gx-tgoal{display:block}
+.fpview{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}.fpview[hidden]{display:none}
+.fpbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(1100px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.fphead{display:flex;justify-content:space-between;gap:12px;padding:18px 20px 8px}.fphead h2{margin:2px 0}
+.fptabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px 20px 10px;border-bottom:1px solid var(--line)}.fptabs button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.fptabs button.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}.fptabs b{font-size:11px;opacity:.8}
+.fpbody{overflow:auto;padding:10px 20px 16px}.fpgrp{margin:10px 0 14px}.fpgh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.fpgh b{font-size:13px}
+.fpchips{display:flex;flex-wrap:wrap;gap:6px}.fpchip{position:relative;overflow:hidden;display:flex;gap:6px;align-items:baseline;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.fpchip small{color:var(--mut);font-size:11px}.fpchip i{position:absolute;left:0;bottom:0;height:2px;background:var(--acct)}.fpchip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--panel2))}
+.fpchip.on span::before{content:"\2713  ";color:var(--acct)}.fpfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);font-size:13px}.fpfoot span:last-child{display:flex;gap:12px;align-items:center}
 .gpparts{margin-top:18px}.gpparts .kick{margin-bottom:8px}.atlparts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .atlpt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
 .atlpt:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}.atlpt>div{flex:1;min-width:0}.atlpt b{display:flex;align-items:center;gap:6px;font-size:13.5px}.atlpt small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
@@ -3350,7 +3359,7 @@ function mapOrder(ci, ns) {
 function newQueue(focus) {
   if (PATHSET && focus == null) { const out = []; for (const id of PATHSET) { const n = qIndex(id); if (n != null && !REC[id] && cardOn(n)) out.push(n); } return out; }   // 25 Dec: a Grand Path step learns exactly its cards, whatever section the deck is on (Flags only offered its current section, so steps ended at once)
   if (OPPG && (focus == null || focus === "*")) return G.answers.map((_, n) => n).filter(n => !REC[G.answers[n].id] && cardOn(n)).sort((x, y) => G.answers[y].p - G.answers[x].p || x - y);   // cities: most famous first, worldwide
-  const cs = focus === "*" ? wholeOrder() : isReg(focus) ? regOrder(+focus.slice(1)) : focus != null ? [focus] : campaignOrder();
+  const cs = focus === "*" || (focus == null && FLAGG && FPSEL()) ? wholeOrder() : isReg(focus) ? regOrder(+focus.slice(1)) : focus != null ? [focus] : campaignOrder();
   const out = [], seen = new Set(), ul = RAGAG ? rgUnlocked() : null;
   for (const ci of cs) {
     const ns = grp(ci).a.filter(n => !REC[G.answers[n].id] && !seen.has(n) && (!ul || ul.has(G.answers[n].n)) && cardOn(n)).sort((x, y) => G.answers[y].p - G.answers[x].p);
@@ -4188,7 +4197,7 @@ const oppSpeed = () => speedOn();   // off (default): every answer waits so you 
 const playA = L => OPPG ? L.filter(n => G.answers[n].f === "n") : L;   // Recall / Locate: one entry per city
 let OPPS = {g: null, f: 1, a: null};
 const oppOn = n => { const a = G.answers[n]; if (study?.of && a.f !== study.of) return false; if (a.f === "p" && !REC[a.id] && study?.of !== "p") { const r = REC[G.answers[n - 1]?.id]; return !!r && r[5] < 0 && r[0] - r[1] * 864e5 < dayStart(0) - 6 * 36e5; } return true; };   // a new "find" card waits until its "name the dot" card graduated on an earlier day
-const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && (PATHSET ? PATHSET.has(G.answers[n].id) : ringOn(n) && goalOn(n) && !((REVX || study?.reviewsOnly) && grevHas(G.answers[n].id)));   // 25 Dec: goal cards' reviews live in the goal, not in Reviews   // 25 Dec: flag rings + goal scope only limit NEW cards; a Grand Path step limits the deck to its cards
+const cardOn = n => (!ATLG || atlOn(n)) && (!OPPG || oppOn(n)) && (PATHSET ? PATHSET.has(G.answers[n].id) && (!FLAGG || !!REC[G.answers[n].id] || typeof S?.settings?.focus === "number" || (FPSEL() ? FPSEL().has(flagKey(G.answers[n])) : flagWorldOK(G.answers[n]))) : ringOn(n) && goalOn(n) && !((REVX || study?.reviewsOnly) && grevHas(G.answers[n].id)));   // 25 Dec: goal cards' reviews live in the goal, not in Reviews   // 25 Dec: flag rings + goal scope only limit NEW cards; a Grand Path step limits the deck to its cards
 function oppV(n) { const V = vs(), b = n & ~1, x = V[b] || 0, y = V[b + 1] || 0; if (x >= 2 && y >= 2) return Math.min(x, y); if (x === 4 || y === 4) return 4; return x || y ? (x >= 2 || y >= 2 ? 2 : 1) : 0; }
 function oppFr(a) { const c = G.countries[a.c], fr = c.fr[a.fr] || c.fr[0]; return {x: fr[0], y: fr[1], w: fr[2], h: fr[3], lat: fr[4], k: c.k}; }
 const oppFOf = a => { const F = oppFr(a); return Math.max(.35, Math.min(3, 1.0068 * Math.cos(F.lat * Math.PI / 180) * F.k[1] / F.k[0])); };
@@ -9507,7 +9516,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798384559";
+const SITE_BUILD = "1798385174";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10284,7 +10293,7 @@ function goalSession(x) {   // a goal = its own session: only the goal's cards, 
 const goalOn = n => !GSET || GSET.has(G.answers[n].id) || !!REC[G.answers[n].id];
 // FLAG RINGS: new flags only from the chosen ring (1 Core, 2 + Famous, 3 everything); started cards always review
 const flagRing = () => (S && S.settings && S.settings.ring) || 2;
-const ringOn = n => !G.rings || typeof S?.settings?.focus === "number" || !!REC[G.answers[n].id] || (!(G.answers[n].ring > flagRing()) && flagWorldOK(G.answers[n]));
+const ringOn = n => !G.rings || typeof S?.settings?.focus === "number" || !!REC[G.answers[n].id] || (FPSEL() ? FPSEL().has(flagKey(G.answers[n])) : !(G.answers[n].ring > flagRing()) && flagWorldOK(G.answers[n]));   // 27 Dec: a hand-picked flag selection replaces the rings
 /* 27 Dec (Soham): a region's flag only comes NEW once you know that region in World Subdivisions (a.wq = its world card ids; a.wc = no exact match,
    so it waits until you know half that country's regions, ids in G.wctry). Picking a set yourself ignores this. Made by geo/vexilla/link_world.py. */
 let FWK = null;
@@ -10301,7 +10310,69 @@ function ringStats() {
   G.answers.forEach(a => { if (!a.ring || (OPPG && a.f === "p")) return; const s = o[a.ring - 1]; s.t++; const r = REC[a.id]; if (r && r[5] < 0) s.k++; });   // cities: count each city once (its "name the dot" card)
   return o;
 }
+/* 27 Dec: FLAG PICKER (Soham: one big menu, tick exactly which sets to learn: Switzerland's cantons, UK cities...). Each flag has a key (flagKey):
+   n:<continent> country flags, r:<country> regions, c:<country> cities, o:<place> older flags, f:<set> former countries, g:all organisations.
+   S.settings.fsel = [keys] (null = use the rings). Only limits NEW flags; started ones always review. Goal sessions obey it too. */
+const FCATS = [["n", "Countries & territories"], ["r", "Regions"], ["c", "Cities"], ["o", "Older flags"], ["f", "Former countries"], ["g", "Organisations"]];
+let FSELC = null, FCC = null;
+const FPSEL = () => { const v = FLAGG && S?.settings?.fsel; if (!v) return null; if (!FSELC || FSELC.v !== v) FSELC = {v, s: new Set(v)}; return FSELC.s; };
+function flagCC() {   // country / place name -> continent name
+  if (FCC) return FCC; FCC = {};
+  G.answers.forEach(a => { const g = G.countries[a.c]; if (!g) return; const cn = (G.conts[g.cont]?.name || "").replace(/^Regions · /, "");
+    if (!a.kind || a.kind === "terr") FCC[a.n] ??= cn; else if (a.kind === "reg") FCC[(a.ctx || "").split(" · ").pop()] ??= cn; });
+  Object.assign(FCC, {"England": "Europe", "United Kingdom": "Europe", "Czechia": "Europe", "Scotland": "Europe", "Wales": "Europe", "Northern Ireland": "Europe"});
+  return FCC;
+}
+function flagKey(a) {
+  if (a.fk) return a.fk; const ctry = (a.ctx || "").split(" · ").pop(), g = G.countries[a.c];
+  return a.fk = !a.kind || a.kind === "terr" ? "n:" + (G.conts[g?.cont]?.name || "Other") : a.kind === "reg" ? "r:" + ctry : a.kind === "city" ? "c:" + ctry
+    : a.kind === "old" ? "o:" + a.n : a.kind === "former" ? "f:" + (g?.name || "Other") : "g:all";
+}
+function flagKeyStats() {
+  const m = {}; G.answers.forEach(a => { const k = flagKey(a), x = m[k] ||= {t: 0, k: 0, s: 0}; x.t++; const r = REC[a.id]; if (r) { x.s++; if (r[5] < 0) x.k++; } }); return m;
+}
+let FPCAT = "n";
+function openFlagPick() { let v = $("#fpview"); if (!v) { v = document.createElement("div"); v.id = "fpview"; v.className = "fpview"; document.body.appendChild(v);
+  v.addEventListener("click", e => { if (e.target === v) closeFlagPick(); }); } v.hidden = false; renderFlagPick(); }
+function closeFlagPick() { const v = $("#fpview"); if (v) v.hidden = true; render(); }
+function renderFlagPick() {
+  const v = $("#fpview"); if (!v || v.hidden) return;
+  const st = flagKeyStats(), sel = FPSEL() || new Set(), CC = flagCC(), cat = FPCAT;
+  const keys = Object.keys(st).filter(k => k.startsWith(cat + ":"));
+  const cont = k => { const nm = k.slice(2); return cat === "n" || cat === "f" || cat === "g" ? "" : CC[nm] || (cat === "o" ? CC[nm.replace(/^(Kingdom|Republic|Empire) of /, "")] : "") || "Other"; };
+  const groups = {}; keys.forEach(k => (groups[cont(k)] ||= []).push(k));
+  const order = ["", "Europe", "North America", "South America", "Asia", "Africa", "Oceania", "Other"];
+  const tot = [...sel].reduce((t, k) => t + (st[k]?.t || 0), 0), newLeft = [...sel].reduce((t, k) => t + ((st[k]?.t || 0) - (st[k]?.s || 0)), 0);
+  const chip = k => { const x = st[k], on = sel.has(k), nm = k === "g:all" ? "All organisations" : k.slice(2);
+    return `<button class="fpchip ${on ? "on" : ""}" data-do="fpTog" data-arg="${esc(k)}"><span>${esc(nm)}</span><small>${x.k ? `${x.k}/` : ""}${x.t}</small>${x.k ? `<i style="width:${(100 * x.k / x.t).toFixed(0)}%"></i>` : ""}</button>`; };
+  v.innerHTML = `<div class="fpbox"><div class="fphead"><div><div class="kick">Flags</div><h2>Choose what to learn</h2>
+      <p class="mut tiny">Tick the sets you want. New flags only come from what's ticked; flags you've started keep coming back for review either way.</p></div>
+      <button class="lbx" data-do="fpClose" aria-label="Close">&times;</button></div>
+    <div class="fptabs">${FCATS.map(([c, nm]) => { const ks = Object.keys(st).filter(k => k.startsWith(c + ":")), on = ks.filter(k => sel.has(k)).length;
+      return `<button class="${c === cat ? "on" : ""}" data-do="fpCat" data-arg="${c}">${nm}${on ? ` <b>${on}</b>` : ""}</button>`; }).join("")}</div>
+    <div class="fpbody">${order.filter(g => groups[g]).map(g => { const ks = groups[g].sort((a, b) => st[b].t - st[a].t || a.localeCompare(b));
+      return `<div class="fpgrp">${g ? `<div class="fpgh"><b>${esc(g)}</b><button class="lnk" data-do="fpAll" data-arg="${esc(cat + "|" + g + "|1")}">all</button><button class="lnk" data-do="fpAll" data-arg="${esc(cat + "|" + g + "|0")}">none</button></div>` : `<div class="fpgh"><button class="lnk" data-do="fpAll" data-arg="${esc(cat + "||1")}">select all</button><button class="lnk" data-do="fpAll" data-arg="${esc(cat + "||0")}">none</button></div>`}
+        <div class="fpchips">${ks.map(chip).join("")}</div></div>`; }).join("")}</div>
+    <div class="fpfoot"><span>${sel.size ? `<b>${fmt(sel.size)}</b> sets · ${fmt(tot)} flags · ${fmt(newLeft)} still new` : "Nothing ticked yet: the rings decide for now"}</span>
+      <span>${sel.size ? `<button class="lnk" data-do="fpReset">Clear all, go back to rings</button>` : ""}<button class="btn" data-do="fpClose">Done</button></span></div></div>`;
+  v._groups = groups;
+}
+function fpSave(set) { S.settings.fsel = set.size ? [...set] : null; FSELC = null; markDirty("profile"); GCACHE.t = 0; renderFlagPick(); }
+Object.assign(ACT, {
+  openFlagPick, fpClose: () => closeFlagPick(), fpCat: c => { FPCAT = c; renderFlagPick(); },
+  fpTog: k => { const s2 = new Set(FPSEL() || []); s2.has(k) ? s2.delete(k) : s2.add(k); fpSave(s2); },
+  fpAll: arg => { const [c, g, on] = arg.split("|"), gr = $("#fpview")._groups || {}, ks = g ? gr[g] || [] : Object.values(gr).flat(); const s2 = new Set(FPSEL() || []); ks.forEach(k => on === "1" ? s2.add(k) : s2.delete(k)); fpSave(s2); },
+  fpReset: () => fpSave(new Set()),
+});
 function ringCardHTML() {
+  if (FLAGG && FPSEL()) { const st = flagKeyStats(), sel = FPSEL(), t = [...sel].reduce((a, k) => a + (st[k]?.t || 0), 0), kn = [...sel].reduce((a, k) => a + (st[k]?.k || 0), 0);
+    const names = [...sel].slice(0, 8).map(k => k === "g:all" ? "Organisations" : k.slice(2) + ({r: " regions", c: " cities", o: " (old)", n: "", f: "", g: ""}[k[0]])).join(", ");
+    return `<div class="card ringcard"><div class="kick">What to learn</div><b>${fmt(sel.size)} sets you picked <small class="mut">${fmt(kn)} / ${fmt(t)} known</small></b>
+      <i class="gx-pb" style="margin:6px 0"><i style="width:${t ? 100 * kn / t : 0}%"></i></i><div class="mut tiny">${esc(names)}${sel.size > 8 ? "…" : ""}</div>
+      <button class="btn wide" style="margin-top:8px" data-do="openFlagPick">Change what to learn</button></div>`; }
+  return ringCardHTML0() .replace(/<\/div>$/, FLAGG ? `<button class="btn wide sec" style="margin-top:8px" data-do="openFlagPick">Or pick exactly which sets (Switzerland, UK cities…)</button></div>` : "</div>");
+}
+function ringCardHTML0() {
   const rs = ringStats(), R = flagRing(), nm = G.rings || ["Core", "Famous", "Deep"];
   const sub = G.ringsub || ["", "", ""], what = OPPG ? "cities" : "flags";
   return `<div class="card ringcard"><div class="kick">What to learn</div>
