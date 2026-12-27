@@ -1481,6 +1481,15 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .fpchips{display:flex;flex-wrap:wrap;gap:6px}.fpchip{position:relative;overflow:hidden;display:flex;gap:6px;align-items:baseline;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
 .fpchip small{color:var(--mut);font-size:11px}.fpchip i{position:absolute;left:0;bottom:0;height:2px;background:var(--acct)}.fpchip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--panel2))}
 .fpchip.on span::before{content:"\2713  ";color:var(--acct)}.fpfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);font-size:13px}.fpfoot span:last-child{display:flex;gap:12px;align-items:center}
+/* 27 Dec SIMPLIFY */
+.gxt-step{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font:600 11px/1 var(--sans,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.gxt-step span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--acct);font-size:10px;letter-spacing:0}
+.gx-cta.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.gx-cta.off{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line);cursor:default}
+.gx-cta span small{display:block;font-size:11px;font-weight:500;opacity:.75;margin-top:2px}
+.gx-cta span{text-align:left}
+.ddsub{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:8px 10px 2px}
+.libsec .gphero{margin-top:12px}
 .gpparts{margin-top:18px}.gpparts .kick{margin-bottom:8px}.atlparts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .atlpt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
 .atlpt:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}.atlpt>div{flex:1;min-width:0}.atlpt b{display:flex;align-items:center;gap:6px;font-size:13.5px}.atlpt small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
@@ -5418,9 +5427,8 @@ function atlHomeFull() {
     <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
     <button class="btn wide ah-go" id="go" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn new places") : "All done for now"}</button>
     <div class="ah-sub mut tiny">New facts from <b>${esc(label)}</b> · <button class="lnk" data-do="ahSet">change</button>${goalDone ? ` · <button class="lnk" data-do="more" data-arg="10">+10 new</button>` : ""}</div></div>
-  <div class="card ah-speed"><div class="ah-h"><div class="kick">Speed rounds</div><span class="mut tiny">${spF.length ? "One kind of fact at a time" : ""}</span></div>
-    ${spF.length ? `<div class="ah-sp">${spF.map(f => `<button data-do="atlSpeed" data-arg="${f}"><span>${esc(ATL_F[f])}</span><b>${sp[f].length}</b></button>`).join("")}</div>`
-      : `<div class="mut tiny">Nothing due. Reviews show up here grouped by kind, so you can clear all your capitals in one go.</div>`}</div>
+  ${spF.length ? `<div class="card ah-speed"><div class="ah-h"><div class="kick">Speed rounds</div><span class="mut tiny">One kind of fact at a time</span></div>
+    <div class="ah-sp">${spF.map(f => `<button data-do="atlSpeed" data-arg="${f}"><span>${esc(ATL_F[f])}</span><b>${sp[f].length}</b></button>`).join("")}</div></div>` : ""}
   ${!PT || PT.id === "cur" ? atlCurHTML() : ""}
   ${PT ? "" : `<div class="ah-two">`}${PT ? `<div class="ah-two one">` : ""}
     ${PT ? "" : `<button class="ah-tile" data-do="openBook"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16h7"/></svg><b>${stamped}<small>/${N.length}</small></b><span>Passport book</span></button>`}
@@ -5723,7 +5731,7 @@ function renderStudyHome() {
   if (LINGG) return lingHome(), gpre();
   if (LGVG) return lgvHome(), gpre();
   if (OPPG) return oppHome(), gpre();
-  if (ATLAS0) return (atlPart() ? atlHomeFull() : gpHome()), gpre();   // 27 Dec: a part = its own deck home (study, speed rounds, currency recall); otherwise the Grand Path
+  if (ATLAS0) return (atlPart() ? atlHomeFull() : gpHome()), gpre(), deckChipName();   // 27 Dec: a part = its own deck home (study, speed rounds, currency recall); otherwise the Grand Path
   const focus = S.settings.focus ?? null, c = counts(focus);
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
@@ -5743,25 +5751,25 @@ function renderStudyHome() {
     <div class="setting"><label class="mut" for="contpick">${T.Cont}</label><select id="contpick">${G.conts.map((k, i) => `<option value="${i}" ${i === K ? "selected" : ""}>${i + 1}. ${esc(k.name)} (${fmt(contStats(i).known)}/${fmt(contStats(i).total)})</option>`).join("")}</select></div></div>
   <div class="card"><div class="kick">Today's study</div><h3>${esc(label)}</h3>
     <div class="counts" style="margin-top:12px"><div><b class="c-new">${c.newLeft}</b><span>new</span></div><div><b class="c-lrn">${c.lrn}</b><span>learning</span></div><div><b class="c-due">${c.due}</b><span>review</span></div></div>
-    <div class="btns"><button class="btn wide" id="go" ${c.newLeft + c.lrn + c.due ? "" : "disabled style='opacity:.5'"}>${c.newLeft + c.lrn + c.due ? "Start studying" : "All done for now"}</button></div>
+    <div class="btns"><button class="btn wide" id="go" ${c.newLeft + c.lrn + c.due ? "" : "disabled style='opacity:.5'"}>${!(c.newLeft + c.lrn + c.due) ? "All done for now" : !c.newLeft ? `Review ${fmt(c.due + c.lrn)}` : c.due + c.rl ? `Study: ${fmt(c.due + c.rl)} reviews, then ${fmt(c.newLeft)} new` : `Learn ${fmt(c.newLeft)} new`}</button></div>
     ${RAGAG && (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)); return !p.all && nx; })() ? (() => { const p = rgPath(), nx = RG_LESSONS.find(l => !p.done.includes(l.id)), i = RG_LESSONS.indexOf(nx);
       return `<button class="rllaunch start" data-do="rgOpenLesson" data-arg="${nx.id}"><span class="rlli">${i + 1}</span><div><b>${i ? "Next lesson" : "Start here"}: ${esc(nx.title)}</b><small>${p.done.length} of ${RG_LESSONS.length} lessons · new ragas unlock as you go</small><i class="gx-pb"><i style="width:${100 * p.done.length / RG_LESSONS.length}%"></i></i></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })() : ""}
     ${RAGAG ? `<button class="rllaunch" data-do="openRL"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>Explore, compare, the raga clock, build a raga by ear</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
     ${ATLG ? atlBookBtn() : ""}
-    ${(() => { const c0 = counts(null), r = c0.due + c0.rl; return `<div class="btns"><button class="btn sec wide" id="revgo" ${r ? "" : "disabled style='opacity:.5'"}>${r ? `Do my reviews only (${fmt(r)})` : "No reviews due"}</button></div>`; })()}
+    ${(() => { const c0 = counts(null), r = c0.due + c0.rl; return r && c.newLeft ? `<div class="btns"><button class="btn sec wide" id="revgo">Just the reviews (${fmt(r)})</button></div>` : ""; })()}
     ${goalDone ? `<div class="btns"><button class="btn sec" data-do="more" data-arg="10">Learn 10 more</button><button class="btn sec" data-do="more" data-arg="25">Learn 25 more</button></div><div class="mut tiny" style="margin-top:6px">You've hit today's goal of ${S.settings.goal}. Extra new cards still count.</div>` : ""}
-    <details class="smore" ${STUDYMORE ? "open" : ""}><summary>More ways to study</summary>
+    <details class="smore" ${STUDYMORE ? "open" : ""}><summary>More ways to study, and how it works</summary>
     ${focus !== "*" ? (() => { const w = counts("*"), left = w.newAvail + w.lrn + w.due; return `<div class="btns"><button class="btn sec wide" id="allgo" ${left ? "" : "disabled style='opacity:.5'"} title="Every card in this deck in one go: reviews first, then every new card, no daily limit">${left ? `Study the whole deck (${fmt(left)} left)` : "Whole deck done"}</button></div>`; })() : ""}
     <div class="setting"><span class="mut">Learn from</span><select id="focus">${opts}</select></div>
     ${GAME === "world" ? `<div class="setting"><span class="mut">New cards</span><select id="newOrd"><option value="map"${S.settings.newOrd !== "fame" ? " selected" : ""}>In map order (neighbour by neighbour)</option><option value="fame"${S.settings.newOrd === "fame" ? " selected" : ""}>Best-known first</option></select></div>` : ""}
-    </details>
-    <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : ATLG ? "One passport page per place (333 countries, territories, disputed areas, remote islands and Antarctic claims). You fill in the whole page at once: click it on the map, pick its flag and outline, type the rest. Each field is remembered on its own, so a page comes back when any of its fields is due. Switch off any category you don't want right now" : OUTG ? "A country or territory appears as a silhouette, drawn to its own shape with the width in km. Type its name; the map shows it once you answer" : NBAG ? "A logo, a portrait or a question about the NBA. Type the team or the player; their arena lights up on the map once you answer" : TELG ? "An international dialling code appears with its continent (+44, +1 876...). Type the country; the map shows it once you answer" : ISOG ? "A 3-letter ISO country code appears, with its 2-letter code and continent. Type the country; the map shows it once you answer" : SEAG ? "A sea, gulf, strait or lake lights up on the map. Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the map (mountain regions drawn in shaded relief), with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div></div>
+    <div class="mut tiny" style="margin-top:10px">${BONEG ? "A bone lights up on the skeleton (or in a close-up). Type its name" : MUSG ? "A muscle lights up on the body (or in a close-up). Type its name" : ATLG ? "One passport page per place (333 countries, territories, disputed areas, remote islands and Antarctic claims). You fill in the whole page at once: click it on the map, pick its flag and outline, type the rest. Each field is remembered on its own, so a page comes back when any of its fields is due. Switch off any category you don't want right now" : OUTG ? "A country or territory appears as a silhouette, drawn to its own shape with the width in km. Type its name; the map shows it once you answer" : NBAG ? "A logo, a portrait or a question about the NBA. Type the team or the player; their arena lights up on the map once you answer" : TELG ? "An international dialling code appears with its continent (+44, +1 876...). Type the country; the map shows it once you answer" : ISOG ? "A 3-letter ISO country code appears, with its 2-letter code and continent. Type the country; the map shows it once you answer" : SEAG ? "A sea, gulf, strait or lake lights up on the map. Type its name" : RAGAG ? "A raga appears on the 12-note wheel with its notes going up and down. Play it, name it; the map shows its thaat" : SPG ? "A picture appears with a hint (a moon of Saturn, a Mars rover...). Name it; the map shows where it sits in the cosmos" : EVG ? "An event and its picture appear. Type the year it happened (for BC, e.g. 44 BC); the timeline shows it once you answer" : LMG ? "A photo appears with its continent. Name the landmark; the map shows where it is once you answer" : SCIG ? "A discovery and its year appear. Name the scientist; their portrait shows once you answer" : PMG ? "A portrait appears with the prime minister's number and years. Type their name or title" : APTG ? "An airport code appears with its continent. Type the city it serves; the map shows the airport once you answer" : PRESG ? "A portrait appears with the presidency number and years. Type the president" : ASTG ? "A constellation lights up in the night sky. Type its name" : POPG ? "A population appears (to 4 significant figures), with its continent. Type the country; the map shows it once you answer" : MTNG ? (G.kind === "mtnmap" ? "A peak lights up on the map (mountain regions drawn in shaded relief), with a clue. Type the mountain" : "A peak lights up in the range, with a clue. Type the mountain; once you answer, a mini map shows where it is") : RIVG ? "A river lights up on the map. Type its name" : CITYG ? "A dot lights up on the map. Type the city" : FLAGG ? "A flag appears. Type the country (or territory) it belongs to; the map shows where it is once you answer" : CAPG ? "A country and its capital light up. Type the capital" : CUR ? "A map highlights one country. Type its currency" : `A map highlights one ${T.item}. Type its name`} or tap Show, then grade yourself. Again, Hard, Good and Easy work like Anki, and the map fills in as regions stick. Keys: <kbd>Enter</kbd> check, <kbd>1</kbd>-<kbd>4</kbd> grade.</div>
+    </details></div>
   ${nxt != null ? (() => { const cc = G.countries[nxt], s = countryStats(cc); return `<div class="card"><div class="kick">Next target</div><h3>${esc(cc.name)}</h3>
     <div class="mut tiny">${G.tiers[cc.tier]} · ${cc.a.length} ${cc.a.length > 1 ? T.items : T.item} · ${s.known} claimed</div>
     <div style="margin-top:10px">${segBar(s.k, s.total)}</div>
     <div class="btns"><button class="btn sec" data-do="selectCountry" data-arg="${nxt}">View</button><button class="btn sec" data-do="${IDENTG ? "startIdent" : "startRecall"}" data-arg="${nxt}">${IDENTG ? "Identify" : "Recall"}</button><button class="btn sec" data-do="startLocate" data-arg="${nxt}">Locate</button></div></div>`; })() : ""}`;
   $("#go").onclick = () => startStudy(focus);
-  $("#revgo").onclick = () => startStudy(null, true);
+  if ($("#revgo")) $("#revgo").onclick = () => startStudy(null, true);
   { const sm = document.querySelector("details.smore"); if (sm) sm.ontoggle = () => { STUDYMORE = sm.open; }; }
   if ($("#allgo")) $("#allgo").onclick = () => { S.settings.focus = "*"; markDirty("profile"); startStudy("*"); };
   $("#contpick").onchange = e => ACT.setCont(e.target.value);
@@ -8612,7 +8620,7 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 
 /* ================================================================== Library (sections and decks) + profile board */
 const SECTIONS = [
-  {id: "geo", name: "Geography", col: "#4f9de8", blurb: "Nations: every country, region and city. Natural World: the land and water itself", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
+  {id: "geo", name: "Geography", col: "#4f9de8", blurb: "Countries, their regions and cities, the past, and the natural world.", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
     {g: "world", grp: "nat", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", grp: "nat", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", grp: "nat", name: "The Grand Path", lat: "Atlas Incognitus", sub: "Every country and territory, layer by layer"}, {g: "cur", grp: "nat", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
     {g: "cap", grp: "nat", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "imp", grp: "nat", name: "Former states", lat: "Imperia Incognita", sub: "281 empires and kingdoms of the past, told as stories on a timeline"}, {g: "flag", grp: "nat", name: "Flags", lat: "Vexilla Incognita", sub: "Countries, regions, cities, older flags, former countries, organisations"}, 
     {g: "city", grp: "nat", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", grp: "earth", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
@@ -8644,7 +8652,7 @@ const SECTIONS_ALL = SECTIONS.map(sc => ({...sc, decks: [...sc.decks]}));   // 1
 SECTIONS.forEach(sc => { sc.decks = sc.decks.filter(d => !ARCHIVED.has(d.g)); });
 const DECK_N = {world: 4299, cur: 248, tube: 459, elem: 118, cap: 247, flag: 3008, city: 100, riv: 100, mtn: 50, pop: 196, astra: 88, pres: 47, apt: 1170, ukpm: 58, sci: 88, lm: 188, ev: 176, sp: 122, raga: 34, bone: 102, mus: 125, sea: 140, iso: 252, tel: 243, out: 252, atlas: 3696, imp: 1421, ling: 751, say: 328, voc: 323, abc: 105, nba: 877, opp: 6006, rail: 3174};
 const deckOf = g => { for (const sc of SECTIONS) { const d = sc.decks.find(x => x.g === g); if (d) return {...d, sec: sc}; } return null; };
-(() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
+(() => { const d = deckOf(GAME); if (d && $("#deckName")) { $("#deckSec").textContent = d.sec.name; $("#deckName").textContent = d.name; setTimeout(deckChipName, 0); if (d.lat) $("#deckBtn").title = d.lat + " · open the library"; } })();
 
 const DDCACHE = {}, DCCACHE = {};   // 25 Dec: other decks' saves don't change while you're here; rescanning them on every render made the site lag
 function deckDocs(g) {
@@ -8700,15 +8708,42 @@ function libTile(d) { const pins = PINS.get() || homeDecks(globalStats()).map(d 
         return `<button class="ldeck ${d.g === GAME ? "cur" : ""}" data-do="libGo" data-arg="${d.g}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
           <div><b>${esc(d.name)}</b><small>${st.seen ? `${fmt(st.known)} of ${fmt(st.total)} known` : `${fmt(st.total)} to learn`}</small><small style="color:color-mix(in srgb,var(--sc) var(--cmix),var(--ink))">${d.g === GAME ? "Studying now" : esc(d.sub)}</small></div>
           <span class="pin ${on ? "on" : ""}" data-do="pinDeck" data-arg="${d.g}">${on ? "Pinned" : "Pin"}</span></button>`; } }
-/* 25 Dec: Geography = two halves. NATIONS (the Grand Path + every country-based deck) and NATURAL WORLD (mountains, rivers, seas). */
-const GEO_GRP = [["nat", "Nations", "Every country and territory, then its regions, cities and history. Learn it all in order with the Grand Path."],
-  ["earth", "Natural World", "The land and water itself: mountains, rivers, seas and lakes. To be built out properly later."]];
+/* 27 Dec SIMPLIFY: Geography in five plain shelves, the same in the Library and the deck dropdown.
+   Start here (the Grand Path) > Countries (the six Atlas parts + Flags) > Inside countries > Countries of the past > Natural world. */
+const GEO_SHELF = [["ctry", "Countries", "One topic at a time, every country. Same cards as the Grand Path, so progress counts in both."],
+  ["in", "Inside countries", "Regions and cities."], ["hist", "Countries of the past", "Empires and kingdoms, on a timeline."], ["earth", "Natural world", "Rivers, seas, lakes and mountains."]];
+const GEO_OF = {flag: "ctry", world: "in", opp: "in", city: "in", imp: "hist", riv: "earth", sea: "earth", mtn: "earth"};
+const ATL_PART_TOT = {cap: 646, cur: 299, geo: 662, code: 527, facts: 1062, names: 96};   // from atlas.json (27 Dec); only used when the Atlas isn't open
+function atlPartKnown() {   // known / total / due per Atlas part, from the saved cards (works from any deck)
+  if (GAME === "atlas" && G?.answers && typeof atlPartStats === "function") return atlPartStats();
+  const fp = {}, m = {}, now = Date.now(), end = dayStart(1);
+  ATL_PARTS.forEach(p => { m[p.id] = {k: 0, t: ATL_PART_TOT[p.id] || 0, d: 0}; p.f.forEach(f => fp[f] = p.id); });
+  for (const [id, r] of Object.entries(deckCards("atlas") || {})) { const pid = fp[id.split("-").pop()]; if (!pid || !r) continue; const x = m[pid];
+    if (r[5] < 0) { x.k++; if (r[0] < end) x.d++; } else if (gotOnce(r) && r[0] <= now + 20 * MIN) x.d++; }
+  return m;
+}
+function partTile(p, st) {
+  const pct = st.t ? Math.round(100 * st.k / st.t) : 0, cur = GAME === "atlas" && atlPart()?.id === p.id;
+  return `<button class="ldeck ${cur ? "cur" : ""}" data-do="libAtlPart" data-arg="${p.id}"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
+    <div><b>${esc(p.name)}</b><small>${st.k ? `${fmt(st.k)} of ${fmt(st.t)} known` : `${fmt(st.t)} to learn`}</small><small style="color:color-mix(in srgb,var(--sc) var(--cmix),var(--ink))">${cur ? "Studying now" : esc(p.sub)}</small></div></button>`;
+}
 function geoLibHTML(ready) {
-  return GEO_GRP.map(([id, nm, blurb]) => { const ds = ready.filter(d => (d.grp || "nat") === id);
-    return `<div class="geogrp ${id}"><div class="geogh"><h3>${nm}</h3><p class="mut tiny">${blurb}</p></div>
-      ${id === "nat" ? `<button class="gphero" data-do="openPath"><div class="gphv"><svg viewBox="0 0 120 60"><path d="M6 50 C 30 50, 26 12, 52 14 S 84 46, 112 10" class="t"/>${[6, 34, 60, 86, 112].map((x, i) => `<circle cx="${x}" cy="${[50, 26, 22, 34, 10][i]}" r="4.5" style="fill:${GP_COL[i]}"/>`).join("")}</svg></div>
-        <div><div class="kick">Start here</div><b>The Grand Path</b><small>Five layers, the whole world at each one: recognise every place, then essentials, then facts and subdivisions, then cities, then history.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
-      ${id === "nat" ? `<details class="natmore" open><summary>Practise one deck on its own <small>${ds.filter(d => d.g !== "atlas").length} decks</small></summary>${GAME === "atlas" && typeof atlPartStats === "function" && G?.answers ? atlPartsRowHTML(true) : `<div class="atlparts">${ATL_PARTS.map(p => `<button class="atlpt" data-do="libAtlPart" data-arg="${p.id}"><i class="atlpi"><svg viewBox="0 0 24 24">${p.ic}</svg></i><div><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></div></button>`).join("")}</div>`}<div class="libgrid">${ds.filter(d => d.g !== "atlas").map(libTile).join("")}</div></details>` : `<div class="libgrid">${ds.map(libTile).join("")}</div>`}</div>`; }).join("");
+  const pk = atlPartKnown();
+  return `<button class="gphero" data-do="openPath"><div class="gphv"><svg viewBox="0 0 120 60"><path d="M6 50 C 30 50, 26 12, 52 14 S 84 46, 112 10" class="t"/>${[6, 34, 60, 86, 112].map((x, i) => `<circle cx="${x}" cy="${[50, 26, 22, 34, 10][i]}" r="4.5" style="fill:${GP_COL[i]}"/>`).join("")}</svg></div>
+      <div><div class="kick">Start here</div><b>The Grand Path</b><small>Everything about every country, in order: recognise it, then the essentials, then facts and regions, then cities, then history.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` +
+    GEO_SHELF.map(([id, nm, blurb]) => { const ds = ready.filter(d => GEO_OF[d.g] === id);
+      return `<div class="geogrp"><div class="geogh"><h3>${nm}</h3><p class="mut tiny">${blurb}</p></div>
+        <div class="libgrid">${id === "ctry" ? ATL_PARTS.map(p => partTile(p, pk[p.id])).join("") : ""}${ds.map(libTile).join("")}</div></div>`; }).join("");
+}
+function deckChipName() { const el = $("#deckName"), d = deckOf(GAME); if (!el || !d) return; const pt = GAME === "atlas" && typeof atlPart === "function" ? atlPart() : null; el.textContent = pt ? pt.name : d.name; }
+function geoDDHTML(sc) {   // the dropdown's Geography: same five shelves
+  const icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`, ds = sc.decks.filter(x => x.g && !ARCHIVED.has(x.g)), pk = atlPartKnown();
+  const row = x => { const st = deckStats(x.g), pct = Math.round(100 * st.known / st.total);
+    return `<button class="ddrow ${x.g === GAME && !(x.g === "atlas" && atlPart()) ? "cur" : ""}" style="--sc:${DECKCOL[x.g] || sc.col}" data-do="ddGo" data-arg="${x.g}">${icon(x.g)}<span>${esc(x.name)}</span><em>${st.seen ? pct + "%" : ""}</em></button>`; };
+  const prow = p => { const st = pk[p.id], pct = st.t ? Math.round(100 * st.k / st.t) : 0;
+    return `<button class="ddrow ${GAME === "atlas" && atlPart()?.id === p.id ? "cur" : ""}" style="--sc:${DECKCOL.atlas || sc.col}" data-do="ddPart" data-arg="${p.id}"><svg viewBox="0 0 24 24">${p.ic}</svg><span>${esc(p.name)}</span><em>${st.k ? pct + "%" : ""}</em></button>`; };
+  return `<div class="ddsec"><div class="ddsh" style="color:color-mix(in srgb,${sc.col} var(--cmix),var(--ink))">${esc(sc.name)}</div>${ds.filter(x => x.g === "atlas").map(row).join("")}
+    ${GEO_SHELF.map(([id, nm]) => `<div class="ddsub">${nm}</div>${id === "ctry" ? ATL_PARTS.map(prow).join("") : ""}${ds.filter(x => GEO_OF[x.g] === id).map(row).join("")}`).join("")}</div>`;
 }
 /* ================================================================== MAPPA INCOGNITA (22 Dec): the fog-of-war progress map + a summary of everything.
    game/fog.json (jarvis/geo/fog/build_fog.py): every map card's position {d: {deck: {i: ids, p: [x, y, r, ...]}}}, country shapes s [[iso, d]], names n, continents c.
@@ -9516,7 +9551,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798388048";
+const SITE_BUILD = "1798388857";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10276,7 +10311,7 @@ function goalRefresh() {   // recompute the "new cards only from the goal's scop
   GREV = !mine.length ? null : mine.some(x => !x.ids) ? "all" : GSET;
 }
 var GREV = null, REVX = false;
-const grevHas = id => !!GREV && (GREV === "all" || GREV.has(id));
+const grevHas = id => false;   // 27 Dec SIMPLIFY: reviews live in ONE place again (Reviews), goal cards included
 function goalDue(x) {   // reviews due today among the goal's cards
   const cards = x.g === GAME && S ? REC : deckCards(x.g), now = Date.now(), end = dayStart(1); let n = 0;
   const due = r => r && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end);
@@ -10396,11 +10431,11 @@ function goalHomeHTML() {
       <div class="ggt"><span class="ggrole">${x.role === "main" ? "Main goal" : "Side goal"}</span><span class="ggst ${cls}">${txt}</span></div>
       <b>${esc(goalLabel(x))}</b>
       <i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i>
-      <small>${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.left ? `${p.days} day${p.days > 1 ? "s" : ""} left · about ${fmt(p.need)} new a day` : "done"}</small>${(d => d ? `<span class="ggdue">${fmt(d)} review${d > 1 ? "s" : ""} due</span>` : "")(goalDue(x))}</button>`; };
+      <small>${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.left ? `${p.days} day${p.days > 1 ? "s" : ""} left · about ${fmt(p.need)} new a day` : "done"}</small></button>`; };
   return `<div class="gx-goals"><div class="kick">Goals <button class="gglink" data-do="openGoals">Edit</button></div>
+    <div class="mut tiny gg-maint">Click a goal to learn its new cards. Reviews are all in one place: the Reviews button.</div>
     ${main ? row(main, true) : `<button class="ggoal big addm" data-do="openGoals" data-arg="new">+ Set a main goal</button>`}
     ${sides.map(x => row(x, false)).join("")}
-    ${(n => n ? `<button class="ggoal grev" data-do="gxReview"><div class="ggt"><span class="ggrole">Reviews</span><span class="ggst ok">${fmt(n)} due</span></div><b>Everything else</b><small>Reviews from decks and cards outside your goals</small></button>` : `<div class="mut tiny gg-maint">Everything else: reviews only (none due).</div>`)(revRows().reduce((t, r) => t + r.n, 0))}
     <button class="gxc-more" data-do="openLib">All decks</button></div>`;
 }
 
@@ -10542,9 +10577,7 @@ setInterval(() => { try { if (S && SH) goalTick(); } catch {} }, 8000);
 function goalBannerHTML() {
   const on = goalsOn(); if (!on.length) return "";
   const gt = goalGate();
-  if (gt.maint) return `<div class="card gbanner maint"><div class="kick">Reviews only</div><b>${esc(deckName(GAME))} isn't one of your goals</b>
-    <div class="mut tiny">Your reviews here still come up, so nothing slips. New cards are paused while you work on your goals.</div>
-    <div class="btns"><button class="btn sec" data-do="goalsHere">Make it a goal</button><button class="btn sec" data-do="goalFreeToday">Learn new here today</button></div></div>`;
+  if (gt.maint) return `<div class="gbanner-s maint">Not one of your goals, so reviews only here. <button class="gglink" data-do="goalFreeToday">Learn new today</button> · <button class="gglink" data-do="goalsHere">Make it a goal</button></div>`;   // 27 Dec: one line, not a card
   if (!gt.mine) return `<div class="mut tiny gbanner-s">Learning new cards here today (not a goal).</div>`;
   const main = on.find(x => x.role === "main");
   let nudge = "";
@@ -10558,7 +10591,7 @@ function goalBannerHTML() {
       <div class="mut tiny">${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.days} days left · about ${fmt(p.need)} new a day${x.ids ? " · new cards only from this part" : ""}</div></div>`; }).join("") + nudge;
 }
 Object.assign(ACT, {
-  atlPartGo: id => { if (id === "pass") id = null; S.settings.atlPart = id || null; try { id ? sessionStorage.setItem("terra-atlpt", id) : sessionStorage.removeItem("terra-atlpt"); } catch {} if (id && PATHSET) { PATH = null; pathSave(); PATHSET = null; PATHF = null; } markDirty("profile"); GCACHE.t = 0; if (study) { study = null; } paint(); render(); },
+  atlPartGo: id => { if (id === "pass") id = null; S.settings.atlPart = id || null; try { id ? sessionStorage.setItem("terra-atlpt", id) : sessionStorage.removeItem("terra-atlpt"); } catch {} if (id && PATHSET) { PATH = null; pathSave(); PATHSET = null; PATHF = null; } markDirty("profile"); GCACHE.t = 0; if (study) { study = null; } paint(); render(); deckChipName(); },
   libAtlPart: id => { if (GAME === "atlas") { closeLib(); ACT.atlPartGo(id); return; } try { sessionStorage.setItem("terra-atlpart", id); } catch {} setGame("atlas"); },
   atlRevAll: () => startStudy(null, true),
 });
@@ -10867,7 +10900,7 @@ function gpHome() {
     ${up}
     <div class="gphb">${due ? `<button class="btn" data-do="gpRev">Review ${fmt(due)} due</button>` : `<span class="mut tiny">No reviews due.</span>`}
       <button class="btn sec" data-do="openPath">Open the full path${qr ? ` · ${qr} quiz${qr === 1 ? "" : "zes"} ready` : ""}</button></div>
-    ${atlPartsRowHTML()}</div>`;
+    </div>`;   // 27 Dec: the parts live in the Library + deck dropdown (Geography > Countries)
 }
 /* 27 Dec: the six Atlas parts as stand-alone decks (same cards as the Grand Path, so progress is shared) */
 function atlPartsRowHTML(lib) {
@@ -12707,8 +12740,7 @@ function deckDue(g) {   // cards to review today (+ learning cards due within 20
 const DUECACHE = {};
 function deckDue0(g, cards) {
   const now = Date.now(), end = dayStart(1); let n = 0;
-  const gx = goalsOn().filter(x => x.g === g); if (gx.some(x => !x.ids)) return 0;   // a whole-deck goal: all its reviews are in the goal
-  const gs = gx.length ? new Set(gx.flatMap(x => x.ids)) : null;
+  const gs = null;   // 27 Dec: goal cards count here too (one review number everywhere)
   let off = null; if (g === "atlas" || g === "imp") { try { off = new Set(deckDocs(g).profile?.settings?.atlOff || []); if (ATLAS_FIELDS.every(x => off.has(x))) off = null; } catch {} off = new Set([...(off || []), "flag", "fh"]); }   // 21 Dec: flags left both   // Atlas fields you've switched off don't count
   for (const [id, r] of Object.entries(cards)) if (!gs?.has(id) && !(off?.size && off.has(id.split("-").pop())) && (r[5] >= 0 ? gotOnce(r) && r[0] <= now + 20 * MIN : r[0] < end)) n++;
   return n;
@@ -13102,17 +13134,19 @@ function gxPanelHTML(L) {
     ${pd ? `<button class="gx-row" style="--i:${due.length};--rc:#ffb347" data-do="gxPqRev"><span class="gx-dot"></span><div><b>Pub Quiz</b></div><em class="hdue">${pd}</em></button>` : ""}</div>`;
 }
 let GXDUE = false;   // the "reviews due" breakdown is open
-function gxTodayHTML(g) {
+function gxTodayHTML(g) {   // 27 Dec SIMPLIFY: two jobs, two buttons. 1 Reviews (every deck + Pub Quiz in one list)  2 Learn (your main goal)
       const rows = revRows(), due = rows.reduce((t, x) => t + x.n, 0);
       const ds = gxDayStats(), pct = Math.min(1, ds.today / ds.goal), C = 2 * Math.PI * 26;
-      let nw = 0, lr = 0; try { const c = counts(null); nw = c.newLeft; lr = c.lrn - c.rl; } catch {}
-      const gm = goalsOn().find(x => x.role === "main") || goalsOn()[0];
+      const gm = goalsOn().find(x => x.role === "main") || goalsOn()[0], gp = gm ? goalPace(gm) : null;
+      const arrow = `<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
       return `<div class="gx-today"><div class="kick">Today</div>
         <div class="gxt-row"><button class="gxt-ring" data-do="gxGoal" title="Change your daily goal"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gxr-b"/><circle cx="32" cy="32" r="26" class="gxr-f" style="stroke:var(--accent);stroke-dasharray:${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${fmt(ds.today)}</b><small>of ${fmt(ds.goal)}</small></span></button>
-          <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div><div><b>${fmt(nw)}</b><small>new in ${esc(SECTIONS.flatMap(x => x.decks).find(d => d.g === GAME)?.name || "this deck")}</small></div></div></div>
-        ${gm ? (() => { const p = goalPace(gm); return `<button class="gx-tgoal" data-do="openGoals"><span>${esc(goalLabel(gm))}</span><i class="ggbar"><i style="width:${(100 * p.pct).toFixed(1)}%"></i></i><small>${fmt(p.k)} / ${fmt(p.tgt)} · ${goalStatus(p)[1]}</small></button>`; })() : ""}
+          <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div></div></div>
+        <div class="gxt-step"><span>1</span>Reviews</div>
         ${GXDUE && due ? revTiles(rows) : ""}
-        <button class="gx-cta ${due ? "pick" : ""} ${GXDUE && due ? "open" : ""}" data-do="${due ? "gxDue" : "studyToday"}"${due ? ` aria-expanded="${GXDUE}"` : ""}><span>${due ? `Review ${fmt(due)}` : lr ? "Keep learning" : gm ? `Goal: ${esc(goalLabel(gm))}` : nw ? `Learn ${fmt(Math.min(nw, 20))} new` : "Learn something new"}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+        <button class="gx-cta ${due ? "pick" : "off"} ${GXDUE && due ? "open" : ""}" data-do="${due ? "gxDue" : "noop"}"${due ? ` aria-expanded="${GXDUE}"` : ""}><span>${due ? `Review ${fmt(due)}` : "No reviews due"}</span>${due ? arrow : ""}</button>
+        <div class="gxt-step"><span>2</span>Learn something new</div>
+        <button class="gx-cta ${due ? "sec" : ""}" data-do="${gm ? "goalGo" : "openGoals"}" data-arg="${gm ? gm.id : "new"}"><span>${gm ? esc(goalLabel(gm)) : "Set a goal"}${gp ? `<small>${fmt(gp.k)} / ${fmt(gp.tgt)} known</small>` : ""}</span>${arrow}</button></div>`;
 }
 function gxTodayUp() { const el = document.querySelector(".gx-today"); if (!el || !HOMEOPEN) return; const t = document.createElement("template"); t.innerHTML = gxTodayHTML(globalStats()); el.replaceWith(t.content.firstElementChild); }
 function renderHome() {
@@ -13184,6 +13218,7 @@ Object.assign(ACT, {
   gxClose: () => gxSelect(null),
   gxPqCat: c => { openPQ().then(() => pqStart("endless", c)); },
   gxDue: () => { GXDUE = !GXDUE; gxTodayUp(); },
+  noop: () => {},
   gxReview: () => { GXDUE = true; gxTodayUp(); document.querySelector(".gx-today")?.scrollIntoView({block: "nearest", behavior: "smooth"}); },
   gxPqRev: () => { openPQ().then(() => pqStart("review", pubDue("pub") ? "pub" : "jep")); },
 });
@@ -13203,7 +13238,7 @@ function deckDD() {
   const el = $("#deckdd"); if (!el.hidden) { el.hidden = true; return; }
   const icon = k => `<svg viewBox="0 0 24 24">${DECK_ICON[k] || DECK_ICON.soon}</svg>`;
   el.innerHTML = `<div class="ddhead"><button data-do="ddHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button data-do="ddLib">All decks &rarr;</button></div>` +
-    SECTIONS.map(sc => { const ds = sc.decks.filter(x => x.g); if (!ds.length) return "";
+    SECTIONS.map(sc => { const ds = sc.decks.filter(x => x.g); if (!ds.length) return ""; if (sc.id === "geo") return geoDDHTML(sc);
       return `<div class="ddsec"><div class="ddsh" style="color:color-mix(in srgb,${sc.col} var(--cmix),var(--ink))">${esc(sc.name)}</div>${ds.map(x => { const st = deckStats(x.g), pct = Math.round(100 * st.known / st.total);
         return `<button class="ddrow ${x.g === GAME ? "cur" : ""}" style="--sc:${DECKCOL[x.g] || sc.col}" data-do="ddGo" data-arg="${x.g}">${icon(x.g)}<span>${esc(x.name)}</span><em>${st.seen ? pct + "%" : ""}</em></button>`; }).join("")}</div>`; }).join("");
   const r = $("#deckBtn").getBoundingClientRect();
@@ -13217,7 +13252,8 @@ Object.assign(ACT, {
   logoHome: () => { if (play) return; if (study) endStudy(); try { sessionStorage.removeItem("terra-intro"); } catch {} GX.sel = null; GX.focus = null; hideOverlays(); openHome(); },   // the logo replays the welcome animation
   ddHome: () => { $("#deckdd").hidden = true; openHome(); },
   ddLib: () => { $("#deckdd").hidden = true; openLib(); },
-  ddGo: g => { $("#deckdd").hidden = true; try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { hideOverlays(); leaveAddon(); render(); } else setGame(g); },
+  ddPart: id => { $("#deckdd").hidden = true; hideOverlays(); ACT.libAtlPart(id); },
+  ddGo: g => { $("#deckdd").hidden = true; if (g === "atlas" && GAME === "atlas" && atlPart()) { try { sessionStorage.removeItem("terra-atlpt"); } catch {} S.settings.atlPart = null; } try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { hideOverlays(); leaveAddon(); render(); } else setGame(g); },
   homeGo: g => { try { sessionStorage.setItem("terra-in", "1"); } catch {} if (g === GAME) { closeHome(); leaveAddon(); } else setGame(g); },
   studyToday: () => {   // go to the deck with most due (reviews only); if nothing's due, learn new cards in your first deck
     const g = globalStats(), due = g.decks.map(d => ({g: d.g, n: deckDue(d.g)})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
