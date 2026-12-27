@@ -1472,7 +1472,7 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .gx-tgoal{display:none;width:100%;text-align:left;margin:8px 0 2px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;--rc:var(--accent)}
 .gx-tgoal span{font-size:12.5px;font-weight:700}.gx-tgoal small{color:var(--mut);font-size:11px}.gx-tgoal .ggbar{margin:5px 0 3px;height:6px}
 @media (max-width:760px){.gx-tgoal{display:block}}.ph .gx-tgoal{display:block}
-.atlparts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gpparts{margin-top:18px}.gpparts .kick{margin-bottom:8px}.atlparts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .atlpt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
 .atlpt:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}.atlpt>div{flex:1;min-width:0}.atlpt b{display:flex;align-items:center;gap:6px;font-size:13.5px}.atlpt small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
 .atlpt .gx-pb{margin:7px 0 0}.atlpt,.ringrow{--rc:var(--accent)}.atlpt em{margin-left:auto}
@@ -3367,7 +3367,7 @@ function counts(focus) {
   const check = n => { const r = REC[G.answers[n].id]; if (!r || !cardOn(n)) return; if (r[5] >= 0) { if (r[0] <= now + 20 * MIN) { lrn++; if (gotOnce(r)) rl++; } } else if (r[0] < endDay) due++; };
   pool ? pool.forEach(check) : G.answers.forEach((_, n) => check(n));
   const gt = PATHSET ? {need: 0} : goalGate();   // 25 Dec GOALS: decks that aren't a goal are reviews only; goal decks get at least the pace's daily new cards
-  if (ATLAS0 && !PATHSET) gt.maint = true;   // 25 Dec: new Atlas cards only come through the Grand Path
+  if (ATLAS0 && !PATHSET && !atlPart()) gt.maint = true;   // 25 Dec: new Atlas cards come through the Grand Path; 27 Dec: or inside one part
   const left = PATHSET ? Math.max(0, (PATH?.nw || GP_NEW) - (today()[1] - PATHN0)) : gt.maint ? 0 : Math.max(0, Math.max(S.settings.goal, gt.need || 0) + (S.extra[dayKey()] || 0) - today()[1]);
   const newAvail = newQueue(focus).length;
   return {lrn, due, rl, newLeft: gt.maint ? 0 : focus === "*" || (OPPG && typeof focus === "number") ? newAvail : Math.min(left, newAvail), newAvail, maint: !!gt.maint};   // Cities: a country campaign has no daily limit   // whole deck: no daily new-card limit, keep going
@@ -3686,8 +3686,8 @@ const ATL_PARTS = [
   {id: "facts", name: "Country facts", f: ["pop", "high", "bord", "ind", "sov"], sub: "Population, highest point, borders, independence, who it belongs to", ic: '<path d="M4 20l6-12 3 6 2-3 5 9z"/><circle cx="17" cy="6" r="2"/>'},
   {id: "names", name: "Names through time", f: ["oldn", "ren"], sub: "Old country names, renamed cities", ic: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'},
 ];
-const ATL_ARCH = true;   // 25 Dec: Atlas parts archived (the Grand Path replaced them)
-const atlPart = () => (typeof ATLAS0 !== "undefined" && ATLAS0 && !ATL_ARCH && ATL_PARTS.find(p => p.id === S?.settings?.atlPart)) || null;
+const ATL_ARCH = false;   // 25 Dec archived; 27 Dec BACK (Soham): the six parts are their own decks again, the Grand Path is the summary. Passport mode stays archived.
+const atlPart = () => (typeof ATLAS0 !== "undefined" && ATLAS0 && !ATL_ARCH && !PATHSET && ATL_PARTS.find(p => p.id === S?.settings?.atlPart)) || null;
 const atlOff = () => { if (PATHF) return new Set([...(G?.fields || []).filter(f => !PATHF.includes(f)), ...FLAG_OUT]); const pt = atlPart(); if (pt) return new Set([...(G?.fields || []).filter(f => !pt.f.includes(f)), ...FLAG_OUT]); const o = new Set([...(S.settings?.atlOff || []), ...FLAG_OUT]); if (G?.fields && G.fields.filter(f => ATL_F[f]).every(f => o.has(f))) return new Set(FLAG_OUT); return o; };   // 16 Dec: every field off = nothing to study (Atlas showed 0 / 0 / 0%), so treat it as all on
 const atlOn = n => { const a = G.answers[n], f = a.f; if (a.x) return false; if (f === "hist") return !!study?.fh; if (study?.fh) return false; if (IMPG && !REC[a.id] && !PATHSET && !impNewOK(a)) return false; if (f === "rlw" && ((!REC[a.id] && !REC[G.answers[G.nations[a.k].f.rlg]?.id]) || !rwLangs(G.nations[a.k]).length)) return false; return !atlOff().has(f); };
 const LG_ONE = new Set(["udhr", "num", "see"]);   // 22 Dec: "name the language / script" cards always come alone (the page heading would give it away)
@@ -5398,7 +5398,7 @@ function atlHomeFull() {
     .concat(G.countries.map((cc, i) => [i, cc]).filter(([, cc]) => !cc.hide).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)}</option>`)).join("");
   const o = atlOff();
   $("#pane").innerHTML = `<div class="ah">
-  <div class="ahcrumb"><button class="lnk" data-do="atlPartGo" data-arg="">&larr; All parts</button><b>${PT ? esc(PT.name) : "Passport mode"}</b></div>
+  <div class="ahcrumb"><button class="lnk" data-do="atlPartGo" data-arg="">&larr; The Grand Path</button><b>${PT ? esc(PT.name) : "Passport mode"}</b></div>
   <div class="card ah-hero"><div class="kick">${PT ? `Atlas · ${esc(PT.name)}` : "Passport mode · everything together"}</div>
     <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
     <button class="btn wide ah-go" id="go" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn new places") : "All done for now"}</button>
@@ -5708,7 +5708,7 @@ function renderStudyHome() {
   if (LINGG) return lingHome(), gpre();
   if (LGVG) return lgvHome(), gpre();
   if (OPPG) return oppHome(), gpre();
-  if (ATLAS0) return gpHome(), gpre();   // 25 Dec: the old Atlas home (parts, passport mode) is archived; atlHome() kept
+  if (ATLAS0) return (atlPart() ? atlHomeFull() : gpHome()), gpre();   // 27 Dec: a part = its own deck home (study, speed rounds, currency recall); otherwise the Grand Path
   const focus = S.settings.focus ?? null, c = counts(focus);
   const order = campaignOrder(), nxt = order[0];
   const K = curCont(), ks = contStats(K);
@@ -8693,7 +8693,7 @@ function geoLibHTML(ready) {
     return `<div class="geogrp ${id}"><div class="geogh"><h3>${nm}</h3><p class="mut tiny">${blurb}</p></div>
       ${id === "nat" ? `<button class="gphero" data-do="openPath"><div class="gphv"><svg viewBox="0 0 120 60"><path d="M6 50 C 30 50, 26 12, 52 14 S 84 46, 112 10" class="t"/>${[6, 34, 60, 86, 112].map((x, i) => `<circle cx="${x}" cy="${[50, 26, 22, 34, 10][i]}" r="4.5" style="fill:${GP_COL[i]}"/>`).join("")}</svg></div>
         <div><div class="kick">Start here</div><b>The Grand Path</b><small>Five layers, the whole world at each one: recognise every place, then essentials, then facts and subdivisions, then cities, then history.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}
-      ${id === "nat" ? `<details class="natmore"><summary>Practise one deck on its own <small>${ds.filter(d => d.g !== "atlas").length} decks</small></summary><div class="libgrid">${ds.filter(d => d.g !== "atlas").map(libTile).join("")}</div></details>` : `<div class="libgrid">${ds.map(libTile).join("")}</div>`}</div>`; }).join("");
+      ${id === "nat" ? `<details class="natmore" open><summary>Practise one deck on its own <small>${ds.filter(d => d.g !== "atlas").length} decks</small></summary>${GAME === "atlas" && typeof atlPartStats === "function" && G?.answers ? atlPartsRowHTML(true) : `<div class="atlparts">${ATL_PARTS.map(p => `<button class="atlpt" data-do="libAtlPart" data-arg="${p.id}"><i class="atlpi"><svg viewBox="0 0 24 24">${p.ic}</svg></i><div><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></div></button>`).join("")}</div>`}<div class="libgrid">${ds.filter(d => d.g !== "atlas").map(libTile).join("")}</div></details>` : `<div class="libgrid">${ds.map(libTile).join("")}</div>`}</div>`; }).join("");
 }
 /* ================================================================== MAPPA INCOGNITA (22 Dec): the fog-of-war progress map + a summary of everything.
    game/fog.json (jarvis/geo/fog/build_fog.py): every map card's position {d: {deck: {i: ids, p: [x, y, r, ...]}}}, country shapes s [[iso, d]], names n, continents c.
@@ -9501,7 +9501,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798334247";
+const SITE_BUILD = "1798336426";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10467,7 +10467,8 @@ function goalBannerHTML() {
       <div class="mut tiny">${fmt(p.k)} / ${fmt(p.tgt)} known · ${p.days} days left · about ${fmt(p.need)} new a day${x.ids ? " · new cards only from this part" : ""}</div></div>`; }).join("") + nudge;
 }
 Object.assign(ACT, {
-  atlPartGo: id => { S.settings.atlPart = id || null; markDirty("profile"); GCACHE.t = 0; paint(); render(); },
+  atlPartGo: id => { if (id === "pass") id = null; S.settings.atlPart = id || null; try { id ? sessionStorage.setItem("terra-atlpt", id) : sessionStorage.removeItem("terra-atlpt"); } catch {} if (id && PATHSET) { PATH = null; pathSave(); PATHSET = null; PATHF = null; } markDirty("profile"); GCACHE.t = 0; if (study) { study = null; } paint(); render(); },
+  libAtlPart: id => { if (GAME === "atlas") { closeLib(); ACT.atlPartGo(id); return; } try { sessionStorage.setItem("terra-atlpart", id); } catch {} setGame("atlas"); },
   atlRevAll: () => startStudy(null, true),
 });
 Object.assign(ACT, { goalsHere: () => { openGoals("new"); if (GFORM) { GFORM.g = GAME; GFORM.scopes = null; GFORM.role = goalsOn().some(x => x.role === "main") ? "side" : "main"; renderGoals(); } } });
@@ -10774,7 +10775,15 @@ function gpHome() {
     <div class="gphl">${GP.layers.map((L, li) => `<div style="--lc:${GP_COL[li]}"><span>${li + 1} ${esc(L.name)}</span><i><b style="width:${(100 * W[li].pct).toFixed(1)}%"></b></i><small>${Math.round(100 * W[li].pct)}%</small></div>`).join("")}</div>
     ${up}
     <div class="gphb">${due ? `<button class="btn" data-do="gpRev">Review ${fmt(due)} due</button>` : `<span class="mut tiny">No reviews due.</span>`}
-      <button class="btn sec" data-do="openPath">Open the full path${qr ? ` · ${qr} quiz${qr === 1 ? "" : "zes"} ready` : ""}</button></div></div>`;
+      <button class="btn sec" data-do="openPath">Open the full path${qr ? ` · ${qr} quiz${qr === 1 ? "" : "zes"} ready` : ""}</button></div>
+    ${atlPartsRowHTML()}</div>`;
+}
+/* 27 Dec: the six Atlas parts as stand-alone decks (same cards as the Grand Path, so progress is shared) */
+function atlPartsRowHTML(lib) {
+  const m = atlPartStats();
+  return `<div class="gpparts"><div class="kick">${lib ? "Atlas parts" : "Or practise one part on its own"}</div><div class="atlparts">${ATL_PARTS.map(p => { const s = m[p.id];
+    return `<button class="atlpt" data-do="${lib ? "libAtlPart" : "atlPartGo"}" data-arg="${p.id}"><i class="atlpi"><svg viewBox="0 0 24 24">${p.ic}</svg></i><div><b>${esc(p.name)}${s.d ? ` <em class="hdue">${fmt(s.d)}</em>` : ""}</b><small>${esc(p.sub)}</small>
+      <i class="gx-pb"><i style="width:${s.t ? (100 * s.k / s.t).toFixed(1) : 0}%"></i></i><small>${fmt(s.k)} / ${fmt(s.t)} known</small></div></button>`; }).join("")}</div></div>`;
 }
 Object.assign(ACT, {
   gpQuiz: async key => { await gpLoad(); gpCompute(); gpQuizStart(key); },
@@ -13381,7 +13390,7 @@ setInterval(() => { if (!play && !study && document.visibilityState === "visible
   if (FLAGG) setTimeout(flagBoot, 1500);
   try { goalRefresh(); } catch {}
   try { pathActivate(); } catch {}
-  if (ATLAS0) { try { const pt = sessionStorage.getItem("terra-atlpart"); if (pt) { sessionStorage.removeItem("terra-atlpart"); S.settings.atlPart = pt; } } catch {} }
+  if (ATLAS0) { try { S.settings.atlPart = sessionStorage.getItem("terra-atlpt") || null; const pt = sessionStorage.getItem("terra-atlpart"); if (pt) { sessionStorage.removeItem("terra-atlpart"); S.settings.atlPart = pt; sessionStorage.setItem("terra-atlpt", pt); } } catch {} }   // 27 Dec: the chosen part lasts for this tab only; a fresh visit opens the Grand Path
   if (IMPG) setTimeout(impBoot, 1200);
   if (LGVG) setTimeout(lgvBoot, 1200); if (VOCG || ABCG) lgLoadText();
   if (LINGG) setTimeout(() => { lingBoot(); RWK = null; rwData(G.nations.find(n => n.f?.rlw != null) || {}); let c = null; try { c = sessionStorage.getItem("terra-ling-open"); sessionStorage.removeItem("terra-ling-open"); } catch {} const k = c ? G.nations.findIndex(n => n.code === c) : -1; if (k >= 0) lingPlace(k); }, 1200);
