@@ -4535,7 +4535,7 @@ setTimeout(() => Object.assign(ACT, {
 function atlMix(n) {   // reviews hop between places: of the cards as urgent as n, take one from a different place than the last question
   const r0 = REC[G.answers[n].id], now = Date.now(), endDay = dayStart(1); if (!r0 || G.answers[n].k !== study.lastK) return n;
   const lrn = r0[5] >= 0, ro = study.reviewsOnly, pool = study.focus != null ? grp(study.focus).a : G.answers.map((_, i) => i);
-  const c = pool.filter(i => { const r = REC[G.answers[i].id]; return r && atlOn(i) && G.answers[i].k !== study.lastK && (lrn && r0[0] <= now ? r[5] >= 0 && r[0] <= now && (!ro || gotOnce(r)) : r[5] < 0 && r[0] < endDay); });
+  const c = pool.filter(i => { const r = REC[G.answers[i].id]; return r && cardOn(i) && G.answers[i].k !== study.lastK && (lrn && r0[0] <= now ? r[5] >= 0 && r[0] <= now && (!ro || gotOnce(r)) : r[5] < 0 && r[0] < endDay); });
   return c.length ? c.reduce((a, b) => REC[G.answers[b].id][0] < REC[G.answers[a].id][0] ? b : a) : n;
 }
 function atlShow(n, keep, opt = {}) {   // open the passport page of the place that card n belongs to
@@ -9704,7 +9704,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798638521";
+const SITE_BUILD = "1798638698";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
