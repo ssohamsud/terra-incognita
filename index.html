@@ -1490,6 +1490,24 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .gx-cta span{text-align:left}
 .ddsub{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:8px 10px 2px}
 /* Geography dashboard (30 Dec) */
+.gdpr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 2px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px}.gdpr.on{border-style:solid;border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.gdpr small{font-size:12px}.gdsw{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:600 13.5px var(--sans);cursor:pointer;padding:0}
+.gdsw i{width:30px;height:17px;border-radius:9px;background:var(--line);position:relative;transition:background .15s}.gdsw i:after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.gdpr.on .gdsw i{background:var(--accent)}.gdpr.on .gdsw i:after{transform:translateX(13px);background:var(--onaccent)}.gdchips.sm{margin:0}.gdchips.sm button{padding:4px 10px;font-size:12.5px}
+.gdseg em.hdue{font-style:normal;font-size:11.5px;margin-left:3px}
+.gdrt{border:1px solid var(--line);border-left:3px solid var(--sc);border-radius:12px;background:var(--panel);padding:11px 13px;margin:10px 0}.gdrt .gdgh h4{font-size:14.5px;text-transform:none;letter-spacing:0;color:var(--ink)}.gdrt .gdgh .gdgo{margin-left:auto;padding:5px 12px;font-size:12.5px}
+.gdrcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.gdrc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:5px 6px 5px 10px;font:13px var(--sans);cursor:pointer;text-align:left}
+.gdrc:hover{border-color:var(--sc)}.gdrc small{display:block;color:var(--mut);font-size:10.5px}.gdrc b{min-width:22px;text-align:center;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--sc) 22%,transparent);font-size:12px}
+.gdmore>summary{cursor:pointer;color:var(--mut);font-size:12.5px;margin-top:8px}
+.gditem.gdflash{animation:gdflash 1.2s ease 2}@keyframes gdflash{50%{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}}
+.revgeo{display:flex;align-items:center;gap:6px;margin:8px auto 0;border:0;background:none;color:var(--acct);font:600 13px var(--sans);cursor:pointer}.revgeo svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+#skview{position:fixed;inset:0;z-index:200;background:color-mix(in srgb,#000 45%,transparent);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}#skview[hidden]{display:none}
+.skbox{width:min(620px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.45);overflow:hidden}
+.skin{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.skin svg{width:19px;height:19px;fill:none;stroke:var(--mut);stroke-width:2;flex:none}
+.skin input{flex:1;border:0;background:none;color:var(--ink);font:16px var(--sans);outline:none}.skin kbd{font:11px var(--sans);color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+#skres{max-height:56vh;overflow-y:auto;padding:6px}.skr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer;font:inherit}
+.skr.on,.skr:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}.skr em{flex:none;width:52px;font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-style:normal}
+.skr b{display:block;font:600 14px var(--sans)}.skr small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.skr span{min-width:0}.skno{padding:14px}
 .gdhero{padding:12px 16px}#libview [class^=gd] button,.gdplace,.gditem,.gdtopic,.gdgo,.gdq{font-family:var(--sans)}.gdring{flex:none}
 .gdcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}.gdcol .gdgh{margin-bottom:8px}.gdcol h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .gdrow{padding:8px 11px}.gdrow .gdgo{padding:6px 12px;font-size:12.5px}.gdtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
@@ -1506,7 +1524,7 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .gdplace,.gditem,.gdtopic{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:9px 11px;color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
 .gdplace:hover,.gditem:hover,.gdtopic:hover{border-color:var(--accent);transform:translateY(-1px)}
 .gdplace b,.gditem b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gdplace small,.gditem small,.gdtopic small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}
-.gditem em{display:block;font-style:normal;font-size:11.5px;color:var(--acct);margin-top:4px}
+.gditem em.off{color:var(--dim)}.gditem em{display:block;font-style:normal;font-size:11.5px;color:var(--acct);margin-top:4px}
 .gdtopic{display:flex;gap:12px;align-items:center;padding:12px}.gdplace small,.gditem small,.gdtopic small,.gdrl small,.gdsum small{font-weight:400}.gdtopic b{font-size:14.5px}
 .gdbar{display:block;position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.gdbar i{position:absolute;left:0;top:0;bottom:0;background:var(--c);border-radius:3px}.gdbar i.s{opacity:.35}
 .gdrows{display:flex;flex-direction:column;gap:6px}.gdrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
@@ -2114,7 +2132,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navGeo" data-do="openGeo" title="Geography dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Geography</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navPath" data-do="openPath" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg><span>The Grand Path</span></button><button class="tnav" id="navGoal" data-do="openGoals" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navGeo" data-do="openGeo" title="Geography dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Geography</span></button><button class="tnav" id="navFind" data-do="skOpen" title="Search everything (Cmd+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navPath" data-do="openPath" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg><span>The Grand Path</span></button><button class="tnav" id="navGoal" data-do="openGoals" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -5875,8 +5893,11 @@ const revTiles = rows => `<div class="rvst">${rows.map(x => `<button style="--sc
 function revNextHTML() {
   const rows = revRows();
   if (!rows.length) return `<div class="revnext done"><b>Every review is done.</b><small class="mut">Nothing is due in any deck. Nice.</small></div>`;
-  return `<div class="revnext"><span class="kick">Where to next?</span><small>${fmt(rows.reduce((t, x) => t + x.n, 0))} reviews left</small>${revTiles(rows)}</div>`;
+  return `<div class="revnext"><span class="kick">Where to next?</span><small>${fmt(rows.reduce((t, x) => t + x.n, 0))} reviews left</small>${revTiles(rows)}${revGeoLink(rows)}</div>`;
 }
+const GEO_DECKS = new Set(["atlas", "flag", "world", "opp", "city", "ling", "imp", "riv", "sea", "mtn"]);
+function revGeoLink(rows) { const n = rows.filter(x => GEO_DECKS.has(x.g)).reduce((t, x) => t + x.n, 0);
+  return n ? `<button class="revgeo" data-do="gdRevOpen">See the ${fmt(n)} Geography reviews by topic<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>` : ""; }
 function revPick(g) {
   GXDUE = false; if (study) endStudy();
   if (g === "pub" || g === "jep") { openPQ().then(() => pqStart("review", g)); return; }
@@ -8782,12 +8803,16 @@ async function gdLoad() { if (!GDD) { try { GDD = await (await fetch("geodash.js
 let GDC = null;
 function gdCards(g) { if (!GDC) GDC = {}; return GDC[g] ||= (g === GAME && S ? REC : deckCards(g)) || {}; }
 function gdStat(g, ids) {   // known (graduated) / seen / total / due / new
-  const cs = gdCards(g), now = Date.now(), end = dayStart(1); let k = 0, s = 0, d = 0;
-  for (const id of ids) { const r = cs[id]; if (!r) continue; s++; if (r[5] < 0) { k++; if (r[0] < end) d++; } else if (gotOnce(r) && r[0] <= now + 20 * MIN) d++; }
-  return {k, s, t: ids.length, d, nw: ids.length - s};
+  const cs = gdCards(g), now = Date.now(), end = dayStart(1); let k = 0, s = 0, d = 0, p = 0;
+  for (const id of ids) { const r = cs[id]; if (!r) continue; s++; if (gdKnownOK(r)) p++; if (r[5] < 0) { k++; if (r[0] < end) d++; } else if (gotOnce(r) && r[0] <= now + 20 * MIN) d++; }
+  return {k, s, t: ids.length, d, nw: ids.length - s, p};
 }
-const gdAdd = (a, b) => ({k: a.k + b.k, s: a.s + b.s, t: a.t + b.t, d: a.d + b.d, nw: a.nw + b.nw});
-const GD0 = {k: 0, s: 0, t: 0, d: 0, nw: 0};
+const gdAdd = (a, b) => ({k: a.k + b.k, s: a.s + b.s, t: a.t + b.t, d: a.d + b.d, nw: a.nw + b.nw, p: a.p + b.p});
+const GD0 = {k: 0, s: 0, t: 0, d: 0, nw: 0, p: 0};
+// 30 Dec: PRACTISE WHAT I KNOW (GDS.pr "all" | "fresh"): every button runs a no-schedule practice round over cards you've already got right
+// ("fresh" = still in learning or next gap a week or less). Right = schedule untouched; a miss on a graduated card makes it due now (quiz machinery, PATH.quiz.key "dash").
+const gdKnownOK = r => !!r && (r[5] < 0 || gotOnce(r)) && (GDS.pr !== "fresh" || r[5] >= 0 || (r[1] || 0) <= 7);
+const gdIsDue = (r, now, end) => !!r && (r[5] < 0 ? r[0] < end : gotOnce(r) && r[0] <= now + 20 * MIN);
 // a place section -> [label, deck, ids, fields]
 function gdSec(x) { if (x[1] !== "t") return x; const T = GDD.topics[x[2]], it = T.groups[x[3]][1][x[4]]; return [x[0], T.g, it[1], T.f]; }
 function gdPlaceStat(p) { return p.s.reduce((a, x) => { const s = gdSec(x); return gdAdd(a, gdStat(s[1], s[2])); }, GD0); }
@@ -8796,8 +8821,8 @@ function gdBar(st, col) { const p = st.t ? 100 * st.k / st.t : 0, s = st.t ? 100
   return `<i class="gdbar" style="--c:${col || "var(--accent)"}"><i class="s" style="width:${s.toFixed(1)}%"></i><i style="width:${p.toFixed(1)}%"></i></i>`; }
 function gdRing(st, col, sz = 38) { const C = 2 * Math.PI * 16, p = st.t ? st.k / st.t : 0;
   return `<svg class="gdring" viewBox="0 0 40 40" style="width:${sz}px;height:${sz}px"><circle cx="20" cy="20" r="16" class="b"/><circle cx="20" cy="20" r="16" class="f" style="stroke:${col || "var(--accent)"};stroke-dasharray:${(C * p).toFixed(1)} ${C.toFixed(1)}"/><text x="20" y="24">${Math.round(100 * p)}</text></svg>`; }
-function gdAction(st) { return !st.t ? "" : st.d && st.nw ? `Study · ${fmt(st.d)} due` : st.d ? `Review ${fmt(st.d)}` : st.nw ? (st.s ? `Learn ${fmt(st.nw)} more` : `Learn ${fmt(st.nw)}`) : st.k >= st.t ? "All known" : "Keep going"; }
-function gdBtn(st, act, arg) { const lab = gdAction(st), done = !st.d && !st.nw && st.k >= st.t;
+function gdAction(st) { if (GDS.pr) return st.p ? `Practise ${fmt(st.p)}` : "Nothing learned yet"; if (GDS.m === "rev") return st.d ? `Review ${fmt(st.d)}` : "Nothing due"; return !st.t ? "" : st.d && st.nw ? `Study · ${fmt(st.d)} due` : st.d ? `Review ${fmt(st.d)}` : st.nw ? (st.s ? `Learn ${fmt(st.nw)} more` : `Learn ${fmt(st.nw)}`) : st.k >= st.t ? "All known" : "Keep going"; }
+function gdBtn(st, act, arg) { const lab = gdAction(st), done = GDS.pr ? !st.p : !st.d && !st.nw && st.k >= st.t;
   return `<button class="gdgo ${done ? "done" : st.d ? "due" : ""}" data-do="${act}" data-arg="${arg}">${lab}</button>`; }
 const gdCol = g => DECKCOL[g] || "var(--accent)";
 function gdCrumb() {
@@ -8811,10 +8836,15 @@ function geoDashHTML(ready) {
   GDC = null;
   if (!GDD) { gdLoad(); return `<div class="gpload"><i></i>Opening the atlas…</div>`; }
   const hero0 = `<button class="gphero gdhero" data-do="openPath"><div><div class="kick">Start here</div><b>The Grand Path</b><small>Not sure what to learn? Every country in order, layer by layer.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`;
-  const seg = `<div class="gdtop"><div class="gdseg"><button class="${GDS.m === "place" ? "on" : ""}" data-do="gdMode" data-arg="place">By place</button><button class="${GDS.m === "topic" ? "on" : ""}" data-do="gdMode" data-arg="topic">By topic</button></div>
-    <input class="gdq" id="gdq" placeholder="Search a country or topic…" value="${esc(GDS.q || "")}" autocomplete="off"></div>`;
+  if (GDS.m === "rev") GDS.pr = null;
+  const rd = gdRevTotal();
+  const seg = `<div class="gdtop"><div class="gdseg"><button class="${GDS.m === "place" ? "on" : ""}" data-do="gdMode" data-arg="place">By place</button><button class="${GDS.m === "topic" ? "on" : ""}" data-do="gdMode" data-arg="topic">By topic</button><button class="${GDS.m === "rev" ? "on" : ""}" data-do="gdMode" data-arg="rev">Reviews${rd ? ` <em class="hdue">${fmt(rd)}</em>` : ""}</button></div>
+    <input class="gdq" id="gdq" placeholder="Search a country or topic…" value="${esc(GDS.q || "")}" autocomplete="off"></div>` +
+    (GDS.m === "rev" ? "" : `<div class="gdpr ${GDS.pr ? "on" : ""}"><button class="gdsw" data-do="gdPr" data-arg="${GDS.pr ? "" : "all"}" role="switch" aria-checked="${!!GDS.pr}"><i></i>Practise what I know</button>
+      ${GDS.pr ? `<span class="gdchips sm"><button class="${GDS.pr === "all" ? "on" : ""}" data-do="gdPr" data-arg="all">Everything I know</button><button class="${GDS.pr === "fresh" ? "on" : ""}" data-do="gdPr" data-arg="fresh">Learned recently</button></span><small class="mut">Pick anything below for a quick round. It doesn't move your reviews; anything you miss comes back for review.</small>` : `<small class="mut">Go over cards you already know, whenever you like</small>`}</div>`);
   let body;
   if ((GDS.q || "").trim().length >= 2) body = gdSearchHTML(GDS.q.trim());
+  else if (GDS.m === "rev") body = gdRevHTML();
   else if (GDS.m === "place") body = GDS.p ? gdPlaceHTML(GDS.p) : gdPlacesHTML();
   else body = GDS.t != null ? gdTopicHTML(GDS.t) : gdTopicsHTML();
   const decks = `<details class="gddecks"><summary>The decks themselves: maps, recall runs, medals</summary>${geoLibHTML(ready, true)}</details>`;
@@ -8858,7 +8888,7 @@ function gdTopicHTML(tid) {
     T.groups.map((g, gi) => { const gs = gdTopicStat(T, gi);
       return `<div class="gdgrp"><div class="gdgh">${one ? "" : `<h4>${esc(g[0])}</h4><small>${fmt(gs.k)} / ${fmt(gs.t)}</small>${gdBar(gs, gdCol(T.g))}${gdBtn(gs, "gdGrpGo", ti + "|" + gi)}`}</div>
         <div class="gdgrid">${g[1].map((it, li) => { const st = gdStat(T.g, it[1]);
-          return `<button class="gditem" data-do="gdItemGo" data-arg="${ti}|${gi}|${li}"><b>${esc(it[0])}</b><small>${fmt(st.k)} / ${fmt(st.t)}${st.d ? ` · <span class="hdue">${fmt(st.d)} due</span>` : ""}</small>${gdBar(st, gdCol(T.g))}<em>${gdAction(st)}</em></button>`; }).join("")}</div></div>`; }).join("");
+          return `<button class="gditem" data-do="gdItemGo" data-arg="${ti}|${gi}|${li}"><b>${esc(it[0])}</b><small>${fmt(st.k)} / ${fmt(st.t)}${st.d ? ` · <span class="hdue">${fmt(st.d)} due</span>` : ""}</small>${gdBar(st, gdCol(T.g))}<em class="${GDS.pr && !st.p ? "off" : ""}">${gdAction(st)}</em></button>`; }).join("")}</div></div>`; }).join("");
 }
 function gdSearchHTML(q) {
   const f = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), fq = f(q);
@@ -8871,6 +8901,8 @@ function gdSearchHTML(q) {
 }
 // start: one step per deck, only steps with something to do (new, learning or due)
 function gdGo(label, secs) {
+  if (GDS.pr) return gdPractise(label, secs);
+  if (GDS.m === "rev") { const now = Date.now(), end = dayStart(1); secs = secs.map(([nm, g, ids, f]) => { const cs = gdCards(g); return [nm, g, ids.filter(id => gdIsDue(cs[id], now, end)), f]; }).filter(x => x[2].length); if (!secs.length) return toastF("Nothing due here."); }
   const by = {}, order = [];
   for (const [nm, g, ids, f] of secs) { if (!by[g]) { by[g] = {g, ids: [], f: f ? [...f] : null, names: []}; order.push(g); } const b = by[g]; b.ids.push(...ids); b.names.push(nm); if (b.f && f) b.f = [...new Set([...b.f, ...f])]; else b.f = null; }
   const end = dayStart(1), now = Date.now();
@@ -8879,14 +8911,100 @@ function gdGo(label, secs) {
   if (!steps.length) return toastF("All known and nothing due here.");
   gdSave(); PATH = {label, steps, i: 0, dash: 1}; pathSave(); pathRun();
 }
+function gdPractise(label, secs) {
+  const by = {}, order = [];
+  for (const [, g, ids, f] of secs) { const cs = gdCards(g); if (!by[g]) { by[g] = {g, ids: [], f: f ? [...f] : null}; order.push(g); } const b = by[g]; b.ids.push(...ids.filter(id => gdKnownOK(cs[id]))); if (b.f && f) b.f = [...new Set([...b.f, ...f])]; else b.f = null; }
+  const steps = order.map(g => by[g]).map(b => ({g: b.g, ids: gpShuffle(gpOnePerPlace([...new Set(b.ids)])), f: b.f, name: GD_DECK[b.g] || b.g})).filter(st => st.ids.length);
+  if (!steps.length) return toastF(GDS.pr === "fresh" ? "Nothing learned recently here." : "You haven't learned any of these yet.");
+  gdSave(); PATH = {label: "Practise · " + label, steps, i: 0, dash: 1, quiz: {key: "dash", right: 0, tot: 0, qi: 0, miss: [], t0: Date.now()}}; pathSave(); pathRun();
+}
+function gdPrAgain() { if (!PATH?.quiz) return; PATH.steps.forEach(st => gpShuffle(st.ids)); PATH.i = 0; PATH.quiz = {key: PATH.quiz.key, right: 0, tot: 0, qi: 0, miss: [], t0: Date.now()}; pathSave(); if (study) endStudy(); pathRun(); }
+// 30 Dec: REVIEWS BREAKDOWN: what's due in Geography, by topic then item (Region flags -> Austria 4, Denmark 3)
+function gdRevTopics() {
+  return GDD.topics.map((T, ti) => { const items = []; T.groups.forEach((g, gi) => g[1].forEach((it, li) => { const st = gdStat(T.g, it[1]); if (st.d) items.push({gi, li, it, st, grp: g[0]}); }));
+    return {T, ti, items: items.sort((a, b) => b.st.d - a.st.d), d: items.reduce((a, x) => a + x.st.d, 0)}; }).filter(x => x.d).sort((a, b) => b.d - a.d);
+}
+function gdRevTotal() { try { return GDD ? gdRevTopics().reduce((a, x) => a + x.d, 0) : 0; } catch { return 0; } }
+function gdRevHTML() {
+  const ts = gdRevTopics(), tot = ts.reduce((a, x) => a + x.d, 0);
+  if (!tot) return `<div class="gdsum"><div><b>No Geography reviews due</b><small>Everything you've learned is up to date. Come back later, or practise what you know.</small></div></div>`;
+  const head = `<div class="gdsum gdph"><div><div class="kick">Reviews</div><h3>${fmt(tot)} due in Geography</h3><small>Split by topic. Pick a whole topic or just one part of it, e.g. one country's region flags.</small></div>
+    <div class="gdpa"><button class="gdgo due" data-do="gdRevAll">Review all ${fmt(tot)}</button></div></div>`;
+  return head + ts.map(({T, ti, items, d}) => { const col = gdCol(T.g), many = items.length > 24;
+    const chip = x => `<button class="gdrc" data-do="gdItemGo" data-arg="${ti}|${x.gi}|${x.li}"><span>${esc(x.it[0])}${T.groups.length > 1 && x.grp !== x.it[0] ? `<small>${esc(x.grp)}</small>` : ""}</span><b>${fmt(x.st.d)}</b></button>`;
+    return `<div class="gdrt" style="--sc:${col}"><div class="gdgh"><h4>${esc(T.n)}</h4><small>${esc(GD_DECK[T.g] || "")} · ${fmt(d)} due</small><button class="gdgo due" data-do="gdRevTopic" data-arg="${ti}">Review all ${fmt(d)}</button></div>
+      <div class="gdrcs">${items.slice(0, 24).map(chip).join("")}</div>${many ? `<details class="gdmore"><summary>${items.length - 24} more</summary><div class="gdrcs">${items.slice(24).map(chip).join("")}</div></details>` : ""}</div>`; }).join("");
+}
 function gdRender() { if (!$("#libview").hidden && LIBSEC === "geo") { renderLib(); const q = $("#gdq"); if (q && GDS.q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } }
 function openGeo() { if (play) return; if (study) endStudy(); if (PATH?.dash) { PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; }
   LIBSEC = "geo"; try { localStorage.setItem("terra-libsec", "geo"); } catch {} if (!$("#libview").hidden) return renderLib(); hideOverlays(); openLib(); }
+// 30 Dec: SEARCH EVERYTHING (Cmd+K, "/" or the magnifier): places, topic items ("spain regions"), topics, decks, Atlas parts and the main screens.
+// Places / topics / items open their dashboard page (items get scrolled to and flashed); decks open the deck.
+const SK = {q: "", i: 0, res: []};
+function skNorm(x) { return String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+function skIndex() {
+  const L = [];
+  const pg = (n, sub, go) => L.push({n, sub, k: "Screen", go});
+  pg("Home", "The globe and today's plan", () => ACT.openHome()); pg("Geography dashboard", "By place, by topic, reviews", () => openGeo());
+  pg("Geography reviews", "What's due, by topic", () => ACT.gdRevOpen()); pg("Pub Quiz", "Trivia path and practice", () => ACT.openPQ());
+  pg("Profile", "Your profile board", () => ACT.openPB()); pg("Leaderboard", "", () => ACT.openLB()); pg("Settings", "Themes, reviews, profile", () => ACT.openSet());
+  pg("The Outpost", "Spend Aurei", () => ACT.openShop()); pg("Focus & flights", "Study timer", () => ACT.openFocus()); try { pg("Games", "", () => ACT.openGames()); } catch {}
+  SECTIONS.forEach(sc => sc.decks.forEach(d => { if (d.g && !ARCHIVED.has(d.g)) L.push({n: d.name, sub: sc.name + (d.sub ? " · " + d.sub : ""), k: "Deck", go: () => ACT.libGo(d.g)}); }));
+  ATL_PARTS.forEach(pt => L.push({n: pt.name, sub: "Atlas · " + pt.sub, k: "Deck", go: () => ACT.libAtlPart(pt.id)}));
+  if (GDD) {
+    GDD.places.forEach(p => L.push({n: p.n, sub: `${p.kind} · ${p.reg}`, k: "Place", go: () => { closeSk(); GDS.m = "place"; GDS.p = p.code; GDS.cont = p.cont; GDS.q = ""; GDS.t = null; gdSave(); openGeo(); }}));
+    GDD.topics.forEach((T, ti) => { L.push({n: T.n, sub: `Topic · ${T.sub || GD_DECK[T.g] || ""}`, k: "Topic", go: () => skTopic(T.id)});
+      T.groups.forEach((g, gi) => g[1].forEach((it, li) => {
+        L.push({n: `${T.n} · ${it[0]}`, sub: (T.groups.length > 1 && g[0] !== it[0] ? g[0] + " · " : "") + `${it[1].length} card${it[1].length === 1 ? "" : "s"}`, k: "Topic", go: () => skTopic(T.id, `${ti}|${gi}|${li}`)}); })); });
+  }
+  L.forEach(x => { x.s = skNorm(x.n); x.ss = skNorm(x.sub || ""); });
+  return L;
+}
+function skTopic(id, arg) { closeSk(); GDS.m = "topic"; GDS.t = id; GDS.q = ""; GDS.p = null; gdSave(); openGeo();
+  if (arg) setTimeout(() => { const b = document.querySelector(`#libview .gditem[data-arg="${arg}"]`); if (b) { b.scrollIntoView({block: "center"}); b.classList.add("gdflash"); setTimeout(() => b.classList.remove("gdflash"), 2400); } }, 80); }
+let SKL = null;
+function skSearch(q) {
+  const ws = skNorm(q).trim().split(/\s+/).filter(Boolean); if (!ws.length) return SKL.filter(x => x.k === "Screen").slice(0, 12);
+  const out = [];
+  for (const x of SKL) { let sc = 0, ok = true;
+    for (const w of ws) { const i = x.s.indexOf(w); if (i < 0) { if (x.ss.includes(w)) { sc += 1; continue; } ok = false; break; } sc += i === 0 ? 6 : (x.s[i - 1] === " " || x.s[i - 1] === "(") ? 4 : 2; }
+    if (!ok) continue; if (x.s === ws.join(" ")) sc += 10; sc += {Place: 2, Deck: 2, Screen: 1.5, Topic: 0}[x.k] || 0; sc -= x.s.length / 60; out.push([sc, x]); }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 40).map(a => a[1]);
+}
+function skOpen() {
+  if (play) return; let v = $("#skview");
+  if (!v) { document.body.insertAdjacentHTML("beforeend", `<div id="skview" hidden><div class="skbox"><div class="skin"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="skq" placeholder="Search: a country, 'spain regions', a deck…" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div id="skres"></div></div></div>`);
+    v = $("#skview"); v.addEventListener("mousedown", e => { if (e.target === v) closeSk(); }); }
+  v.hidden = false; SK.q = ""; SK.i = 0; SKL = skIndex(); const q = $("#skq"); q.value = ""; skDraw(); setTimeout(() => q.focus(), 0);
+  if (!GDD) gdLoad().then(() => { if (!v.hidden) { SKL = skIndex(); skDraw(); } });
+}
+function closeSk() { const v = $("#skview"); if (v) v.hidden = true; }
+function skDraw() {
+  SK.res = skSearch(SK.q); SK.i = Math.min(SK.i, Math.max(0, SK.res.length - 1));
+  $("#skres").innerHTML = SK.res.length ? SK.res.map((x, i) => `<button class="skr ${i === SK.i ? "on" : ""}" data-ski="${i}"><em>${x.k}</em><span><b>${esc(x.n)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</span></button>`).join("") : `<p class="mut skno">Nothing matches "${esc(SK.q)}".</p>`;
+}
+function skRun(i) { const x = SK.res[i]; if (!x) return; closeSk(); try { x.go(); } catch (e) { console.warn(e); } }
+document.addEventListener("input", e => { if (e.target.id !== "skq") return; SK.q = e.target.value; SK.i = 0; skDraw(); });
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-ski]"); if (b) skRun(+b.dataset.ski); });
+document.addEventListener("keydown", e => {
+  const open = $("#skview") && !$("#skview").hidden;
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); e.stopImmediatePropagation(); open ? closeSk() : skOpen(); return; }
+  if (!open) { if (e.key === "/" && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable && !study) { e.preventDefault(); skOpen(); } return; }
+  if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); closeSk(); }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); SK.i = (SK.i + (e.key === "ArrowDown" ? 1 : -1) + SK.res.length) % Math.max(1, SK.res.length); skDraw(); $("#skres .skr.on")?.scrollIntoView({block: "nearest"}); }
+  else if (e.key === "Enter") { e.preventDefault(); e.stopImmediatePropagation(); skRun(SK.i); }
+}, true);
 Object.assign(ACT, {
+  skOpen,
   openGeo,
   gdBack: () => { if (GDS.q) GDS.q = ""; else if (GDS.p) GDS.p = null; else if (GDS.t != null) GDS.t = null; else GDS.cont = -1; gdSave(); gdRender(); },
   gdHome: () => { GDS.p = null; GDS.t = null; GDS.cont = -1; GDS.q = ""; gdSave(); gdRender(); },
   gdMode: m => { GDS.m = m; GDS.q = ""; gdSave(); gdRender(); },
+  gdPr: v => { GDS.pr = v || null; gdSave(); gdRender(); },
+  gdPrAgain,
+  gdRevOpen: () => { GXDUE = false; GDS.m = "rev"; GDS.q = ""; GDS.pr = null; gdSave(); openGeo(); },
+  gdRevAll: () => { const ts = gdRevTopics(); gdGo("All Geography reviews", ts.map(({T}) => [T.n, T.g, T.groups.flatMap(g => g[1].flatMap(it => it[1])), T.f])); },
+  gdRevTopic: ti => { const T = GDD.topics[+ti]; gdGo(`${T.n} reviews`, [[T.n, T.g, T.groups.flatMap(g => g[1].flatMap(it => it[1])), T.f]]); },
   gdCont: c => { GDS.m = "place"; GDS.cont = +c; GDS.p = null; GDS.q = ""; gdSave(); gdRender(); },
   gdPlace: code => { const p = GDD?.places.find(x => x.code === code); GDS.m = "place"; GDS.p = code; GDS.cont = p ? p.cont : -1; GDS.q = ""; gdSave(); gdRender(); $("#libview").scrollTop = 0; },
   gdTopic: id => { GDS.m = "topic"; GDS.t = id; GDS.q = ""; gdSave(); gdRender(); $("#libview").scrollTop = 0; },
@@ -8897,7 +9015,7 @@ Object.assign(ACT, {
   gdPassport: code => { try { sessionStorage.setItem("terra-atl-dossier", code); } catch {} if (GAME === "atlas") { closeLib(); try { const k = G.nations.findIndex(n => n.code === code); if (k >= 0) openDossier(k); } catch {} } else setGame("atlas"); },
 });
 document.addEventListener("input", e => { if (e.target.id !== "gdq") return; GDS.q = e.target.value; gdSave(); const b = $("#gdbody"); if (!b) return;
-  GDC = null; b.innerHTML = GDS.q.trim().length >= 2 ? gdSearchHTML(GDS.q.trim()) : GDS.m === "place" ? (GDS.p ? gdPlaceHTML(GDS.p) : gdPlacesHTML()) : GDS.t != null ? gdTopicHTML(GDS.t) : gdTopicsHTML(); });
+  GDC = null; b.innerHTML = GDS.q.trim().length >= 2 ? gdSearchHTML(GDS.q.trim()) : GDS.m === "rev" ? gdRevHTML() : GDS.m === "place" ? (GDS.p ? gdPlaceHTML(GDS.p) : gdPlacesHTML()) : GDS.t != null ? gdTopicHTML(GDS.t) : gdTopicsHTML(); });
 /* ================================================================== MAPPA INCOGNITA (22 Dec): the fog-of-war progress map + a summary of everything.
    game/fog.json (jarvis/geo/fog/build_fog.py): every map card's position {d: {deck: {i: ids, p: [x, y, r, ...]}}}, country shapes s [[iso, d]], names n, continents c.
    A mask (3 px per map unit) gets a soft white disc for every card you've seen (stronger + wider once known / fortified); the fog is drawn over the map
@@ -9704,7 +9822,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798638698";
+const SITE_BUILD = "1798652460";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10815,7 +10933,7 @@ function pathRun() {
   if (st.g === GAME) { pathActivate(); closePath(); hideOverlays(); closeHome(); if (study) endStudy(); startStudy(null); }
   else { try { sessionStorage.setItem("terra-auto", "new"); } catch {} setGame(st.g); }
 }
-function pathLeave() { PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; if (study) endStudy(); else render(); }
+function pathLeave() { if (PATH?.dash) return openGeo(); PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; if (study) endStudy(); else render(); }
 function pathNext() {
   if (!PATH) return;
   PATH.i++; pathSave();
@@ -10997,7 +11115,7 @@ function gpQuizDeco() {
   document.body.classList.toggle("qz", QZ());
   if (!QZ() || !study || study.n == null) return;
   const s = study, q = PATH.quiz, N = gpQuizN(), pane = $("#pane");
-  pane.insertAdjacentHTML("afterbegin", `<div class="qzhd"><div class="qzt"><span class="kick">Quiz${PATH.steps.length > 1 ? ` · part ${PATH.i + 1} of ${PATH.steps.length}` : ""}</span><b>${esc(PATH.label)}</b></div>
+  pane.insertAdjacentHTML("afterbegin", `<div class="qzhd"><div class="qzt"><span class="kick">${PATH.quiz.key === "dash" ? "Practice" : "Quiz"}${PATH.steps.length > 1 ? ` · part ${PATH.i + 1} of ${PATH.steps.length}` : ""}</span><b>${esc(PATH.label)}</b></div>
     <div class="qzn"><b>${Math.min(q.tot + 1, N)}</b><small>of ${fmt(N)}</small></div><div class="qzn ok"><b>${q.right}</b><small>right</small></div><button class="lnk" data-do="pathLeave">End</button>
     <div class="qzbar"><i style="width:${(100 * q.tot / N).toFixed(1)}%"></i></div></div>`);
   const answered = s.oid ? s.oid.res != null : s.pg ? s.pg.checked : s.shown;
@@ -11009,19 +11127,20 @@ function gpQuizDeco() {
 }
 function gpQuizEndHTML() {
   const q = PATH.quiz, nx = PATH.steps[PATH.i + 1];
-  if (nx) return `<div class="card gpdone qzend"><div class="kick">Quiz · ${esc(PATH.label)}</div><b>Part ${PATH.i + 1} of ${PATH.steps.length} done · ${q.right} of ${q.tot} right so far</b>
-    <div class="btns"><button class="btn" data-do="pathNext">Next part: ${esc(nx.name)}</button><button class="btn sec" data-do="pathLeave">Stop the quiz</button></div></div>`;
+  if (nx) return `<div class="card gpdone qzend"><div class="kick">${q.key === "dash" ? "Practice" : "Quiz"} · ${esc(PATH.label)}</div><b>Part ${PATH.i + 1} of ${PATH.steps.length} done · ${q.right} of ${q.tot} right so far</b>
+    <div class="btns"><button class="btn" data-do="pathNext">Next part: ${esc(nx.name)}</button><button class="btn sec" data-do="${PATH.dash ? "openGeo" : "pathLeave"}">Stop</button></div></div>`;
   const pct = q.tot ? Math.round(100 * q.right / q.tot) : 0, secs = Math.round((Date.now() - q.t0) / 1000);
+  if (!q.saved && q.key === "dash") { q.saved = 1; q.prev = null; q.secs = secs; pathSave(); }
   if (!q.saved) { const sh = shLoad(); sh.gpq ||= {}; const old = sh.gpq[q.key]; q.prev = old ? old.b : null;
     if (!old || pct > old.b || (pct === old.b && secs < (old.s || 1e9))) sh.gpq[q.key] = {b: pct, s: secs, n: q.tot, at: Date.now()};
     q.saved = 1; q.secs = secs; pathSave(); shSave(); }
   const md = gpMedal(pct), C = 2 * Math.PI * 40, tm = q.secs >= 60 ? `${Math.floor(q.secs / 60)} min ${q.secs % 60} s` : `${q.secs} s`;
-  return `<div class="card gpdone qzend qzres"><div class="kick">Quiz complete</div><h3>${esc(PATH.label)}</h3>
+  return `<div class="card gpdone qzend qzres"><div class="kick">${q.key === "dash" ? "Practice done" : "Quiz complete"}</div><h3>${esc(PATH.label)}</h3>
     <div class="qzscore"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" class="b"/><circle cx="48" cy="48" r="40" class="f ${md}" style="stroke-dasharray:${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${pct}%</b></div>
     <div class="qzsub">${q.right} of ${q.tot} right · ${tm}${md ? ` · <span class="qzmd ${md}">${md[0].toUpperCase() + md.slice(1)}</span>` : ""}</div>
-    <div class="mut tiny">${q.prev == null ? "First try at this quiz." : pct > q.prev ? `New best (was ${q.prev}%).` : `Best so far: ${Math.max(q.prev, pct)}%.`}${q.miss.length ? " The ones you missed are due for review now." : ""}</div>
-    ${q.miss.length ? `<details class="qzmiss" ${q.miss.length <= 12 ? "open" : ""}><summary>${q.miss.length} missed</summary><div>${q.miss.slice(0, 80).map(m => `<span>${esc(m[2])}</span>`).join("")}${q.miss.length > 80 ? `<span class="mut">+${q.miss.length - 80} more</span>` : ""}</div></details>` : `<div class="qzperf">Every single one. Perfect.</div>`}
-    <div class="btns"><button class="btn" data-do="gpQuiz" data-arg="${q.key}">Try again</button><button class="btn sec" data-do="pathNext">Back to the path</button></div></div>`;
+    <div class="mut tiny">${q.key === "dash" ? (q.miss.length ? "Your reviews didn't move, except the ones you missed: those are due again now." : "Your reviews didn't move.") : q.prev == null ? "First try at this quiz." : pct > q.prev ? `New best (was ${q.prev}%).` : `Best so far: ${Math.max(q.prev, pct)}%.`}${q.miss.length ? " The ones you missed are due for review now." : ""}</div>
+    ${q.key === "dash" ? "" : ""}${q.miss.length ? `<details class="qzmiss" ${q.miss.length <= 12 ? "open" : ""}><summary>${q.miss.length} missed</summary><div>${q.miss.slice(0, 80).map(m => `<span>${esc(m[2])}</span>`).join("")}${q.miss.length > 80 ? `<span class="mut">+${q.miss.length - 80} more</span>` : ""}</div></details>` : `<div class="qzperf">Every single one. Perfect.</div>`}
+    <div class="btns"><button class="btn" data-do="${q.key === "dash" ? "gdPrAgain" : "gpQuiz"}" data-arg="${q.key}">${q.key === "dash" ? "Go again" : "Try again"}</button><button class="btn sec" data-do="pathNext">${PATH.dash ? "Back to Geography" : "Back to the path"}</button></div></div>`;
 }
 function gpQuizPanelHTML() {
   const K = Object.values(gpKinds()), scopes = ["w", ...GP.conts.map((_, i) => "c" + i)], sh = shLoad().gpq || {};
@@ -13302,7 +13421,7 @@ function gxTodayHTML(g) {   // 27 Dec SIMPLIFY: two jobs, two buttons. 1 Reviews
         <div class="gxt-row"><button class="gxt-ring" data-do="gxGoal" title="Change your daily goal"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gxr-b"/><circle cx="32" cy="32" r="26" class="gxr-f" style="stroke:var(--accent);stroke-dasharray:${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${fmt(ds.today)}</b><small>of ${fmt(ds.goal)}</small></span></button>
           <div class="gxt-st"><div><b>${ds.streak}</b><small>day streak</small></div><div><b class="${due ? "hdue" : ""}">${fmt(due)}</b><small>reviews due</small></div></div></div>
         <div class="gxt-step"><span>1</span>Reviews</div>
-        ${GXDUE && due ? revTiles(rows) : ""}
+        ${GXDUE && due ? revTiles(rows) + revGeoLink(rows) : ""}
         <button class="gx-cta ${due ? "pick" : "off"} ${GXDUE && due ? "open" : ""}" data-do="${due ? "gxDue" : "noop"}"${due ? ` aria-expanded="${GXDUE}"` : ""}><span>${due ? `Review ${fmt(due)}` : "No reviews due"}</span>${due ? arrow : ""}</button>
         <div class="gxt-step"><span>2</span>Learn something new</div>
         <button class="gx-cta ${due ? "sec" : ""}" data-do="openGeo"><span>Geography dashboard<small>By place or by topic</small></span>${arrow}</button>
