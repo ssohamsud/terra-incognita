@@ -1495,7 +1495,7 @@ details.smore summary::before{content:"+ "}details.smore[open] summary::before{c
 .gdrow{padding:8px 11px}.gdrow .gdgo{padding:6px 12px;font-size:12.5px}.gdtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
 .gdseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}.gdseg button{border:0;background:none;color:var(--mut);font:600 13.5px var(--sans);padding:7px 16px;border-radius:999px;cursor:pointer}.gdseg button.on{background:var(--accent);color:var(--onaccent)}
 .gdq{flex:1;min-width:180px;max-width:360px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
-.gdcrumb{display:flex;align-items:center;gap:6px;margin:12px 0 6px;font-size:13.5px;flex-wrap:wrap}.gdcrumb i{color:var(--dim);font-style:normal}.gdcrumb button{border:0;background:none;color:var(--acct);cursor:pointer;font:inherit;padding:0}.gdcrumb b{color:var(--ink)}
+.gdcrumb{display:flex;align-items:center;gap:6px;margin:12px 0 6px;font-size:13.5px;flex-wrap:wrap}.gdcrumb i{color:var(--dim);font-style:normal}.gdcrumb button{border:0;background:none;color:var(--acct);cursor:pointer;font:inherit;padding:0}.gdcrumb b{color:var(--ink)}.gdcrumb .gdback{border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink);background:var(--panel);margin-right:4px}
 .gdchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.gdchips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.gdchips button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .gdsum{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:6px 0 14px;flex-wrap:wrap}.gdsum small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.gdsum h3{margin:2px 0 0;font-size:22px}
 .gdsum>div:nth-child(2){flex:1;min-width:180px}.gdpa{display:flex;gap:8px;flex-wrap:wrap}
@@ -2114,7 +2114,7 @@ svg.art.gild{animation:gild 2.4s steps(6) infinite}@keyframes gild{0%,100%{filte
       <div class="hstat"><b id="hToday">0</b><span>new today</span></div>
       <div class="hstat"><b id="hDue">0</b><span>due now</span></div>
     </div>
-    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navPath" data-do="openPath" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg><span>The Grand Path</span></button><button class="tnav" id="navGoal" data-do="openGoals" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+    <nav class="topnav"><button class="tnav" id="navHome" data-do="openHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="tnav" id="navGeo" data-do="openGeo" title="Geography dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Geography</span></button><button class="tnav" id="navPq" data-do="openPQ" title="Pub Quiz" hidden><svg viewBox="0 0 24 24"><path d="M6 4h10v6a5 5 0 0 1-10 0z"/><path d="M16 6h2a2 2 0 0 1 0 6h-2"/><path d="M11 15v4M7 20h8"/></svg><span>Pub Quiz</span></button><button class="tnav xpnav" id="navXp" data-do="openXP" title="Expedition: today's rare-answer dive" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Expedition</span></button><button class="tnav" id="navShop" data-do="openShop" title="The Outpost: spend your Aurei"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M4 10c0 1.5 1.3 2.5 2.7 2.5S9.3 11.5 9.3 10c0 1.5 1.3 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.3 2.5 2.7 2.5S20 11.5 20 10"/></svg><span>Outpost</span></button><span class="addwrap"><button class="tnav" id="navAdd" data-do="openFocus" title="Focus: a study timer that flies you somewhere"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><div class="addpop" id="addpop" hidden><button class="tnav addbtn" id="navPm" data-do="openFocus" hidden><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3-2-6 2-6-6-2 1 4 6-4 1-2-2-2 1 3 4z"/></svg><span>Focus</span></button><button class="tnav addbtn" id="navFr" data-do="openFR" title="Friends" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2.3 5 5.8"/></svg><span>Friends</span></button><button class="tnav" id="navPath" data-do="openPath" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg><span>The Grand Path</span></button><button class="tnav" id="navGoal" data-do="openGoals" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button><button class="tnav" id="navFog" data-do="openFog" hidden><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mappa Incognita</span></button><button class="tnav" id="navAbout" data-do="openAbout" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"/></svg><span>About</span></button><button class="tnav addbtn" id="navFl" data-do="openFl" hidden><span>Flights</span></button><button class="tnav" id="navHub" data-do="hubExport" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy for study hub</span></button></div></span><button class="tnav" id="navPb" data-do="openPB" title="Your profile board"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></button><button class="tnav" id="navLb" data-do="openLB" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span>Leaderboard</span></button><button class="tnav mus" id="navMus" data-do="musPop" title="Rest here, traveller (music)" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><i class="meq"><b></b><b></b><b></b></i></button><button class="fsbtn" id="navFs" data-do="toggleFs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tnav cog" id="navSet" data-do="openSet" title="Settings, profile and themes" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
   </header>
   <main>
     <section id="mapwrap">
@@ -5446,7 +5446,7 @@ function atlHomeFull() {
     .concat(G.countries.map((cc, i) => [i, cc]).filter(([, cc]) => !cc.hide).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([i, cc]) => `<option value="${i}" ${focus === i ? "selected" : ""}>${esc(cc.name)}</option>`)).join("");
   const o = atlOff();
   $("#pane").innerHTML = `<div class="ah">
-  <div class="ahcrumb"><button class="lnk" data-do="atlPartGo" data-arg="">&larr; The Grand Path</button><b>${PT ? esc(PT.name) : "Passport mode"}</b></div>
+  <div class="ahcrumb"><button class="lnk" data-do="atlPartGo" data-arg="">&larr; Atlas</button><b>${PT ? esc(PT.name) : "Passport mode"}</b></div>
   <div class="card ah-hero"><div class="kick">${PT ? `Atlas · ${esc(PT.name)}` : "Passport mode · everything together"}</div>
     <div class="ah-nums"><div><b class="c-due">${fmt(rev)}</b><span>reviews</span></div><div><b class="c-lrn">${fmt(c.lrn)}</b><span>learning</span></div><div><b class="c-new">${fmt(c.newLeft)}</b><span>new</span></div></div>
     <button class="btn wide ah-go" id="go" ${todo ? "" : "disabled"}>${todo ? (c.due + c.lrn ? "Start · reviews first" : "Learn new places") : "All done for now"}</button>
@@ -8645,7 +8645,7 @@ document.addEventListener("keydown", e => { if (XPOPEN && e.key === "Escape" && 
 /* ================================================================== Library (sections and decks) + profile board */
 const SECTIONS = [
   {id: "geo", name: "Geography", col: "#4f9de8", blurb: "Countries, their regions and cities, the past, and the natural world.", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', decks: [
-    {g: "world", grp: "nat", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", grp: "nat", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", grp: "nat", name: "The Grand Path", lat: "Atlas Incognitus", sub: "Every country and territory, layer by layer"}, {g: "cur", grp: "nat", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
+    {g: "world", grp: "nat", name: "World subdivisions", lat: "Terra Incognita", sub: "Every first-level region"}, {g: "opp", grp: "nat", name: "Cities of the world", lat: "Oppida Incognita", sub: "3,000 famous cities on bare country outlines: name the dot, or tap where it is"}, {g: "atlas", grp: "nat", name: "Atlas", lat: "Atlas Incognitus", sub: "Every country and territory"}, {g: "cur", grp: "nat", name: "Currencies", lat: "Moneta Incognita", sub: "Every country's money"},
     {g: "cap", grp: "nat", name: "Capitals", lat: "Capita Incognita", sub: "All 245 ISO capitals, on a map"}, {g: "imp", grp: "nat", name: "Former states", lat: "Imperia Incognita", sub: "281 empires and kingdoms of the past, told as stories on a timeline"}, {g: "flag", grp: "nat", name: "Flags", lat: "Vexilla Incognita", sub: "Countries, regions, cities, older flags, former countries, organisations"}, 
     {g: "city", grp: "nat", name: "Biggest cities", lat: "Urbes Incognitae", sub: "The 100 biggest urban areas"}, {g: "riv", grp: "earth", name: "Rivers", lat: "Flumina Incognita", sub: "100 great rivers, over real borders"},
     {g: "sea", grp: "earth", name: "Seas & lakes", lat: "Maria Incognita", sub: "140 seas, gulfs, straits and lakes"}, {g: "mtn", grp: "earth", name: "Mountains", lat: "Montes Incogniti", sub: "50 famous peaks, as a mountain range"},
@@ -8801,7 +8801,8 @@ function gdBtn(st, act, arg) { const lab = gdAction(st), done = !st.d && !st.nw 
   return `<button class="gdgo ${done ? "done" : st.d ? "due" : ""}" data-do="${act}" data-arg="${arg}">${lab}</button>`; }
 const gdCol = g => DECKCOL[g] || "var(--accent)";
 function gdCrumb() {
-  const c = [`<button data-do="gdHome">Geography</button>`];
+  const deep = GDS.p || GDS.t != null || (GDS.m === "place" && GDS.cont >= 0) || (GDS.q || "").trim();
+  const c = [`${deep ? `<button class="gdback" data-do="gdBack">&larr; Back</button>` : ""}<button data-do="gdHome">Geography</button>`];
   if (GDS.m === "place") { if (GDS.cont >= 0) c.push(`<button data-do="gdCont" data-arg="${GDS.cont}">${esc(GDD.conts[GDS.cont])}</button>`); if (GDS.p) c.push(`<b>${esc(GDD.places.find(p => p.code === GDS.p)?.n || "")}</b>`); }
   else if (GDS.t != null) c.push(`<b>${esc(GDD.topics.find(t => t.id === GDS.t)?.n || "")}</b>`);
   return `<nav class="gdcrumb">${c.join("<i>/</i>")}</nav>`;
@@ -8809,7 +8810,7 @@ function gdCrumb() {
 function geoDashHTML(ready) {
   GDC = null;
   if (!GDD) { gdLoad(); return `<div class="gpload"><i></i>Opening the atlas…</div>`; }
-  const hero = `<button class="gphero gdhero" data-do="openPath"><div><div class="kick">Start here</div><b>The Grand Path</b><small>Not sure what to learn? Every country in order, layer by layer.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`;
+  const hero0 = `<button class="gphero gdhero" data-do="openPath"><div><div class="kick">Start here</div><b>The Grand Path</b><small>Not sure what to learn? Every country in order, layer by layer.</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`;
   const seg = `<div class="gdtop"><div class="gdseg"><button class="${GDS.m === "place" ? "on" : ""}" data-do="gdMode" data-arg="place">By place</button><button class="${GDS.m === "topic" ? "on" : ""}" data-do="gdMode" data-arg="topic">By topic</button></div>
     <input class="gdq" id="gdq" placeholder="Search a country or topic…" value="${esc(GDS.q || "")}" autocomplete="off"></div>`;
   let body;
@@ -8817,7 +8818,7 @@ function geoDashHTML(ready) {
   else if (GDS.m === "place") body = GDS.p ? gdPlaceHTML(GDS.p) : gdPlacesHTML();
   else body = GDS.t != null ? gdTopicHTML(GDS.t) : gdTopicsHTML();
   const decks = `<details class="gddecks"><summary>The decks themselves: maps, recall runs, medals</summary>${geoLibHTML(ready, true)}</details>`;
-  return hero + seg + gdCrumb() + `<div id="gdbody">${body}</div>` + decks;
+  return seg + gdCrumb() + `<div id="gdbody">${body}</div>` + decks;
 }
 function gdPlacesHTML() {
   const cs = GDD.conts, sel = GDS.cont;
@@ -8879,9 +8880,11 @@ function gdGo(label, secs) {
   gdSave(); PATH = {label, steps, i: 0, dash: 1}; pathSave(); pathRun();
 }
 function gdRender() { if (!$("#libview").hidden && LIBSEC === "geo") { renderLib(); const q = $("#gdq"); if (q && GDS.q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } }
-function openGeo() { LIBSEC = "geo"; try { localStorage.setItem("terra-libsec", "geo"); } catch {} if (!$("#libview").hidden) return renderLib(); hideOverlays(); openLib(); }
+function openGeo() { if (play) return; if (study) endStudy(); if (PATH?.dash) { PATH = null; pathSave(); PATHSET = null; PATHF = null; GCACHE.t = 0; }
+  LIBSEC = "geo"; try { localStorage.setItem("terra-libsec", "geo"); } catch {} if (!$("#libview").hidden) return renderLib(); hideOverlays(); openLib(); }
 Object.assign(ACT, {
   openGeo,
+  gdBack: () => { if (GDS.q) GDS.q = ""; else if (GDS.p) GDS.p = null; else if (GDS.t != null) GDS.t = null; else GDS.cont = -1; gdSave(); gdRender(); },
   gdHome: () => { GDS.p = null; GDS.t = null; GDS.cont = -1; GDS.q = ""; gdSave(); gdRender(); },
   gdMode: m => { GDS.m = m; GDS.q = ""; gdSave(); gdRender(); },
   gdCont: c => { GDS.m = "place"; GDS.cont = +c; GDS.p = null; GDS.q = ""; gdSave(); gdRender(); },
@@ -9701,7 +9704,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798638079";
+const SITE_BUILD = "1798638521";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10832,14 +10835,14 @@ function pathDoneHTML() {   // on the "Session complete" card while a path step 
     <b>Step ${PATH.i + 1} of ${PATH.steps.length} done: ${esc(pathStep().name)}</b>
     <div class="gpsteps">${PATH.steps.map((s, i) => `<span class="${i < PATH.i + 1 ? "done" : i === PATH.i + 1 ? "next" : ""}">${esc(s.name)}</span>`).join("<i></i>")}</div>
     <div class="btns">${nx ? `<button class="btn" data-do="pathNext">Next: ${esc(nx.name)}</button>` : `<button class="btn" data-do="pathNext">${PATH.dash ? "Back to Geography" : "Back to the path"}</button>`}
-      ${more ? `<button class="btn sec" data-do="pathMore">${GP_NEW} more new here</button>` : ""}<button class="btn sec" data-do="pathLeave">Leave the session</button></div></div>`;
+      ${more ? `<button class="btn sec" data-do="pathMore">${GP_NEW} more new here</button>` : ""}${PATH.dash ? `<button class="btn sec" data-do="openGeo">Back to Geography</button>` : `<button class="btn sec" data-do="pathLeave">Leave the session</button>`}</div></div>`;
 }
 function pathBannerHTML() {
   if (!PATH) return "";
   const st = pathStep(), here = PATHSET && st;
   return `<div class="card gpdone"><div class="kick">${PATH.goal ? (PATH.role === "main" ? "Main goal" : "Side goal") : PATH.dash ? "Geography" : "The Grand Path"} · ${esc(PATH.label)}</div>
     <b>${here ? `Step ${PATH.i + 1} of ${PATH.steps.length}: ${esc(st.name)}` : `Session paused at ${esc(st?.name || "")}`}</b>
-    <div class="btns"><button class="btn" data-do="pathResume">${here ? "Continue" : "Go back to it"}</button><button class="btn sec" data-do="pathLeave">Leave the session</button></div></div>`;
+    <div class="btns"><button class="btn" data-do="pathResume">${here ? "Continue" : "Go back to it"}</button>${PATH.dash ? `<button class="btn sec" data-do="openGeo">Back to Geography</button>` : `<button class="btn sec" data-do="pathLeave">Leave the session</button>`}</div></div>`;
 }
 
 // ------------------------------------------------------------------ the Grand Path screen
@@ -11038,7 +11041,13 @@ function gpQuizPanelHTML() {
 function gpQuizReady() { if (!GP || !GPCC) return 0; const sh = shLoad().gpq || {}; let n = 0; const scopes = ["w", ...GP.conts.map((_, i) => "c" + i)];
   Object.values(gpKinds()).forEach(x => scopes.forEach(sc => { if (!sh[`k:${x.k}:${sc}`] && gpKStat(x, sc).ready) n++; })); return n; }
 // ---- the Atlas deck's home is now the Grand Path (25 Dec, Soham: the old Atlas parts / passport mode archived; their code stays)
-function gpHome() {
+function gpHome() {   // 30 Dec: the Grand Path is retired (Soham learns through the Geography dashboard); the Atlas home = its six parts
+  const pane = $("#pane"), c = counts(null), due = c.due + c.rl;
+  pane.innerHTML = `<div class="gphome"><div class="kick">Geography · Countries</div><h2>Atlas</h2>
+    <div class="gphb">${due ? `<button class="btn" data-do="gpRev">Review ${fmt(due)} due</button>` : `<span class="mut tiny">No reviews due.</span>`}<button class="btn sec" data-do="openGeo">Geography dashboard</button></div>
+    ${atlPartsRowHTML(false).replace("Or practise one part on its own", "Pick a part")}</div>`;
+}
+function gpHomeOld() {
   const pane = $("#pane");
   if (!GP || !GPF) { pane.innerHTML = `<div class="gpload"><i></i>Charting your path…</div>`; gpLoad().then(() => { if (!study && tab === "study") render(); }); return; }
   gpCompute(); const W = gpWorld(), nx = gpNext(), c = counts(null), due = c.due + c.rl, qr = gpQuizReady();
@@ -13252,7 +13261,7 @@ function gxPanelHTML(L) {
   const head = (kick, title, sub) => `<button class="gx-x" data-do="gxClose" aria-label="Close">&times;</button><div class="kick">${kick}</div><h2>${esc(title)}</h2>${sub ? `<p class="mut">${sub}</p>` : ""}`;
   if (L.kind === "sec") {
     const sc = SECTIONS.find(s => s.id === L.id), ready = sc.decks.filter(d => d.g), known = ready.reduce((t, d) => t + deckStats(d.g).known, 0);
-    return head("Continent", L.name, esc(sc.blurb) + ` · ${fmt(known)} known`) + (L.id === "geo" ? `<button class="rllaunch gplaunch" data-do="openGeo" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><div><b>Geography dashboard</b><small>Everything, by place or by topic</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button><button class="rllaunch gplaunch" data-do="openPath" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg></span><div><b>The Grand Path</b><small>Every place, layer by layer. Start here</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + (L.id === "music" && !ARCHIVED.has("raga") ? `<button class="rllaunch" data-do="openRL" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>See, hear and compare ragas on the 12-note wheel</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + `<div class="gx-list">${sc.decks.map((d, i) => {
+    return head("Continent", L.name, esc(sc.blurb) + ` · ${fmt(known)} known`) + (L.id === "geo" ? `<button class="rllaunch gplaunch" data-do="openGeo" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><div><b>Geography dashboard</b><small>Everything, by place or by topic</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + (L.id === "music" && !ARCHIVED.has("raga") ? `<button class="rllaunch" data-do="openRL" style="margin:4px 0 10px"><span class="rlli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 7H9l-2-7z"/></svg></span><div><b>Raga Lab</b><small>See, hear and compare ragas on the 12-note wheel</small></div><span class="hx-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : "") + `<div class="gx-list">${sc.decks.map((d, i) => {
       if (!d.g) return `<div class="gx-row soon" style="--i:${i}"><span class="gx-ri">${icon("soon")}</span><div><b>${esc(d.soon)}</b><small>Uncharted</small></div></div>`;
       const st = deckStats(d.g), pct = Math.round(100 * st.known / st.total), n = deckDue(d.g);
       return `<button class="gx-row" style="--i:${i};--rc:${DECKCOL[d.g] || L.col}" data-do="homeGo" data-arg="${d.g}" data-hreg="${d.g}"><span class="gx-ri">${icon(d.g)}</span>
@@ -13296,6 +13305,7 @@ function gxTodayHTML(g) {   // 27 Dec SIMPLIFY: two jobs, two buttons. 1 Reviews
         ${GXDUE && due ? revTiles(rows) : ""}
         <button class="gx-cta ${due ? "pick" : "off"} ${GXDUE && due ? "open" : ""}" data-do="${due ? "gxDue" : "noop"}"${due ? ` aria-expanded="${GXDUE}"` : ""}><span>${due ? `Review ${fmt(due)}` : "No reviews due"}</span>${due ? arrow : ""}</button>
         <div class="gxt-step"><span>2</span>Learn something new</div>
+        <button class="gx-cta ${due ? "sec" : ""}" data-do="openGeo"><span>Geography dashboard<small>By place or by topic</small></span>${arrow}</button>
         <button class="gx-cta ${due ? "sec" : ""}" data-do="${gm ? "goalGo" : "openGoals"}" data-arg="${gm ? gm.id : "new"}"><span>${gm ? esc(goalLabel(gm)) : "Set a goal"}${gp ? `<small>${fmt(gp.k)} / ${fmt(gp.tgt)} known</small>` : ""}</span>${arrow}</button></div>`;
 }
 function gxTodayUp() { const el = document.querySelector(".gx-today"); if (!el || !HOMEOPEN) return; const t = document.createElement("template"); t.innerHTML = gxTodayHTML(globalStats()); el.replaceWith(t.content.firstElementChild); }
@@ -13682,10 +13692,10 @@ function auPill() {   // 13 Dec: Aurei in the top bar (click = the Outpost); rep
   try { const h = auAmt(wallet().bal); if (b.innerHTML !== h) b.innerHTML = h; } catch {}
 }
 </script>
-<link rel="stylesheet" href="games.css?v=32">
+<link rel="stylesheet" href="games.css?v=33">
 <link rel="stylesheet" href="phone.css?v=29">
-<script>window.GAMES_V = 32;</script>
-<script src="games.js?v=32"></script>
+<script>window.GAMES_V = 33;</script>
+<script src="games.js?v=33"></script>
 <script src="phone.js?v=29"></script>
 
 
