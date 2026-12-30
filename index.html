@@ -1593,6 +1593,7 @@ button.gpc{cursor:pointer}button.gpc:hover{border-color:color-mix(in srgb,var(--
 .gppi{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:12.5px}.gppi span{color:var(--mut)}.gppi b{font-weight:600}.gppi em{font-style:normal;color:var(--mut);font-weight:400}
 .gppi.ok b::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lc);margin:0 6px 1px 0}
 .gppb{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:5px 0 3px}.gppb i{display:block;height:100%;background:var(--lc)}.gppi small{color:var(--mut);font-size:11px}
+.pstrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12.5px}.pstrip b{color:var(--acct)}.pss{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pss i{font-style:normal;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.pss i.on{color:var(--ink);border-color:var(--acct)}.pss i.done{opacity:.55}.pss em{font-style:normal;color:var(--dim)}
 .gpdone{border-left:3px solid #4f9de8}.gpdone b{display:block;margin:4px 0 8px}
 .gpsteps{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11.5px}.gpsteps span{padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.gpsteps span.done{background:color-mix(in srgb,#3fcf8e 18%,transparent);color:var(--ink);border-color:transparent}.gpsteps span.next{border-color:var(--accent);color:var(--ink)}.gpsteps i{width:10px;height:1px;background:var(--line)}
 .geogrp{margin-top:18px}.geogrp .libgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.geogrp+.geogrp{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
@@ -5915,7 +5916,7 @@ let KBTYPED = false;   // phones: the keyboard only opens by itself once you've 
 document.addEventListener("input", e => { if (e.target.closest?.("#pane") && e.target.matches("#ans,.atlin,.fhin")) KBTYPED = true; });
 document.addEventListener("click", e => { if (e.target.id === "show" && !$("#ans")?.value.trim()) KBTYPED = false; }, true);
 const autoKb = () => KBTYPED || !matchMedia("(pointer: coarse)").matches;
-function renderStudy() { renderStudy0(); gpQuizDeco(); }
+function renderStudy() { renderStudy0(); gpQuizDeco(); pathStripDeco(); }
 function renderStudy0() {
   const s = study;
   if (ATLG && s.hq && s.n != null) return fhRender();
@@ -8915,7 +8916,7 @@ function gdGo(label, secs) {
   const steps = order.map(g => by[g]).map(b => ({g: b.g, ids: [...new Set(b.ids)], f: b.f, name: b.names.length > 1 ? GD_DECK[b.g] : b.names[0]}))
     .filter(st => { const cs = gdCards(st.g); return st.ids.some(id => { const r = cs[id]; return !r || r[5] >= 0 || r[0] < end; }); });
   if (!steps.length) return toastF("All known and nothing due here.");
-  gdSave(); PATH = {label, steps, i: 0, dash: 1}; pathSave(); pathRun();
+  gdSave(); PATH = {label, steps, i: 0, dash: 1, rev: GDS.m === "rev" ? 1 : 0}; pathSave(); pathRun();
 }
 function gdPractise(label, secs) {
   const by = {}, order = [];
@@ -9835,7 +9836,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798663512";
+const SITE_BUILD = "1798663796";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -11124,6 +11125,16 @@ function gpQuizRec(ok, n) {
 }
 function gpQuizOk() { const s = study; return s.oid ? s.oid.res === 1 : s.pg ? [...s.pg.blank].every(f => (s.pg.over[f] ?? s.pg.res[f]) === 1) : OPPG ? (s.og || 0) >= 3 : s.typed === true; }
 function gpQuizGo() { const s = study; if (!s) return; if (s.oid) return oidGrade(3); if (s.pg) return atlStamp(); grade(3); }
+// 30 Dec: a dashboard / goal session runs deck by deck; this strip shows the WHOLE session (568 = Atlas 404 now, then Flags 120...), not just the deck you're in
+function pathStripDeco() {
+  if (!PATH || PATH.quiz || !study || !PATHSET || PATH.steps.length < 2) return;
+  const now = Date.now(), end = dayStart(1), rev = !!PATH.rev;
+  const left = (st, k) => { if (k === PATH.i) { const c = counts(null); return rev ? c.rev : c.rev + c.lo + c.newLeft; }
+    if (k < PATH.i) return 0; const cs = deckCards(st.g); return st.ids ? st.ids.filter(id => rev ? isRevDue(cs[id], now, end) : (!cs[id] || cs[id][5] >= 0 || cs[id][0] < end)).length : 0; };
+  const ns = PATH.steps.map(left), tot = ns.reduce((a, b) => a + b, 0);
+  $("#pane").insertAdjacentHTML("afterbegin", `<div class="pstrip"><span class="kick">${esc(PATH.label)}</span><b>${fmt(tot)} left</b><span class="pss">${PATH.steps.map((st, k) =>
+    `<i class="${k === PATH.i ? "on" : k < PATH.i ? "done" : ""}">${esc(GD_DECK[st.g] || st.name || st.g)} ${k < PATH.i ? "&#10003;" : fmt(ns[k])}</i>`).join("<em>&rarr;</em>")}</span></div>`);
+}
 function gpQuizDeco() {
   document.body.classList.toggle("qz", QZ());
   if (!QZ() || !study || study.n == null) return;
