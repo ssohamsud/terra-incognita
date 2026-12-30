@@ -9836,7 +9836,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798670316";
+const SITE_BUILD = "1798670911";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -11365,12 +11365,12 @@ const pathOpen = lv => { if (lv <= 1 || isBean()) return true; const P = pubLoad
 function pqNextPath() {
   const B = PQB, P = pubLoad(), cat = PQ.pcat, recent = PQ.list.slice(-6); PQ.pn++;
   const inCat = k => !cat || B.items[k].cat === cat;
-  const due = pubDueKeys().filter(k => !recent.includes(k) && inCat(k));
+  const due = pubDueKeys("pub").filter(k => !recent.includes(k) && inCat(k));   // 30 Dec: no Jeopardy! cards here (they have their own reviews)
   let k = null;
   if (due.length) k = due[0];   // reviews first, like Anki (11 Dec)
   if (!k && PQ.pn % 4 === 0) {   // a real pub question at this level
     const lvd = PATH_LVD[PQ.plv];
-    const pool = B.keys.filter(x => { const it = B.items[x]; return !it.path && !it.list && !P.seen[x] && !P.bad[x] && lvd.includes(it.d) && inCat(x); });
+    const pool = B.keys.filter(x => { const it = B.items[x]; return !it.path && !it.list && !it.jep && !P.seen[x] && !P.bad[x] && lvd.includes(it.d) && inCat(x); });
     if (pool.length) k = pool[Math.floor(Math.random() * pool.length)];
   }
   if (!k) {   // a new fact: the topic you've had least of this session, its most famous unseen fact
