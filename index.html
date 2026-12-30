@@ -9836,7 +9836,7 @@ var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798663796";
+const SITE_BUILD = "1798670316";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -11233,7 +11233,7 @@ function pqStart(mode, arg) {
   if (mode === "weak") { PQ.list = pqWeakKeys().slice(0, 25); }
   if (mode === "quiz") { const z = B.set[arg]; if (!z) { PQ = {tab: "home"}; renderPQ(); return; } PQ.qid = arg; PQ.list = [...z.keys].sort(() => Math.random() - .5); }
   if (mode === "endless") { PQ.lvl = PQLVL; PQ.src = JP.idx ? PQSRC : "all"; }
-  if (mode === "today") { const P = pubLoad(); PQ.plv = P.pl || 1; PQ.pcat = null; PQ.pn = 0; PQ.picks = {}; PQ.start = pathCount(PQ.plv).learned; PQ.cat = null; PQ.lvl = Math.max(1, pqStanding().st); PQ.src = "all"; }
+  if (mode === "today") { const P = pubLoad(); PQ.plv = P.pl || 1; PQ.pcat = null; PQ.pn = 0; PQ.picks = {}; PQ.start = pathCount(PQ.plv).learned; PQ.cat = null; PQ.lvl = Math.max(1, pqStanding().st); PQ.src = "pub"; }   // 30 Dec: Jeopardy! clues stay in the Jeopardy! tab
   if (mode === "review") { PQ.jrev = arg === "jep"; PQ.list = pubDueKeys(PQ.jrev ? "jep" : "pub").slice(0, 30); }
   if (mode !== "endless" && mode !== "path" && mode !== "today" && !PQ.list.length) { PQ = {tab: "home"}; renderPQ(); return; }
   pqAdvance();
