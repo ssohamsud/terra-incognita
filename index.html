@@ -9810,7 +9810,7 @@ function pqNextToday() {
   const P = pubLoad(), recent = PQ.list.slice(-5);
   const due = pubDueKeys("pub").filter(k => !recent.includes(k));
   if (due.length) { PQ.phase = "rev"; PQ.list.push(due[0]); return due[0]; }
-  if (pqNewToday() < PQ_NEW && [1, 2, 3, 4].some(l => l >= PQ.plv && (PQB.pathIds[l] || []).some(k => !P.seen[k] && !P.bad[k]))) { PQ.phase = "new"; return pqNextPath(); }
+  if (pqNewToday() < PQ_NEW && [1, 2, 3, 4].some(l => l >= PQ.plv && (PQB.pathIds[l] || []).some(k => !P.seen[k] && !P.bad[k] && !pqRevOff(k)))) { PQ.phase = "new"; return pqNextPath(); }
   PQ.phase = "prac"; return pqNextEndless();
 }
 function pqTodayHTML(due) {
@@ -9828,15 +9828,15 @@ function pqRoffHTML() {   // which topics come up in reviews
   for (const [k, c] of Object.entries(P.cards)) { const cat = pqCatOf(k); if (cat) { const x = n[cat] ||= [0, 0]; x[0]++; if (c[0] <= now) x[1]++; } }
   const cats = PQ_CATS.filter(c => n[c] || off.includes(c));
   if (!cats.length) return "";
-  return `<details class="pqroff" ${PQROFF ? "open" : ""} ontoggle="PQROFF=this.open"><summary>Topics in reviews${off.length ? ` · <b>${off.length} switched off</b>` : " · all on"}</summary>
-    <div class="mut tiny">Switch a topic off and its cards stop coming up in reviews (they keep their place and come back when you switch it on).</div>
+  return `<details class="pqroff" ${PQROFF ? "open" : ""} ontoggle="PQROFF=this.open"><summary>Topics in today's session and reviews${off.length ? ` · <b>${off.length} switched off</b>` : " · all on"}</summary>
+    <div class="mut tiny">Switch a topic off and it stops coming up in reviews and Today's session: no reviews, new facts or practice from it (cards keep their place and come back when you switch it on).</div>
     <div class="pqroffc">${cats.map(c => `<button class="chip ${off.includes(c) ? "" : "on"}" data-do="pqRevTog" data-arg="${esc(c)}">${off.includes(c) ? "" : "✓ "}${esc(c)}${n[c]?.[1] ? ` <small>${fmt(n[c][1])} due</small>` : ""}</button>`).join("")}</div></details>`;
 }
 var PQROFF = false;
 
 /* ---- NEW VERSION CHECK (11 Dec): GitHub Pages lets browsers cache the page for 10 min, so after a deploy the old page lingers.
    wrap.sh stamps SITE_BUILD; every 3 min (and when the tab comes back) the page refetches itself uncached and offers a refresh if the stamp changed. */
-const SITE_BUILD = "1798670911";
+const SITE_BUILD = "1798671151";
 (() => {
   if (SITE_BUILD === "dev" || !/github\.io$/.test(location.hostname)) return;
   let shown = false;
@@ -10095,6 +10095,7 @@ function pubDeadSave() { const d = Object.keys(pubLoad().cards).filter(k => !PQB
 // 16 Dec (Soham): Jeopardy! reviews are their own pile (much harder). src "pub" = everything but Jeopardy, "jep" = only Jeopardy, none = both
 // 21 Dec (Soham): switch whole topics out of reviews (e.g. Film & TV). P.roff = [category names]; the cards stay scheduled, they just aren't served or counted.
 const pqCatOf = k => PQB?.items[k]?.cat ?? pubLoad().jx?.[k]?.[0];
+const pqTodayOff = k => PQ?.mode === "today" && pqRevOff(k);   // 30 Dec: switched-off topics stay out of Today's session entirely
 const pqRevOff = k => { const off = pubLoad().roff; return !!off?.length && off.includes(pqCatOf(k)); };
 const pqIsJep = k => !!(PQB?.items[k]?.jep || pubLoad().jx?.[k]), pqSrcOk = (k, src) => !src || (src === "jep") === pqIsJep(k);
 const pubDue = src => { const now = Date.now(); return Object.entries(pubLoad().cards).filter(([k, c]) => c[0] <= now && (PQB ? PQB.items[k] : !pubDead().has(k)) && pqSrcOk(k, src) && !pqRevOff(k)).length; };   // facts dropped from the bank (e.g. 11 Dec geography) no longer count
@@ -10269,7 +10270,7 @@ function pqDaily(B, day) {
 }
 function pqNextEndless() {
   const B = PQB, P = pubLoad(), cat = PQ.cat;
-  const src = PQ.src || "all", ok = k => { const it = B.items[k]; return !P.bad[k] && !it.path && (src === "all" || (src === "jep") === !!it.jep) && (!cat || it.cat === cat) && (PQ.lvl ? it.d === PQ.lvl && !it.list : !it.list || !PQLVL) && !PQ.list.includes(k); };
+  const src = PQ.src || "all", ok = k => { const it = B.items[k]; return !P.bad[k] && !it.path && !pqTodayOff(k) && (src === "all" || (src === "jep") === !!it.jep) && (!cat || it.cat === cat) && (PQ.lvl ? it.d === PQ.lvl && !it.list : !it.list || !PQLVL) && !PQ.list.includes(k); };
   let pool = B.keys.filter(k => !P.seen[k] && ok(k));
   if (!pool.length) pool = B.keys.filter(ok);
   if (JP.idx && src !== "pub" && pool.filter(k => B.items[k].jep).length < 40) jpMore();   // fetch more Jeopardy clues in the background
@@ -11364,7 +11365,7 @@ function pathCount(lv, cat) {
 const pathOpen = lv => { if (lv <= 1 || isBean()) return true; const P = pubLoad(); if (P.pskip?.[lv]) return true; const c = pathCount(lv - 1); return c.n && c.learned / c.n >= .6; };
 function pqNextPath() {
   const B = PQB, P = pubLoad(), cat = PQ.pcat, recent = PQ.list.slice(-6); PQ.pn++;
-  const inCat = k => !cat || B.items[k].cat === cat;
+  const inCat = k => (!cat || B.items[k].cat === cat) && !pqTodayOff(k);
   const due = pubDueKeys("pub").filter(k => !recent.includes(k) && inCat(k));   // 30 Dec: no Jeopardy! cards here (they have their own reviews)
   let k = null;
   if (due.length) k = due[0];   // reviews first, like Anki (11 Dec)
